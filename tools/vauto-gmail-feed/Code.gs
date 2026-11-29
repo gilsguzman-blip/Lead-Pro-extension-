@@ -1,0 +1,383 @@
+/**
+ * Lead Pro — vAuto Gmail inventory feed  v1.0
+ *
+ * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
+ * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
+ * applies the SAME rules as the Data Tool's Inventory tab (datatool/index.html), and posts the
+ * result to the proxy's existing POST /inventory. The Lot Age app and the extension read it from
+ * GET /inventory as before. No worker change.
+ *
+ * Setup: tools/vauto-gmail-feed/README.md.
+ *
+ * Safety:
+ *   - Only emails from ALLOWED_SENDERS are read. A report from anyone else is skipped and you get
+ *     one email naming the sender, so the first vAuto email tells you exactly what to allow.
+ *   - New and used are kept separately (a Drive file per pool), so a used-only report never
+ *     wipes the new cars, or the other way round. Ages from an older pool are carried forward to
+ *     the newest report's date so every unit's age is as of the same day.
+ *   - A store whose count drops below half of its last count is NOT published (a broken or
+ *     filtered export must not empty a store); you get an email. Set FORCE_NEXT=true to accept it.
+ *   - If no report has been published for 26 hours you get one email a day saying so.
+ *
+ * Script properties (Project Settings -> Script properties):
+ *   LICENSE_KEY      required. Any active Lead Pro license key (POST /inventory checks it).
+ *   ALLOWED_SENDERS  comma list of addresses or domains. Default: vauto.com, coxautoinc.com,
+ *                    coxautomotive.com.
+ *   ALERT_EMAIL      where alerts go. Default: this account.
+ *   ENDPOINT         default https://leadpro-proxy.gilsguzman.workers.dev/inventory
+ *   FORCE_NEXT       "true" to accept the next report even if a store's count dropped by half.
+ */
+
+// Same five rooftops as the Data Tool's DEALER_MAP (tests/vauto-gmail-feed.test.js checks this).
+var DEALER_MAP = {"Community Toyota TX":["6189","Toyota Baytown"],"Community Kia TX":["6190","Kia Baytown"],"Community Honda TX":["6191","Honda Baytown"],"Community Honda of Lafayette":["24399","Honda Lafayette"],"Audi Lafayette":["21135","Audi Lafayette"]};
+var INV_SAFE = ["stock","vin","vehicle","year","make","model","condition","certified","class","body","color","interior","odometer","daysOnLot","price"];
+var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age'];
+var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com';
+var DEFAULT_ENDPOINT = 'https://leadpro-proxy.gilsguzman.workers.dev/inventory';
+var LABEL_DONE = 'LP processed';
+var LABEL_SKIPPED = 'LP skipped';
+var CACHE_FOLDER = 'Lead Pro inventory feed';
+var TZ = 'America/Chicago';
+
+/**
+ * The two reports vAuto sends (Gil, 11/29): "Merch w Gap PT AT CG CC NEW" is the new cars,
+ * "Merch w Gap PT AT CG CC" the used and CPO. Spaces and underscores are the same (a downloaded
+ * copy is "Merch_w_Gap_..."), case does not matter, and a date or "(1)" after the name is fine.
+ * Any other attachment is ignored, even from vAuto.
+ */
+function poolFromName(name) {
+  var n = String(name || '').replace(/\.(xlsx?|csv)$/i, '').replace(/[_\s]+/g, ' ').trim().toLowerCase();
+  if (n.indexOf('merch w gap pt at cg cc') !== 0) return null;
+  return /\bnew\b/.test(n.slice('merch w gap pt at cg cc'.length)) ? 'new' : 'used';
+}
+
+/* ======================= entry points ======================= */
+
+/** Run once by hand: creates the labels, the 30-minute timer, and checks the settings. */
+function setup() {
+  _label(LABEL_DONE); _label(LABEL_SKIPPED); _folder();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'run') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('run').timeBased().everyMinutes(30).create();
+  var key = _prop('LICENSE_KEY');
+  Logger.log('Timer set: run() every 30 minutes. LICENSE_KEY ' + (key ? 'is set.' : 'IS MISSING: add it in Project Settings -> Script properties.'));
+  Logger.log('Allowed senders: ' + _senders().join(', '));
+}
+
+/** Read the reports and log what WOULD be published. Posts nothing, labels nothing. */
+function dryRun() { return _process(true); }
+
+/** After adding a sender to ALLOWED_SENDERS: forget the skipped emails so the next run reads them. */
+function reread() {
+  var seen = _seen(), n = 0;
+  Object.keys(seen).forEach(function (id) { if (seen[id] === 'skipped') { delete seen[id]; n++; } });
+  _saveSeen(seen); Logger.log(n + ' skipped email(s) will be read on the next run.');
+}
+
+/** The timer calls this. */
+function run() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try { _process(false); _staleCheck(); }
+  finally { lock.releaseLock(); }
+}
+
+/* ======================= main flow ======================= */
+
+function _process(dry) {
+  var done = _label(LABEL_DONE), skipped = _label(LABEL_SKIPPED);
+  // Done is tracked PER EMAIL, not by label. vAuto sends the same subject every day, Gmail files
+  // those in one conversation, and a label is per conversation: excluding labeled threads would
+  // have read the first report and ignored every one after it. Labels are only for you to see.
+  var seen = _seen();
+  var threads = GmailApp.search('has:attachment newer_than:7d', 0, 50);
+  var senders = _senders();
+  var cache = _readCache();
+  var changed = false, log = [];
+
+  // Oldest first, so a newer report always wins.
+  var msgs = [];
+  threads.forEach(function (t) { t.getMessages().forEach(function (m) { if (!seen[m.getId()]) msgs.push({ m: m, t: t }); }); });
+  msgs.sort(function (a, b) { return a.m.getDate() - b.m.getDate(); });
+
+  msgs.forEach(function (x) {
+    var m = x.m;
+    var sheets = m.getAttachments().filter(function (a) { return /\.xlsx?$/i.test(a.getName()) && poolFromName(a.getName()); });
+    if (!sheets.length) return;
+    var from = m.getFrom();
+    if (!senderAllowed(from, senders)) {
+      log.push('SKIPPED (sender not allowed): ' + from + ' | ' + m.getSubject());
+      if (!dry) {
+        x.t.addLabel(skipped); seen[m.getId()] = 'skipped';
+        _alert('Lead Pro feed: report from an unrecognized sender',
+          'A spreadsheet arrived from:\n\n  ' + from + '\n  Subject: ' + m.getSubject() + '\n  File: ' + sheets.map(function (a) { return a.getName(); }).join(', ') +
+          '\n\nIt was NOT published. If this is vAuto, add the address (or its domain) to ALLOWED_SENDERS in the script\'s Project Settings, then run reread() once so skipped emails are read again.');
+      }
+      return;
+    }
+    var day = Utilities.formatDate(m.getDate(), TZ, 'yyyy-MM-dd');
+    sheets.forEach(function (a) {
+      try {
+        var rows = _rowsFromAttachment(a);
+        var res = normalizeRows(rows, day, poolFromName(a.getName()));
+        var line = a.getName() + ' (' + day + '): ' + res.pool + ', ' + res.stats.kept + ' units kept of ' + res.stats.rows + ' rows, ' + Object.keys(res.stores).length + ' stores';
+        var rejected = guardCounts(cache[res.pool], res, _prop('FORCE_NEXT') === 'true');
+        Object.keys(rejected).forEach(function (did) { delete res.stores[did]; });
+        if (Object.keys(rejected).length) {
+          line += ' | HELD BACK: ' + Object.keys(rejected).map(function (d) { return rejected[d]; }).join('; ');
+          if (!dry) _alert('Lead Pro feed: a store\'s count dropped by half, not published', line + '\n\nThe rest of the report was published. If the drop is real, set FORCE_NEXT=true in Script properties; the next report will be accepted as is.');
+        }
+        log.push(line);
+        if (Object.keys(res.stores).length) { cache[res.pool] = mergePool(cache[res.pool], res); changed = true; }
+      } catch (e) {
+        log.push('ERROR ' + a.getName() + ': ' + e.message);
+        if (!dry) _alert('Lead Pro feed: could not read a vAuto report', a.getName() + '\nSubject: ' + m.getSubject() + '\n\n' + e.message + '\n\nNothing from this file was published; the last good inventory stays live.');
+      }
+    });
+    if (!dry) { x.t.addLabel(done); seen[m.getId()] = 'done'; }
+  });
+  if (!dry) _saveSeen(seen);
+
+  if (changed) {
+    var payload = combinePools(cache);
+    log.push('PUBLISH ' + payload.generated + ': ' + Object.keys(payload.stores).map(function (d) { return payload.stores[d].store + ' ' + payload.stores[d].count; }).join(', '));
+    if (!dry) {
+      _post(payload);
+      _writeCache(cache);
+      PropertiesService.getScriptProperties().setProperty('LAST_PUBLISHED', String(Date.now()));
+      if (_prop('FORCE_NEXT') === 'true') PropertiesService.getScriptProperties().deleteProperty('FORCE_NEXT');
+    }
+  }
+  if (!log.length) log.push('No new reports.');
+  log.forEach(function (l) { Logger.log(l); });
+  return log;
+}
+
+function _staleCheck() {
+  var last = Number(_prop('LAST_PUBLISHED') || 0);
+  if (!last || Date.now() - last < 26 * 3600 * 1000) return;
+  var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (_prop('STALE_ALERTED') === today) return;
+  PropertiesService.getScriptProperties().setProperty('STALE_ALERTED', today);
+  _alert('Lead Pro feed: no vAuto report in over a day',
+    'The last inventory was published ' + Utilities.formatDate(new Date(last), TZ, 'EEE MMM d, h:mm a') +
+    '. The app still shows that copy with its date. Check that the vAuto schedule is still sending to this address.');
+}
+
+/* ======================= pure logic (tested in node) ======================= */
+
+function _num(v) { if (v == null || v === '') return null; var f = Number(v); return isNaN(f) ? null : f; }
+function _int(v) { var f = _num(v); return f === null ? null : Math.round(f); }
+function _str(v) { if (v == null) return null; var s = String(v).trim(); return (!s || s.toLowerCase() === 'nan') ? null : s; }
+function _get(row, key) {
+  if (key in row) return row[key];
+  var w = key.toLowerCase().replace(/\s+/g, ' ');
+  for (var k in row) if (k.toLowerCase().replace(/\s+/g, ' ') === w) return row[k];
+  return undefined;
+}
+function _parseVehicle(s) {
+  var t = (s || '').split(/\s+/).filter(Boolean), y = null, mk = null, md = null, rest = t;
+  if (t.length && /^\d{4}$/.test(t[0])) { y = +t[0]; rest = t.slice(1); }
+  if (rest.length) { mk = rest[0]; md = rest.slice(1).join(' ') || null; }
+  return [y, mk, md];
+}
+
+/** Sheet values (array of arrays) -> row objects keyed by the header row (the first row with a VIN column). */
+function rowsFromValues(values) {
+  var h = -1;
+  for (var i = 0; i < Math.min(values.length, 15); i++) {
+    if (values[i].some(function (c) { return String(c).trim().toLowerCase() === 'vin'; })) { h = i; break; }
+  }
+  if (h < 0) throw new Error('No header row with a VIN column in the first 15 rows.');
+  var head = values[h].map(function (c) { return String(c).trim(); });
+  var out = [];
+  for (var r = h + 1; r < values.length; r++) {
+    var o = {}, any = false;
+    head.forEach(function (k, j) { if (!k) return; var v = values[r][j]; if (v === '') v = null; if (v !== null) any = true; o[k] = v; });
+    if (any) out.push(o);
+  }
+  return out;
+}
+
+/**
+ * New or used report. The Data Tool asks "median year >= this year and almost nothing certified".
+ * That misreads a new-car report in January (median = last year), so this uses odometer first:
+ * new cars have delivery miles. Falls back to the year rule, a year more lenient, when the
+ * export has no odometer.
+ */
+function detectPool(rows, curYear) {
+  var cert = 0, n = 0, ys = [], odo = [];
+  rows.forEach(function (r) {
+    var c = _str(_get(r, 'Certified')); if (c != null) { n++; if (c.toLowerCase() === 'yes') cert++; }
+    var v = _str(_get(r, 'Vehicle')); if (v) { var m = v.match(/^(\d{4})/); if (m) ys.push(+m[1]); }
+    var o = _int(_get(r, 'Odometer')); if (o !== null) odo.push(o);
+  });
+  var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; };
+  var certRate = n ? cert / n : 0;
+  if (certRate >= 0.05) return 'used';
+  var mo = med(odo);
+  if (mo !== null) return mo < 1000 ? 'new' : 'used';
+  var my = med(ys);
+  return (my === null || my >= curYear - 1) ? 'new' : 'used';
+}
+
+/** The Data Tool's Inventory "Normalize" step, unit for unit. */
+function normalizeRows(rows, day, namedPool) {
+  if (!rows.length) throw new Error('The sheet has no rows.');
+  var missing = REQUIRED_COLUMNS.filter(function (c) { return _get(rows[0], c) === undefined; });
+  if (missing.length) throw new Error('Missing column(s): ' + missing.join(', ') + '. The vAuto report layout changed.');
+  // The file name says new or used; the cars' miles are a second opinion. If they disagree the
+  // report itself changed (a filter, a swapped schedule), so nothing from this file is published.
+  var looks = detectPool(rows, +day.slice(0, 4));
+  if (namedPool && namedPool !== looks) throw new Error('The file is named as ' + namedPool.toUpperCase() + ' but its cars look ' + looks.toUpperCase() + ' (miles / certified). Check the report in vAuto.');
+  var pool = namedPool || looks;
+  var stores = {}, stats = { rows: rows.length, kept: 0, other: 0, deleted: 0 };
+  rows.forEach(function (r) {
+    var dealer = _str(_get(r, 'Dealer Name'));
+    if (!dealer || !(dealer in DEALER_MAP)) { stats.other++; return; }
+    if (_str(_get(r, 'Deleted Date'))) { stats.deleted++; return; }
+    var vin = _str(_get(r, 'VIN')), stock = _str(_get(r, 'Stock #'));
+    if (!vin && !stock) return;
+    var certified = String(_get(r, 'Certified') || '').trim().toLowerCase() === 'yes';
+    var condition = (pool === 'used' && certified) ? 'cpo' : pool;
+    var veh = _str(_get(r, 'Vehicle')), pv = _parseVehicle(veh);
+    var price = _int(_get(r, 'Price')); if (price === null) price = _int(_get(r, 'AskingPrice'));
+    var unit = { stock: stock, vin: vin, vehicle: veh, year: pv[0], make: pv[1], model: pv[2], condition: condition, certified: certified,
+      class: _str(_get(r, 'Class')), body: _str(_get(r, 'Body')), color: _str(_get(r, 'Color')), interior: _str(_get(r, 'Interior')),
+      odometer: _int(_get(r, 'Odometer')), daysOnLot: _int(_get(r, 'Age')), price: price };
+    Object.keys(unit).forEach(function (k) { if (INV_SAFE.indexOf(k) < 0) throw new Error('non-safe field leaked: ' + k); });
+    var dm = DEALER_MAP[dealer], did = dm[0];
+    (stores[did] = stores[did] || { store: dm[1], units: {} }).units[vin || stock] = unit;
+    stats.kept++;
+  });
+  Object.keys(stores).forEach(function (d) { var u = stores[d].units; stores[d].units = Object.keys(u).map(function (k) { return u[k]; }); });
+  return { pool: pool, day: day, stores: stores, stats: stats };
+}
+
+/** Stores whose count fell below half of the last good count (last count >= 20). {did: reason} */
+function guardCounts(prev, res, force) {
+  var out = {};
+  if (force || !prev) return out;
+  Object.keys(res.stores).forEach(function (did) {
+    var before = prev.stores[did] ? prev.stores[did].units.length : 0, now = res.stores[did].units.length;
+    if (before >= 20 && now < before / 2) out[did] = res.stores[did].store + ' ' + res.pool + ' ' + before + ' -> ' + now;
+  });
+  return out;
+}
+
+/** A report replaces its pool for the stores it carries; other stores keep their last copy. */
+function mergePool(prev, res) {
+  var next = { stores: {} };
+  if (prev) Object.keys(prev.stores).forEach(function (d) { next.stores[d] = prev.stores[d]; });
+  Object.keys(res.stores).forEach(function (d) { next.stores[d] = { store: res.stores[d].store, day: res.day, units: res.stores[d].units }; });
+  return next;
+}
+
+function _days(a, b) {
+  var pa = String(a).split('-'), pb = String(b).split('-');
+  return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
+}
+
+/**
+ * New + used -> the payload POST /inventory takes (the Data Tool's shape). The blob carries one
+ * date, so every unit's age is moved to the newest report's day: a used car that was 30 days old
+ * in yesterday's used report is 31 in today's blob.
+ */
+function combinePools(cache) {
+  var latest = null;
+  ['new', 'used'].forEach(function (p) { if (cache[p]) Object.keys(cache[p].stores).forEach(function (d) { var day = cache[p].stores[d].day; if (!latest || day > latest) latest = day; }); });
+  var stores = {};
+  ['new', 'used'].forEach(function (p) {
+    if (!cache[p]) return;
+    Object.keys(cache[p].stores).forEach(function (did) {
+      var s = cache[p].stores[did], shift = Math.max(0, _days(s.day, latest));
+      var tgt = stores[did] = stores[did] || { store: s.store, units: {} };
+      s.units.forEach(function (u) {
+        var c = {}; Object.keys(u).forEach(function (k) { c[k] = u[k]; });
+        if (c.daysOnLot !== null && c.daysOnLot !== undefined) c.daysOnLot += shift;
+        tgt.units[c.vin || c.stock] = c;
+      });
+    });
+  });
+  var out = { generated: latest, type: 'inventory', source: 'vAuto scheduled report (Gmail feed)', storeUnitCounts: {}, stores: {} };
+  Object.keys(stores).forEach(function (did) {
+    var units = Object.keys(stores[did].units).map(function (k) { return stores[did].units[k]; });
+    var cond = {}; units.forEach(function (u) { cond[u.condition] = (cond[u.condition] || 0) + 1; });
+    out.stores[did] = { store: stores[did].store, count: units.length, units: units };
+    out.storeUnitCounts[did] = { store: stores[did].store, units: units.length, priced: units.filter(function (u) { return u.price !== null; }).length, conditions: cond };
+  });
+  return out;
+}
+
+function senderAllowed(from, allowed) {
+  var m = String(from || '').match(/<([^>]+)>/), addr = (m ? m[1] : String(from || '')).trim().toLowerCase();
+  var dom = addr.split('@')[1] || '';
+  return allowed.some(function (a) {
+    a = a.trim().toLowerCase(); if (!a) return false;
+    if (a.indexOf('@') >= 0) return addr === a;
+    return dom === a || dom.slice(-(a.length + 1)) === '.' + a;
+  });
+}
+
+/* ======================= Google services ======================= */
+
+// Processed email ids, newest 300 (about 6 KB; a script property holds 9 KB).
+function _seen() { try { return JSON.parse(_prop('SEEN') || '{}'); } catch (e) { return {}; } }
+function _saveSeen(seen) {
+  var ids = Object.keys(seen); if (ids.length > 300) ids = ids.slice(ids.length - 300);
+  var out = {}; ids.forEach(function (i) { out[i] = seen[i]; });
+  PropertiesService.getScriptProperties().setProperty('SEEN', JSON.stringify(out));
+}
+function _prop(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+function _senders() { return String(_prop('ALLOWED_SENDERS') || DEFAULT_SENDERS).split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+function _label(n) { return GmailApp.getUserLabelByName(n) || GmailApp.createLabel(n); }
+function _folder() { var it = DriveApp.getFoldersByName(CACHE_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(CACHE_FOLDER); }
+
+// Excel -> a temporary Google Sheet (Drive API advanced service) -> values -> deleted.
+function _rowsFromAttachment(att) {
+  var file = Drive.Files.create({ name: 'lp-feed-tmp-' + Date.now(), mimeType: MimeType.GOOGLE_SHEETS, parents: [_folder().getId()] }, att.copyBlob());
+  try {
+    var sh = SpreadsheetApp.openById(file.id).getSheets()[0];
+    return rowsFromValues(sh.getDataRange().getValues());
+  } finally {
+    try { Drive.Files.remove(file.id); } catch (e) { DriveApp.getFileById(file.id).setTrashed(true); }
+  }
+}
+
+function _readCache() {
+  var out = {}, f = _folder();
+  ['new', 'used'].forEach(function (p) {
+    var it = f.getFilesByName('pool-' + p + '.json');
+    if (it.hasNext()) { try { out[p] = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) {} }
+  });
+  return out;
+}
+function _writeCache(cache) {
+  var f = _folder();
+  ['new', 'used'].forEach(function (p) {
+    if (!cache[p]) return;
+    var body = JSON.stringify(cache[p]), it = f.getFilesByName('pool-' + p + '.json');
+    if (it.hasNext()) it.next().setContent(body); else f.createFile('pool-' + p + '.json', body, MimeType.PLAIN_TEXT);
+  });
+}
+
+function _post(payload) {
+  var key = _prop('LICENSE_KEY');
+  if (!key) throw new Error('LICENSE_KEY is not set in Script properties.');
+  var r = UrlFetchApp.fetch(_prop('ENDPOINT') || DEFAULT_ENDPOINT, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ licenseKey: key, inventory: payload }),
+  });
+  if (r.getResponseCode() !== 200) {
+    _alert('Lead Pro feed: upload refused', 'HTTP ' + r.getResponseCode() + '\n' + r.getContentText().slice(0, 500));
+    throw new Error('Upload failed: HTTP ' + r.getResponseCode());
+  }
+  Logger.log('Uploaded: ' + r.getContentText().slice(0, 300));
+}
+
+function _alert(subject, body) {
+  var to = _prop('ALERT_EMAIL') || Session.getEffectiveUser().getEmail();
+  try { MailApp.sendEmail(to, subject, body); } catch (e) { Logger.log('Alert not sent: ' + e.message); }
+}
+
+// For node tests only; Apps Script ignores this.
+if (typeof module !== 'undefined') module.exports = { DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };
