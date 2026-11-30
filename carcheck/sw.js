@@ -1,7 +1,7 @@
 /* Lead Pro Car Check service worker v1.0. Its own cache, separate from Lot Age.
  * Caches the app so it opens with no signal; network first, so a new build shows up on the next
  * open. Inventory and sold-log requests go to the proxy (another origin) and are not touched here. */
-const CACHE = 'carcheck-v1.1.1';
+const CACHE = 'carcheck-v1.2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

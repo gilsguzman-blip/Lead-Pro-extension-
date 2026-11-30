@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.1.1 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.2 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -22,6 +22,8 @@
   (GET /inventory) is shared. Lead Pro colors (the extension's palette). Never includes stores
   outside the five Community stores (no Holmes Honda), by the store list in lot-core.js.
   Logic: src/lot-core.js (tests/lotage-core.test.js runs against it). Data: src/lot-data.js.
+  v1.2 (Gil, 11/30): NO LICENSE KEY. GET /inventory never required one; the key screen only hid
+  the page. It opens straight to the search box (all stores).
   BUILT into one file (carcheck/index.html) by tools/build-carcheck.js: a deploy has nothing
   else the app needs, so nothing can go missing.
 -->
@@ -121,17 +123,10 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .group{margin-top:20px}
 .group summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .hint{font-size:13px;color:var(--muted);margin-top:8px}
-.signin{max-width:420px;margin:10vh auto 0;padding:0 16px}
-.signin .logo{width:84px;height:84px;display:block;margin-bottom:12px}
-.signin h1{font-size:28px;margin:0 0 4px}
-.signin h1 span{color:var(--gold)}
-.signin p{color:var(--muted);margin:0 0 20px}
-.signin label{display:block;font-weight:600;margin:14px 0 6px;font-size:14px;color:var(--muted)}
-.signin input{width:100%;padding:12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2)}
 .primary{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--gold-ink);font-weight:800;cursor:pointer}
 .primary:disabled{opacity:.6}
 .foot{font-size:12px;color:var(--faint);text-align:center;margin-top:28px}
-.foot button{border:0;background:none;color:var(--gold);cursor:pointer;font-size:12px;text-decoration:underline}
+.foot b{color:var(--gold);letter-spacing:.06em}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:var(--gold-ink);font-weight:700;padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
@@ -143,19 +138,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 </head>
 <body>
 
-<section id="signin" class="signin" hidden>
-  <span class="logo lplogo" role="img" aria-label="Lead Pro"></span>
-  <h1><span>Lead Pro</span> Car Check</h1>
-  <p>Is the car still available? Stock #, VIN or model, all five stores.</p>
-  <form id="signin-form">
-    <label for="lk">Lead Pro license key</label>
-    <input id="lk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LP-XXXXXXXX" required>
-    <button class="primary" id="signin-go" type="submit">Sign in</button>
-    <div id="signin-msg" class="msg err" hidden></div>
-  </form>
-</section>
-
-<section id="main" hidden>
+<section id="main">
   <header>
     <div class="wrap" style="padding-bottom:0">
       <div class="bar">
@@ -179,7 +162,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   </header>
   <div class="wrap">
     <div id="view"></div>
-    <div class="foot"><span id="who"></span> · <button id="signout">Sign out</button></div>
+    <div class="foot"><b>LEAD PRO</b> · Car Check</div>
   </div>
 </section>
 
@@ -616,13 +599,6 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
   function cached(id) { const c = local.get('inv:' + id); return c ? c.inventory : null; }
 
-  async function validate(key) {
-    const r = await fetch(API + '/validate-license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ licenseKey: key }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error === 'License not found' || !j.error ? 'That license key was not recognized.' : j.error);
-    return j;
-  }
-
   // "2026-11-28T21:24" -> "Nov 28, 9:24 PM"
   function when(iso, withTime) {
     const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
@@ -633,7 +609,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     return t;
   }
 
-  root.LotData = { API, local, blob, cached, validate, when };
+  root.LotData = { API, local, blob, cached, when };
 })(typeof self !== 'undefined' ? self : this);
 </script>
 <script>
@@ -646,32 +622,12 @@ const money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en-US') : '';
 const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
-  session: D.local.get('session'),
   storeId: D.local.get('checkStore') || 'all',
   cond: 'all', query: '', trim: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1600); }
-
-/* ---------- sign in (same session as Lot Age) ---------- */
-function showSignin() { $('main').hidden = true; $('signin').hidden = false; }
-$('signin-form').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const key = $('lk').value.trim().toUpperCase(), msg = $('signin-msg'); msg.hidden = true;
-  if (!key) return;
-  $('signin-go').disabled = true; $('signin-go').textContent = 'Checking…';
-  try {
-    const j = await D.validate(key);
-    state.session = { licenseKey: key, agentName: j.agentName || '' };
-    D.local.set('session', state.session);
-    showMain();
-  } catch (e) {
-    msg.textContent = e instanceof TypeError ? 'Could not reach Lead Pro. Check your connection and try again.' : e.message;
-    msg.hidden = false;
-  } finally { $('signin-go').disabled = false; $('signin-go').textContent = 'Sign in'; }
-});
-$('signout').addEventListener('click', () => { D.local.del('session'); state.session = null; showSignin(); });
 
 /* ---------- data: all five stores + the sold log ---------- */
 async function loadAll(force) {
@@ -955,13 +911,12 @@ $('q').addEventListener('input', () => {
 $('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; state.trim = null; $('searchbox').classList.remove('has'); render(); $('q').focus(); });
 $('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); state.trim = null; render(); });
 $('refresh').addEventListener('click', () => loadAll(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.loaded) loadAll(false); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.loaded) loadAll(false); });
 
 function showMain() {
-  $('signin').hidden = true; $('main').hidden = false;
+  D.local.del('session');                      // a key saved by v1.1.1 or earlier is no longer used
   $('store').innerHTML = '<option value="all">All stores</option>' + L.STORES.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
   $('store').value = state.storeId;
-  $('who').textContent = state.session.agentName ? 'Signed in as ' + state.session.agentName : 'Signed in';
   // Saved copies first, so the page answers instantly, then the network.
   L.STORES.map(s => s.id).concat(L.SOLDLOG_ID, L.DEALLOG_ID).forEach(id => { const c = D.cached(id); if (c) state.inv[id] = { inventory: c, source: 'cache' }; });
   if (Object.keys(state.inv).length) build();
@@ -969,7 +924,8 @@ function showMain() {
   $('q').focus();
 }
 
-if (state.session && state.session.licenseKey) showMain(); else showSignin();
+// (v1.2, Gil 11/30) No license key: Car Check opens straight to the search box, all stores.
+showMain();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>

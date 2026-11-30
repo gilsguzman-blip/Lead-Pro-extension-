@@ -54,7 +54,7 @@ check('deploy folder holds no source files', cc.filter(f => /\.js$/.test(f)), ['
 
 // ---- Lot Age v1.5 (Gil 11/30): no license key, Lead Pro branding ----
 const la = read('lotage/index.html'), laCss = read('lotage/app.css');
-check('Lot Age asks for no license key and calls no license check', [/validate-license|licenseKey|id="lk"/.test(la + read('lotage/lot-data.js').replace(/async function validate[\s\S]*?\n  \}\n/, '')), /id="storepick"/.test(la)], [false, true]);
+check('Lot Age asks for no license key and calls no license check', [/validate-license|licenseKey|id="lk"/.test(la + read('lotage/lot-data.js')), /id="storepick"/.test(la)], [false, true]);
 check('Lot Age opens straight to a store saved before (v1.4 phones keep working)', /if \(state\.storeId && L\.STORES\.some\(s => s\.id === state\.storeId\)\) showMain\(\); else showWelcome\(\);/.test(la), true);
 for (const [name, hex] of [['gold', '#f5c842'], ['teal', '#00d296'], ['navy', '#0d1625'], ['deepest navy', '#080e1a'], ['surface', '#131f33'], ['text', '#e8f0ff']]) {
   check('Lot Age uses the extension\'s ' + name + ' ' + hex, laCss.toLowerCase().includes(hex), true);
@@ -63,6 +63,11 @@ check('Lot Age logo is built into its stylesheet (no image file to go missing)',
 const laBody = laCss.replace(/\/\*[\s\S]*?\*\//g, '');
 check('Lot Age CSS: no stray comment markers', /\/\*|\*\//.test(laBody), false);
 check('Lot Age home-screen icon is the LP shield (old car icon gone)', [lot.includes('icon.svg'), lot.includes('icon-192.png')], [false, true]);
+
+// ---- Car Check v1.2 (Gil 11/30): no license key either ----
+check('Car Check asks for no license key and calls no license check', /validate-license|licenseKey|id="lk"|id="signin"/.test(built + read('carcheck/src/lot-data.js')), false);
+check('Car Check opens straight to the search (no hidden main)', [/<section id="main">/.test(built), /\nshowMain\(\);/.test(built)], [true, true]);
+check('no app ships a license check', /validate-license/.test(read('lotage/lot-data.js') + read('carcheck/src/lot-data.js')), false);
 
 // ---- never Holmes Honda ----
 const FIVE = ['6189', '6190', '6191', '24399', '21135'];

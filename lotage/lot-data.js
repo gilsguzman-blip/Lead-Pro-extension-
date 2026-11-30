@@ -38,13 +38,6 @@
 
   function cached(id) { const c = local.get('inv:' + id); return c ? c.inventory : null; }
 
-  async function validate(key) {
-    const r = await fetch(API + '/validate-license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ licenseKey: key }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error === 'License not found' || !j.error ? 'That license key was not recognized.' : j.error);
-    return j;
-  }
-
   // "2026-11-28T21:24" -> "Nov 28, 9:24 PM"
   function when(iso, withTime) {
     const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
@@ -55,5 +48,5 @@
     return t;
   }
 
-  root.LotData = { API, local, blob, cached, validate, when };
+  root.LotData = { API, local, blob, cached, when };
 })(typeof self !== 'undefined' ? self : this);
