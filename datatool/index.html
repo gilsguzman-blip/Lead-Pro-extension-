@@ -124,8 +124,8 @@
     <p class="lede">Drop your two vAuto Merchandising exports (new + used). Parsed <b>here in your browser</b> — the file never leaves your machine. Filters to the five Community stores, strips every confidential column (cost, markup, book, appraisal, trade), tags new/CPO/used, and builds the clean per-store inventory.</p>
     <label class="drop" id="inv-drop">
       <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#e0a82e" stroke-width="1.4"><path d="M12 16V4m0 0L7 9m5-5 5 5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke-linecap="round"></path></svg>
-      <p class="big">Drop vAuto .xls files here</p>
-      <p class="small">or click · expects <code>Merch_w_Gap…xls</code> · drop both (new + used) · optionally the VinSolutions sold log <code>SoldLogExport….csv</code></p>
+      <p class="big">Drop vAuto .xls files and/or the sold log .csv</p>
+      <p class="small">or click · expects <code>Merch_w_Gap…xls</code> · drop both (new + used) · and/or the VinSolutions sold log <code>SoldLogExport….csv</code> (it can go alone: inventory is then left as is)</p>
       <input type="file" id="inv-file" accept=".xls,.xlsx,.csv" multiple="">
       <div class="files" id="inv-filelist"></div>
     </label>
@@ -1213,7 +1213,8 @@ $('inv-go').addEventListener('click',()=>{ try{
     out.stores[did]={store:stores[did].store,count:units.length,units};out.storeUnitCounts[did]={store:stores[did].store,units:units.length,priced,conditions:cond};}
   invResult=out;
   const total=Object.entries(out.stores).filter(([d])=>d!==SOLDLOG_ID).reduce((a,[,s])=>a+s.count,0);
-  $('inv-statline').innerHTML=(soldUnits?`<div class="stat"><div class="n">${soldUnits.length}</div><div class="l">Sold-log cars</div></div>`:'')+`<div class="stat"><div class="n">${stats.rows}</div><div class="l">Rows read</div></div><div class="stat"><div class="n gr">${total}</div><div class="l">Units kept</div></div><div class="stat"><div class="n">${stats.other}</div><div class="l">Other rooftops</div></div><div class="stat"><div class="n">${stats.deleted}</div><div class="l">Deleted/sold</div></div><div class="stat"><div class="n g">${Object.keys(out.stores).filter(d=>d!==SOLDLOG_ID).length}</div><div class="l">Stores</div></div>`;
+  // (11/30) A sold log alone is a normal upload: show only what it holds, and say inventory is left as is.
+  $('inv-statline').innerHTML=(soldUnits?`<div class="stat"><div class="n">${soldUnits.length}</div><div class="l">Sold-log cars</div></div>`:'')+(invLoaded.length?`<div class="stat"><div class="n">${stats.rows}</div><div class="l">Rows read</div></div><div class="stat"><div class="n gr">${total}</div><div class="l">Units kept</div></div><div class="stat"><div class="n">${stats.other}</div><div class="l">Other rooftops</div></div><div class="stat"><div class="n">${stats.deleted}</div><div class="l">Deleted/sold</div></div><div class="stat"><div class="n g">${Object.keys(out.stores).filter(d=>d!==SOLDLOG_ID).length}</div><div class="l">Stores</div></div>`:`<div class="stat"><div class="n">—</div><div class="l">Inventory not changed</div></div>`);
   $('inv-rows').innerHTML=Object.entries(out.stores).filter(([did])=>did!==SOLDLOG_ID).map(([did,s])=>{const c=out.storeUnitCounts[did].conditions;return `<tr><td class="store">${s.store}</td><td class="cond">${did}</td><td class="num">${s.count}</td><td class="num">${out.storeUnitCounts[did].priced}</td><td class="cond"><span class="nw">${c.new||0} new</span> · <span class="cp">${c.cpo||0} cpo</span> · ${c.used||0} used</td></tr>`;}).join('');
   $('inv-summary').classList.add('show'); $('inv-dl').disabled=false;
   }catch(e){msg('inv-msg','Normalize failed: '+e.message,'err');}});
@@ -1228,7 +1229,8 @@ $('inv-post').addEventListener('click',async()=>{ if(!invResult){msg('inv-msg','
       const m=mergeSold(prev,invResult.stores[SOLDLOG_ID].units,TODAY); invResult.stores[SOLDLOG_ID].units=m.units; invResult.stores[SOLDLOG_ID].count=m.units.length; }
     const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({licenseKey:lk,inventory:invResult})});
     let j={};try{j=await r.json();}catch{}
-    msg('inv-msg',r.ok?('Uploaded to Lead Pro ✓ — stored '+Object.keys(j.stored||{}).length+' stores.'):('Upload failed — HTTP '+r.status+(j.error?' · '+j.error:'')),r.ok?'ok':'err');}
+    const nStores=Object.keys(j.stored||{}).filter(d=>d!==SOLDLOG_ID).length, hasSold=!!invResult.stores[SOLDLOG_ID];
+    msg('inv-msg',r.ok?('Uploaded to Lead Pro ✓ — '+[nStores?nStores+' store'+(nStores===1?'':'s')+' of inventory':'', hasSold?'sold log ('+invResult.stores[SOLDLOG_ID].count+' cars)':''].filter(Boolean).join(' + ')+(nStores?'':'. Inventory not changed.')):('Upload failed — HTTP '+r.status+(j.error?' · '+j.error:'')),r.ok?'ok':'err');}
   catch(e){msg('inv-msg','Upload error: '+e.message,'err');}});
 
 /* keep the license key in sync across both tabs (enter once) */
