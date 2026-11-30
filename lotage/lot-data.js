@@ -1,5 +1,5 @@
 /*
- * Lead Pro Lot Age / Car Check — data loading (v1.2)
+ * Lead Pro Lot Age — data loading (v1.2)
  *
  * GET /inventory?dealer=<id> for a store, or dealer=soldlog for the sold log. Keeps the last good
  * copy of each in this browser (with its version, so an unchanged blob is not downloaded again)

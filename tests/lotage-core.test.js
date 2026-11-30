@@ -13,7 +13,11 @@ require('./lib/fatal-guard.js')('lotage-core.test.js');
  *     is not a Highlander).
  */
 const path = require('path');
-const L = require(path.join(__dirname, '..', 'lotage', 'lot-core.js'));
+// Lot Age and Car Check each ship their own copy of lot-core.js (separate apps). run-all.sh runs
+// this suite once per copy: no argument = lotage/, or pass carcheck/lot-core.js.
+const CORE = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..', 'lotage', 'lot-core.js');
+const L = require(CORE);
+console.log('core: ' + path.relative(path.join(__dirname, '..'), CORE));
 
 let pass = 0, fail = 0;
 function check(name, got, want) {
@@ -166,7 +170,7 @@ check('no sold log: everything available, as before', L.prepare({ units: [{ vin:
 const LA = require('fs').readFileSync(path.join(__dirname, '..', 'lotage', 'index.html'), 'utf8');
 check('Lot Age gives "Show first" only to a car with no deal on it', /findIndex\(u => u\._age !== null && u\._avail === 'available'\)/.test(LA), true);
 check('Lot Age never lists sold / on-order cars', /_avail !== 'sold' && u\._avail !== 'onorder'/.test(LA), true);
-const CC = require('fs').readFileSync(path.join(__dirname, '..', 'lotage', 'check.html'), 'utf8');
+const CC = require('fs').readFileSync(path.join(__dirname, '..', 'carcheck', 'index.html'), 'utf8');
 check('Car Check: no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(CC), false);
 
 // ---- stores match the Data Tool ----

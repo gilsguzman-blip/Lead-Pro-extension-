@@ -79,10 +79,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
-/* (v1.2) availability badges, shared by Lot Age and Car Check */
+/* (v1.2) availability badges (pending deals) */
 :root{--ok:#e3f5e9;--ok-ink:#11643a;--pend:#fff3d6;--pend-ink:#8a5300;--sold:#fde2e1;--sold-ink:#a11a14;--order:#ece6ff;--order-ink:#4b2aa8}
 @media (prefers-color-scheme: dark){:root{--ok:#123222;--ok-ink:#8fe0b0;--pend:#3a2b0b;--pend-ink:#ffd27a;--sold:#40161a;--sold-ink:#ffaaa4;--order:#271f4a;--order-ink:#c9b8ff}}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .pill.available{background:var(--ok);color:var(--ok-ink)} .pill.pending,.pill.check{background:var(--pend);color:var(--pend-ink)}
 .pill.sold{background:var(--sold);color:var(--sold-ink)} .pill.onorder{background:var(--order);color:var(--order-ink)}
-.switch{color:var(--accent);text-decoration:underline;font-size:12px}

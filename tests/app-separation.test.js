@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+'use strict';
+require('./lib/fatal-guard.js')('app-separation.test.js');
+
+/**
+ * app-separation.test.js — Gil, 11/30: "Never include Holmes Honda stores. I want each app to be
+ * completely separate." and "I also want the BDC app to have an LP color scheme."
+ *
+ *   - Lot Age (lotage/) and Car Check (carcheck/) are separate apps: separate folders deployed
+ *     as separate sites, no links or files between them, their own saved-data names and offline
+ *     caches. What they share is the data the proxy publishes, nothing else.
+ *   - Holmes Honda / Holmes Honda of Bossier City appear in the vAuto group report and are never
+ *     published: every store list is the five Community stores, and a Holmes row is dropped.
+ *   - Car Check uses the extension's palette.
+ */
+const fs = require('fs');
+const path = require('path');
+const R = p => path.join(__dirname, '..', p);
+const read = p => fs.readFileSync(R(p), 'utf8');
+
+let pass = 0, fail = 0;
+function check(name, got, want) {
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  if (g === w) { pass++; console.log('  ok   ' + name); }
+  else { fail++; console.log('  FAIL ' + name + '\n        expected ' + w + '\n        got      ' + g); }
+}
+
+// ---- separate apps ----
+const lot = fs.readdirSync(R('lotage')), cc = fs.readdirSync(R('carcheck'));
+check('Car Check is not inside Lot Age', lot.some(f => /check/i.test(f)), false);
+const lotText = lot.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).map(f => read('lotage/' + f)).join('\n');
+const ccText = cc.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).map(f => read('carcheck/' + f)).join('\n');
+check('Lot Age never links to or loads Car Check', /carcheck|check\.html|Car Check/i.test(lotText), false);
+check('Car Check never links to or loads Lot Age', /lotage\/|\.\.\/|href="\.\/"[^>]*>Lot Age|app\.css|lotage\.pages/i.test(ccText), false);
+check('Car Check has every file it loads in its own folder',
+  [...read('carcheck/index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]).filter(f => f !== './').every(f => cc.includes(f)), true);
+check('Car Check offline cache lists only its own files',
+  JSON.parse(read('carcheck/sw.js').match(/const SHELL = (\[[^\]]*\])/)[1].replace(/'/g, '"')).filter(f => f !== './').every(f => cc.includes(f)), true);
+const cacheName = f => (read(f).match(/const CACHE = '([^']+)'/) || [])[1];
+check('separate offline caches', [cacheName('lotage/sw.js').startsWith('lotage-'), cacheName('carcheck/sw.js').startsWith('carcheck-')], [true, true]);
+check('separate saved-data names', [/'lotage:' \+ k/.test(read('lotage/lot-data.js')), /'carcheck:' \+ k/.test(read('carcheck/lot-data.js')), /lotage:/.test(read('carcheck/lot-data.js') + read('carcheck/index.html'))], [true, true, false]);
+check('separate install names', [JSON.parse(read('lotage/manifest.webmanifest')).short_name, JSON.parse(read('carcheck/manifest.webmanifest')).short_name], ['Lot Age', 'Car Check']);
+
+// ---- never Holmes Honda ----
+const FIVE = ['6189', '6190', '6191', '24399', '21135'];
+for (const app of ['lotage', 'carcheck']) {
+  const L = require(R(app + '/lot-core.js'));
+  check(app + ': store list is the five Community stores', L.STORES.map(s => s.id), FIVE);
+  check(app + ': no Holmes store', L.STORES.some(s => /holmes/i.test(s.label)), false);
+}
+const dt = read('datatool/index.html');
+const dm = JSON.parse(dt.match(/const DEALER_MAP=(\{[^;]*\});/)[1]);
+check('Data Tool publishes the five stores only', Object.values(dm).map(v => v[0]).sort(), FIVE.slice().sort());
+check('Data Tool has no Holmes entry', Object.keys(dm).some(k => /holmes/i.test(k)), false);
+const F = require(R('tools/vauto-gmail-feed/Code.gs'));
+check('Gmail feed has no Holmes entry', Object.keys(F.DEALER_MAP).some(k => /holmes/i.test(k)), false);
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Odometer', 'Certified'];
+const res = F.normalizeRows(F.rowsFromValues([HEAD,
+  ['Holmes Honda', 'H1', 'HVIN1', '2027 Honda CR-V EX', 3, 5, ''],
+  ['Holmes Honda of Bossier City', 'H2', 'HVIN2', '2027 Honda Pilot EX-L', 4, 6, ''],
+  ['Community Honda TX', 'C1', 'CVIN1', '2027 Honda CR-V EX', 5, 7, ''],
+]), '2026-11-30', 'new');
+check('Holmes rows are dropped, Community kept', [Object.keys(res.stores), res.stats.other, JSON.stringify(res).includes('HVIN')], [['6191'], 2, false]);
+
+// ---- Lead Pro colors in Car Check ----
+const ccHtml = read('carcheck/index.html');
+const ext = read('builds/dev/popup.html');
+for (const [name, hex] of [['gold', '#f5c842'], ['teal', '#00d296'], ['navy', '#0d1625'], ['deepest navy', '#080e1a'], ['surface', '#131f33'], ['text', '#e8f0ff']]) {
+  check('Car Check uses the extension\'s ' + name + ' ' + hex, ext.toLowerCase().includes(hex) && ccHtml.toLowerCase().includes(hex), true);
+}
+check('Car Check icon is the LP shield (no Lot Age icon)', cc.includes('icon.svg'), false);
+// 11/30: a comment reading "builds/*/popup.html" closed itself at "*/" and took :root with it, so
+// the page rendered with no colors at all. The palette must parse.
+const css = ccHtml.slice(ccHtml.indexOf('<style>') + 7, ccHtml.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '');
+check('Car Check CSS: no stray comment markers', /\/\*|\*\//.test(css), false);
+check('Car Check CSS: :root palette parses as the first rule', /^\s*:root\{/.test(css), true);
+
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);
