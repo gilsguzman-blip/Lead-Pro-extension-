@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.3 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.4 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -635,7 +635,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', trim: null,
+  cond: 'all', query: '', power: null, trim: null, color: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -815,17 +815,32 @@ function render() {
   }
 
   // Words: every matching car, available first.
+  // (v1.4, Gil 11/30) Narrowing like Lot Age: engine (only when mixed) -> trim -> color. Each
+  // row is built from what the rows above left. The number on a button counts AVAILABLE cars, so
+  // it matches the list ("EX-L · 11" sat over 10 available: one was sold but still in vAuto).
   const pool = state.units.filter(inScope);
   const hits = L.filter(pool, { query: q });
-  const trs = L.trims(hits);
+  const isAvail = u => u._avail === 'available';
+  const nAvail = (arr, f) => arr.filter(u => f(u) && isAvail(u)).length;
+  const pws = L.powers(hits);
+  if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
+  const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
+  const trs = L.trims(byPower);
   if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
-  const list = state.trim ? hits.filter(u => u._trimKey === state.trim) : hits;
-  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => !state.trim || u._trimKey === state.trim)
+  const byTrim = state.trim ? byPower.filter(u => u._trimKey === state.trim) : byPower;
+  const cols = L.colors(byTrim);
+  if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
+  const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
+  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => (!state.power || u._power === state.power) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
-  const avail = list.filter(u => u._avail === 'available'), held = list.filter(u => u._avail !== 'available');
+  const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
+  if (pws.length > 1) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
+    pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
   if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
-    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${t.count}</button>`).join('') + '</div>';
+    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byPower, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
+  if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
+    cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   h += avail.length ? '<div class="list">' + avail.map(u => card(u)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
   if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
@@ -919,24 +934,29 @@ function card(u) {
 }
 
 /* ---------- events ---------- */
+function resetNarrow() { state.power = null; state.trim = null; state.color = null; }
 $('view').addEventListener('click', ev => {
+  const pw = ev.target.closest('[data-power]');
+  if (pw) { state.power = pw.dataset.power || null; state.trim = null; state.color = null; render(); return; }
+  const co = ev.target.closest('[data-color]');
+  if (co) { state.color = co.dataset.color || null; render(); return; }
   const tr = ev.target.closest('[data-trim]');
-  if (tr) { state.trim = tr.dataset.trim || null; render(); return; }
+  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
   const cp = ev.target.closest('[data-copy]');
   if (cp) { const t = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t)); }
 });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-  state.cond = b.dataset.cond; state.trim = null;
+  state.cond = b.dataset.cond; resetNarrow();
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   render();
 }));
 let qt;
 $('q').addEventListener('input', () => {
   $('searchbox').classList.toggle('has', !!$('q').value);
-  clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; state.trim = null; render(); }, 150);
+  clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; resetNarrow(); render(); }, 150);
 });
-$('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; state.trim = null; $('searchbox').classList.remove('has'); render(); $('q').focus(); });
-$('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); state.trim = null; render(); });
+$('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; resetNarrow(); $('searchbox').classList.remove('has'); render(); $('q').focus(); });
+$('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); resetNarrow(); render(); });
 $('refresh').addEventListener('click', () => loadAll(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.loaded) loadAll(false); });
 
