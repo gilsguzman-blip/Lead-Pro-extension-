@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.4 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.5 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -80,8 +80,15 @@ select.store{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line-2);
 .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:20px;width:30px;height:30px;cursor:pointer;display:none}
 .search.has .clear{display:block}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 8px;font-weight:700}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.chips{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.chips::-webkit-scrollbar{height:6px}
+.chips::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.chipwrap{position:relative}
+.chiparrow{position:absolute;top:8px;bottom:4px;width:44px;border:0;padding:0 4px;cursor:pointer;color:var(--gold);font-size:28px;font-weight:700;line-height:1;display:flex;align-items:center;z-index:2}
+.chiparrow.left{left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--bg-0) 55%,transparent)}
+.chiparrow.right{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--bg-0) 55%,transparent)}
+.chiparrow:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .chip{flex:none;border:1px solid var(--line-2);background:var(--bg-2);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -781,7 +788,39 @@ function similar(u) {
   return sameTrim.concat(rest).slice(0, 6);
 }
 
-function render() {
+// (11/30) A button row wider than the screen: with a mouse there was no way to reach the
+// buttons past the edge (the scroll bar was hidden). Each row gets gold arrows at the ends (shown
+// only when there is more that way), a thin scroll bar, and the mouse wheel scrolls it sideways.
+// A picked button far down the row stays in view after the list redraws.
+const chipRows = [];
+function enhanceChips(root) {
+  chipRows.length = 0;
+  root.querySelectorAll('.chips').forEach(row => {
+    const wrap = document.createElement('div'); wrap.className = 'chipwrap';
+    row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+    const arrow = dir => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chiparrow ' + dir;
+      b.setAttribute('aria-label', dir === 'left' ? 'Show earlier choices' : 'Show more choices');
+      b.textContent = dir === 'left' ? '\u2039' : '\u203A';
+      b.addEventListener('click', () => row.scrollBy({ left: (dir === 'left' ? -1 : 1) * Math.max(160, row.clientWidth * 0.7), behavior: 'smooth' }));
+      wrap.appendChild(b); return b;
+    };
+    const bl = arrow('left'), br = arrow('right');
+    const update = () => { const max = row.scrollWidth - row.clientWidth; bl.hidden = row.scrollLeft <= 4; br.hidden = max <= 4 || row.scrollLeft >= max - 4; };
+    row.addEventListener('scroll', update, { passive: true });
+    row.addEventListener('wheel', e => {
+      if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      row.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    const sel = row.querySelector('[aria-pressed="true"]');
+    if (sel && sel.offsetLeft + sel.offsetWidth > row.clientWidth - 40) row.scrollLeft = sel.offsetLeft - 48;
+    update(); chipRows.push(update);
+  });
+}
+window.addEventListener('resize', () => chipRows.forEach(f => f()));
+
+function render() { renderView(); enhanceChips($('view')); }
+function renderView() {
   const v = $('view');
   if (!state.loaded) return;
   const q = state.query.trim();

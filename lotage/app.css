@@ -1,4 +1,4 @@
-/* Lead Pro Lot Age styles (v1.5). Lead Pro palette, from the extension's popup.html root,
+/* Lead Pro Lot Age styles (v1.6). Lead Pro palette, from the extension's popup.html root,
    drawn from the shield logo. Dark only, like the extension: navy surfaces, gold for the brand
    and actions, teal for "available". Lot Age's own copy, shared with no other app. */
 :root{
@@ -51,8 +51,15 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
 .stat b{color:var(--ink);font-size:15px;margin-right:3px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.chips{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.chips::-webkit-scrollbar{height:6px}
+.chips::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.chipwrap{position:relative}
+.chiparrow{position:absolute;top:8px;bottom:4px;width:44px;border:0;padding:0 4px;cursor:pointer;color:var(--gold);font-size:28px;font-weight:700;line-height:1;display:flex;align-items:center;z-index:2}
+.chiparrow.left{left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--bg) 55%,transparent)}
+.chiparrow.right{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 55%,transparent)}
+.chiparrow:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .chip{flex:none;border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}

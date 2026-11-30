@@ -53,6 +53,10 @@ check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P
 check('alternatives follow the store-sharing rule (Altima at Honda Baytown offered an Audi Lafayette car, 11/30)', /L\.canOffer\(from, x\._storeId, kind\)/.test(built), true);
 check('Car Check search narrows by engine, trim and color like Lot Age (11/30)', ['aria-label="Engine"', 'aria-label="Trim"', 'aria-label="Color"', 'data-color=', 'data-power='].every(t => built.includes(t)), true);
 check('button counts count AVAILABLE cars, matching the list ("EX-L · 11" over 10 available)', /const nAvail = \(arr, f\) => arr\.filter\(u => f\(u\) && isAvail\(u\)\)\.length;/.test(built), true);
+// 11/30: rows of buttons ran off the screen with no way to reach them by mouse
+for (const [name, html, css] of [['Car Check', built, built], ['Lot Age', read('lotage/index.html'), read('lotage/app.css')]]) {
+  check(name + ': button rows get arrows, a visible scroll bar and wheel scrolling', [/function enhanceChips\(root\)/.test(html), /enhanceChips\(\$\('view'\)\)/.test(html), /\.chiparrow\.right\{/.test(css), /scrollbar-width:none/.test(css), /addEventListener\('wheel'/.test(html)], [true, true, true, false, true]);
+}
 check('deploy folder holds no source files', cc.filter(f => /\.js$/.test(f)), ['sw.js']);
 
 // ---- Lot Age v1.5 (Gil 11/30): no license key, Lead Pro branding ----
