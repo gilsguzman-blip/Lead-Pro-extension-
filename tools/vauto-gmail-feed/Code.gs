@@ -352,14 +352,26 @@ function _slGet(row, key) {
   for (var k in row) if (String(k).trim().toLowerCase() === w) return row[k];
   return undefined;
 }
-// "11/28/2026 21:24" -> "2026-11-28T21:24". Also an Excel date number or a Date.
+// The sold date -> "2026-11-28T21:24". (11/30) The second upload of the day published 552 cars
+// with NO date: that export wrote its dates in a form the first reader did not know. Read every
+// form an export or Excel produces: 11/28/2026 21:24, 11/28/2026 9:24 PM, 11/28/26, 2026-11-28
+// 21:24:00, 2026-11-28T21:24, Nov 28 2026 9:24 PM, an Excel date number, a Date.
+var _SL_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 function _slDate(v) {
   var p2 = function (x) { return ('0' + x).slice(-2); };
-  if (typeof v === 'number' && v > 20000) v = new Date(Math.round((v - 25569) * 86400000));
-  if (v instanceof Date) return v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) + 'T' + p2(v.getUTCHours()) + ':' + p2(v.getUTCMinutes());
-  var m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
-  if (!m) return null;
-  return m[3] + '-' + p2(m[1]) + '-' + p2(m[2]) + 'T' + p2(m[4] || 0) + ':' + p2(m[5] || 0);
+  if (typeof v === 'string' && /^\d{5}(\.\d+)?$/.test(v.trim())) v = Number(v.trim());
+  if (typeof v === 'number' && v > 20000 && v < 80000) v = new Date(Math.round((v - 25569) * 86400000));
+  if (v instanceof Date) return isNaN(v) ? null : v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) + 'T' + p2(v.getUTCHours()) + ':' + p2(v.getUTCMinutes());
+  var t = String(v || '').trim(), y, mo, d, rest, m;
+  if ((m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})(?![0-9])(.*)$/))) { mo = +m[1]; d = +m[2]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; rest = m[4]; }
+  else if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?![0-9])(.*)$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
+  else if ((m = t.match(/^(?:[a-z]+,?\s+)?([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?![0-9])(.*)$/i)) && _SL_MON[m[1].toLowerCase()]) { mo = _SL_MON[m[1].toLowerCase()]; d = +m[2]; y = +m[3]; rest = m[4]; }
+  else return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  var h = 0, mi = 0, tm = String(rest || '').match(/(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*([ap])?\.?m?\.?/i);
+  if (tm) { h = +tm[1]; mi = +tm[2]; if (tm[3]) { var pm = tm[3].toLowerCase() === 'p'; if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; } }
+  if (h > 23 || mi > 59) { h = 0; mi = 0; }
+  return y + '-' + p2(mo) + '-' + p2(d) + 'T' + p2(h) + ':' + p2(mi);
 }
 function isSoldLogRows(rows) { return !!(rows && rows.length && _slGet(rows[0], 'VehicleVIN') !== undefined && _slGet(rows[0], 'SoldStatus') !== undefined); }
 function parseSoldLog(rows) {
@@ -382,7 +394,16 @@ function parseSoldLog(rows) {
     var key = rec.vin || ('#' + stock);
     if (!byKey[key] || String(rec.soldDate) > String(byKey[key].soldDate)) byKey[key] = rec;
   });
-  return Object.keys(byKey).map(function (k) { return byKey[k]; });
+  var out = Object.keys(byKey).map(function (k) { return byKey[k]; });
+  // A sold log whose dates cannot be read is refused, never published: without dates nobody can
+  // tell how current it is, and it would replace the dated history.
+  var undated = out.filter(function (r) { return !r.soldDate; });
+  if (out.length && undated.length > out.length * 0.1) {
+    var sample = '';
+    for (var i = 0; i < rows.length && !sample; i++) { var sv = _slGet(rows[i], 'SoldDate'); if (sv != null && String(sv).trim()) sample = String(sv); }
+    throw new Error('Could not read the SoldDate of ' + undated.length + ' of ' + out.length + ' cars (it reads "' + sample + '"). Nothing was published. Send this file to Lead Pro support.');
+  }
+  return out;
 }
 // The sold log is month to date, so on the 1st it holds one day. History is kept so a car
 // delivered on the 28th still reads as sold on the 2nd. Inside the dates the new log covers, the
@@ -400,7 +421,8 @@ function mergeSold(prev, units, today) {
   });
   units.forEach(function (u) {
     var k = u.vin || ('#' + u.stock);
-    if (!byKey[k] || String(u.soldDate) >= String(byKey[k].soldDate)) byKey[k] = u;
+    // An undated record never replaces a dated one ("null" sorts after every date as text).
+    if (!byKey[k] || (u.soldDate && (!byKey[k].soldDate || u.soldDate >= byKey[k].soldDate))) byKey[k] = u;
   });
   var all = Object.keys(byKey).map(function (k) { return byKey[k]; });
   var through = all.map(function (u) { return u.soldDate; }).filter(Boolean).sort().pop() || null;

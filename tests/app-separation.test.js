@@ -50,6 +50,7 @@ check('Car Check has its code inside (store list, sold log matching, data loadin
 check('a mistyped stock # gets "Did you mean" (11/30: tb0164878a for TB016487A)', /function nearMisses\(/.test(built) && /Did you mean/.test(built), true);
 check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P4941 sold 11/28 read Available with no sold log loaded)',
   [/unverified: \{ word: 'In stock, not verified'/.test(built), /if \(u\._avail === 'available' && salesUnchecked\(\)\) return 'unverified'/.test(built), /return a === null \|\| a > 2/.test(built)], [true, true, true]);
+check('alternatives follow the store-sharing rule (Altima at Honda Baytown offered an Audi Lafayette car, 11/30)', /L\.canOffer\(from, x\._storeId, kind\)/.test(built), true);
 check('deploy folder holds no source files', cc.filter(f => /\.js$/.test(f)), ['sw.js']);
 
 // ---- Lot Age v1.5 (Gil 11/30): no license key, Lead Pro branding ----

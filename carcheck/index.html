@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.2 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.3 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -170,7 +170,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.3)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.4)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -221,6 +221,18 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   ].sort((a, b) => b.length - a.length);
   const AUDI_FAMILIES = new Set(['Q3', 'Q5', 'Q7', 'Q8', 'Q9', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8',
     'SQ5', 'SQ7', 'SQ8', 'SQ9', 'RS3', 'RS5', 'RS6', 'RS7', 'RS Q8', 'TT', 'R8']);
+
+  // (v1.4, Gil 11/30) WHICH STORE'S CARS CAN BE OFFERED INSTEAD. "Baytown stores share used,
+  // Lafayette stores are both separate for used cars. None share new." So a used alternative may
+  // come from any Baytown store when the car asked about is at a Baytown store; Honda Lafayette
+  // and Audi Lafayette offer only their own used cars; new cars only ever from the same store.
+  const USED_POOLS = [['6189', '6190', '6191'], ['24399'], ['21135']];
+  function canOffer(fromStore, toStore, condition) {
+    if (!fromStore || !toStore) return false;
+    if (String(fromStore) === String(toStore)) return true;
+    if (condition === 'new') return false;
+    return USED_POOLS.some(pool => pool.includes(String(fromStore)) && pool.includes(String(toStore)));
+  }
 
   const AGED_WARN = 60;    // amber
   const AGED_ALERT = 90;   // red
@@ -553,7 +565,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
   return {
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
-    SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
+    USED_POOLS, canOffer, SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
   };
 });
@@ -748,9 +760,22 @@ function inScope(u) {
 
 // Same model and trim first, then same model; available only, oldest first, any store unless
 // one is picked.
+// (v1.3, Gil 11/30) Alternatives follow how the stores share: new only from the same store;
+// used from any Baytown store for a Baytown car; Honda Lafayette and Audi Lafayette only their
+// own (L.canOffer). A sold car no longer in inventory carries no store in the sold log: its store
+// is the picked store, else the one store that sells that make new, else unknown (then every
+// store, said plainly).
+function originStore(u) {
+  if (u._storeId) return u._storeId;
+  if (state.storeId !== 'all') return state.storeId;
+  const s = L.STORES.find(x => x.label === u._store);
+  return s ? s.id : null;
+}
 function similar(u) {
+  const kind = u.condition === 'new' ? 'new' : 'used', from = originStore(u);
   const pool = state.units.filter(x => x !== u && x._avail === 'available' && x._family === u._family &&
-    (u.condition === 'new' ? x.condition === 'new' : x.condition !== 'new') && (state.storeId === 'all' || x._storeId === state.storeId));
+    (kind === 'new' ? x.condition === 'new' : x.condition !== 'new') &&
+    (from ? L.canOffer(from, x._storeId, kind) : (state.storeId === 'all' || x._storeId === state.storeId)));
   const sameTrim = pool.filter(x => x._trimKey === u._trimKey).sort(L.byOldest);
   const rest = pool.filter(x => x._trimKey !== u._trimKey).sort(L.byOldest);
   return sameTrim.concat(rest).slice(0, 6);
@@ -840,7 +865,7 @@ function why(u) {
     case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
     case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
     case 'onorder': return 'In the sold log as On Order (' + esc(d) + '): a customer has it.';
-    case 'sold': return 'Delivered ' + esc(d) + '.' + (u._gone ? ' No longer in inventory.' : ' vAuto still lists it' + where + '; the inventory has not caught up, or the deal came back.');
+    case 'sold': return 'Delivered' + (d ? ' ' + esc(d) : ' (no date in the sold log)') + '.' + (u._gone ? ' No longer in inventory.' : ' vAuto still lists it' + where + '; the inventory has not caught up, or the deal came back.');
     default: return 'In the sold log as "' + esc(r && r.statusText) + '" (' + esc(d) + ').';
   }
 }
@@ -865,7 +890,9 @@ function verdict(u) {
     <div class="row">${idTags(u)}</div></div>
     <div class="say"><b>What to tell the customer</b>${esc(script(u))}</div></div>`;
   if (statusOf(u) !== 'available' && statusOf(u) !== 'unverified') {
-    h += '<h2>Similar, available · ' + sim.length + '</h2>' + (sim.length ? '<div class="list">' + sim.map(x => card(x)).join('') + '</div>' : '<div class="empty">No other ' + esc(u._family) + ' available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>');
+    const from = originStore(u), kind = u.condition === 'new' ? 'new' : 'used';
+    const scope = !from ? 'all stores (the sold log does not say which store)' : kind === 'new' || from === '24399' || from === '21135' ? 'at ' + (L.STORES.find(x => x.id === from) || {}).label : 'at the Baytown stores';
+    h += '<h2>Similar, available · ' + sim.length + ' <span style="text-transform:none;font-weight:500">(' + kind + ', ' + esc(scope) + ')</span></h2>' + (sim.length ? '<div class="list">' + sim.map(x => card(x)).join('') + '</div>' : '<div class="empty">No other ' + kind + ' ' + esc(u._family) + ' available ' + esc(scope) + '.</div>');
   }
   return h;
 }

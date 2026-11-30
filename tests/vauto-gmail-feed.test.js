@@ -227,6 +227,16 @@ let soldMiss = null; try { F.parseSoldLog([{ SoldStatus: 'x', VehicleVIN: 'y' }]
 check('a changed sold-log layout is refused by name', soldMiss, 'Sold log is missing column(s): SoldDate, VehicleStockNumber.');
 check('sold log file name', [F.isSoldLogName('SoldLogExport_2026-11-30_1.csv'), F.isSoldLogName('SoldLogExport.xlsx'), F.isSoldLogName('Merch w Gap.csv')], [true, false, false]);
 
+// (11/30) the second upload of the day published 552 cars with no date: every export form must read
+const sd = d => { try { return F.parseSoldLog([{ SoldStatus: 'Delivered', SoldDate: d, VehicleVIN: 'X', VehicleStockNumber: 'S' }])[0].soldDate; } catch (e) { return 'REFUSED'; } };
+check('date forms an export or Excel writes', ['11/28/2026 21:24', '11/28/2026 9:24 PM', '11/28/2026 9:24:00 PM', '11/28/26 7:55 pm', '2026-11-28 21:24:00', '2026-11-28T21:24:00.000Z',
+  'Nov 28 2026 9:24 PM', 'Saturday, November 28, 2026 9:24 PM', '46354.8125', 46354.8125, '11-28-2026 21:24'].map(sd),
+  ['2026-11-28T21:24', '2026-11-28T21:24', '2026-11-28T21:24', '2026-11-28T19:55', '2026-11-28T21:24', '2026-11-28T21:24', '2026-11-28T21:24', '2026-11-28T21:24', '2026-11-28T19:30', '2026-11-28T19:30', '2026-11-28T21:24']);
+check('12 AM / 12 PM', [sd('11/28/2026 12:05 AM'), sd('11/28/2026 12:30 PM')], ['2026-11-28T00:05', '2026-11-28T12:30']);
+let undatedErr = null; try { F.parseSoldLog([{ SoldStatus: 'Delivered', SoldDate: '28.11.2026', VehicleVIN: 'X', VehicleStockNumber: 'S' }, { SoldStatus: 'Delivered', SoldDate: '28.11.2026', VehicleVIN: 'Y', VehicleStockNumber: 'T' }]); } catch (e) { undatedErr = e.message; }
+check('a sold log whose dates cannot be read is refused, naming the form', /Could not read the SoldDate of 2 of 2 cars \(it reads "28\.11\.2026"\)\. Nothing was published/.test(undatedErr || ''), true);
+check('an undated record never replaces a dated one', F.mergeSold({ units: [{ vin: 'A', stock: 'a', soldDate: '2026-11-28T10:00' }] }, [{ vin: 'A', stock: 'a', soldDate: null }], '2026-11-30').units[0].soldDate, '2026-11-28T10:00');
+
 // history: the log is month to date
 const prev = { units: [
   { vin: 'OCT', stock: 'o', soldDate: '2026-10-28T10:00', status: 'sold' },     // before the new log: kept

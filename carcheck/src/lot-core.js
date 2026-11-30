@@ -1,5 +1,5 @@
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.3)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.4)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -50,6 +50,18 @@
   ].sort((a, b) => b.length - a.length);
   const AUDI_FAMILIES = new Set(['Q3', 'Q5', 'Q7', 'Q8', 'Q9', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8',
     'SQ5', 'SQ7', 'SQ8', 'SQ9', 'RS3', 'RS5', 'RS6', 'RS7', 'RS Q8', 'TT', 'R8']);
+
+  // (v1.4, Gil 11/30) WHICH STORE'S CARS CAN BE OFFERED INSTEAD. "Baytown stores share used,
+  // Lafayette stores are both separate for used cars. None share new." So a used alternative may
+  // come from any Baytown store when the car asked about is at a Baytown store; Honda Lafayette
+  // and Audi Lafayette offer only their own used cars; new cars only ever from the same store.
+  const USED_POOLS = [['6189', '6190', '6191'], ['24399'], ['21135']];
+  function canOffer(fromStore, toStore, condition) {
+    if (!fromStore || !toStore) return false;
+    if (String(fromStore) === String(toStore)) return true;
+    if (condition === 'new') return false;
+    return USED_POOLS.some(pool => pool.includes(String(fromStore)) && pool.includes(String(toStore)));
+  }
 
   const AGED_WARN = 60;    // amber
   const AGED_ALERT = 90;   // red
@@ -382,7 +394,7 @@
 
   return {
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
-    SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
+    USED_POOLS, canOffer, SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
   };
 });

@@ -197,6 +197,14 @@ const SLP = L.soldMap({ units: [{ vin: 'A6', stock: 'X', status: 'pending', sold
 check('deal log beats Pending Finance; On Order stays On Order', DU([{ stock: 'TE042989', vin: 'A6' }, { stock: 'TE042989', vin: 'A7' }], '24399', SLP), ['sold', 'onorder']);
 check('Lot Age hides cars sold on the deal log', L.filter(L.prepare({ units: [{ stock: 'TE042989', model: 'Civic Sport' }, { stock: 'FREE', model: 'Civic Sport' }] }, '2026-11-30', null, DM, '24399').units, { hideSold: true }).map(u => u.stock), ['FREE']);
 
+// ---- v1.4: which store's cars can be offered (Gil 11/30) ----
+const CO = (a, b, k) => L.canOffer(a, b, k);
+check('used: Baytown stores share', [CO('6191', '6190', 'used'), CO('6191', '6189', 'used'), CO('6190', '6189', 'cpo'), CO('6189', '6191', 'used')], [true, true, true, true]);
+check('used: Lafayette stores are each their own', [CO('24399', '21135', 'used'), CO('21135', '24399', 'used'), CO('24399', '6191', 'used'), CO('6191', '24399', 'used'), CO('6191', '21135', 'used')], [false, false, false, false, false]);
+check('used: a store can always offer its own', [CO('24399', '24399', 'used'), CO('21135', '21135', 'used')], [true, true]);
+check('new: never shared, same store only', [CO('6191', '6190', 'new'), CO('6189', '6191', 'new'), CO('24399', '21135', 'new'), CO('6191', '6191', 'new')], [false, false, false, true]);
+check('unknown store: nothing offered by the rule', [CO(null, '6191', 'used'), CO('6191', undefined, 'used')], [false, false]);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');
