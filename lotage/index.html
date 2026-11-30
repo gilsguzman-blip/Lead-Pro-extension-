@@ -5,40 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v1.4 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v1.5 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
-  published by the Data Tool from the vAuto export). Sign-in is a Lead Pro license key,
-  checked with POST /validate-license. Logic lives in lot-core.js (tested by
+  published by the Data Tool from the vAuto export). Logic lives in lot-core.js (tested by
   tests/lotage-core.test.js).
+
+  v1.5 (Gil, 11/30): NO LICENSE KEY. "I don't want to be bothered with rolling out keys to the
+  salespeople." GET /inventory never required one; the key screen was the only gate. First open
+  asks for the store once (remembered on the phone); the header changes it any time. Lead Pro
+  branding: palette, shield logo, home-screen icon.
 
   Customer fit first: oldest-first only orders the cars that already match what the customer
   asked for (model, trim words, color). It never suggests a different car.
 -->
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0d1625">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lot Age">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<!-- SIGN IN -->
-<section id="signin" class="signin" hidden>
-  <h1>Lot Age</h1>
-  <p>See every unit of a model, oldest first.</p>
-  <form id="signin-form">
-    <label for="lk">Lead Pro license key</label>
-    <input id="lk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LP-XXXXXXXX" required>
-    <label for="store0">Your store</label>
-    <select id="store0"></select>
-    <button class="primary" id="signin-go" type="submit">Sign in</button>
-    <div id="signin-msg" class="msg err" hidden></div>
-  </form>
+<!-- FIRST OPEN: pick your store (no key) -->
+<section id="welcome" class="welcome" hidden>
+  <span class="lplogo" role="img" aria-label="Lead Pro"></span>
+  <h1><span>Lead Pro</span> Lot Age</h1>
+  <p>Every unit of a model, oldest first. Pick your store:</p>
+  <div class="storepick" id="storepick"></div>
 </section>
 
 <!-- MAIN -->
@@ -46,7 +45,7 @@
   <header>
     <div class="wrap" style="padding-bottom:0">
       <div class="bar">
-        <div class="brand">Lot Age</div>
+        <div class="brand"><span class="lplogo" aria-hidden="true"></span><div><div class="t1">LEAD PRO</div><div class="t2">Lot Age</div></div></div>
         <select class="store" id="store" aria-label="Store"></select>
         <button class="iconbtn" id="refresh" aria-label="Refresh inventory" title="Refresh">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -66,7 +65,7 @@
   </header>
   <div class="wrap">
     <div id="view"></div>
-    <div class="foot"><span id="who"></span> · <button id="signout">Sign out</button></div>
+    <div class="foot"><b>LEAD PRO</b> · Lot Age</div>
   </div>
 </section>
 
@@ -77,7 +76,6 @@
 <script>
 (function () {
 'use strict';
-const API = 'https://leadpro-proxy.gilsguzman.workers.dev';
 const L = window.LotCore;
 const $ = id => document.getElementById(id);
 
@@ -93,8 +91,7 @@ const money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en-US') : '';
 const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
-  session: store.get('session'),               // {licenseKey, agentName}
-  storeId: store.get('storeId') || L.STORES[0].id,
+  storeId: store.get('storeId') || null,       // null until picked on first open
   cond: store.get('cond') || 'new',
   family: null, power: null, trim: null, color: null, query: '',
   data: null,                                  // prepared inventory
@@ -108,31 +105,17 @@ function fillStores(sel) {
   sel.value = state.storeId;
 }
 
-/* ---------- sign in ---------- */
-function showSignin() {
-  $('main').hidden = true; $('signin').hidden = false;
-  fillStores($('store0'));
+/* ---------- first open: pick your store ---------- */
+function showWelcome() {
+  $('main').hidden = true; $('welcome').hidden = false;
+  $('storepick').innerHTML = L.STORES.map(s => `<button data-store="${s.id}">${esc(s.label)}<span>›</span></button>`).join('');
 }
-$('signin-form').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const key = $('lk').value.trim().toUpperCase();
-  const msg = $('signin-msg'); msg.hidden = true;
-  if (!key) return;
-  $('signin-go').disabled = true; $('signin-go').textContent = 'Checking…';
-  try {
-    const r = await fetch(API + '/validate-license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ licenseKey: key }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error === 'License not found' || !j.error ? 'That license key was not recognized.' : j.error);
-    state.session = { licenseKey: key, agentName: j.agentName || '' };
-    state.storeId = $('store0').value;
-    store.set('session', state.session); store.set('storeId', state.storeId);
-    showMain();
-  } catch (e) {
-    msg.textContent = e instanceof TypeError ? 'Could not reach Lead Pro. Check your connection and try again.' : e.message;
-    msg.hidden = false;
-  } finally { $('signin-go').disabled = false; $('signin-go').textContent = 'Sign in'; }
+$('storepick').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-store]'); if (!b) return;
+  state.storeId = b.dataset.store; store.set('storeId', state.storeId);
+  store.del('session');                        // a key saved by v1.4 or earlier is no longer used
+  showMain();
 });
-$('signout').addEventListener('click', () => { store.del('session'); state.session = null; showSignin(); });
 
 /* ---------- inventory ---------- */
 // (v1.2) The sold log loads beside the store; when it arrives the list is rebuilt without the
@@ -154,7 +137,7 @@ async function load(force) {
   if (!state.data) $('view').innerHTML = '<div class="msg">Loading inventory…</div>';
   try {
     const since = !force && cached && cached.version ? '&since=' + encodeURIComponent(cached.version) : '';
-    const r = await fetch(API + '/inventory?dealer=' + encodeURIComponent(id) + since, { cache: 'no-store' });
+    const r = await fetch(LotData.API + '/inventory?dealer=' + encodeURIComponent(id) + since, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (id !== state.storeId) return;          // store changed while loading
@@ -312,18 +295,18 @@ $('store').addEventListener('change', () => {
   state.data = null; state.family = null; resetNarrow(); load();
 });
 $('refresh').addEventListener('click', () => load(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.data) { renderAsOf(); load(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.data) { renderAsOf(); load(); } });
 
 function syncCondButtons() { document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cond === state.cond))); }
 
 function showMain() {
-  $('signin').hidden = true; $('main').hidden = false;
+  $('welcome').hidden = true; $('main').hidden = false;
   fillStores($('store')); syncCondButtons();
-  $('who').textContent = state.session.agentName ? 'Signed in as ' + state.session.agentName : 'Signed in';
   state.data = null; load();
 }
 
-if (state.session && state.session.licenseKey) showMain(); else showSignin();
+// A store saved before (v1.4 saved it at sign-in) opens straight in; otherwise pick one once.
+if (state.storeId && L.STORES.some(s => s.id === state.storeId)) showMain(); else showWelcome();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

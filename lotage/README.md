@@ -6,14 +6,16 @@ Cars the sold log says are sold or on order are hidden; pending deals are marked
 Lot Age is its own app. Car Check (for BDC) is a separate app in `carcheck/`, with its own link;
 the two share only the published data (`GET /inventory`), never code, sign-in or storage.
 
-Works on iPhone and Android with no app store: open the link, then use "Add to Home Screen."
+Lead Pro colors and logo. Works on iPhone and Android with no app store: open the link, then use "Add to Home Screen."
 
 ## Where the data comes from
 - `GET /inventory?dealer=<id>` on the Lead Pro proxy. This is the same per-store blob the extension
   reads, published from the vAuto Merchandising export with the Data Tool.
 - Age = vAuto's **Age** column as of the export date + the days since that export. Units with no
   Age show "?" and sort last. The header shows the export date and warns once it's 2+ days old.
-- Sign-in uses a Lead Pro license key (`POST /validate-license`). No proxy change is needed.
+- **No license key** (v1.5, 11/30). First open asks for the store once; the header changes it.
+  `GET /inventory` never required a key, so anyone with the link can see the inventory the app
+  shows (stock #, price, days on lot); sold cars stay hidden.
 - The VinSolutions sold log is published beside the stores as `GET /inventory?dealer=soldlog`
   (Data Tool or the Gmail feed). Only the car is kept: VIN, stock, year/make/model, new/used,
   status, date. No customer, salesperson or deal data. The extension only reads its own store id,
