@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.1 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.1.1 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -719,12 +719,12 @@ function renderAsOf() {
   if (gens.length) parts.push('vAuto ' + D.when(gens[gens.length - 1]));
   else parts.push('No inventory published');
   if (state.sold) parts.push('sold log through ' + D.when(state.sold.through, true));
-  else parts.push('no sold log yet');
+  else parts.push('NO SOLD LOG: sales not checked');
   if (state.deals) parts.push('deal log through ' + D.when(state.deals.through));
   const cacheUsed = Object.values(state.inv).some(r => r && r.source === 'cache');
   if (cacheUsed) parts.push('saved copy');
   $('asof').textContent = parts.join(' · ');
-  const stale = gens.length && L.daysBetween(gens[gens.length - 1], L.todayISO()) >= 2;
+  const stale = (gens.length && L.daysBetween(gens[gens.length - 1], L.todayISO()) >= 2) || salesUnchecked();
   $('asof').classList.toggle('stale', !!stale);
 }
 
@@ -735,7 +735,14 @@ const STATUS = {
   check:     { word: 'Check with desk', cls: 'check' },
   sold:      { word: 'Sold', cls: 'sold' },
   onorder:   { word: 'Spoken for', cls: 'onorder' },
+  // (v1.1.1, 11/30) In vAuto, but there is no sold log to check it against (none published yet,
+  // or the newest is over 2 days old). P4941 read "Available" with no sold log loaded while the
+  // sold log had it Delivered 11/28. Without sales data the app does not say Available.
+  unverified: { word: 'In stock, not verified', cls: 'check' },
 };
+// How old the sold log is, in days (null = none). Over 2 days, a sale may be missing from it.
+function soldAge() { return state.sold && state.sold.through ? L.daysBetween(state.sold.through.slice(0, 10), L.todayISO()) : null; }
+function salesUnchecked() { const a = soldAge(); return a === null || a > 2; }
 function looksLikeId(q) { const t = q.trim(); return t.length >= 4 && /\d/.test(t) && !/\s/.test(t); }
 
 function idMatches(q) {
@@ -805,7 +812,8 @@ function render() {
     v.innerHTML = `<div class="empty" style="text-align:left">
       <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
       <div class="hint">${n} cars available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + ' cars vAuto still lists are sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
-      ${state.sold ? '' : '<div class="hint" style="color:var(--pend-ink)">The sold log has not been published yet, so availability below is vAuto only.</div>'}</div>`;
+      ${!state.sold ? '<div class="hint" style="color:var(--pend-ink)">No sold log has been published, so nothing can be checked against sales: every car shows "In stock, not verified". Publish the sold log (Data Tool or the email feed).</div>'
+        : salesUnchecked() ? '<div class="hint" style="color:var(--pend-ink)">The newest sold log is from ' + esc(D.when(state.sold.through, true)) + ': cars show "In stock, not verified" until a newer one is published.</div>' : ''}</div>`;
     return;
   }
 
@@ -837,7 +845,7 @@ function render() {
   let h = '';
   if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
     trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${t.count}</button>`).join('') + '</div>';
-  h += '<h2>Available · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
+  h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   h += avail.length ? '<div class="list">' + avail.map(u => card(u)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
   if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
   if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
@@ -849,7 +857,11 @@ function rank(a, b) {
   return (a._gone - b._gone) || (o[a._avail] - o[b._avail]) || L.byOldest(a, b);
 }
 
-function statusOf(u) { return u._gone ? (u._avail === 'available' ? 'check' : u._avail) : u._avail; }
+function statusOf(u) {
+  if (u._gone) return u._avail === 'available' ? 'check' : u._avail;
+  if (u._avail === 'available' && salesUnchecked()) return 'unverified';
+  return u._avail;
+}
 
 // The deal log row, said plainly: "on the Honda Lafayette deal log, Nov 25 (RTB)".
 function dealLine(u) {
@@ -867,6 +879,8 @@ function why(u) {
     return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
   }
   switch (statusOf(u)) {
+    case 'unverified': return 'In stock' + where + ' per vAuto' + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. ' +
+      (state.sold ? 'But the newest sold log is from ' + esc(D.when(state.sold.through, true)) + ', so a sale since then would not show here.' : 'But no sold log has been published, so it cannot be checked against sales: it may already be sold.');
     case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
     case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
     case 'onorder': return 'In the sold log as On Order (' + esc(d) + '): a customer has it.';
@@ -876,6 +890,7 @@ function why(u) {
 }
 function script(u) {
   switch (statusOf(u)) {
+    case 'unverified': return 'Confirm with the desk that it is still here before you set the appointment.';
     case 'available': return 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
     case 'pending': return 'Someone is working a deal on it. Offer a similar one below, and ask the desk whether this one may come back.';
     case 'sold': return u._gone ? 'That one has sold. Offer a similar one below.' : 'Treat it as sold: confirm with the desk before offering it, and offer a similar one below.';
@@ -886,14 +901,14 @@ function script(u) {
 
 function verdict(u) {
   const st = STATUS[statusOf(u)] || STATUS.check;
-  const sim = statusOf(u) === 'available' ? [] : similar(u);
+  const sim = statusOf(u) === 'available' || statusOf(u) === 'unverified' ? [] : similar(u);
   let h = `<div class="verdict ${st.cls}"><div class="head"><span class="big">${st.word}</span>${u._store ? '<span class="storechip">' + esc(u._store) + '</span>' : ''}</div>
     <div class="why">${why(u)}</div>
     <div class="car"><div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))} ${esc(u._trim || '')}</div>
     <div class="meta">${esc([u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
     <div class="row">${idTags(u)}</div></div>
     <div class="say"><b>What to tell the customer</b>${esc(script(u))}</div></div>`;
-  if (statusOf(u) !== 'available') {
+  if (statusOf(u) !== 'available' && statusOf(u) !== 'unverified') {
     h += '<h2>Similar, available · ' + sim.length + '</h2>' + (sim.length ? '<div class="list">' + sim.map(x => card(x)).join('') + '</div>' : '<div class="empty">No other ' + esc(u._family) + ' available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>');
   }
   return h;
@@ -907,9 +922,9 @@ function idTags(u) {
 function card(u) {
   const st = STATUS[statusOf(u)] || STATUS.check;
   const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : u.condition === 'new' ? 'New' : '';
-  const sub = statusOf(u) === 'available' ? '' : u._sold ? ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim()
+  const sub = statusOf(u) === 'available' || statusOf(u) === 'unverified' ? '' : u._sold ? ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim()
     : u._deal ? ('Deal log ' + D.when(u._deal.dealDate) + (u._deal.status ? ' ' + u._deal.status : '')).trim() : '';
-  return `<article class="unit ${statusOf(u) === 'available' ? '' : 'dim'}">
+  return `<article class="unit ${statusOf(u) === 'available' || statusOf(u) === 'unverified' ? '' : 'dim'}">
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
       <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>

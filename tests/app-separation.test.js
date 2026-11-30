@@ -48,6 +48,8 @@ check('Car Check index.html is built from carcheck/src and up to date', built ==
 check('Car Check loads no script or style file', /<script[^>]+src=|<link[^>]+stylesheet/i.test(built), false);
 check('Car Check has its code inside (store list, sold log matching, data loading)', ['window.LotCore', 'root.LotCore', 'soldMap', 'root.LotData'].every(t => built.includes(t) || built.includes(t.replace('window.', 'root.'))), true);
 check('a mistyped stock # gets "Did you mean" (11/30: tb0164878a for TB016487A)', /function nearMisses\(/.test(built) && /Did you mean/.test(built), true);
+check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P4941 sold 11/28 read Available with no sold log loaded)',
+  [/unverified: \{ word: 'In stock, not verified'/.test(built), /if \(u\._avail === 'available' && salesUnchecked\(\)\) return 'unverified'/.test(built), /return a === null \|\| a > 2/.test(built)], [true, true, true]);
 check('deploy folder holds no source files', cc.filter(f => /\.js$/.test(f)), ['sw.js']);
 
 // ---- never Holmes Honda ----
