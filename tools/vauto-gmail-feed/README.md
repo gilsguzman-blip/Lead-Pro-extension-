@@ -13,11 +13,20 @@ Schedule both reports to email **bdc.leadpro@gmail.com** **daily, as Excel**, be
 | **Merch w Gap PT AT CG CC NEW** | new cars |
 | **Merch w Gap PT AT CG CC** | used and CPO |
 
-The name decides new vs used; any other attachment is ignored. The cars' miles are checked as a
-second opinion: if a file named NEW is full of used cars (or the reverse), nothing from it is
-published and you get an email.
+A name with NEW is the new cars. A name without it (the downloaded copies on 11/30 were both
+"Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-…") is decided by the cars' miles. If a file
+named NEW is full of used cars, nothing from it is published and you get an email. Any other
+attachment is ignored.
 Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, Price, Color, Interior, Odometer,
 Certified, Deleted Date, Class, Body.
+
+### Sold log (optional, for Car Check)
+If VinSolutions can email the **sold log** (`SoldLogExport….csv`) on a schedule, send it to the
+same address. The script publishes it beside the stores (cars only: no customer, salesperson or
+deal data) and keeps 60 days of history, so the month-to-date log on the 1st does not forget the
+28th. VinSolutions' domain is allowed by default; if its emails come from elsewhere, the first one
+tells you what to add to `ALLOWED_SENDERS`. Otherwise drop the .csv into the Data Tool's
+Inventory box with the two vAuto files.
 
 ## 2. Google: install the script (signed in as bdc.leadpro@gmail.com)
 1. Go to **script.google.com** → **New project**. Name it "Lead Pro inventory feed".

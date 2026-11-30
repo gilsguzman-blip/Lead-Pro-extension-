@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v1.1 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v1.2 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
   published by the Data Tool from the vAuto export). Sign-in is a Lead Pro license key,
@@ -23,89 +23,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<style>
-:root{
-  --bg:#f4f5f7; --card:#fff; --ink:#0f172a; --muted:#5b6474; --line:#e2e5ea; --chip:#eef0f3;
-  --accent:#1d4ed8; --accent-ink:#fff;
-  --fresh:#e7f0ff; --fresh-ink:#1e3a8a; --warn:#fff3d6; --warn-ink:#8a5300; --alert:#fde2e1; --alert-ink:#a11a14;
-  --unknown:#eceef1; --unknown-ink:#5b6474;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0b1020; --card:#141a2c; --ink:#e8ebf2; --muted:#9aa3b5; --line:#263049; --chip:#1c2438;
-    --accent:#5b8cff; --accent-ink:#0b1020;
-    --fresh:#17264a; --fresh-ink:#b9cdff; --warn:#3a2b0b; --warn-ink:#ffd27a; --alert:#40161a; --alert-ink:#ffaaa4;
-    --unknown:#1f2638; --unknown-ink:#9aa3b5;
-  }
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-button,input,select{font:inherit;color:inherit}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:8px}
-.brand{font-weight:700;font-size:18px;white-space:nowrap}
-.brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:4px}
-select.store{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}
-.iconbtn svg{width:20px;height:20px}
-.asof{font-size:13px;color:var(--muted);margin-top:6px}
-.asof.stale{color:var(--warn-ink)}
-.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin-top:10px}
-.seg button{flex:1;border:0;background:transparent;padding:7px 0;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.search{position:relative;margin-top:10px}
-.search input{width:100%;padding:11px 38px 11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
-.search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:20px;width:30px;height:30px;cursor:pointer;display:none}
-.search.has .clear{display:block}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.fam{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
-.fam b{display:block;font-size:16px}
-.fam span{font-size:13px;color:var(--muted)}
-.crumb{display:flex;align-items:center;gap:8px;margin-top:16px}
-.crumb button{border:0;background:var(--chip);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600}
-.crumb .t{font-size:20px;font-weight:700}
-.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
-.stat b{color:var(--ink);font-size:15px;margin-right:3px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.unit{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative}
-.unit.first{border:2px solid var(--alert-ink)}
-.unit.first.fresh{border-color:var(--fresh-ink)} .unit.first.warn{border-color:var(--warn-ink)}
-.ribbon{position:absolute;top:-10px;right:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
-.age{flex:none;width:72px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
-.age b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
-.age span{font-size:12px;margin-top:3px}
-.age.fresh{background:var(--fresh);color:var(--fresh-ink)} .age.warn{background:var(--warn);color:var(--warn-ink)}
-.age.alert{background:var(--alert);color:var(--alert-ink)} .age.unknown{background:var(--unknown);color:var(--unknown-ink)}
-.info{min-width:0;flex:1}
-.info .v{font-weight:700;font-size:16px}
-.info .tr{color:var(--muted);font-size:14px}
-.info .meta{font-size:14px;margin-top:4px}
-.info .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{font-size:13px;background:var(--chip);border:0;border-radius:8px;padding:4px 8px;cursor:pointer}
-.tag.cond{font-weight:700;cursor:default}
-.empty,.msg{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);margin-top:16px}
-.msg.err{border-style:solid;border-color:var(--alert-ink);color:var(--alert-ink)}
-.signin{max-width:420px;margin:12vh auto 0;padding:0 16px}
-.signin h1{font-size:28px;margin:0 0 4px}
-.signin p{color:var(--muted);margin:0 0 20px}
-.signin label{display:block;font-weight:600;margin:14px 0 6px;font-size:14px}
-.signin input,.signin select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.primary{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
-.primary:disabled{opacity:.6}
-.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:28px}
-.foot button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12px;text-decoration:underline}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
-[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 
@@ -148,13 +66,14 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   </header>
   <div class="wrap">
     <div id="view"></div>
-    <div class="foot"><span id="who"></span> · <button id="signout">Sign out</button></div>
+    <div class="foot"><a class="switch" href="check.html">Car Check (is it available?)</a> · <span id="who"></span> · <button id="signout">Sign out</button></div>
   </div>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="lot-core.js"></script>
+<script src="lot-data.js"></script>
 <script>
 (function () {
 'use strict';
@@ -216,7 +135,18 @@ $('signin-form').addEventListener('submit', async ev => {
 $('signout').addEventListener('click', () => { store.del('session'); state.session = null; showSignin(); });
 
 /* ---------- inventory ---------- */
+// (v1.2) The sold log loads beside the store; when it arrives the list is rebuilt without the
+// cars it says are sold or on order. Without it (not yet published, offline with no saved copy)
+// Lot Age works exactly as before.
+async function loadSold(force) {
+  const r = await LotData.blob(L.SOLDLOG_ID, force);
+  if (!r.inventory) return;
+  state.sold = L.soldMap(r.inventory);
+  if (state.raw) use(state.raw, state.source, state.fetchedAt);
+}
+
 async function load(force) {
+  loadSold(force);
   const id = state.storeId;
   const cached = store.get('inv:' + id);
   if (cached && !state.data) use(cached.inventory, 'cache', cached.fetchedAt);
@@ -241,7 +171,9 @@ async function load(force) {
 }
 
 function use(inventory, source, fetchedAt) {
-  state.data = L.prepare(inventory, L.todayISO());
+  state.raw = inventory;
+  if (!state.sold) { const c = LotData.cached(L.SOLDLOG_ID); if (c) state.sold = L.soldMap(c); }
+  state.data = L.prepare(inventory, L.todayISO(), state.sold);
   state.source = source; state.fetchedAt = fetchedAt;
   renderAsOf(); render();
 }
@@ -255,6 +187,8 @@ function renderAsOf() {
   if (old !== null) t += old <= 0 ? ' (today)' : old === 1 ? ' (yesterday)' : ' (' + old + ' days ago)';
   t += ' · ' + state.data.units.length + ' units';
   if (state.source === 'cache') t += ' · saved copy';
+  const gone = state.data.units.filter(u => u._avail === 'sold' || u._avail === 'onorder').length;
+  if (state.sold) t += ' · sold log through ' + LotData.when(state.sold.through, true) + (gone ? ' (' + gone + ' sold hidden)' : '');
   el.textContent = t;
   el.classList.toggle('stale', old !== null && old >= 2);
   if (old !== null && old >= 2) el.textContent += ' · some units may have sold';
@@ -264,7 +198,7 @@ function renderAsOf() {
 function render() {
   const v = $('view');
   if (!state.data) return;
-  const units = state.data.units;
+  const units = state.data.units.filter(u => u._avail !== 'sold' && u._avail !== 'onorder');
   const q = state.query.trim();
 
   // Home: model families (no model picked, no search).
@@ -311,7 +245,9 @@ function render() {
   if (!list.length) {
     h += '<div class="empty">Nothing matches. Try fewer words, another color, or "All".</div>';
   } else {
-    h += '<div class="list">' + list.map((u, i) => card(u, i === 0 && u._age !== null)).join('') + '</div>';
+    // "Show first" goes to the oldest car nobody has a deal on.
+    const firstIdx = list.findIndex(u => u._age !== null && u._avail === 'available');
+    h += '<div class="list">' + list.map((u, i) => card(u, i === firstIdx)).join('') + '</div>';
   }
   v.innerHTML = h;
 }
@@ -332,6 +268,7 @@ function card(u, first) {
       <div class="meta">${[money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="row">
         <span class="tag cond">${cond}</span>
+        ${u._avail === 'pending' ? `<span class="pill pending" title="Pending Finance in the sold log since ${esc(LotData.when(u._sold.soldDate))}">Deal pending</span>` : ''}
         ${u.stock ? `<button class="tag" data-copy="${esc(u.stock)}" aria-label="Copy stock number ${esc(u.stock)}">Stock ${esc(u.stock)}</button>` : ''}
         ${u.vin ? `<button class="tag" data-copy="${esc(u.vin)}" aria-label="Copy VIN">VIN …${esc(vinTail)}</button>` : ''}
       </div>

@@ -142,6 +142,33 @@ const K = L.prepare({ generated: '2026-11-28', units: [
 ] }, '2026-11-28');
 check('Kia "sport" still finds Sportage when a used car says Sport', stocks(L.filter(K.units, { condition: 'new', query: 'sport' })), ['K1']);
 
+// ---- v1.2: the sold log (11/30: 61 cars vAuto still listed were already in it) ----
+const SL = L.soldMap({ units: [
+  { vin: 'VINSOLD0000000001', stock: 'S1', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:55' },
+  { vin: 'VINPEND0000000002', stock: 'S2', status: 'pending', statusText: 'Pending Finance', soldDate: '2026-11-27T10:00' },
+  { vin: 'VINORDR0000000003', stock: 'S3', status: 'onorder', statusText: 'On Order', soldDate: '2026-11-20T09:00' },
+  { vin: null, stock: 'NOVIN4', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-21T09:00' },
+  { vin: 'OTHERSTOREVIN0005', stock: 'P4941', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-22T09:00' },
+] });
+check('sold log through = latest sale', SL.through, '2026-11-28T19:55');
+const SI = L.prepare({ generated: '2026-11-30', units: [
+  { vin: 'vinsold0000000001', stock: 'X', model: 'Camry XSE', condition: 'new', daysOnLot: 40 },   // VIN case differs
+  { vin: 'VINPEND0000000002', stock: 'S2', model: 'Camry SE', condition: 'new', daysOnLot: 30 },
+  { vin: 'VINORDR0000000003', stock: 'S3', model: 'Camry SE', condition: 'new', daysOnLot: 20 },
+  { vin: 'FREE0000000000004', stock: 'S4', model: 'Camry SE', condition: 'new', daysOnLot: 10 },
+  { vin: null, stock: 'novin4', model: 'Camry LE', condition: 'new', daysOnLot: 5 },
+  { vin: 'MYVIN000000000006', stock: 'P4941', model: 'Camry LE', condition: 'new', daysOnLot: 50 },  // same stock #, different car
+] }, '2026-11-30', SL);
+check('availability per car', SI.units.map(u => u._avail), ['sold', 'pending', 'onorder', 'available', 'sold', 'available']);
+check('a stock # match never overrides two different VINs', SI.units[5]._sold, null);
+check('hideSold keeps available + pending, drops sold + on order', stocks(L.filter(SI.units, { hideSold: true })).sort(), ['P4941', 'S2', 'S4']);
+check('no sold log: everything available, as before', L.prepare({ units: [{ vin: 'A', model: 'x' }] }, '2026-11-30').units[0]._avail, 'available');
+const LA = require('fs').readFileSync(path.join(__dirname, '..', 'lotage', 'index.html'), 'utf8');
+check('Lot Age gives "Show first" only to a car with no deal on it', /findIndex\(u => u\._age !== null && u\._avail === 'available'\)/.test(LA), true);
+check('Lot Age never lists sold / on-order cars', /_avail !== 'sold' && u\._avail !== 'onorder'/.test(LA), true);
+const CC = require('fs').readFileSync(path.join(__dirname, '..', 'lotage', 'check.html'), 'utf8');
+check('Car Check: no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(CC), false);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');

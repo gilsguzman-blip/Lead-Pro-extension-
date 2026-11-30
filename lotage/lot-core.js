@@ -1,5 +1,5 @@
 /*
- * Lead Pro Lot Age — core logic (v1.1)
+ * Lead Pro Lot Age — core logic (v1.2)
  *
  * Pure functions, no DOM. Loaded by lotage/index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -157,7 +157,42 @@
   }
 
   // Attach computed fields once per load.
-  function prepare(inventory, today) {
+  /*
+   * (v1.2) SOLD LOG. The VinSolutions sold log is published beside the stores as its own entry
+   * (GET /inventory?dealer=soldlog): one row per car with VIN, stock, vehicle, status and date,
+   * and NOTHING about the customer or the salesperson. On 11/30, 61 cars that vAuto still listed
+   * were already in the sold log (56 delivered, 4 pending finance, 1 on order).
+   *
+   * status: 'sold' (Delivered), 'pending' (Pending Finance), 'onorder' (On Order), 'other'.
+   */
+  const SOLDLOG_ID = 'soldlog';
+  function _key(s) { return String(s || '').trim().toUpperCase(); }
+  function soldMap(blob) {
+    const byVin = {}, byStock = {};
+    let through = null;
+    for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
+      if (r.vin) byVin[_key(r.vin)] = r;
+      if (r.stock) byStock[_key(r.stock)] = r;
+      if (r.soldDate && (!through || r.soldDate > through)) through = r.soldDate;
+    }
+    return { byVin, byStock, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0, units: blob && blob.units || [] };
+  }
+  // VIN first. A stock number alone is used only when one side has no VIN (6 of 582 sold-log rows
+  // on 11/30), because stock numbers are per store and can repeat across stores.
+  function soldFor(unit, map) {
+    if (!map || !unit) return null;
+    if (unit.vin) {
+      const r = map.byVin[_key(unit.vin)];
+      if (r) return r;
+    }
+    if (unit.stock) {
+      const r = map.byStock[_key(unit.stock)];
+      if (r && (!r.vin || !unit.vin)) return r;
+    }
+    return null;
+  }
+
+  function prepare(inventory, today, sold) {
     const gen = inventory && inventory.generated;
     const units = (inventory && Array.isArray(inventory.units) ? inventory.units : []).map(u => {
       const age = ageToday(u, gen, today);
@@ -174,6 +209,8 @@
         _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior].join(' ')).split(' '),
         _age: age,
         _band: ageBand(age),
+        _sold: soldFor(u, sold) || null,
+        _avail: (function () { const r = soldFor(u, sold); return r ? (r.status === 'pending' ? 'pending' : r.status === 'other' ? 'check' : r.status) : 'available'; })(),
         _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body].join(' ')),
       });
     });
@@ -227,6 +264,7 @@
     opts = opts || {};
     const pool = units.filter(u =>
       matchCondition(u, opts.condition) &&
+      (!opts.hideSold || u._avail === 'available' || u._avail === 'pending' || u._avail === 'check') &&
       (!opts.family || u._family === opts.family) &&
       (!opts.power || u._power === opts.power) &&
       (!opts.trim || u._trimKey === opts.trim) &&
@@ -298,6 +336,7 @@
 
   return {
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
+    SOLDLOG_ID, soldMap, soldFor,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
   };
 });

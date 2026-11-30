@@ -36,6 +36,10 @@ check('INV_SAFE matches the Data Tool', gsSafe && JSON.parse(gsSafe[1]), safe &&
 // ---- header row + rows ----
 const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Odometer', 'Age', 'Price', 'Deleted Date'];
 const row = (o) => HEAD.map(h => (h in o ? o[h] : ''));
+const SOLD_HEAD = ['GlobalCustomerID','AutoLeadID','SoldStatus','SoldDate','LeadCreatedDate','FirstName','MiddleName','LastName','CompanyName','Address','City','State','PostalCode','DayPhone','EvePhone','CellPhone','Email','EmailAlt','LeadSource','DealNumber','SellingPrice','FrontGross','BackGross','SoldNote','SalesRepName','SplitSalesRep','VehicleYear','VehicleMake','VehicleModel','VehicleStockNumber','VehicleVIN','InventoryType'];
+const srow = (st, date, y, mk, md, stock, vin, it) => SOLD_HEAD.map(h => ({ SoldStatus: st, SoldDate: date, FirstName: 'Pat', LastName: 'Customer', Address: '1 Main St', CellPhone: '5550001111',
+  Email: 'pat@example.com', DealNumber: '65472', SellingPrice: '30000', FrontGross: '1200', SalesRepName: 'Rep Name', VehicleYear: y, VehicleMake: mk, VehicleModel: md,
+  VehicleStockNumber: stock, VehicleVIN: vin, InventoryType: it }[h] || ''));
 const newRows = [
   ['vAuto report: Merch w Gap'], [''],                // title rows above the header
   HEAD,
@@ -63,9 +67,9 @@ check('a changed layout is refused by name', miss, 'Missing column(s): Stock #, 
 
 // ---- report names (Gil, 11/29) ----
 check('NEW report', F.poolFromName('Merch w Gap PT AT CG CC NEW.xlsx'), 'new');
-check('used report', F.poolFromName('Merch w Gap PT AT CG CC.xlsx'), 'used');
+check('no NEW in the name: decided by the cars', F.poolFromName('Merch w Gap PT AT CG CC.xlsx'), 'auto');
 check('downloaded spelling with underscores', F.poolFromName('Merch_w_Gap_PT_AT_CG_CC_NEW.xls'), 'new');
-check('a date after the name', F.poolFromName('Merch w Gap PT AT CG CC 11-29-2026.xlsx'), 'used');
+check('the real download name (11/30) is read, pool decided by the cars', F.poolFromName('Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-2026-11-30-1013_1.xlsx'), 'auto');
 check('a date after NEW', F.poolFromName('Merch w Gap PT AT CG CC NEW (1).xlsx'), 'new');
 check('any other spreadsheet is ignored', F.poolFromName('Service Appointments.xlsx'), null);
 let mis = null; try { F.normalizeRows(usedRowsRaw(), '2026-11-28', 'new'); } catch (e) { mis = e.message; }
@@ -152,7 +156,7 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
     UrlFetchApp: { fetch: (u, o) => { posts.push(JSON.parse(o.payload)); return { getResponseCode: () => 200, getContentText: () => '{"ok":true}' }; } },
     MailApp: { sendEmail: (to, sub) => alerts.push(sub) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'feed@example.com' }) },
-    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10), parseCsv: (t) => JSON.parse(t) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Logger: { log() {} }, ScriptApp: {},
   };
@@ -167,10 +171,75 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
     [['2026-11-27', ['K1']], ['2026-11-28', ['K2']]]);
   ctx.run();
   check('nothing read twice, no repeat alert', [posts.length, alerts.length], [2, 1]);
+  const soldCsv = [SOLD_HEAD, srow('Delivered', '11/28/2026 19:55', '2026', 'Kia', 'K4', 'K2', 'KV2', 'N')];
+  thread.msgs.push({ getId: () => 'm3', getDate: () => new Date('2026-11-29T13:00:00Z'), getFrom: () => 'VinSolutions <reports@vinsolutions.com>', getSubject: () => 'Sold Log',
+    getAttachments: () => [{ getName: () => 'SoldLogExport_2026-11-29_1.csv', copyBlob: () => ({ getDataAsString: () => JSON.stringify(soldCsv) }) }] });
+  ctx.run();
+  const last = posts[posts.length - 1].inventory;
+  check('sold-log email publishes soldlog beside the stores, inventory kept', [Object.keys(last.stores).sort(), last.stores.soldlog.units.map(u => u.status)], [['6190', 'soldlog'], ['sold']]);
+  check('PRIVACY: nothing about the customer in the upload', /Pat|Customer|5550001111|example\.com|Rep Name/.test(JSON.stringify(posts)), false);
   check('license key sent with the upload', posts[0].licenseKey, 'LP-TEST');
   // The fake search above ignores its query, so pin the query too: excluding by label is the bug.
   check('the Gmail search does not exclude labeled conversations', /GmailApp\.search\('[^']*-label/.test(gs), false);
 }
+
+// ---- v1.1: the VinSolutions sold log ----
+const soldVals = [SOLD_HEAD,
+  srow('Delivered', '11/28/2026 19:55', '2027', 'Toyota', 'Camry', 'VU391598', '4T1DAACK2VU391598', 'N'),
+  srow('Pending Finance', '11/27/2026 10:00', '2026', 'Honda', 'CR-V', 'TE1', 'vinpend0000000002', 'N'),
+  srow('On Order', '11/20/2026 9:00', '2027', 'Kia', 'K5', 'V1', 'KVINORDER00000003', 'N'),
+  srow('Delivered', '11/3/2026 18:02', '2027', 'Honda', 'CR-V', 'VE000613', 'VINDUP00000000004', 'N'),
+  srow('Delivered', '11/25/2026 12:00', '2027', 'Honda', 'CR-V', 'VE000613', 'VINDUP00000000004', 'N'),   // sold again later
+  srow('Delivered', '11/21/2026 9:00', '2019', 'Ford', 'F-150', 'NOVIN1', '', 'U'),
+  srow('Delivered', '11/21/2026 9:00', '', '', '', '', '', 'U'),                                            // no VIN, no stock: dropped
+];
+const SOLD = F.parseSoldLog(F.rowsFromValues(soldVals));
+check('sold log: header found by VehicleVIN', F.rowsFromValues(soldVals).length, 7);
+check('sold log: one record per car, latest wins', SOLD.length, 5);
+check('statuses mapped', SOLD.map(r => r.status).sort(), ['onorder', 'pending', 'sold', 'sold', 'sold']);
+check('date as text, padded', SOLD.find(r => r.stock === 'V1').soldDate, '2026-11-20T09:00');
+check('re-sold car keeps the later sale', SOLD.find(r => r.stock === 'VE000613').soldDate, '2026-11-25T12:00');
+check('VIN upper-cased', SOLD.find(r => r.stock === 'TE1').vin, 'VINPEND0000000002');
+check('record shape', SOLD.find(r => r.stock === 'VU391598'), { vin: '4T1DAACK2VU391598', stock: 'VU391598', vehicle: '2027 Toyota Camry', year: 2027, make: 'Toyota', model: 'Camry',
+  condition: 'new', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:55' });
+const soldTxt = JSON.stringify(SOLD);
+check('PRIVACY: no customer, deal or salesperson data survives', /Pat|Customer|Main St|5550001111|example\.com|65472|30000|1200|Rep Name/.test(soldTxt), false);
+check('PRIVACY: only SOLD_SAFE fields', [...new Set(SOLD.flatMap(Object.keys))].every(k => F.SOLD_SAFE.includes(k)), true);
+check('an Excel date number is read too', F.parseSoldLog([{ SoldStatus: 'Delivered', SoldDate: 46354.8125, VehicleVIN: 'X1', VehicleStockNumber: 'S' }])[0].soldDate, '2026-11-28T19:30');
+let soldMiss = null; try { F.parseSoldLog([{ SoldStatus: 'x', VehicleVIN: 'y' }]); } catch (e) { soldMiss = e.message; }
+check('a changed sold-log layout is refused by name', soldMiss, 'Sold log is missing column(s): SoldDate, VehicleStockNumber.');
+check('sold log file name', [F.isSoldLogName('SoldLogExport_2026-11-30_1.csv'), F.isSoldLogName('SoldLogExport.xlsx'), F.isSoldLogName('Merch w Gap.csv')], [true, false, false]);
+
+// history: the log is month to date
+const prev = { units: [
+  { vin: 'OCT', stock: 'o', soldDate: '2026-10-28T10:00', status: 'sold' },     // before the new log: kept
+  { vin: 'AUG', stock: 'a', soldDate: '2026-08-01T10:00', status: 'sold' },     // over 60 days: dropped
+  { vin: 'VINPEND0000000002', stock: 'TE1', soldDate: '2026-11-10T10:00', status: 'pending' },  // in range: new log decides
+  { vin: 'FELLTHROUGH', stock: 'f', soldDate: '2026-11-22T10:00', status: 'pending' },        // in range (log starts 11/20), gone from new log: released
+] };
+const M = F.mergeSold(prev, SOLD, '2026-11-30');
+check('history kept before the new log, 60-day limit, fallen-through deal released', M.units.map(u => u.vin || u.stock).sort(),
+  ['4T1DAACK2VU391598', 'KVINORDER00000003', 'NOVIN1', 'OCT', 'VINDUP00000000004', 'VINPEND0000000002']);
+check('in-range record comes from the new log', M.units.find(u => u.vin === 'VINPEND0000000002').soldDate, '2026-11-27T10:00');
+check('through', M.through, '2026-11-28T19:55');
+const Dec1 = F.mergeSold(M, [{ vin: 'DEC', stock: 'd', soldDate: '2026-12-01T10:00', status: 'sold' }], '2026-12-01');
+check('Dec 1 log (one day) still remembers Nov 28', Dec1.units.some(u => u.vin === '4T1DAACK2VU391598'), true);
+
+// payload carries the sold log as its own entry
+const PS = F.combinePools({ new: cache.new, sold: M });
+check('payload has soldlog beside the stores', [PS.stores.soldlog.store, PS.stores.soldlog.count], ['Sold log', 6]);
+check('sold log only: date from the log', F.combinePools({ sold: M }).generated, '2026-11-28');
+check('soldlog is never a halving-guard candidate (not in a pool)', 'soldlog' in (cache.new.stores || {}), false);
+
+// a number formatted as a date (Audi stock 240057) comes back as the number
+const dv = F.rowsFromValues([['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Deleted Date'],
+  ['Audi Lafayette', new Date(2557, 3, 1), 'WA1ABCFJXVA001801', '2027 Audi Q3 S Line quattro', 46, new Date(2026, 10, 1)]]);
+check('Stock # that Sheets turned into a date is 240057 again', dv[0]['Stock #'], 240057);
+check('a real date column stays a date', dv[0]['Deleted Date'] instanceof Date, true);
+
+// the sold-log code is the SAME text in the Data Tool and here
+const blk = t => { const a = t.indexOf('/* SOLDLOG-BEGIN'), b = t.indexOf('/* SOLDLOG-END */'); return a >= 0 && b > a ? t.slice(a, b) : null; };
+check('SOLDLOG block identical in datatool/index.html and Code.gs', blk(dt) !== null && blk(dt) === blk(gs), true);
 
 // ---- American spelling in what Gil reads ----
 check('no British spellings in alerts', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(gs), false);

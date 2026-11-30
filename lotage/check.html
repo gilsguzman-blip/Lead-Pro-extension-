@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car Check</title>
+<!--
+  Lead Pro Car Check v1.0 — for BDC agents: "is this car still available?"
+
+  Joins two published sources, all five stores at once:
+    - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
+    - VinSolutions sold  GET /inventory?dealer=soldlog   (what has a deal: delivered, pending, on order)
+  A car can be in vAuto AND in the sold log (on 11/30, 61 were): vAuto had not caught up, or a
+  deal came back. The page says which, with dates, and says plainly when it cannot know (a sale
+  after the sold log's last entry is not in it).
+
+  The sold log entry carries the car only: no customer, no salesperson, no deal numbers.
+  Logic: lot-core.js (tests/lotage-core.test.js). Data loading: lot-data.js.
+-->
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Car Check">
+<link rel="manifest" href="check.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+<style>
+.wrap{max-width:860px}
+.verdict{border-radius:16px;padding:16px;margin-top:16px;border:2px solid var(--line);background:var(--card)}
+.verdict .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict .big{font-size:24px;font-weight:800}
+.verdict.available{border-color:var(--ok-ink)} .verdict.available .big{color:var(--ok-ink)}
+.verdict.sold{border-color:var(--sold-ink)} .verdict.sold .big{color:var(--sold-ink)}
+.verdict.pending,.verdict.check{border-color:var(--pend-ink)} .verdict.pending .big,.verdict.check .big{color:var(--pend-ink)}
+.verdict.onorder{border-color:var(--order-ink)} .verdict.onorder .big{color:var(--order-ink)}
+.verdict.notfound{border-style:dashed} .verdict.notfound .big{color:var(--muted)}
+.verdict .why{margin-top:6px;font-size:15px}
+.verdict .car{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.verdict .car .v{font-weight:700;font-size:17px}
+.verdict .car .meta{font-size:14px;color:var(--muted);margin-top:2px}
+.say{margin-top:10px;font-size:14px;background:var(--chip);border-radius:10px;padding:8px 10px}
+.say b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.storechip{font-size:12px;color:var(--muted);font-weight:600}
+.unit .info .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.unit.dim{opacity:.75}
+.group{margin-top:20px}
+.group summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+@media (min-width:700px){ .list{display:grid;grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+
+<section id="signin" class="signin" hidden>
+  <h1>Car Check</h1>
+  <p>Is the car still available? Stock #, VIN or model, all five stores.</p>
+  <form id="signin-form">
+    <label for="lk">Lead Pro license key</label>
+    <input id="lk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LP-XXXXXXXX" required>
+    <button class="primary" id="signin-go" type="submit">Sign in</button>
+    <div id="signin-msg" class="msg err" hidden></div>
+  </form>
+</section>
+
+<section id="main" hidden>
+  <header>
+    <div class="wrap" style="padding-bottom:0">
+      <div class="bar">
+        <div class="brand">Car Check</div>
+        <select class="store" id="store" aria-label="Store"></select>
+        <button class="iconbtn" id="refresh" aria-label="Refresh" title="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+      <div class="asof" id="asof"></div>
+      <div class="seg" role="group" aria-label="Condition">
+        <button data-cond="all" aria-pressed="true">All</button>
+        <button data-cond="new" aria-pressed="false">New</button>
+        <button data-cond="used" aria-pressed="false">Used / CPO</button>
+      </div>
+      <div class="search" id="searchbox">
+        <input id="q" type="search" placeholder="Stock #, VIN (last 6+), or year / model / trim / color" autocomplete="off" enterkeyhint="search">
+        <button class="clear" id="qclear" aria-label="Clear search">×</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="view"></div>
+    <div class="foot"><a class="switch" href="./">Lot Age (oldest first)</a> · <span id="who"></span> · <button id="signout">Sign out</button></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lot-core.js"></script>
+<script src="lot-data.js"></script>
+<script>
+(function () {
+'use strict';
+const L = window.LotCore, D = window.LotData;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en-US') : '';
+const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
+
+const state = {
+  session: D.local.get('session'),
+  storeId: D.local.get('checkStore') || 'all',
+  cond: 'all', query: '', trim: null,
+  inv: {}, sold: null, units: [], gone: [], loaded: false,
+};
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1600); }
+
+/* ---------- sign in (same session as Lot Age) ---------- */
+function showSignin() { $('main').hidden = true; $('signin').hidden = false; }
+$('signin-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const key = $('lk').value.trim().toUpperCase(), msg = $('signin-msg'); msg.hidden = true;
+  if (!key) return;
+  $('signin-go').disabled = true; $('signin-go').textContent = 'Checking…';
+  try {
+    const j = await D.validate(key);
+    state.session = { licenseKey: key, agentName: j.agentName || '' };
+    D.local.set('session', state.session);
+    showMain();
+  } catch (e) {
+    msg.textContent = e instanceof TypeError ? 'Could not reach Lead Pro. Check your connection and try again.' : e.message;
+    msg.hidden = false;
+  } finally { $('signin-go').disabled = false; $('signin-go').textContent = 'Sign in'; }
+});
+$('signout').addEventListener('click', () => { D.local.del('session'); state.session = null; showSignin(); });
+
+/* ---------- data: all five stores + the sold log ---------- */
+async function loadAll(force) {
+  if (!state.loaded) $('view').innerHTML = '<div class="msg">Loading inventory and sold log…</div>';
+  const ids = L.STORES.map(s => s.id).concat(L.SOLDLOG_ID);
+  const res = await Promise.all(ids.map(id => D.blob(id, force)));
+  res.forEach((r, i) => { state.inv[ids[i]] = r; });
+  build();
+  if (force) toast(res.some(r => r.source !== 'live') ? 'Some data could not refresh: showing saved copy' : 'Updated');
+}
+
+function build() {
+  const s = state.inv[L.SOLDLOG_ID];
+  state.sold = s && s.inventory ? L.soldMap(s.inventory) : null;
+  const today = L.todayISO();
+  state.units = [];
+  const seen = {};
+  L.STORES.forEach(st => {
+    const r = state.inv[st.id];
+    if (!r || !r.inventory) return;
+    const p = L.prepare(r.inventory, today, state.sold);
+    p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) seen['S' + String(u.stock).toUpperCase()] = 1; });
+  });
+  // Sold-log cars that are no longer in any store's inventory: "sold, gone".
+  const gone = state.sold ? state.sold.units.filter(r => !(r.vin && seen['V' + r.vin.toUpperCase()]) && !(!r.vin && r.stock && seen['S' + String(r.stock).toUpperCase()])) : [];
+  state.gone = L.prepare({ units: gone.map(r => Object.assign({}, r, { daysOnLot: null })) }, today, state.sold).units
+    .map(u => Object.assign(u, { _gone: true, _store: storeGuess(u) }));
+  state.loaded = true;
+  renderAsOf(); render();
+}
+
+// The sold log names no store. A car no longer in inventory is placed by make where only one
+// store sells it new; otherwise left blank rather than guessed.
+function storeGuess(u) {
+  if (u.condition !== 'new') return '';
+  const by = { kia: 'Kia Baytown', toyota: 'Toyota Baytown', audi: 'Audi Lafayette' };
+  return by[String(u.make || '').toLowerCase()] || '';
+}
+
+function renderAsOf() {
+  const gens = L.STORES.map(s => state.inv[s.id] && state.inv[s.id].inventory && state.inv[s.id].inventory.generated).filter(Boolean).sort();
+  const parts = [];
+  if (gens.length) parts.push('vAuto ' + D.when(gens[gens.length - 1]));
+  else parts.push('No inventory published');
+  if (state.sold) parts.push('sold log through ' + D.when(state.sold.through, true));
+  else parts.push('no sold log yet');
+  const cacheUsed = Object.values(state.inv).some(r => r && r.source === 'cache');
+  if (cacheUsed) parts.push('saved copy');
+  $('asof').textContent = parts.join(' · ');
+  const stale = gens.length && L.daysBetween(gens[gens.length - 1], L.todayISO()) >= 2;
+  $('asof').classList.toggle('stale', !!stale);
+}
+
+/* ---------- search ---------- */
+const STATUS = {
+  available: { word: 'Available', cls: 'available' },
+  pending:   { word: 'Deal pending', cls: 'pending' },
+  check:     { word: 'Check with desk', cls: 'check' },
+  sold:      { word: 'Sold', cls: 'sold' },
+  onorder:   { word: 'Spoken for', cls: 'onorder' },
+};
+function looksLikeId(q) { const t = q.trim(); return t.length >= 4 && /\d/.test(t) && !/\s/.test(t); }
+
+function idMatches(q) {
+  const k = q.trim().toUpperCase();
+  const hit = u => {
+    const s = String(u.stock || '').toUpperCase(), v = String(u.vin || '').toUpperCase();
+    return s === k || v === k || (k.length >= 6 && v.endsWith(k)) || (k.length >= 4 && s.includes(k));
+  };
+  return state.units.filter(hit).concat(state.gone.filter(hit));
+}
+
+function inScope(u) {
+  if (state.storeId !== 'all' && !u._gone && u._storeId !== state.storeId) return false;
+  if (state.cond === 'new' && u.condition !== 'new') return false;
+  if (state.cond === 'used' && u.condition === 'new') return false;
+  return true;
+}
+
+// Same model and trim first, then same model; available only, oldest first, any store unless
+// one is picked.
+function similar(u) {
+  const pool = state.units.filter(x => x !== u && x._avail === 'available' && x._family === u._family &&
+    (u.condition === 'new' ? x.condition === 'new' : x.condition !== 'new') && (state.storeId === 'all' || x._storeId === state.storeId));
+  const sameTrim = pool.filter(x => x._trimKey === u._trimKey).sort(L.byOldest);
+  const rest = pool.filter(x => x._trimKey !== u._trimKey).sort(L.byOldest);
+  return sameTrim.concat(rest).slice(0, 6);
+}
+
+function render() {
+  const v = $('view');
+  if (!state.loaded) return;
+  const q = state.query.trim();
+  if (!state.units.length && !state.gone.length) { v.innerHTML = '<div class="msg err">No inventory could be loaded. Check your connection and tap refresh.</div>'; return; }
+  if (!q) {
+    const n = state.units.filter(u => inScope(u) && u._avail === 'available').length;
+    const flagged = state.units.filter(u => inScope(u) && u._avail !== 'available').length;
+    v.innerHTML = `<div class="empty" style="text-align:left">
+      <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
+      <div class="hint">${n} cars available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + ' cars vAuto still lists are in the sold log (sold, pending or on order); they are marked, never shown as available.' : ''}</div>
+      ${state.sold ? '' : '<div class="hint" style="color:var(--pend-ink)">The sold log has not been published yet, so availability below is vAuto only.</div>'}</div>`;
+    return;
+  }
+
+  // A stock # or VIN: one verdict.
+  if (looksLikeId(q)) {
+    const hits = idMatches(q);
+    if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
+    if (!hits.length) {
+      v.innerHTML = `<div class="verdict notfound"><div class="head"><span class="big">Not found</span></div>
+        <div class="why">"${esc(q)}" is not in today's inventory at any of the five stores, and not in the sold log.</div>
+        <div class="say"><b>Next step</b>Check the number with the customer (a VIN is 17 characters; try its last 6). It may be in transit, sold before the sold log's dates, or at another rooftop.</div></div>`;
+      return;
+    }
+    v.innerHTML = '<h2>' + hits.length + ' cars match "' + esc(q) + '"</h2><div class="list">' + hits.sort(rank).map(u => card(u)).join('') + '</div>';
+    return;
+  }
+
+  // Words: every matching car, available first.
+  const pool = state.units.filter(inScope);
+  const hits = L.filter(pool, { query: q });
+  const trs = L.trims(hits);
+  if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
+  const list = state.trim ? hits.filter(u => u._trimKey === state.trim) : hits;
+  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => !state.trim || u._trimKey === state.trim)
+    .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
+  const avail = list.filter(u => u._avail === 'available'), held = list.filter(u => u._avail !== 'available');
+  let h = '';
+  if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
+    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${t.count}</button>`).join('') + '</div>';
+  h += '<h2>Available · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
+  h += avail.length ? '<div class="list">' + avail.map(u => card(u)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
+  if (held.length) h += '<h2>Still in vAuto, but in the sold log · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
+  if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
+  v.innerHTML = h;
+}
+
+function rank(a, b) {
+  const o = { available: 0, pending: 1, check: 2, onorder: 3, sold: 4 };
+  return (a._gone - b._gone) || (o[a._avail] - o[b._avail]) || L.byOldest(a, b);
+}
+
+function statusOf(u) { return u._gone ? (u._avail === 'available' ? 'check' : u._avail) : u._avail; }
+
+function why(u) {
+  const r = u._sold, d = r ? D.when(r.soldDate, true) : '';
+  const where = u._store ? ' at ' + esc(u._store) : '';
+  switch (statusOf(u)) {
+    case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+    case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
+    case 'onorder': return 'In the sold log as On Order (' + esc(d) + '): a customer has it.';
+    case 'sold': return 'Delivered ' + esc(d) + '.' + (u._gone ? ' No longer in inventory.' : ' vAuto still lists it' + where + '; the inventory has not caught up, or the deal came back.');
+    default: return 'In the sold log as "' + esc(r && r.statusText) + '" (' + esc(d) + ').';
+  }
+}
+function script(u) {
+  switch (statusOf(u)) {
+    case 'available': return 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
+    case 'pending': return 'Someone is working a deal on it. Offer a similar one below, and ask the desk whether this one may come back.';
+    case 'sold': return u._gone ? 'That one has sold. Offer a similar one below.' : 'Treat it as sold: confirm with the desk before offering it, and offer a similar one below.';
+    case 'onorder': return 'That one is spoken for. Offer a similar one below.';
+    default: return 'Check with the desk before offering it.';
+  }
+}
+
+function verdict(u) {
+  const st = STATUS[statusOf(u)] || STATUS.check;
+  const sim = statusOf(u) === 'available' ? [] : similar(u);
+  let h = `<div class="verdict ${st.cls}"><div class="head"><span class="big">${st.word}</span>${u._store ? '<span class="storechip">' + esc(u._store) + '</span>' : ''}</div>
+    <div class="why">${why(u)}</div>
+    <div class="car"><div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))} ${esc(u._trim || '')}</div>
+    <div class="meta">${esc([u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
+    <div class="row">${idTags(u)}</div></div>
+    <div class="say"><b>What to tell the customer</b>${esc(script(u))}</div></div>`;
+  if (statusOf(u) !== 'available') {
+    h += '<h2>Similar, available · ' + sim.length + '</h2>' + (sim.length ? '<div class="list">' + sim.map(x => card(x)).join('') + '</div>' : '<div class="empty">No other ' + esc(u._family) + ' available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>');
+  }
+  return h;
+}
+
+function idTags(u) {
+  return (u.stock ? `<button class="tag" data-copy="${esc(u.stock)}">Stock ${esc(u.stock)}</button>` : '') +
+         (u.vin ? `<button class="tag" data-copy="${esc(u.vin)}">VIN …${esc(String(u.vin).slice(-8))}</button>` : '');
+}
+
+function card(u) {
+  const st = STATUS[statusOf(u)] || STATUS.check;
+  const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : u.condition === 'new' ? 'New' : '';
+  const sub = statusOf(u) === 'available' ? '' : ' · ' + esc(u._sold ? (u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate) : '');
+  return `<article class="unit ${statusOf(u) === 'available' ? '' : 'dim'}">
+    <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
+    <div class="info">
+      <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
+      <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
+      ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
+      <div class="meta">${esc([u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}${sub}</div>
+      <div class="row">${cond ? `<span class="tag cond">${cond}</span>` : ''}${idTags(u)}</div>
+    </div></article>`;
+}
+
+/* ---------- events ---------- */
+$('view').addEventListener('click', ev => {
+  const tr = ev.target.closest('[data-trim]');
+  if (tr) { state.trim = tr.dataset.trim || null; render(); return; }
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) { const t = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t)); }
+});
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  state.cond = b.dataset.cond; state.trim = null;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+let qt;
+$('q').addEventListener('input', () => {
+  $('searchbox').classList.toggle('has', !!$('q').value);
+  clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; state.trim = null; render(); }, 150);
+});
+$('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; state.trim = null; $('searchbox').classList.remove('has'); render(); $('q').focus(); });
+$('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); state.trim = null; render(); });
+$('refresh').addEventListener('click', () => loadAll(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session && state.loaded) loadAll(false); });
+
+function showMain() {
+  $('signin').hidden = true; $('main').hidden = false;
+  $('store').innerHTML = '<option value="all">All stores</option>' + L.STORES.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+  $('store').value = state.storeId;
+  $('who').textContent = state.session.agentName ? 'Signed in as ' + state.session.agentName : 'Signed in';
+  // Saved copies first, so the page answers instantly, then the network.
+  L.STORES.map(s => s.id).concat(L.SOLDLOG_ID).forEach(id => { const c = D.cached(id); if (c) state.inv[id] = { inventory: c, source: 'cache' }; });
+  if (Object.keys(state.inv).length) build();
+  loadAll(false);
+  $('q').focus();
+}
+
+if (state.session && state.session.licenseKey) showMain(); else showSignin();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

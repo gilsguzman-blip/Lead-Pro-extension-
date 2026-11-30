@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.0
+ * Lead Pro — vAuto Gmail inventory feed  v1.1 (adds the VinSolutions sold log)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -32,7 +32,7 @@
 var DEALER_MAP = {"Community Toyota TX":["6189","Toyota Baytown"],"Community Kia TX":["6190","Kia Baytown"],"Community Honda TX":["6191","Honda Baytown"],"Community Honda of Lafayette":["24399","Honda Lafayette"],"Audi Lafayette":["21135","Audi Lafayette"]};
 var INV_SAFE = ["stock","vin","vehicle","year","make","model","condition","certified","class","body","color","interior","odometer","daysOnLot","price"];
 var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age'];
-var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com';
+var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com,vinsolutions.com';
 var DEFAULT_ENDPOINT = 'https://leadpro-proxy.gilsguzman.workers.dev/inventory';
 var LABEL_DONE = 'LP processed';
 var LABEL_SKIPPED = 'LP skipped';
@@ -45,11 +45,19 @@ var TZ = 'America/Chicago';
  * copy is "Merch_w_Gap_..."), case does not matter, and a date or "(1)" after the name is fine.
  * Any other attachment is ignored, even from vAuto.
  */
+//
+// (v1.1) The copies Gil downloaded on 11/30 were BOTH named
+// "Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-2026-11-30-1013(.xlsx | _1.xlsx)": no NEW in
+// either. So NEW in the name means new; a name without it is decided by the cars themselves
+// ('auto'), never assumed used. Reading the new-car file as used would have been refused anyway
+// (the cross-check), but then nothing would publish.
 function poolFromName(name) {
   var n = String(name || '').replace(/\.(xlsx?|csv)$/i, '').replace(/[_\s]+/g, ' ').trim().toLowerCase();
   if (n.indexOf('merch w gap pt at cg cc') !== 0) return null;
-  return /\bnew\b/.test(n.slice('merch w gap pt at cg cc'.length)) ? 'new' : 'used';
+  return /\bnew\b/.test(n.slice('merch w gap pt at cg cc'.length)) ? 'new' : 'auto';
 }
+// VinSolutions' sold log: "SoldLogExport_2026-11-30_1.csv".
+function isSoldLogName(name) { return /^soldlog ?export.*\.csv$/i.test(String(name || '').replace(/_/g, ' ')); }
 
 /* ======================= entry points ======================= */
 
@@ -101,7 +109,7 @@ function _process(dry) {
 
   msgs.forEach(function (x) {
     var m = x.m;
-    var sheets = m.getAttachments().filter(function (a) { return /\.xlsx?$/i.test(a.getName()) && poolFromName(a.getName()); });
+    var sheets = m.getAttachments().filter(function (a) { return (/\.xlsx?$/i.test(a.getName()) && poolFromName(a.getName())) || isSoldLogName(a.getName()); });
     if (!sheets.length) return;
     var from = m.getFrom();
     if (!senderAllowed(from, senders)) {
@@ -117,6 +125,13 @@ function _process(dry) {
     var day = Utilities.formatDate(m.getDate(), TZ, 'yyyy-MM-dd');
     sheets.forEach(function (a) {
       try {
+        if (isSoldLogName(a.getName())) {
+          var sold = parseSoldLog(rowsFromValues(Utilities.parseCsv(a.copyBlob().getDataAsString())));
+          cache.sold = mergeSold(cache.sold, sold, day);
+          log.push(a.getName() + ' (' + day + '): sold log, ' + sold.length + ' cars; ' + cache.sold.units.length + ' kept with history');
+          changed = true;
+          return;
+        }
         var rows = _rowsFromAttachment(a);
         var res = normalizeRows(rows, day, poolFromName(a.getName()));
         var line = a.getName() + ' (' + day + '): ' + res.pool + ', ' + res.stats.kept + ' units kept of ' + res.stats.rows + ' rows, ' + Object.keys(res.stores).length + ' stores';
@@ -182,17 +197,27 @@ function _parseVehicle(s) {
 }
 
 /** Sheet values (array of arrays) -> row objects keyed by the header row (the first row with a VIN column). */
+// (11/30) Audi stock # 240057 is a number formatted as a DATE in vAuto's Excel file. SheetJS (the
+// Data Tool) reads the number; Google Sheets hands back a Date (year 2557). In any column that is
+// not a date, a Date goes back to the number it was.
+var DATE_COLUMNS = ['deleted date', 'created', 'last $ change', 'solddate', 'leadcreateddate'];
+function _undate(header, v) {
+  if (!(v instanceof Date) || DATE_COLUMNS.indexOf(String(header).trim().toLowerCase()) >= 0) return v;
+  var ms = Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds()) - Date.UTC(1899, 11, 30);
+  var n = ms / 86400000;
+  return Math.abs(n - Math.round(n)) < 1e-6 ? Math.round(n) : n;
+}
 function rowsFromValues(values) {
   var h = -1;
   for (var i = 0; i < Math.min(values.length, 15); i++) {
-    if (values[i].some(function (c) { return String(c).trim().toLowerCase() === 'vin'; })) { h = i; break; }
+    if (values[i].some(function (c) { var v = String(c).trim().toLowerCase(); return v === 'vin' || v === 'vehiclevin'; })) { h = i; break; }
   }
   if (h < 0) throw new Error('No header row with a VIN column in the first 15 rows.');
   var head = values[h].map(function (c) { return String(c).trim(); });
   var out = [];
   for (var r = h + 1; r < values.length; r++) {
     var o = {}, any = false;
-    head.forEach(function (k, j) { if (!k) return; var v = values[r][j]; if (v === '') v = null; if (v !== null) any = true; o[k] = v; });
+    head.forEach(function (k, j) { if (!k) return; var v = _undate(k, values[r][j]); if (v === '') v = null; if (v !== null) any = true; o[k] = v; });
     if (any) out.push(o);
   }
   return out;
@@ -228,8 +253,8 @@ function normalizeRows(rows, day, namedPool) {
   // The file name says new or used; the cars' miles are a second opinion. If they disagree the
   // report itself changed (a filter, a swapped schedule), so nothing from this file is published.
   var looks = detectPool(rows, +day.slice(0, 4));
-  if (namedPool && namedPool !== looks) throw new Error('The file is named as ' + namedPool.toUpperCase() + ' but its cars look ' + looks.toUpperCase() + ' (miles / certified). Check the report in vAuto.');
-  var pool = namedPool || looks;
+  if (namedPool && namedPool !== 'auto' && namedPool !== looks) throw new Error('The file is named as ' + namedPool.toUpperCase() + ' but its cars look ' + looks.toUpperCase() + ' (miles / certified). Check the report in vAuto.');
+  var pool = (namedPool && namedPool !== 'auto') ? namedPool : looks;
   var stores = {}, stats = { rows: rows.length, kept: 0, other: 0, deleted: 0 };
   rows.forEach(function (r) {
     var dealer = _str(_get(r, 'Dealer Name'));
@@ -284,6 +309,7 @@ function _days(a, b) {
  */
 function combinePools(cache) {
   var latest = null;
+  if (!cache.new && !cache.used && cache.sold) latest = cache.sold.through ? cache.sold.through.slice(0, 10) : null;
   ['new', 'used'].forEach(function (p) { if (cache[p]) Object.keys(cache[p].stores).forEach(function (d) { var day = cache[p].stores[d].day; if (!latest || day > latest) latest = day; }); });
   var stores = {};
   ['new', 'used'].forEach(function (p) {
@@ -299,6 +325,9 @@ function combinePools(cache) {
     });
   });
   var out = { generated: latest, type: 'inventory', source: 'vAuto scheduled report (Gmail feed)', storeUnitCounts: {}, stores: {} };
+  // The sold log rides along as its own entry (GET /inventory?dealer=soldlog). The extension only
+  // ever asks for its own store id, so it never sees this.
+  if (cache.sold && cache.sold.units) out.stores[SOLDLOG_ID] = { store: 'Sold log', count: cache.sold.units.length, units: cache.sold.units };
   Object.keys(stores).forEach(function (did) {
     var units = Object.keys(stores[did].units).map(function (k) { return stores[did].units[k]; });
     var cond = {}; units.forEach(function (u) { cond[u.condition] = (cond[u.condition] || 0) + 1; });
@@ -307,6 +336,77 @@ function combinePools(cache) {
   });
   return out;
 }
+
+/* SOLDLOG-BEGIN — identical in datatool/index.html and tools/vauto-gmail-feed/Code.gs (tested) */
+// VinSolutions sold log -> one record per car. Kept: VIN, stock, year/make/model, new/used,
+// status, sold date. NOTHING about the customer (name, phone, email, address), the deal (number,
+// price, gross) or the salesperson.
+var SOLDLOG_ID = 'soldlog';
+var SOLD_SAFE = ['vin', 'stock', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
+var SOLD_STATUS = { 'delivered': 'sold', 'pending finance': 'pending', 'on order': 'onorder' };
+var SOLD_KEEP_DAYS = 60;
+function _slStr(v) { if (v == null) return null; var s = String(v).trim(); return s ? s : null; }
+function _slGet(row, key) {
+  if (key in row) return row[key];
+  var w = key.toLowerCase();
+  for (var k in row) if (String(k).trim().toLowerCase() === w) return row[k];
+  return undefined;
+}
+// "11/28/2026 21:24" -> "2026-11-28T21:24". Also an Excel date number or a Date.
+function _slDate(v) {
+  var p2 = function (x) { return ('0' + x).slice(-2); };
+  if (typeof v === 'number' && v > 20000) v = new Date(Math.round((v - 25569) * 86400000));
+  if (v instanceof Date) return v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) + 'T' + p2(v.getUTCHours()) + ':' + p2(v.getUTCMinutes());
+  var m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (!m) return null;
+  return m[3] + '-' + p2(m[1]) + '-' + p2(m[2]) + 'T' + p2(m[4] || 0) + ':' + p2(m[5] || 0);
+}
+function isSoldLogRows(rows) { return !!(rows && rows.length && _slGet(rows[0], 'VehicleVIN') !== undefined && _slGet(rows[0], 'SoldStatus') !== undefined); }
+function parseSoldLog(rows) {
+  if (!rows.length) throw new Error('The sold log has no rows.');
+  var need = ['SoldStatus', 'SoldDate', 'VehicleVIN', 'VehicleStockNumber'];
+  var missing = need.filter(function (c) { return _slGet(rows[0], c) === undefined; });
+  if (missing.length) throw new Error('Sold log is missing column(s): ' + missing.join(', ') + '.');
+  var byKey = {};
+  rows.forEach(function (r) {
+    var vin = _slStr(_slGet(r, 'VehicleVIN')), stock = _slStr(_slGet(r, 'VehicleStockNumber'));
+    if (!vin && !stock) return;
+    var statusText = _slStr(_slGet(r, 'SoldStatus')) || '';
+    var y = parseInt(_slGet(r, 'VehicleYear'), 10), year = isNaN(y) ? null : y;
+    var make = _slStr(_slGet(r, 'VehicleMake')), model = _slStr(_slGet(r, 'VehicleModel'));
+    var it = String(_slGet(r, 'InventoryType') || '').trim().toUpperCase();
+    var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
+      year: year, make: make, model: model, condition: it === 'N' ? 'new' : it === 'U' ? 'used' : null,
+      status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: _slDate(_slGet(r, 'SoldDate')) };
+    Object.keys(rec).forEach(function (k) { if (SOLD_SAFE.indexOf(k) < 0) throw new Error('non-safe sold field: ' + k); });
+    var key = rec.vin || ('#' + stock);
+    if (!byKey[key] || String(rec.soldDate) > String(byKey[key].soldDate)) byKey[key] = rec;
+  });
+  return Object.keys(byKey).map(function (k) { return byKey[k]; });
+}
+// The sold log is month to date, so on the 1st it holds one day. History is kept so a car
+// delivered on the 28th still reads as sold on the 2nd. Inside the dates the new log covers, the
+// new log is the truth: a Pending Finance deal that is gone from it fell through, and that car is
+// available again. Records older than 60 days are dropped.
+function mergeSold(prev, units, today) {
+  var dates = units.map(function (u) { return u.soldDate; }).filter(Boolean).sort();
+  var from = dates.length ? dates[0] : null;
+  var cut = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) - SOLD_KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+  var byKey = {};
+  ((prev && prev.units) || []).forEach(function (u) {
+    if (!u.soldDate || u.soldDate < cut) return;
+    if (from && u.soldDate >= from) return;
+    byKey[u.vin || ('#' + u.stock)] = u;
+  });
+  units.forEach(function (u) {
+    var k = u.vin || ('#' + u.stock);
+    if (!byKey[k] || String(u.soldDate) >= String(byKey[k].soldDate)) byKey[k] = u;
+  });
+  var all = Object.keys(byKey).map(function (k) { return byKey[k]; });
+  var through = all.map(function (u) { return u.soldDate; }).filter(Boolean).sort().pop() || null;
+  return { through: through, units: all };
+}
+/* SOLDLOG-END */
 
 function senderAllowed(from, allowed) {
   var m = String(from || '').match(/<([^>]+)>/), addr = (m ? m[1] : String(from || '')).trim().toLowerCase();
@@ -345,7 +445,7 @@ function _rowsFromAttachment(att) {
 
 function _readCache() {
   var out = {}, f = _folder();
-  ['new', 'used'].forEach(function (p) {
+  ['new', 'used', 'sold'].forEach(function (p) {
     var it = f.getFilesByName('pool-' + p + '.json');
     if (it.hasNext()) { try { out[p] = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) {} }
   });
@@ -353,7 +453,7 @@ function _readCache() {
 }
 function _writeCache(cache) {
   var f = _folder();
-  ['new', 'used'].forEach(function (p) {
+  ['new', 'used', 'sold'].forEach(function (p) {
     if (!cache[p]) return;
     var body = JSON.stringify(cache[p]), it = f.getFilesByName('pool-' + p + '.json');
     if (it.hasNext()) it.next().setContent(body); else f.createFile('pool-' + p + '.json', body, MimeType.PLAIN_TEXT);
@@ -380,4 +480,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };
+if (typeof module !== 'undefined') module.exports = { DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };
