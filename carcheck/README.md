@@ -29,4 +29,4 @@ project name **carcheck** → drag in this folder (or its zip) → **Deploy**. T
 - `index.html`: the app (Lead Pro colors inline)
 - `lot-core.js`: matching, sorting and model grouping (tests/lotage-core.test.js runs against it)
 - `lot-data.js`: loading and the saved copy
-- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `logo48.png`: install and offline
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`: install and offline (the logo on the page is built into index.html)

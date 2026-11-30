@@ -72,6 +72,7 @@ check('Car Check icon is the LP shield (no Lot Age icon)', cc.includes('icon.svg
 // 11/30: a comment reading "builds/*/popup.html" closed itself at "*/" and took :root with it, so
 // the page rendered with no colors at all. The palette must parse.
 const css = ccHtml.slice(ccHtml.indexOf('<style>') + 7, ccHtml.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '');
+check('Car Check logo is built into the page (no image file to go missing)', [/\.lplogo\{[^}]*data:image\/png;base64,/.test(ccHtml), /<img[^>]+src="[^"]+\.png"/.test(ccHtml)], [true, false]);
 check('Car Check CSS: no stray comment markers', /\/\*|\*\//.test(css), false);
 check('Car Check CSS: :root palette parses as the first rule', /^\s*:root\{/.test(css), true);
 
