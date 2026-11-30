@@ -20,13 +20,24 @@ dealer not on that list, and tests check it.
 - A sale after the sold log's last entry cannot be known; the header shows "sold log through …".
 - Sign-in: a Lead Pro license key (`POST /validate-license`).
 
+## One file
+`carcheck/index.html` is **built**: the app's code (src/lot-core.js, src/lot-data.js) and the
+logo are inside it, so a deploy has nothing else the app needs. On 11/30 the first deploy loaded
+the page but not its separate files, and Cloudflare answers a missing file with the page itself,
+so the store list stayed empty. Edit `carcheck/src/`, then run:
+
+```sh
+node tools/build-carcheck.js
+```
+
+A test fails if `index.html` is out of date with `src/`.
+
 ## Hosting
 Cloudflare dashboard → **Workers & Pages → Create → Continue to Pages → Upload assets** →
-project name **carcheck** → drag in this folder (or its zip) → **Deploy**. The link is
+project name **carcheck** → drag in the zip (index.html, sw.js, manifest, icons; not `src/`) → **Deploy**. The link is
 `https://carcheck.pages.dev` (or the name Cloudflare gives if that one is taken).
 
 ## Files
-- `index.html`: the app (Lead Pro colors inline)
-- `lot-core.js`: matching, sorting and model grouping (tests/lotage-core.test.js runs against it)
-- `lot-data.js`: loading and the saved copy
+- `index.html`: the whole app, built (deploy this)
+- `src/index.html`, `src/lot-core.js`, `src/lot-data.js`: what it is built from (do not deploy)
 - `sw.js`, `manifest.webmanifest`, `icon-*.png`: install and offline (the logo on the page is built into index.html)

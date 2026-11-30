@@ -121,7 +121,7 @@ run feedback-gatherer-v15.test.js tools/feedback-gatherer/index.html
 run feedback-gatherer-v16.test.js tools/feedback-gatherer/index.html
 run record-first-tools.test.js
 run lotage-core.test.js
-run lotage-core.test.js carcheck/lot-core.js
+run lotage-core.test.js carcheck/src/lot-core.js
 run app-separation.test.js
 run vauto-gmail-feed.test.js
 

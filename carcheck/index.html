@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+<!-- BUILT FILE: edit carcheck/src/ and run node tools/build-carcheck.js -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.0 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.0.2 — for BDC agents: "is this car still available?"
 
   Joins two published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -19,7 +20,9 @@
   folder, Cloudflare Pages project, sign-in, saved data and offline cache. Only the published data
   (GET /inventory) is shared. Lead Pro colors (the extension's palette). Never includes stores
   outside the five Community stores (no Holmes Honda), by the store list in lot-core.js.
-  Logic: lot-core.js (tests/lotage-core.test.js runs against this copy too). Data: lot-data.js.
+  Logic: src/lot-core.js (tests/lotage-core.test.js runs against it). Data: src/lot-data.js.
+  BUILT into one file (carcheck/index.html) by tools/build-carcheck.js: a deploy has nothing
+  else the app needs, so nothing can go missing.
 -->
 <meta name="theme-color" content="#0d1625">
 <meta name="color-scheme" content="dark">
@@ -181,8 +184,411 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lot-core.js"></script>
-<script src="lot-data.js"></script>
+<script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
+/*
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.2)
+ *
+ * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
+ * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
+ * tests check.
+ *
+ * Data source: GET /inventory?dealer=<id> on the Lead Pro proxy, the same per-store blob the
+ * Data Tool publishes from the vAuto Merchandising export. Each unit carries daysOnLot (vAuto's
+ * "Age" column) AS OF the export date in blob.generated, so the age shown today is
+ * daysOnLot + whole days since that export.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LotCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // Same five rooftops as the Data Tool's DEALER_MAP / ID2LABEL.
+  const STORES = [
+    { id: '6189',  label: 'Toyota Baytown',  make: 'Toyota' },
+    { id: '6190',  label: 'Kia Baytown',     make: 'Kia' },
+    { id: '6191',  label: 'Honda Baytown',   make: 'Honda' },
+    { id: '24399', label: 'Honda Lafayette', make: 'Honda' },
+    { id: '21135', label: 'Audi Lafayette',  make: 'Audi' },
+  ];
+
+  // Model families. Longest match wins, so "Grand Highlander" beats "Highlander" and
+  // "Corolla Cross" beats "Corolla". Hybrid / Plug-in variants fold into their family; the
+  // refine box narrows to them ("hybrid").
+  const FAMILIES = [
+    // Toyota
+    'Corolla Cross', 'Corolla', 'Camry', 'Crown Signia', 'Crown', 'Prius', 'Tacoma', 'Tundra', 'RAV4',
+    'Grand Highlander', 'Highlander', '4Runner', 'Sequoia', 'Venza', 'Sienna', 'bZ4X', 'bZ', 'GR86',
+    'GR Corolla', 'GR Supra', 'Supra', 'Land Cruiser', 'C-HR', 'Mirai',
+    // Honda
+    'HR-V', 'CR-V', 'Prologue', 'Pilot', 'Passport', 'Civic', 'Accord', 'Prelude', 'Ridgeline', 'Odyssey',
+    // Kia
+    'Telluride', 'Sportage', 'Sorento', 'Seltos', 'Soul', 'Carnival', 'K5', 'K4', 'Forte', 'Stinger',
+    'EV9', 'EV6', 'EV4', 'EV3', 'Niro',
+    // Audi
+    'Q3', 'Q4 e-tron', 'Q5', 'Q6 e-tron', 'Q7', 'Q8 e-tron', 'Q8', 'Q9', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8',
+    'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'SQ5', 'SQ7', 'SQ8', 'SQ9', 'RS3', 'RS5', 'RS6', 'RS7', 'RS Q8',
+    'e-tron GT', 'RS e-tron GT', 'TT', 'R8',
+    // (v1.1) Audi's electric lines as vAuto spells them (11/28 export: "SQ6 e-tron Prestige",
+    // "A6 Sportback e-tron Premium"). Without these, SQ6 grouped alone and the A6 e-tron sat in
+    // the gas A6 list.
+    'A6 Sportback e-tron', 'A6 e-tron', 'S6 Sportback e-tron', 'S6 e-tron', 'SQ6 e-tron',
+    'Q6 Sportback e-tron', 'SQ6 Sportback e-tron', 'SQ8 e-tron', 'Q8 Sportback e-tron',
+  ].sort((a, b) => b.length - a.length);
+  const AUDI_FAMILIES = new Set(['Q3', 'Q5', 'Q7', 'Q8', 'Q9', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8',
+    'SQ5', 'SQ7', 'SQ8', 'SQ9', 'RS3', 'RS5', 'RS6', 'RS7', 'RS Q8', 'TT', 'R8']);
+
+  const AGED_WARN = 60;    // amber
+  const AGED_ALERT = 90;   // red
+
+  // Lowercase words, punctuation as spaces. (v1.1) "+" is a word ("plus"), because Ridgeline
+  // TrailSport and TrailSport+ are different trucks and dropping it merged them.
+  function _norm(s) { return String(s || '').toLowerCase().replace(/\+/g, ' plus ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+  // (v1.1) vAuto writes "RS 3 2.5T quattro"; the model is the RS3.
+  function _model(unit) {
+    return String((unit && unit.model) || '').trim().replace(/\s+/g, ' ').replace(/^(RS|SQ|S) (\d)\b/, '$1$2');
+  }
+
+  // Whole days between two YYYY-MM-DD dates (b - a), in local calendar days.
+  function daysBetween(a, b) {
+    const pa = String(a || '').match(/^(\d{4})-(\d{2})-(\d{2})/), pb = String(b || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!pa || !pb) return null;
+    const da = Date.UTC(+pa[1], +pa[2] - 1, +pa[3]), db = Date.UTC(+pb[1], +pb[2] - 1, +pb[3]);
+    return Math.round((db - da) / 86400000);
+  }
+
+  function todayISO(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // Age today. Null when the export had no Age for the unit -- never guessed.
+  function ageToday(unit, generated, today) {
+    const base = unit && Number.isFinite(unit.daysOnLot) ? unit.daysOnLot : null;
+    if (base === null) return null;
+    const drift = daysBetween(generated, today);
+    return base + (drift !== null && drift > 0 ? drift : 0);
+  }
+
+  // "RAV4" from model "RAV4 Hybrid XLE Premium". Falls back to the first word, so a used
+  // Wrangler at the Toyota store still groups as "Wrangler".
+  function family(unit) {
+    const model = _model(unit);
+    if (!model) return 'Other';
+    const m = _norm(model);
+    for (const f of FAMILIES) {
+      const nf = _norm(f);
+      if (m === nf || m.startsWith(nf + ' ')) return f;
+    }
+    return model.split(/\s+/)[0];
+  }
+
+  // What follows the family name: "Hybrid XLE Premium".
+  function trim(unit) {
+    const model = _model(unit);
+    const fam = family(unit);
+    const words = fam.split(/\s+/).length;
+    return model.split(/\s+/).slice(words).join(' ');
+  }
+
+  // (v1.1) Trims are split into powertrain + drive + the trim itself, so "Hybrid Sport-L",
+  // "Sport-L" and "Sport-L AWD" are one trim ("Sport-L") with the powertrain as its own filter.
+  // On 11/28 at Honda Baytown "Sport" listed Sport, Sport-L, Sport Touring, TrailSport and every
+  // Passport in one pile; the trim filter is what lets a salesperson pick exactly one.
+  //
+  // Checked against all five stores' 11/28 exports (936 new units). What each rule is for:
+  //   - drive words (AWD, quattro, FrontTrak) are not the trim: "Q6 e-tron Premium Plus" and
+  //     "... Premium Plus quattro" are one trim;
+  //   - Audi engine codes are not the trim either: "Q5 2.0T Premium Plus" is a Premium Plus,
+  //     "Q7 55 Premium Plus" too ("A8 L 55" keeps its L);
+  //   - "Base" next to a real name is noise: "Civic Si Base" is a Si, "bZ Woodland Base" a Woodland;
+  //   - spelling is folded for the KEY (case, hyphen vs space): Tacoma "TRD Off-Road" and the
+  //     hybrid's "TRD Off Road", Kia "SX-Prestige" and "SX Prestige", Audi "S Line" and "S line".
+  //     The label shows the most common spelling.
+  // Powertrain: what the model name states (Hybrid, Plug-in Hybrid, EV, e-tron), or a model
+  // that has no gas version in that year (Prius; Sienna, Crown, Venza; Camry 2025+; RAV4 2026+,
+  // which vAuto writes as plain "RAV4 LE").
+  const EV_FAMILIES = ['Prologue', 'bZ4X', 'bZ', 'EV9', 'EV6', 'EV4', 'EV3', 'Q4 e-tron', 'Q6 e-tron', 'Q8 e-tron', 'e-tron GT',
+    'RS e-tron GT', 'Mirai', 'A6 Sportback e-tron', 'A6 e-tron', 'S6 Sportback e-tron', 'S6 e-tron', 'SQ6 e-tron',
+    'Q6 Sportback e-tron', 'SQ6 Sportback e-tron', 'SQ8 e-tron', 'Q8 Sportback e-tron'];
+  const HYBRID_FROM = { 'Prius': 0, 'Sienna': 2021, 'Crown': 0, 'Crown Signia': 0, 'Venza': 0, 'Camry': 2025, 'RAV4': 2026 };
+  const DRIVE_RX = /^(awd|fwd|rwd|4wd|2wd|4x4|4x2|e-?awd|quattro|fronttrak)$/i;
+  const AUDI_ENGINE_RX = /^(\d\.\dt?|tfsi|tfsie|tdi|35|40|45|50|55|60|70)$/i;
+  function trimParts(unit) {
+    const fam = family(unit);
+    let words = trim(unit).split(/\s+/).filter(Boolean);
+    let power = 'Gas';
+    if (EV_FAMILIES.includes(fam) || /\be-tron\b/i.test(_model(unit))) power = 'Electric';
+    else if (fam in HYBRID_FROM && (unit.year || 0) >= HYBRID_FROM[fam]) power = 'Hybrid';
+    const t = words.join(' ');
+    let m;
+    if ((m = t.match(/\b(plug-?in hybrid|phev)\b/i))) power = 'Plug-in Hybrid';
+    else if ((m = t.match(/\bhybrid\b/i))) power = 'Hybrid';
+    else if ((m = t.match(/^ev\b/i))) power = 'Electric';
+    if (m) words = t.replace(m[0], ' ').split(/\s+/).filter(Boolean);
+    const drive = words.filter(w => DRIVE_RX.test(w)).map(w => w.toUpperCase());
+    words = words.filter(w => !DRIVE_RX.test(w));
+    if (AUDI_FAMILIES.has(fam) || /^audi$/i.test(unit.make || '')) words = words.filter(w => !AUDI_ENGINE_RX.test(w));
+    if (words.length > 1) words = words.filter(w => !/^base$/i.test(w));
+    // Nothing left means vAuto gave no trim (Audi "A5 quattro"): say so rather than call it a Base.
+    let base = words.join(' ') || 'Trim not listed';
+    return { power, drive: drive.join(' '), base: base.charAt(0).toUpperCase() + base.slice(1) };
+  }
+
+  function ageBand(age) {
+    if (age === null || age === undefined) return 'unknown';
+    if (age >= AGED_ALERT) return 'alert';
+    if (age >= AGED_WARN) return 'warn';
+    return 'fresh';
+  }
+
+  // Attach computed fields once per load.
+  /*
+   * (v1.2) SOLD LOG. The VinSolutions sold log is published beside the stores as its own entry
+   * (GET /inventory?dealer=soldlog): one row per car with VIN, stock, vehicle, status and date,
+   * and NOTHING about the customer or the salesperson. On 11/30, 61 cars that vAuto still listed
+   * were already in the sold log (56 delivered, 4 pending finance, 1 on order).
+   *
+   * status: 'sold' (Delivered), 'pending' (Pending Finance), 'onorder' (On Order), 'other'.
+   */
+  const SOLDLOG_ID = 'soldlog';
+  function _key(s) { return String(s || '').trim().toUpperCase(); }
+  function soldMap(blob) {
+    const byVin = {}, byStock = {};
+    let through = null;
+    for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
+      if (r.vin) byVin[_key(r.vin)] = r;
+      if (r.stock) byStock[_key(r.stock)] = r;
+      if (r.soldDate && (!through || r.soldDate > through)) through = r.soldDate;
+    }
+    return { byVin, byStock, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0, units: blob && blob.units || [] };
+  }
+  // VIN first. A stock number alone is used only when one side has no VIN (6 of 582 sold-log rows
+  // on 11/30), because stock numbers are per store and can repeat across stores.
+  function soldFor(unit, map) {
+    if (!map || !unit) return null;
+    if (unit.vin) {
+      const r = map.byVin[_key(unit.vin)];
+      if (r) return r;
+    }
+    if (unit.stock) {
+      const r = map.byStock[_key(unit.stock)];
+      if (r && (!r.vin || !unit.vin)) return r;
+    }
+    return null;
+  }
+
+  function prepare(inventory, today, sold) {
+    const gen = inventory && inventory.generated;
+    const units = (inventory && Array.isArray(inventory.units) ? inventory.units : []).map(u => {
+      const age = ageToday(u, gen, today);
+      const tp = trimParts(u);
+      const fam = family(u);
+      return Object.assign({}, u, {
+        _family: fam,
+        _trim: trim(u),
+        _power: tp.power,
+        _trimBase: tp.base,
+        _trimKey: fam + '|' + _norm(tp.base),
+        // (v1.1) No body type here: vAuto's "Sport Utility" and "Passenger Van" made "sport" match every
+        // CR-V and "pass" match every Odyssey.
+        _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior].join(' ')).split(' '),
+        _age: age,
+        _band: ageBand(age),
+        _sold: soldFor(u, sold) || null,
+        _avail: (function () { const r = soldFor(u, sold); return r ? (r.status === 'pending' ? 'pending' : r.status === 'other' ? 'check' : r.status) : 'available'; })(),
+        _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body].join(' ')),
+      });
+    });
+    return { store: inventory && inventory.store, generated: gen || null, units };
+  }
+
+  // Oldest first. Unknown age sorts last (a missing Age must never look like the oldest car).
+  // Ties: older model year first, then stock number, so the order is stable.
+  function byOldest(a, b) {
+    const aa = a._age, bb = b._age;
+    if (aa === null && bb !== null) return 1;
+    if (bb === null && aa !== null) return -1;
+    if (aa !== bb) return bb - aa;
+    if ((a.year || 0) !== (b.year || 0)) return (a.year || 0) - (b.year || 0);
+    return String(a.stock || '').localeCompare(String(b.stock || ''));
+  }
+
+  function matchCondition(u, cond) {
+    if (!cond || cond === 'all') return true;
+    if (cond === 'used') return u.condition === 'used' || u.condition === 'cpo';
+    return u.condition === cond;
+  }
+
+  // Every word of the refine text must appear (so "xle hybrid" finds XLE hybrids in any order).
+  // (v1.1) WHOLE WORDS FIRST. "sport" matches the word Sport (so Sport, Sport-L, Sport Touring)
+  // and no longer Sportage, Sportback, Passport or TrailSport. Only when no car in the store has
+  // the whole word does it fall back to "starts with", so "pass" still finds Passport while
+  // typing. A word with a digit in it is a stock number or VIN piece and matches anywhere
+  // ("9503" finds stock TB099503).
+  function _queryPlan(units, q) {
+    return _norm(q).split(' ').filter(Boolean).map(w => {
+      if (/\d/.test(w)) return { w, mode: 'any' };
+      const exact = units.some(u => (u._words || []).includes(w));
+      return { w, mode: exact ? 'word' : 'prefix' };
+    });
+  }
+  // A one-letter word belongs to the word before it: "sport l" is Sport-L, not Sport + EX-L.
+  function matchQuery(u, plan) {
+    const vw = u._words || [];
+    return plan.every((p, i) => {
+      if (p.mode === 'any') return u._hay.includes(p.w);
+      if (p.w.length === 1 && i > 0 && plan[i - 1].mode !== 'any') {
+        const prev = plan[i - 1].w;
+        return vw.some((x, j) => j > 0 && x === p.w && vw[j - 1].startsWith(prev));
+      }
+      return p.mode === 'word' ? vw.includes(p.w) : vw.some(x => x.startsWith(p.w));
+    });
+  }
+
+  function filter(units, opts) {
+    opts = opts || {};
+    const pool = units.filter(u =>
+      matchCondition(u, opts.condition) &&
+      (!opts.hideSold || u._avail === 'available' || u._avail === 'pending' || u._avail === 'check') &&
+      (!opts.family || u._family === opts.family) &&
+      (!opts.power || u._power === opts.power) &&
+      (!opts.trim || u._trimKey === opts.trim) &&
+      (!opts.color || _norm(u.color) === _norm(opts.color)));
+    // Whole word vs starts-with is decided on the cars being searched, so at Kia "sport" still
+    // finds Sportage even if some used car elsewhere in the export says "Sport".
+    const plan = opts.query ? _queryPlan(pool, opts.query) : null;
+    return (plan ? pool.filter(u => matchQuery(u, plan)) : pool).sort(byOldest);
+  }
+
+  // Powertrain chips, only when the list mixes them (Gas + Hybrid CR-Vs, say).
+  function powers(units) {
+    const map = {};
+    for (const u of units) map[u._power] = (map[u._power] || 0) + 1;
+    const order = ['Gas', 'Hybrid', 'Plug-in Hybrid', 'Electric'];
+    return Object.keys(map).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(p => ({ power: p, count: map[p] }));
+  }
+
+  // Trim chips, alphabetical so look-alikes sit side by side (Sport, Sport Touring, Sport-L;
+  // TrailSport, TrailSport Elite). When a search spans models the label carries the model
+  // ("CR-V Sport" vs "Civic Sport"), because those are different cars.
+  function trims(units) {
+    const map = {};
+    const fams = new Set(units.map(u => u._family));
+    for (const u of units) {
+      const k = u._trimKey;
+      const t = map[k] || (map[k] = { trim: k, family: u._family, spellings: {}, count: 0, oldest: null });
+      t.count++;
+      t.spellings[u._trimBase] = (t.spellings[u._trimBase] || 0) + 1;
+      if (u._age !== null && (t.oldest === null || u._age > t.oldest)) t.oldest = u._age;
+    }
+    return Object.values(map).map(t => {
+      // Most common spelling; on a tie the hyphenated one ("TRD Off-Road" is Toyota's name),
+      // then the one with more capitals ("S Line" over "S line").
+      const cnt = (s, rx) => (s.match(rx) || []).length;
+      const sp = Object.keys(t.spellings).sort((a, b) => t.spellings[b] - t.spellings[a] ||
+        cnt(b, /-/g) - cnt(a, /-/g) || cnt(b, /[A-Z]/g) - cnt(a, /[A-Z]/g))[0];
+      return { trim: t.trim, label: fams.size > 1 ? t.family + ' ' + sp : sp, count: t.count, oldest: t.oldest };
+    }).sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
+  }
+
+  // Family chips: [{family, count, oldest}] most-stocked first.
+  function families(units, condition) {
+    const map = {};
+    for (const u of units) {
+      if (!matchCondition(u, condition)) continue;
+      const f = map[u._family] || (map[u._family] = { family: u._family, count: 0, oldest: null });
+      f.count++;
+      if (u._age !== null && (f.oldest === null || u._age > f.oldest)) f.oldest = u._age;
+    }
+    return Object.values(map).sort((a, b) => b.count - a.count || a.family.localeCompare(b.family));
+  }
+
+  function colors(units) {
+    const map = {};
+    for (const u of units) { const c = String(u.color || '').trim(); if (c) map[c] = (map[c] || 0) + 1; }
+    return Object.keys(map).sort((a, b) => map[b] - map[a] || a.localeCompare(b)).map(c => ({ color: c, count: map[c] }));
+  }
+
+  function summary(units) {
+    const ages = units.map(u => u._age).filter(a => a !== null);
+    return {
+      count: units.length,
+      oldest: ages.length ? Math.max.apply(null, ages) : null,
+      avg: ages.length ? Math.round(ages.reduce((s, a) => s + a, 0) / ages.length) : null,
+      aged: ages.filter(a => a >= AGED_ALERT).length,
+    };
+  }
+
+  return {
+    STORES, FAMILIES, AGED_WARN, AGED_ALERT,
+    SOLDLOG_ID, soldMap, soldFor,
+    daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
+  };
+});
+</script>
+<script>/* ---- lot-data.js (inlined by tools/build-carcheck.js) ---- */
+/*
+ * Lead Pro Car Check — data loading (v1.0)
+ *
+ * GET /inventory?dealer=<id> for a store, or dealer=soldlog for the sold log. Keeps the last good
+ * copy of each in this browser (with its version, so an unchanged blob is not downloaded again)
+ * and falls back to it when the network fails. localStorage is a convenience only: every access
+ * is guarded and the pages work without it.
+ */
+(function (root) {
+  'use strict';
+  const API = 'https://leadpro-proxy.gilsguzman.workers.dev';
+
+  const local = {
+    get(k) { try { const v = localStorage.getItem('carcheck:' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem('carcheck:' + k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem('carcheck:' + k); } catch (e) {} },
+  };
+
+  // Resolves {inventory, source: 'live'|'cache'|'none', fetchedAt}. Never rejects: a failure with
+  // no saved copy resolves source 'none' with error set.
+  async function blob(id, force) {
+    const cached = local.get('inv:' + id);
+    try {
+      const since = !force && cached && cached.version ? '&since=' + encodeURIComponent(cached.version) : '';
+      const r = await fetch(API + '/inventory?dealer=' + encodeURIComponent(id) + since, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j.unchanged && cached) { cached.fetchedAt = Date.now(); local.set('inv:' + id, cached); return { inventory: cached.inventory, source: 'live', fetchedAt: cached.fetchedAt }; }
+      if (!j.inventory) return { inventory: null, source: 'live', fetchedAt: Date.now() };
+      const rec = { version: j.version || null, inventory: j.inventory, fetchedAt: Date.now() };
+      local.set('inv:' + id, rec);
+      return { inventory: rec.inventory, source: 'live', fetchedAt: rec.fetchedAt };
+    } catch (e) {
+      if (cached) return { inventory: cached.inventory, source: 'cache', fetchedAt: cached.fetchedAt, error: e.message };
+      return { inventory: null, source: 'none', fetchedAt: null, error: e.message };
+    }
+  }
+
+  function cached(id) { const c = local.get('inv:' + id); return c ? c.inventory : null; }
+
+  async function validate(key) {
+    const r = await fetch(API + '/validate-license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ licenseKey: key }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error === 'License not found' || !j.error ? 'That license key was not recognized.' : j.error);
+    return j;
+  }
+
+  // "2026-11-28T21:24" -> "Nov 28, 9:24 PM"
+  function when(iso, withTime) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+    if (!m) return '';
+    const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0));
+    let t = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (withTime && m[4] && !(m[4] === '00' && m[5] === '00')) t += ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return t;
+  }
+
+  root.LotData = { API, local, blob, cached, validate, when };
+})(typeof self !== 'undefined' ? self : this);
+</script>
 <script>
 (function () {
 'use strict';
@@ -291,6 +697,35 @@ function idMatches(q) {
   return state.units.filter(hit).concat(state.gone.filter(hit));
 }
 
+// (11/30) Gil typed "tb0164878a" for stock TB016487A: one extra character, and the agent got a
+// dead end. A stock number within two typed characters (an extra, missing, wrong or swapped
+// one), or a VIN whose ending is that close, is offered as "Did you mean".
+function _dist(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3;
+  let prev2 = null, prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+    }
+    prev2 = prev; prev = cur;
+  }
+  return prev[n];
+}
+function nearMisses(q) {
+  const k = q.trim().toUpperCase();
+  const score = u => {
+    const s = String(u.stock || '').toUpperCase(), v = String(u.vin || '').toUpperCase();
+    let d = s ? _dist(k, s) : 9;
+    if (v && k.length >= 6) d = Math.min(d, _dist(k, v.slice(-k.length)), _dist(k, v.slice(-k.length + 1)), _dist(k, v.slice(-k.length - 1)));
+    return d;
+  };
+  const limit = k.length >= 6 ? 2 : 1;
+  return state.units.concat(state.gone).map(u => [score(u), u]).filter(x => x[0] <= limit)
+    .sort((a, b) => a[0] - b[0] || rank(a[1], b[1])).slice(0, 5).map(x => x[1]);
+}
+
 function inScope(u) {
   if (state.storeId !== 'all' && !u._gone && u._storeId !== state.storeId) return false;
   if (state.cond === 'new' && u.condition !== 'new') return false;
@@ -328,9 +763,11 @@ function render() {
     const hits = idMatches(q);
     if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
     if (!hits.length) {
+      const near = nearMisses(q);
       v.innerHTML = `<div class="verdict notfound"><div class="head"><span class="big">Not found</span></div>
         <div class="why">"${esc(q)}" is not in today's inventory at any of the five stores, and not in the sold log.</div>
-        <div class="say"><b>Next step</b>Check the number with the customer (a VIN is 17 characters; try its last 6). It may be in transit, sold before the sold log's dates, or at another rooftop.</div></div>`;
+        <div class="say"><b>Next step</b>${near.length ? 'Check the number: a close match is below.' : 'Check the number with the customer (a VIN is 17 characters; try its last 6).'} It may also be in transit, sold before the sold log's dates, or at another rooftop.</div></div>` +
+        (near.length ? '<h2>Did you mean · ' + near.length + '</h2><div class="list">' + near.map(u => card(u)).join('') + '</div>' : '');
       return;
     }
     v.innerHTML = '<h2>' + hits.length + ' cars match "' + esc(q) + '"</h2><div class="list">' + hits.sort(rank).map(u => card(u)).join('') + '</div>';
@@ -407,14 +844,14 @@ function idTags(u) {
 function card(u) {
   const st = STATUS[statusOf(u)] || STATUS.check;
   const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : u.condition === 'new' ? 'New' : '';
-  const sub = statusOf(u) === 'available' ? '' : ' · ' + esc(u._sold ? (u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate) : '');
+  const sub = statusOf(u) === 'available' || !u._sold ? '' : ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim();
   return `<article class="unit ${statusOf(u) === 'available' ? '' : 'dim'}">
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
       <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
       <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
-      <div class="meta">${esc([u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}${sub}</div>
+      <div class="meta">${esc([u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
       <div class="row">${cond ? `<span class="tag cond">${cond}</span>` : ''}${idTags(u)}</div>
     </div></article>`;
 }

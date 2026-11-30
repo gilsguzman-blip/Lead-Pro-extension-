@@ -29,7 +29,8 @@ function check(name, got, want) {
 const lot = fs.readdirSync(R('lotage')), cc = fs.readdirSync(R('carcheck'));
 check('Car Check is not inside Lot Age', lot.some(f => /check/i.test(f)), false);
 const lotText = lot.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).map(f => read('lotage/' + f)).join('\n');
-const ccText = cc.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).map(f => read('carcheck/' + f)).join('\n');
+const ccSrc = fs.readdirSync(R('carcheck/src')).map(f => 'src/' + f);
+const ccText = cc.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).concat(ccSrc).map(f => read('carcheck/' + f)).join('\n');
 check('Lot Age never links to or loads Car Check', /carcheck|check\.html|Car Check/i.test(lotText), false);
 check('Car Check never links to or loads Lot Age', /lotage\/|\.\.\/|href="\.\/"[^>]*>Lot Age|app\.css|lotage\.pages/i.test(ccText), false);
 check('Car Check has every file it loads in its own folder',
@@ -38,12 +39,20 @@ check('Car Check offline cache lists only its own files',
   JSON.parse(read('carcheck/sw.js').match(/const SHELL = (\[[^\]]*\])/)[1].replace(/'/g, '"')).filter(f => f !== './').every(f => cc.includes(f)), true);
 const cacheName = f => (read(f).match(/const CACHE = '([^']+)'/) || [])[1];
 check('separate offline caches', [cacheName('lotage/sw.js').startsWith('lotage-'), cacheName('carcheck/sw.js').startsWith('carcheck-')], [true, true]);
-check('separate saved-data names', [/'lotage:' \+ k/.test(read('lotage/lot-data.js')), /'carcheck:' \+ k/.test(read('carcheck/lot-data.js')), /lotage:/.test(read('carcheck/lot-data.js') + read('carcheck/index.html'))], [true, true, false]);
+check('separate saved-data names', [/'lotage:' \+ k/.test(read('lotage/lot-data.js')), /'carcheck:' \+ k/.test(read('carcheck/src/lot-data.js')), /lotage:/.test(read('carcheck/src/lot-data.js') + read('carcheck/index.html'))], [true, true, false]);
 check('separate install names', [JSON.parse(read('lotage/manifest.webmanifest')).short_name, JSON.parse(read('carcheck/manifest.webmanifest')).short_name], ['Lot Age', 'Car Check']);
+
+// ---- Car Check ships as ONE file (11/30: the first deploy's separate files did not load) ----
+const built = read('carcheck/index.html');
+check('Car Check index.html is built from carcheck/src and up to date', built === require(R('tools/build-carcheck.js')).build(), true);
+check('Car Check loads no script or style file', /<script[^>]+src=|<link[^>]+stylesheet/i.test(built), false);
+check('Car Check has its code inside (store list, sold log matching, data loading)', ['window.LotCore', 'root.LotCore', 'soldMap', 'root.LotData'].every(t => built.includes(t) || built.includes(t.replace('window.', 'root.'))), true);
+check('a mistyped stock # gets "Did you mean" (11/30: tb0164878a for TB016487A)', /function nearMisses\(/.test(built) && /Did you mean/.test(built), true);
+check('deploy folder holds no source files', cc.filter(f => /\.js$/.test(f)), ['sw.js']);
 
 // ---- never Holmes Honda ----
 const FIVE = ['6189', '6190', '6191', '24399', '21135'];
-for (const app of ['lotage', 'carcheck']) {
+for (const app of ['lotage', 'carcheck/src']) {
   const L = require(R(app + '/lot-core.js'));
   check(app + ': store list is the five Community stores', L.STORES.map(s => s.id), FIVE);
   check(app + ': no Holmes store', L.STORES.some(s => /holmes/i.test(s.label)), false);
