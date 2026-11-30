@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.1 (adds the VinSolutions sold log)
+ * Lead Pro — vAuto Gmail inventory feed  v1.2 (adds the VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -72,7 +72,7 @@ function setup() {
 }
 
 /** Read the reports and log what WOULD be published. Posts nothing, labels nothing. */
-function dryRun() { return _process(true); }
+function dryRun() { return _process(true).concat(_processDeals(true)); }
 
 /** After adding a sender to ALLOWED_SENDERS: forget the skipped emails so the next run reads them. */
 function reread() {
@@ -85,7 +85,7 @@ function reread() {
 function run() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
-  try { _process(false); _staleCheck(); }
+  try { _process(false); _staleCheck(); _processDeals(false); }
   finally { lock.releaseLock(); }
 }
 
@@ -408,6 +408,103 @@ function mergeSold(prev, units, today) {
 }
 /* SOLDLOG-END */
 
+/* ---- store deal logs (Google Sheets) ---- */
+// (v1.2, 11/30) The Lafayette deal log, "NOVEMBER 26": tab HONDA = Honda Lafayette, AUDI = Audi
+// Lafayette, one row per deal, updated live. Shared with this account. Read every run; published
+// as dealer=deallog when it changed.
+//
+// A NEW MONTH IS USUALLY A NEW SHEET. Point the script at it with a script property DEAL_LOGS:
+//   {"<sheet id from its link>": {"HONDA": "24399", "AUDI": "21135"}}
+// (tab name -> store id; more sheets can be listed). Without DEAL_LOGS the November sheet is used.
+var DEALLOG_ID = 'deallog';
+var DEAL_SAFE = ['store', 'stock', 'vehicle', 'condition', 'status', 'dealDate'];
+var DEFAULT_DEAL_LOGS = { '1EyCSTiZ0jbLqwz5DnU9y2WJtenXAkNpUZU3S0Eqtaaw': { 'HONDA': '24399', 'AUDI': '21135' } };
+var FIVE_STORES = ['6189', '6190', '6191', '24399', '21135'];
+
+function _dealLogs() {
+  var p = _prop('DEAL_LOGS');
+  if (p) { try { return JSON.parse(p); } catch (e) { throw new Error('DEAL_LOGS is not valid JSON: ' + e.message); } }
+  return DEFAULT_DEAL_LOGS;
+}
+
+// "11/7/26" or "11/07/2026" -> "2026-11-07"
+function _dealDate(v) {
+  var m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/);
+  if (!m) return null;
+  var y = m[3].length === 2 ? '20' + m[3] : m[3];
+  return y + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+}
+
+/**
+ * One tab's displayed values -> deals. The header row is the one with "Stock#" and "Unit". Kept:
+ * stock, unit, new/used, date, the status cell (the column headed RECAPPED) exactly as typed.
+ * Rows with no stock # (or "LOCATE" in its place) are skipped: there is no car to match.
+ */
+function parseDealLog(values, storeId) {
+  if (FIVE_STORES.indexOf(String(storeId)) < 0) throw new Error('Deal log tab mapped to ' + storeId + ', which is not one of the five Community stores.');
+  var norm = function (c) { return String(c || '').replace(/\s+/g, '').toLowerCase(); };
+  var h = -1;
+  for (var i = 0; i < Math.min(values.length, 40); i++) {
+    var row = values[i].map(norm);
+    if (row.indexOf('stock#') >= 0 && row.indexOf('unit') >= 0) { h = i; break; }
+  }
+  if (h < 0) throw new Error('No header row with "Stock#" and "Unit" in the first 40 rows.');
+  var head = values[h].map(norm), col = function (n) { return head.indexOf(n); };
+  var cStock = col('stock#'), cUnit = col('unit'), cDate = col('date'), cNew = col('new'), cUsed = col('used');
+  var cStatus = col('recapped') >= 0 ? col('recapped') : 2;
+  if (cDate < 0) throw new Error('No DATE column in the deal log.');
+  var byStock = {};
+  for (var r = h + 1; r < values.length; r++) {
+    var v = values[r], stock = String(v[cStock] || '').trim().toUpperCase();
+    if (!stock || stock === 'LOCATE') continue;
+    var rec = { store: String(storeId), stock: stock, vehicle: String(v[cUnit] || '').trim() || null,
+      condition: String(v[cNew] || '').trim() === '1' ? 'new' : String(v[cUsed] || '').trim() === '1' ? 'used' : null,
+      status: String(v[cStatus] || '').trim() || null, dealDate: _dealDate(v[cDate]) };
+    Object.keys(rec).forEach(function (k) { if (DEAL_SAFE.indexOf(k) < 0) throw new Error('non-safe deal field: ' + k); });
+    if (!byStock[stock] || String(rec.dealDate || '') >= String(byStock[stock].dealDate || '')) byStock[stock] = rec;
+  }
+  return Object.keys(byStock).map(function (k) { return byStock[k]; });
+}
+
+function _processDeals(dry) {
+  var log = [], units = [];
+  try {
+    var logs = _dealLogs();
+    Object.keys(logs).forEach(function (id) {
+      var ss = SpreadsheetApp.openById(id);
+      Object.keys(logs[id]).forEach(function (tab) {
+        var sh = ss.getSheetByName(tab);
+        if (!sh) throw new Error('Deal log "' + ss.getName() + '" has no tab named ' + tab + '.');
+        var deals = parseDealLog(sh.getDataRange().getDisplayValues(), logs[id][tab]);
+        log.push('deal log ' + ss.getName() + ' / ' + tab + ' -> store ' + logs[id][tab] + ': ' + deals.length + ' deals with a stock #');
+        units = units.concat(deals);
+      });
+    });
+  } catch (e) {
+    log.push('DEAL LOG ERROR: ' + e.message);
+    var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    if (!dry && _prop('DEAL_ALERTED') !== today) {
+      PropertiesService.getScriptProperties().setProperty('DEAL_ALERTED', today);
+      _alert('Lead Pro feed: could not read the deal log', e.message + '\n\nCar Check keeps the last deal log it had. If a new month started, set DEAL_LOGS to the new sheet (see the README).');
+    }
+    log.forEach(function (l) { Logger.log(l); });
+    return log;
+  }
+  var body = JSON.stringify(units);
+  var hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, body));
+  if (hash === _prop('DEAL_HASH')) { log.push('deal log unchanged'); }
+  else {
+    log.push('PUBLISH deal log: ' + units.length + ' deals');
+    if (!dry) {
+      _post({ generated: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), type: 'inventory', source: 'store deal log (Google Sheets)',
+        stores: (function () { var o = {}; o[DEALLOG_ID] = { store: 'Deal log', count: units.length, units: units }; return o; })() });
+      PropertiesService.getScriptProperties().setProperty('DEAL_HASH', hash);
+    }
+  }
+  log.forEach(function (l) { Logger.log(l); });
+  return log;
+}
+
 function senderAllowed(from, allowed) {
   var m = String(from || '').match(/<([^>]+)>/), addr = (m ? m[1] : String(from || '')).trim().toLowerCase();
   var dom = addr.split('@')[1] || '';
@@ -480,4 +577,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };
+if (typeof module !== 'undefined') module.exports = { parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };

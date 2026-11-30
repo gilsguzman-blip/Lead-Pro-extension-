@@ -6,11 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.0.2 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.1 — for BDC agents: "is this car still available?"
 
-  Joins two published sources, all five stores at once:
+  Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
     - VinSolutions sold  GET /inventory?dealer=soldlog   (what has a deal: delivered, pending, on order)
+    - store deal logs    GET /inventory?dealer=deallog   (Lafayette's live sheet: on it = sold, unless Backed Out)
   A car can be in vAuto AND in the sold log (on 11/30, 61 were): vAuto had not caught up, or a
   deal came back. The page says which, with dates, and says plainly when it cannot know (a sale
   after the sold log's last entry is not in it).
@@ -186,7 +187,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.2)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.3)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -379,7 +380,44 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     return null;
   }
 
-  function prepare(inventory, today, sold) {
+  /*
+   * (v1.3) DEAL LOG. A store's own deal log (11/30: the Lafayette "NOVEMBER 26" Google Sheet,
+   * tabs HONDA and AUDI) is published as dealer=deallog: per deal the store, stock #, the unit as
+   * written ("27 CR-V"), new/used, the date and the status code exactly as the sheet has it.
+   * Nothing about the customer, the gross, the salesperson or the bank. On 11/30 six cars had a
+   * deal in it while vAuto still listed them and the sold log did not have them.
+   *
+   * Gil, 11/30: "if it's on the sheet it's sold, the status doesn't matter unless it's marked
+   * Backed Out." So a car on the deal log is 'sold', whatever its status (RECAPPED, RTB, C.O,
+   * LOCATE, COX ...), unless the deal is backed out: "Backed Out" or "B.O". When a stock # has
+   * two rows, the latest date decides.
+   */
+  function isBackedOut(status) { return /^\s*(b\.?\s*o\.?|backed\s*-?\s*out)\s*$/i.test(String(status || '')); }
+  const DEALLOG_ID = 'deallog';
+  function dealMap(blob) {
+    const byStore = {};
+    let through = null;
+    for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
+      if (!r.stock || !r.store) continue;
+      const m = byStore[r.store] || (byStore[r.store] = {});
+      const k = _key(r.stock);
+      if (!m[k] || String(r.dealDate || '') > String(m[k].dealDate || '')) m[k] = r;
+      if (r.dealDate && (!through || r.dealDate > through)) through = r.dealDate;
+    }
+    return { byStore, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0 };
+  }
+  // Same store only (stock numbers repeat across stores). The stock # as logged, or the VIN's
+  // last 8 (Audi logs "T2054741" for a VIN ending in it).
+  // The deal row for this car (backed out or not); see dealSold for what it means.
+  function dealFor(unit, storeId, map) {
+    if (!map || !unit || !storeId || !map.byStore[storeId]) return null;
+    const m = map.byStore[storeId];
+    if (unit.stock && m[_key(unit.stock)]) return m[_key(unit.stock)];
+    if (unit.vin) { const v = _key(unit.vin); for (const k of [v.slice(-8), v.slice(-7), v.slice(-6)]) if (m[k]) return m[k]; }
+    return null;
+  }
+
+  function prepare(inventory, today, sold, deals, storeId) {
     const gen = inventory && inventory.generated;
     const units = (inventory && Array.isArray(inventory.units) ? inventory.units : []).map(u => {
       const age = ageToday(u, gen, today);
@@ -397,7 +435,16 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold) || null,
-        _avail: (function () { const r = soldFor(u, sold); return r ? (r.status === 'pending' ? 'pending' : r.status === 'other' ? 'check' : r.status) : 'available'; })(),
+        _deal: dealFor(u, storeId, deals) || null,
+        // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
+        // out), then Pending Finance in the sold log.
+        _avail: (function () {
+          const r = soldFor(u, sold), d = dealFor(u, storeId, deals);
+          if (r && (r.status === 'sold' || r.status === 'onorder')) return r.status;
+          if (d && !isBackedOut(d.status)) return 'sold';
+          if (r) return r.status === 'pending' ? 'pending' : 'check';
+          return 'available';
+        })(),
         _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body].join(' ')),
       });
     });
@@ -523,7 +570,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
   return {
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
-    SOLDLOG_ID, soldMap, soldFor,
+    SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
   };
 });
@@ -629,7 +676,7 @@ $('signout').addEventListener('click', () => { D.local.del('session'); state.ses
 /* ---------- data: all five stores + the sold log ---------- */
 async function loadAll(force) {
   if (!state.loaded) $('view').innerHTML = '<div class="msg">Loading inventory and sold log…</div>';
-  const ids = L.STORES.map(s => s.id).concat(L.SOLDLOG_ID);
+  const ids = L.STORES.map(s => s.id).concat(L.SOLDLOG_ID, L.DEALLOG_ID);
   const res = await Promise.all(ids.map(id => D.blob(id, force)));
   res.forEach((r, i) => { state.inv[ids[i]] = r; });
   build();
@@ -639,13 +686,15 @@ async function loadAll(force) {
 function build() {
   const s = state.inv[L.SOLDLOG_ID];
   state.sold = s && s.inventory ? L.soldMap(s.inventory) : null;
+  const dl = state.inv[L.DEALLOG_ID];
+  state.deals = dl && dl.inventory ? L.dealMap(dl.inventory) : null;
   const today = L.todayISO();
   state.units = [];
   const seen = {};
   L.STORES.forEach(st => {
     const r = state.inv[st.id];
     if (!r || !r.inventory) return;
-    const p = L.prepare(r.inventory, today, state.sold);
+    const p = L.prepare(r.inventory, today, state.sold, state.deals, st.id);
     p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) seen['S' + String(u.stock).toUpperCase()] = 1; });
   });
   // Sold-log cars that are no longer in any store's inventory: "sold, gone".
@@ -671,6 +720,7 @@ function renderAsOf() {
   else parts.push('No inventory published');
   if (state.sold) parts.push('sold log through ' + D.when(state.sold.through, true));
   else parts.push('no sold log yet');
+  if (state.deals) parts.push('deal log through ' + D.when(state.deals.through));
   const cacheUsed = Object.values(state.inv).some(r => r && r.source === 'cache');
   if (cacheUsed) parts.push('saved copy');
   $('asof').textContent = parts.join(' · ');
@@ -751,9 +801,10 @@ function render() {
   if (!q) {
     const n = state.units.filter(u => inScope(u) && u._avail === 'available').length;
     const flagged = state.units.filter(u => inScope(u) && u._avail !== 'available').length;
+    const viaDeal = state.units.filter(u => inScope(u) && u._avail === 'sold' && u._deal && !(u._sold && u._sold.status === 'sold')).length;
     v.innerHTML = `<div class="empty" style="text-align:left">
       <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
-      <div class="hint">${n} cars available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + ' cars vAuto still lists are in the sold log (sold, pending or on order); they are marked, never shown as available.' : ''}</div>
+      <div class="hint">${n} cars available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + ' cars vAuto still lists are sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
       ${state.sold ? '' : '<div class="hint" style="color:var(--pend-ink)">The sold log has not been published yet, so availability below is vAuto only.</div>'}</div>`;
     return;
   }
@@ -788,7 +839,7 @@ function render() {
     trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${t.count}</button>`).join('') + '</div>';
   h += '<h2>Available · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   h += avail.length ? '<div class="list">' + avail.map(u => card(u)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
-  if (held.length) h += '<h2>Still in vAuto, but in the sold log · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
+  if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
   if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
   v.innerHTML = h;
 }
@@ -800,9 +851,21 @@ function rank(a, b) {
 
 function statusOf(u) { return u._gone ? (u._avail === 'available' ? 'check' : u._avail) : u._avail; }
 
+// The deal log row, said plainly: "on the Honda Lafayette deal log, Nov 25 (RTB)".
+function dealLine(u) {
+  const g = u._deal; if (!g) return '';
+  return 'on the ' + esc(u._store || 'store') + ' deal log, ' + esc(D.when(g.dealDate) || 'no date') + (g.status ? ' (' + esc(g.status) + ')' : '');
+}
 function why(u) {
   const r = u._sold, d = r ? D.when(r.soldDate, true) : '';
   const where = u._store ? ' at ' + esc(u._store) : '';
+  // Sold because of the store's deal log, with nothing in the sold log yet.
+  if (statusOf(u) === 'sold' && !(r && r.status === 'sold') && u._deal) {
+    return 'Sold: ' + dealLine(u) + '. Not in the sold log yet' + (u._gone ? '.' : ', and vAuto still lists it' + where + '.');
+  }
+  if (statusOf(u) === 'available' && u._deal) {
+    return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+  }
   switch (statusOf(u)) {
     case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
     case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
@@ -844,7 +907,8 @@ function idTags(u) {
 function card(u) {
   const st = STATUS[statusOf(u)] || STATUS.check;
   const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : u.condition === 'new' ? 'New' : '';
-  const sub = statusOf(u) === 'available' || !u._sold ? '' : ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim();
+  const sub = statusOf(u) === 'available' ? '' : u._sold ? ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim()
+    : u._deal ? ('Deal log ' + D.when(u._deal.dealDate) + (u._deal.status ? ' ' + u._deal.status : '')).trim() : '';
   return `<article class="unit ${statusOf(u) === 'available' ? '' : 'dim'}">
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
@@ -884,7 +948,7 @@ function showMain() {
   $('store').value = state.storeId;
   $('who').textContent = state.session.agentName ? 'Signed in as ' + state.session.agentName : 'Signed in';
   // Saved copies first, so the page answers instantly, then the network.
-  L.STORES.map(s => s.id).concat(L.SOLDLOG_ID).forEach(id => { const c = D.cached(id); if (c) state.inv[id] = { inventory: c, source: 'cache' }; });
+  L.STORES.map(s => s.id).concat(L.SOLDLOG_ID, L.DEALLOG_ID).forEach(id => { const c = D.cached(id); if (c) state.inv[id] = { inventory: c, source: 'cache' }; });
   if (Object.keys(state.inv).length) build();
   loadAll(false);
   $('q').focus();

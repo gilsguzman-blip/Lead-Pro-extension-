@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v1.2 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v1.4 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
   published by the Data Tool from the vAuto export). Sign-in is a Lead Pro license key,
@@ -138,11 +138,12 @@ $('signout').addEventListener('click', () => { store.del('session'); state.sessi
 // (v1.2) The sold log loads beside the store; when it arrives the list is rebuilt without the
 // cars it says are sold or on order. Without it (not yet published, offline with no saved copy)
 // Lot Age works exactly as before.
+// (v1.4) The store deal log loads the same way: a car on it is sold unless Backed Out.
 async function loadSold(force) {
-  const r = await LotData.blob(L.SOLDLOG_ID, force);
-  if (!r.inventory) return;
-  state.sold = L.soldMap(r.inventory);
-  if (state.raw) use(state.raw, state.source, state.fetchedAt);
+  const [r, d] = await Promise.all([LotData.blob(L.SOLDLOG_ID, force), LotData.blob(L.DEALLOG_ID, force)]);
+  if (r.inventory) state.sold = L.soldMap(r.inventory);
+  if (d.inventory) state.deals = L.dealMap(d.inventory);
+  if ((r.inventory || d.inventory) && state.raw) use(state.raw, state.source, state.fetchedAt);
 }
 
 async function load(force) {
@@ -173,7 +174,8 @@ async function load(force) {
 function use(inventory, source, fetchedAt) {
   state.raw = inventory;
   if (!state.sold) { const c = LotData.cached(L.SOLDLOG_ID); if (c) state.sold = L.soldMap(c); }
-  state.data = L.prepare(inventory, L.todayISO(), state.sold);
+  if (!state.deals) { const c = LotData.cached(L.DEALLOG_ID); if (c) state.deals = L.dealMap(c); }
+  state.data = L.prepare(inventory, L.todayISO(), state.sold, state.deals, state.storeId);
   state.source = source; state.fetchedAt = fetchedAt;
   renderAsOf(); render();
 }
@@ -188,7 +190,7 @@ function renderAsOf() {
   t += ' · ' + state.data.units.length + ' units';
   if (state.source === 'cache') t += ' · saved copy';
   const gone = state.data.units.filter(u => u._avail === 'sold' || u._avail === 'onorder').length;
-  if (state.sold) t += ' · sold log through ' + LotData.when(state.sold.through, true) + (gone ? ' (' + gone + ' sold hidden)' : '');
+  if (state.sold || state.deals) t += ' · sold log through ' + (state.sold ? LotData.when(state.sold.through, true) : 'n/a') + (gone ? ' (' + gone + ' sold hidden)' : '');
   el.textContent = t;
   el.classList.toggle('stale', old !== null && old >= 2);
   if (old !== null && old >= 2) el.textContent += ' · some units may have sold';

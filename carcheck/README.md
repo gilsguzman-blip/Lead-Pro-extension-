@@ -17,7 +17,10 @@ dealer not on that list, and tests check it.
 - `GET /inventory?dealer=soldlog`: the VinSolutions sold log, published the same way. Only the car
   is kept (VIN, stock, year/make/model, new/used, status, date); never the customer, salesperson
   or deal.
-- A sale after the sold log's last entry cannot be known; the header shows "sold log through …".
+- `GET /inventory?dealer=deallog`: store deal logs (the Lafayette live sheet, via the Gmail feed).
+  On it = **sold**, unless Backed Out (B.O). Only stock #, unit, new/used, date and status.
+- A sale after the sold log's last entry cannot be known; the header shows "sold log through …"
+  and "deal log through …".
 - Sign-in: a Lead Pro license key (`POST /validate-license`).
 
 ## One file

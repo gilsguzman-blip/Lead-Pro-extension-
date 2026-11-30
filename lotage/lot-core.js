@@ -1,5 +1,5 @@
 /*
- * Lead Pro Lot Age — core logic (v1.2)
+ * Lead Pro Lot Age — core logic (v1.3)
  *
  * Pure functions, no DOM. Loaded by lotage/index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -192,7 +192,44 @@
     return null;
   }
 
-  function prepare(inventory, today, sold) {
+  /*
+   * (v1.3) DEAL LOG. A store's own deal log (11/30: the Lafayette "NOVEMBER 26" Google Sheet,
+   * tabs HONDA and AUDI) is published as dealer=deallog: per deal the store, stock #, the unit as
+   * written ("27 CR-V"), new/used, the date and the status code exactly as the sheet has it.
+   * Nothing about the customer, the gross, the salesperson or the bank. On 11/30 six cars had a
+   * deal in it while vAuto still listed them and the sold log did not have them.
+   *
+   * Gil, 11/30: "if it's on the sheet it's sold, the status doesn't matter unless it's marked
+   * Backed Out." So a car on the deal log is 'sold', whatever its status (RECAPPED, RTB, C.O,
+   * LOCATE, COX ...), unless the deal is backed out: "Backed Out" or "B.O". When a stock # has
+   * two rows, the latest date decides.
+   */
+  function isBackedOut(status) { return /^\s*(b\.?\s*o\.?|backed\s*-?\s*out)\s*$/i.test(String(status || '')); }
+  const DEALLOG_ID = 'deallog';
+  function dealMap(blob) {
+    const byStore = {};
+    let through = null;
+    for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
+      if (!r.stock || !r.store) continue;
+      const m = byStore[r.store] || (byStore[r.store] = {});
+      const k = _key(r.stock);
+      if (!m[k] || String(r.dealDate || '') > String(m[k].dealDate || '')) m[k] = r;
+      if (r.dealDate && (!through || r.dealDate > through)) through = r.dealDate;
+    }
+    return { byStore, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0 };
+  }
+  // Same store only (stock numbers repeat across stores). The stock # as logged, or the VIN's
+  // last 8 (Audi logs "T2054741" for a VIN ending in it).
+  // The deal row for this car (backed out or not); see dealSold for what it means.
+  function dealFor(unit, storeId, map) {
+    if (!map || !unit || !storeId || !map.byStore[storeId]) return null;
+    const m = map.byStore[storeId];
+    if (unit.stock && m[_key(unit.stock)]) return m[_key(unit.stock)];
+    if (unit.vin) { const v = _key(unit.vin); for (const k of [v.slice(-8), v.slice(-7), v.slice(-6)]) if (m[k]) return m[k]; }
+    return null;
+  }
+
+  function prepare(inventory, today, sold, deals, storeId) {
     const gen = inventory && inventory.generated;
     const units = (inventory && Array.isArray(inventory.units) ? inventory.units : []).map(u => {
       const age = ageToday(u, gen, today);
@@ -210,7 +247,16 @@
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold) || null,
-        _avail: (function () { const r = soldFor(u, sold); return r ? (r.status === 'pending' ? 'pending' : r.status === 'other' ? 'check' : r.status) : 'available'; })(),
+        _deal: dealFor(u, storeId, deals) || null,
+        // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
+        // out), then Pending Finance in the sold log.
+        _avail: (function () {
+          const r = soldFor(u, sold), d = dealFor(u, storeId, deals);
+          if (r && (r.status === 'sold' || r.status === 'onorder')) return r.status;
+          if (d && !isBackedOut(d.status)) return 'sold';
+          if (r) return r.status === 'pending' ? 'pending' : 'check';
+          return 'available';
+        })(),
         _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body].join(' ')),
       });
     });
@@ -336,7 +382,7 @@
 
   return {
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
-    SOLDLOG_ID, soldMap, soldFor,
+    SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
   };
 });

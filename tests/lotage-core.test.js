@@ -173,6 +173,30 @@ check('Lot Age never lists sold / on-order cars', /_avail !== 'sold' && u\._avai
 const CC = require('fs').readFileSync(path.join(__dirname, '..', 'carcheck', 'index.html'), 'utf8');
 check('Car Check: no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(CC), false);
 
+// ---- v1.3: the store deal log (Gil 11/30: on the sheet = sold, unless Backed Out) ----
+check('Backed Out spellings', ['B.O', 'b.o.', 'BO', 'Backed Out', 'backed-out'].map(L.isBackedOut), [true, true, true, true, true]);
+check('everything else is not backed out', ['C.O', 'RTB', 'RECAPPED', 'LOCATE', 'COX', 'NTS / DLR TRDE', '', null].map(L.isBackedOut), [false, false, false, false, false, false, false, false]);
+const DM = L.dealMap({ units: [
+  { store: '24399', stock: 'TE042989', status: 'RTB', dealDate: '2026-11-25' },
+  { store: '24399', stock: 'P2802', status: 'B.O', dealDate: '2026-11-10' },
+  { store: '24399', stock: 'RESOLD1', status: 'B.O', dealDate: '2026-11-05' },
+  { store: '24399', stock: 'RESOLD1', status: 'RTB', dealDate: '2026-11-20' },     // backed out, then sold again: latest wins
+  { store: '24399', stock: 'PENDSOLD', status: '', dealDate: '2026-11-12' },        // blank status = sold
+  { store: '21135', stock: 'T2054741', status: 'RECAPPED', dealDate: '2026-11-06' }, // Audi logs the VIN's last 8
+  { store: '6191', stock: 'TE042989', status: 'RTB', dealDate: '2026-11-25' },      // same stock #, other store
+] });
+check('deal log through', DM.through, '2026-11-25');
+const DU = (units, id, sold) => L.prepare({ units }, '2026-11-30', sold || null, DM, id).units.map(u => u._avail);
+check('on the deal log = sold; B.O = available; re-sold after B.O = sold; blank status = sold',
+  DU([{ stock: 'TE042989', vin: 'A1' }, { stock: 'P2802', vin: 'A2' }, { stock: 'RESOLD1', vin: 'A3' }, { stock: 'PENDSOLD', vin: 'A4' }, { stock: 'FREE', vin: 'A5' }], '24399'),
+  ['sold', 'available', 'sold', 'sold', 'available']);
+check('Audi: matched by the VIN\'s last 8', DU([{ stock: '240057', vin: 'WA1ABCFJXVT2054741' }], '21135'), ['sold']);
+check('deal log is per store (same stock # at Honda Baytown is its own deal)', DU([{ stock: 'TE042989', vin: 'B1' }], '6190'), ['available']);
+check('no store id: the deal log is not applied', DU([{ stock: 'TE042989', vin: 'A1' }], undefined), ['available']);
+const SLP = L.soldMap({ units: [{ vin: 'A6', stock: 'X', status: 'pending', soldDate: '2026-11-27T10:00' }, { vin: 'A7', stock: 'Y', status: 'onorder', soldDate: '2026-11-27T10:00' }] });
+check('deal log beats Pending Finance; On Order stays On Order', DU([{ stock: 'TE042989', vin: 'A6' }, { stock: 'TE042989', vin: 'A7' }], '24399', SLP), ['sold', 'onorder']);
+check('Lot Age hides cars sold on the deal log', L.filter(L.prepare({ units: [{ stock: 'TE042989', model: 'Civic Sport' }, { stock: 'FREE', model: 'Civic Sport' }] }, '2026-11-30', null, DM, '24399').units, { hideSold: true }).map(u => u.stock), ['FREE']);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');

@@ -134,7 +134,11 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
 // labeled conversations and would have read day 1 only. Both days must publish.
 {
   const vm = require('vm');
-  const posts = [], alerts = [], props = { LICENSE_KEY: 'LP-TEST' }, files = {};
+  const posts = [], dposts = [], alerts = [], props = { LICENSE_KEY: 'LP-TEST' }, files = {};
+  // A stand-in for the Lafayette deal log sheet (two tabs). Deal-log uploads are kept apart from
+  // the inventory uploads the checks below count.
+  let dealTabs = { HONDA: [['Customer', 'RECAPPED', 'Unit', 'Stock#', 'DATE', 'New', 'Used'], ['X', 'RTB', '26 CIVIC', 'TE042989', '11/25/26', '1', '']],
+                   AUDI: [['Customer', 'RECAPPED', 'Unit', 'Stock#', 'DATE', 'New', 'Used'], ['Y', 'RECAPPED', '26 Q5', 'T2054741', '11/06/26', '1', '']] };
   const mkAtt = (name, values) => ({ getName: () => name, copyBlob: () => ({ values }) });
   const mkMsg = (id, date, from, values) => ({ getId: () => id, getDate: () => new Date(date), getFrom: () => from,
     getSubject: () => 'Merch w Gap - Community Auto Group', getAttachments: () => [mkAtt('Merch w Gap PT AT CG CC NEW.xlsx', values), mkAtt('Service Appointments.xlsx', [['junk']])] });
@@ -150,13 +154,17 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
     GmailApp: { search: () => [thread, spam], getUserLabelByName: () => ({}), createLabel: () => ({}) },
     DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), getFileById: () => ({ setTrashed() {} }) },
     Drive: { Files: { create: (meta, blob) => { tmp = blob; return { id: 't' }; }, remove() {} } },
-    SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }] }) },
     MimeType: { GOOGLE_SHEETS: 'sheets', PLAIN_TEXT: 'text' },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
-    UrlFetchApp: { fetch: (u, o) => { posts.push(JSON.parse(o.payload)); return { getResponseCode: () => 200, getContentText: () => '{"ok":true}' }; } },
+    UrlFetchApp: { fetch: (u, o) => { const b = JSON.parse(o.payload); (b.inventory.stores.deallog ? dposts : posts).push(b); return { getResponseCode: () => 200, getContentText: () => '{"ok":true}' }; } },
     MailApp: { sendEmail: (to, sub) => alerts.push(sub) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'feed@example.com' }) },
-    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10), parseCsv: (t) => JSON.parse(t) },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10), parseCsv: (t) => JSON.parse(t), DigestAlgorithm: { MD5: 'md5' },
+      computeDigest: (alg, body) => [...require('crypto').createHash('md5').update(body).digest()], base64Encode: (b) => Buffer.from(b).toString('base64') },
+    // openById serves both: the vAuto Excel converted to a temporary sheet (getSheets) and the
+    // deal log sheet (getSheetByName).
+    SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }],
+      getName: () => 'NOVEMBER 26', getSheetByName: (t) => dealTabs[t] ? { getDataRange: () => ({ getDisplayValues: () => dealTabs[t] }) } : null }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Logger: { log() {} }, ScriptApp: {},
   };
@@ -178,6 +186,15 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
   const last = posts[posts.length - 1].inventory;
   check('sold-log email publishes soldlog beside the stores, inventory kept', [Object.keys(last.stores).sort(), last.stores.soldlog.units.map(u => u.status)], [['6190', 'soldlog'], ['sold']]);
   check('PRIVACY: nothing about the customer in the upload', /Pat|Customer|5550001111|example\.com|Rep Name/.test(JSON.stringify(posts)), false);
+  // deal log: published once per change, as dealer=deallog, both tabs
+  check('deal log published once (unchanged on later runs)', dposts.length, 1);
+  check('deal log carries both tabs by store', dposts[0].inventory.stores.deallog.units.map(u => u.store + ' ' + u.stock).sort(), ['21135 T2054741', '24399 TE042989']);
+  dealTabs.HONDA = dealTabs.HONDA.concat([['Z', 'B.O', '26 CR-V', 'P2802', '11/10/26', '', '']]);
+  ctx.run();
+  check('a new row in the sheet publishes again', [dposts.length, dposts[1].inventory.stores.deallog.count], [2, 3]);
+  delete dealTabs.AUDI; ctx.run();
+  check('a missing tab: one alert, nothing published, last good deal log stays', [dposts.length, alerts.filter(a => /deal log/.test(a)).length], [2, 1]);
+  check('PRIVACY: no customer in a deal-log upload', /"X"|"Y"|"Z"|Customer/.test(JSON.stringify(dposts)), false);
   check('license key sent with the upload', posts[0].licenseKey, 'LP-TEST');
   // The fake search above ignores its query, so pin the query too: excluding by label is the bug.
   check('the Gmail search does not exclude labeled conversations', /GmailApp\.search\('[^']*-label/.test(gs), false);
@@ -240,6 +257,33 @@ check('a real date column stays a date', dv[0]['Deleted Date'] instanceof Date, 
 // the sold-log code is the SAME text in the Data Tool and here
 const blk = t => { const a = t.indexOf('/* SOLDLOG-BEGIN'), b = t.indexOf('/* SOLDLOG-END */'); return a >= 0 && b > a ? t.slice(a, b) : null; };
 check('SOLDLOG block identical in datatool/index.html and Code.gs', blk(dt) !== null && blk(dt) === blk(gs), true);
+
+// ---- v1.2: the store deal log (live Google Sheet; header row 15 on 11/30) ----
+const DHEAD = ['Customer', 'FM/SM', 'RECAPPED', 'Unit', 'Stock#', 'FG', 'BG', 'TOTAL GROSS', 'Salesman 1', 'Salesman 2', 'SOURCE', 'BANK', 'DATE', 'RDR Date', 'New', 'Used'];
+const drow = (st, unit, stock, date, nu) => ['PAT CUSTOMER', 'K-', st, unit, stock, '$1,234.00', '$500.00', '$1,734.00', 'REP ONE', 'REP TWO', 'WEB', 'AHFC', date, '', nu === 'N' ? '1' : '', nu === 'U' ? '1' : ''];
+const dvals = [['HONDA', '', '', 'GOAL', 'GROSS MTD'], ['', '', '', '', '$316,137.31'], [], ['Total Sold', '130'], [], DHEAD,
+  drow('RECAPPED', '27 HR-V', 'VM728948', '10/31/26', 'N'),
+  drow('RTB', '26 CIVIC', 'te042989', '11/25/26', 'N'),
+  drow('B.O', '26 CR-V', 'P2802', '11/10/26', ''),
+  drow('LOCATE', '27 HR-V', 'LOCATE', '11/27/26', 'N'),
+  drow('NTS/locate', '27 CR-V', '', '11/20/26', 'N'),
+  drow('NTS', '27 CR-V', 'VL002136', '11/23/26', 'N'),
+  drow('RTB', '27 CR-V', 'VL002136', '11/28/26', 'N'),
+  drow('RECAPPED', '21 VW', '19269A', '11/7/26', 'U'),
+  ['', '', '', '', '', '', '', '$0.00']];
+const DL = F.parseDealLog(dvals, '24399');
+check('deal log: header found below the totals block, blank/LOCATE stock skipped, duplicates folded', DL.map(d => d.stock).sort(), ['19269A', 'P2802', 'TE042989', 'VL002136', 'VM728948']);
+check('deal record shape (stock upper-cased, 2-digit year)', DL.find(d => d.stock === 'TE042989'), { store: '24399', stock: 'TE042989', vehicle: '26 CIVIC', condition: 'new', status: 'RTB', dealDate: '2026-11-25' });
+check('same stock twice: the later row wins', DL.find(d => d.stock === 'VL002136').status, 'RTB');
+check('one-digit day', DL.find(d => d.stock === '19269A').dealDate, '2026-11-07');
+check('B.O kept as written (the app decides)', DL.find(d => d.stock === 'P2802').status, 'B.O');
+check('PRIVACY: no customer, gross, salesperson, source or bank', /PAT|CUSTOMER|REP|AHFC|WEB|\$/.test(JSON.stringify(DL)), false);
+check('PRIVACY: only DEAL_SAFE fields', [...new Set(DL.flatMap(Object.keys))].every(k => F.DEAL_SAFE.includes(k)), true);
+let dbad = null; try { F.parseDealLog(dvals, '99999'); } catch (e) { dbad = e.message; }
+check('a tab mapped to any store but the five Community stores is refused (never Holmes)', /not one of the five Community stores/.test(dbad || ''), true);
+let dhd = null; try { F.parseDealLog([['a', 'b'], ['c', 'd']], '24399'); } catch (e) { dhd = e.message; }
+check('a sheet without the header is refused, not published empty', /No header row/.test(dhd || ''), true);
+check('default deal log: the Lafayette sheet, HONDA -> Honda Lafayette, AUDI -> Audi Lafayette', Object.values(F.DEFAULT_DEAL_LOGS)[0], { HONDA: '24399', AUDI: '21135' });
 
 // ---- American spelling in what Gil reads ----
 check('no British spellings in alerts', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(gs), false);

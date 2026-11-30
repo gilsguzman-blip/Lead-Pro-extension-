@@ -28,6 +28,24 @@ deal data) and keeps 60 days of history, so the month-to-date log on the 1st doe
 tells you what to add to `ALLOWED_SENDERS`. Otherwise drop the .csv into the Data Tool's
 Inventory box with the two vAuto files.
 
+### Store deal log (live Google Sheet)
+The Lafayette deal log ("NOVEMBER 26": tabs **HONDA** = Honda Lafayette, **AUDI** = Audi Lafayette)
+is shared with bdc.leadpro@gmail.com and read every run. A car on it is **sold**, whatever its
+status, unless the deal is **Backed Out** ("B.O"); if a stock # appears twice, the later row
+decides. Only stock #, unit, new/used, date and status are kept: never the customer, gross,
+salesperson, source or bank.
+
+**A new month is usually a new sheet.** Share it with bdc.leadpro@gmail.com, then add a script
+property `DEAL_LOGS` with its ID (the long code in its link between `/d/` and `/edit`):
+
+```
+{"<sheet id>": {"HONDA": "24399", "AUDI": "21135"}}
+```
+
+Store ids: Toyota Baytown 6189, Kia Baytown 6190, Honda Baytown 6191, Honda Lafayette 24399,
+Audi Lafayette 21135. Any other store id is refused. If the sheet cannot be read you get one
+email a day and Car Check keeps the last deal log it had.
+
 ## 2. Google: install the script (signed in as bdc.leadpro@gmail.com)
 1. Go to **script.google.com** → **New project**. Name it "Lead Pro inventory feed".
 2. Delete what is in `Code.gs` and paste in the whole of this folder's `Code.gs`. Save.
@@ -41,6 +59,9 @@ Inventory box with the two vAuto files.
    **Advanced → Go to Lead Pro inventory feed**.
 
 That's it. It now runs every 30 minutes on its own.
+
+**Updating from an earlier version:** paste the new `Code.gs` over the old one, save, and run
+**setup** once more. v1.2 reads the deal log, so Google asks for one more permission (Sheets).
 
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows
