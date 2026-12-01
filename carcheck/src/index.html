@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.5 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.6 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -215,12 +215,15 @@ function build() {
     const r = state.inv[st.id];
     if (!r || !r.inventory) return;
     const p = L.prepare(r.inventory, today, state.sold, state.deals, st.id);
-    p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) seen['S' + String(u.stock).toUpperCase()] = 1; });
+    p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) { seen['S' + String(u.stock).toUpperCase()] = 1; seen['S' + st.id + '|' + String(u.stock).toUpperCase()] = 1; } });
   });
   // Sold-log cars that are no longer in any store's inventory: "sold, gone".
-  const gone = state.sold ? state.sold.units.filter(r => !(r.vin && seen['V' + r.vin.toUpperCase()]) && !(!r.vin && r.stock && seen['S' + String(r.stock).toUpperCase()])) : [];
+  // (12/1) A record from the emailed report names its store: it is "still in vAuto" only if that
+  // store lists the stock #, and its store is known for picking alternatives.
+  const listed = r => (r.vin && seen['V' + r.vin.toUpperCase()]) || (!r.vin && r.stock && seen['S' + (r.store ? r.store + '|' : '') + String(r.stock).toUpperCase()]);
+  const gone = state.sold ? state.sold.units.filter(r => !listed(r)) : [];
   state.gone = L.prepare({ units: gone.map(r => Object.assign({}, r, { daysOnLot: null })) }, today, state.sold).units
-    .map(u => Object.assign(u, { _gone: true, _store: storeGuess(u) }));
+    .map(u => { const st = u.store && L.STORES.find(x => x.id === String(u.store)); return Object.assign(u, { _gone: true, _storeId: st ? st.id : undefined, _store: st ? st.label : storeGuess(u) }); });
   state.loaded = true;
   renderAsOf(); render();
 }
@@ -304,6 +307,7 @@ function nearMisses(q) {
 }
 
 function inScope(u) {
+  if (state.storeId !== 'all' && u._storeId && u._storeId !== state.storeId) return false;
   if (state.storeId !== 'all' && !u._gone && u._storeId !== state.storeId) return false;
   if (state.cond === 'new' && u.condition !== 'new') return false;
   if (state.cond === 'used' && u.condition === 'new') return false;

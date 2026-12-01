@@ -218,9 +218,9 @@ function _undate(header, v) {
 function rowsFromValues(values) {
   var h = -1;
   for (var i = 0; i < Math.min(values.length, 15); i++) {
-    if (values[i].some(function (c) { var v = String(c).trim().toLowerCase(); return v === 'vin' || v === 'vehiclevin'; })) { h = i; break; }
+    if (values[i].some(function (c) { var v = String(c).trim().toLowerCase(); return v === 'vin' || v === 'vehiclevin' || v === 'stock number'; })) { h = i; break; }
   }
-  if (h < 0) throw new Error('No header row with a VIN column in the first 15 rows.');
+  if (h < 0) throw new Error('No header row with a VIN (or Stock Number) column in the first 15 rows.');
   var head = values[h].map(function (c) { return String(c).trim(); });
   var out = [];
   for (var r = h + 1; r < values.length; r++) {
@@ -350,7 +350,30 @@ function combinePools(cache) {
 // status, sold date. NOTHING about the customer (name, phone, email, address), the deal (number,
 // price, gross) or the salesperson.
 var SOLDLOG_ID = 'soldlog';
-var SOLD_SAFE = ['vin', 'stock', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
+var SOLD_SAFE = ['vin', 'stock', 'store', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
+// (12/1) The emailed VinSolutions report (e.g. "Report-2458.xlsx") is a second layout: Dealer, Stock
+// Number, Year, Make, Model, Trim, Sold Date, Lead Status, Lead Status Type, Sold Datetime. It has the
+// store but no VIN and no new/used. Its dealer names -> store ids; any other dealer (Holmes Honda) is
+// dropped.
+var SOLD_DEALERS = { 'community toyota': '6189', 'community toyota tx': '6189', 'community kia': '6190', 'community kia tx': '6190',
+  'community honda': '6191', 'community honda tx': '6191', 'community honda lafayette': '24399', 'community honda of lafayette': '24399', 'audi lafayette': '21135' };
+function _slFirst(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v !== undefined) return v; } return undefined; }
+function _slFirstValue(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v != null && String(v).trim() !== '') return v; } return null; }
+function _slHas(row, keys) { return keys.some(function (k) { return _slGet(row, k) !== undefined; }); }
+var SL_STATUS = ['SoldStatus', 'Lead Status'], SL_DATE = ['SoldDate', 'Sold Datetime', 'Sold Date'], SL_VIN = ['VehicleVIN', 'VIN'],
+  SL_STOCK = ['VehicleStockNumber', 'Stock Number'], SL_YEAR = ['VehicleYear', 'Year'], SL_MAKE = ['VehicleMake', 'Make'], SL_MODEL = ['VehicleModel', 'Model'];
+// No InventoryType: used when the stock # reads used (P1234, or letters after the digits: 63201A) or the
+// car is older than last year's models; otherwise new. Only used to pick alternatives for a sold car
+// no longer in inventory; a car still in inventory keeps vAuto's own new/used.
+function _slCondition(it, stock, year, soldDate) {
+  it = String(it || '').trim().toUpperCase();
+  if (it === 'N') return 'new';
+  if (it === 'U') return 'used';
+  var st = String(stock || '').trim().toUpperCase(), sy = soldDate ? +soldDate.slice(0, 4) : null;
+  if (/^P\d+$/.test(st) || /\d[A-Z]{1,3}$/.test(st)) return 'used';
+  if (year && sy && year < sy - 1) return 'used';
+  return st ? 'new' : null;
+}
 var SOLD_STATUS = { 'delivered': 'sold', 'pending finance': 'pending', 'on order': 'onorder' };
 var SOLD_KEEP_DAYS = 60;
 function _slStr(v) { if (v == null) return null; var s = String(v).trim(); return s ? s : null; }
@@ -383,25 +406,45 @@ function _slDate(v) {
   if (h > 23 || mi > 59) { h = 0; mi = 0; }
   return y + '-' + p2(mo) + '-' + p2(d) + 'T' + p2(h) + ':' + p2(mi);
 }
-function isSoldLogRows(rows) { return !!(rows && rows.length && _slGet(rows[0], 'VehicleVIN') !== undefined && _slGet(rows[0], 'SoldStatus') !== undefined); }
+function isSoldLogRows(rows) {
+  if (!rows || !rows.length) return false;
+  var r = rows[0];
+  return (_slGet(r, 'VehicleVIN') !== undefined && _slGet(r, 'SoldStatus') !== undefined) ||
+         (_slGet(r, 'Stock Number') !== undefined && _slGet(r, 'Lead Status') !== undefined && _slHas(r, ['Sold Datetime', 'Sold Date']));
+}
+function _slKey(u) { return u.vin || ('#' + (u.store || '') + '#' + u.stock); }
 function parseSoldLog(rows) {
   if (!rows.length) throw new Error('The sold log has no rows.');
-  var need = ['SoldStatus', 'SoldDate', 'VehicleVIN', 'VehicleStockNumber'];
-  var missing = need.filter(function (c) { return _slGet(rows[0], c) === undefined; });
+  var r0 = rows[0], missing = [];
+  if (!_slHas(r0, SL_STATUS)) missing.push('SoldStatus');
+  if (!_slHas(r0, SL_DATE)) missing.push('SoldDate');
+  if (!_slHas(r0, SL_VIN) && !_slHas(r0, SL_STOCK)) missing.push('VehicleVIN', 'VehicleStockNumber');
+  if (!_slHas(r0, SL_VIN) && _slHas(r0, ['VehicleVIN', 'SoldStatus'])) missing.push('VehicleVIN');
+  if (!_slHas(r0, SL_STOCK) && _slHas(r0, ['VehicleVIN', 'SoldStatus'])) missing.push('VehicleStockNumber');
+  missing = missing.filter(function (c, i) { return missing.indexOf(c) === i; });
   if (missing.length) throw new Error('Sold log is missing column(s): ' + missing.join(', ') + '.');
   var byKey = {};
   rows.forEach(function (r) {
-    var vin = _slStr(_slGet(r, 'VehicleVIN')), stock = _slStr(_slGet(r, 'VehicleStockNumber'));
+    var vin = _slStr(_slFirst(r, SL_VIN)), stock = _slStr(_slFirst(r, SL_STOCK));
     if (!vin && !stock) return;
-    var statusText = _slStr(_slGet(r, 'SoldStatus')) || '';
-    var y = parseInt(_slGet(r, 'VehicleYear'), 10), year = isNaN(y) ? null : y;
-    var make = _slStr(_slGet(r, 'VehicleMake')), model = _slStr(_slGet(r, 'VehicleModel'));
-    var it = String(_slGet(r, 'InventoryType') || '').trim().toUpperCase();
-    var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
-      year: year, make: make, model: model, condition: it === 'N' ? 'new' : it === 'U' ? 'used' : null,
-      status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: _slDate(_slGet(r, 'SoldDate')) };
+    // The report also lists open leads ("Active Lead", type Active): only sales count.
+    var lst = _slGet(r, 'Lead Status Type');
+    if (lst !== undefined && String(lst || '').trim().toLowerCase() !== 'sold') return;
+    var store = null, dealer = _slGet(r, 'Dealer');
+    if (dealer !== undefined) {
+      store = SOLD_DEALERS[String(dealer || '').trim().toLowerCase().replace(/\s+/g, ' ')] || null;
+      if (!store) return;                                     // not one of the five Community stores
+    }
+    var statusText = _slStr(_slFirst(r, SL_STATUS)) || '';
+    var y = parseInt(_slFirst(r, SL_YEAR), 10), year = isNaN(y) ? null : y;
+    var make = _slStr(_slFirst(r, SL_MAKE)), model = _slStr(_slFirst(r, SL_MODEL)), trim = _slStr(_slGet(r, 'Trim'));
+    if (model && trim) model = model + ' ' + trim;
+    var soldDate = _slDate(_slFirstValue(r, SL_DATE));
+    var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock ? stock.toUpperCase() : null, store: store, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
+      year: year, make: make, model: model, condition: _slCondition(_slGet(r, 'InventoryType'), stock, year, soldDate),
+      status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: soldDate };
     Object.keys(rec).forEach(function (k) { if (SOLD_SAFE.indexOf(k) < 0) throw new Error('non-safe sold field: ' + k); });
-    var key = rec.vin || ('#' + stock);
+    var key = _slKey(rec);
     if (!byKey[key] || String(rec.soldDate) > String(byKey[key].soldDate)) byKey[key] = rec;
   });
   var out = Object.keys(byKey).map(function (k) { return byKey[k]; });
@@ -410,7 +453,7 @@ function parseSoldLog(rows) {
   var undated = out.filter(function (r) { return !r.soldDate; });
   if (out.length && undated.length > out.length * 0.1) {
     var sample = '';
-    for (var i = 0; i < rows.length && !sample; i++) { var sv = _slGet(rows[i], 'SoldDate'); if (sv != null && String(sv).trim()) sample = String(sv); }
+    for (var i = 0; i < rows.length && !sample; i++) { var sv = _slFirstValue(rows[i], SL_DATE); if (sv != null) sample = String(sv); }
     throw new Error('Could not read the SoldDate of ' + undated.length + ' of ' + out.length + ' cars (it reads "' + sample + '"). Nothing was published. Send this file to Lead Pro support.');
   }
   return out;
@@ -427,10 +470,10 @@ function mergeSold(prev, units, today) {
   ((prev && prev.units) || []).forEach(function (u) {
     if (!u.soldDate || u.soldDate < cut) return;
     if (from && u.soldDate >= from) return;
-    byKey[u.vin || ('#' + u.stock)] = u;
+    byKey[_slKey(u)] = u;
   });
   units.forEach(function (u) {
-    var k = u.vin || ('#' + u.stock);
+    var k = _slKey(u);
     // An undated record never replaces a dated one ("null" sorts after every date as text).
     if (!byKey[k] || (u.soldDate && (!byKey[k].soldDate || u.soldDate >= byKey[k].soldDate))) byKey[k] = u;
   });

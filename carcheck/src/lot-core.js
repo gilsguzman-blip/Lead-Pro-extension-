@@ -184,22 +184,23 @@
     let through = null;
     for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
       if (r.vin) byVin[_key(r.vin)] = r;
-      if (r.stock) byStock[_key(r.stock)] = r;
+      if (r.stock) (byStock[_key(r.stock)] = byStock[_key(r.stock)] || []).push(r);
       if (r.soldDate && (!through || r.soldDate > through)) through = r.soldDate;
     }
     return { byVin, byStock, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0, units: blob && blob.units || [] };
   }
-  // VIN first. A stock number alone is used only when one side has no VIN (6 of 582 sold-log rows
-  // on 11/30), because stock numbers are per store and can repeat across stores.
-  function soldFor(unit, map) {
+  // VIN first. A stock number is used only when one side has no VIN, because stock numbers are
+  // per store and can repeat across stores. (12/1) The emailed VinSolutions report has no VIN at all
+  // but names the store: a record that names a store matches only a car at that store. Latest wins.
+  function soldFor(unit, map, storeId) {
     if (!map || !unit) return null;
     if (unit.vin) {
       const r = map.byVin[_key(unit.vin)];
       if (r) return r;
     }
     if (unit.stock) {
-      const r = map.byStock[_key(unit.stock)];
-      if (r && (!r.vin || !unit.vin)) return r;
+      const c = (map.byStock[_key(unit.stock)] || []).filter(r => (!r.vin || !unit.vin) && (!r.store || !storeId || String(r.store) === String(storeId)));
+      if (c.length) return c.sort((a, b) => String(b.soldDate || '').localeCompare(String(a.soldDate || '')))[0];
     }
     return null;
   }
@@ -258,12 +259,12 @@
         _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior].join(' ')).split(' '),
         _age: age,
         _band: ageBand(age),
-        _sold: soldFor(u, sold) || null,
+        _sold: soldFor(u, sold, storeId) || null,
         _deal: dealFor(u, storeId, deals) || null,
         // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
         // out), then Pending Finance in the sold log.
         _avail: (function () {
-          const r = soldFor(u, sold), d = dealFor(u, storeId, deals);
+          const r = soldFor(u, sold, storeId), d = dealFor(u, storeId, deals);
           if (r && (r.status === 'sold' || r.status === 'onorder')) return r.status;
           if (d && !isBackedOut(d.status)) return 'sold';
           if (r) return r.status === 'pending' ? 'pending' : 'check';

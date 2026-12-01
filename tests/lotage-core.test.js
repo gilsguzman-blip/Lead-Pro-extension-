@@ -205,6 +205,17 @@ check('used: a store can always offer its own', [CO('24399', '24399', 'used'), C
 check('new: never shared, same store only', [CO('6191', '6190', 'new'), CO('6189', '6191', 'new'), CO('24399', '21135', 'new'), CO('6191', '6191', 'new')], [false, false, false, true]);
 check('unknown store: nothing offered by the rule', [CO(null, '6191', 'used'), CO('6191', undefined, 'used')], [false, false]);
 
+// ---- 12/1: a sold record that names its store (emailed report, no VIN) matches only that store ----
+const SS = L.soldMap({ units: [
+  { vin: null, stock: 'P4941', store: '6191', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:20' },
+  { vin: null, stock: 'DUP1', store: '6189', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-20T10:00' },
+  { vin: null, stock: 'DUP1', store: '6190', status: 'pending', statusText: 'Pending Finance', soldDate: '2026-11-25T10:00' },
+] });
+const SA = (u, id) => L.prepare({ units: [u] }, '2026-12-01', SS, null, id).units[0]._avail;
+check('store-named record: matches at its store', SA({ stock: 'P4941', vin: '3CZRZ1H30VM711830' }, '6191'), 'sold');
+check('store-named record: not at another store', SA({ stock: 'P4941', vin: 'OTHER' }, '6190'), 'available');
+check('same stock # at two stores: each store gets its own record', [SA({ stock: 'DUP1' }, '6189'), SA({ stock: 'DUP1' }, '6190'), SA({ stock: 'DUP1' }, '24399')], ['sold', 'pending', 'available']);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');

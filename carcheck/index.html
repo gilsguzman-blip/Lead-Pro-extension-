@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.5 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.6 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -362,22 +362,23 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     let through = null;
     for (const r of (blob && Array.isArray(blob.units) ? blob.units : [])) {
       if (r.vin) byVin[_key(r.vin)] = r;
-      if (r.stock) byStock[_key(r.stock)] = r;
+      if (r.stock) (byStock[_key(r.stock)] = byStock[_key(r.stock)] || []).push(r);
       if (r.soldDate && (!through || r.soldDate > through)) through = r.soldDate;
     }
     return { byVin, byStock, through, count: blob && Array.isArray(blob.units) ? blob.units.length : 0, units: blob && blob.units || [] };
   }
-  // VIN first. A stock number alone is used only when one side has no VIN (6 of 582 sold-log rows
-  // on 11/30), because stock numbers are per store and can repeat across stores.
-  function soldFor(unit, map) {
+  // VIN first. A stock number is used only when one side has no VIN, because stock numbers are
+  // per store and can repeat across stores. (12/1) The emailed VinSolutions report has no VIN at all
+  // but names the store: a record that names a store matches only a car at that store. Latest wins.
+  function soldFor(unit, map, storeId) {
     if (!map || !unit) return null;
     if (unit.vin) {
       const r = map.byVin[_key(unit.vin)];
       if (r) return r;
     }
     if (unit.stock) {
-      const r = map.byStock[_key(unit.stock)];
-      if (r && (!r.vin || !unit.vin)) return r;
+      const c = (map.byStock[_key(unit.stock)] || []).filter(r => (!r.vin || !unit.vin) && (!r.store || !storeId || String(r.store) === String(storeId)));
+      if (c.length) return c.sort((a, b) => String(b.soldDate || '').localeCompare(String(a.soldDate || '')))[0];
     }
     return null;
   }
@@ -436,12 +437,12 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
         _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior].join(' ')).split(' '),
         _age: age,
         _band: ageBand(age),
-        _sold: soldFor(u, sold) || null,
+        _sold: soldFor(u, sold, storeId) || null,
         _deal: dealFor(u, storeId, deals) || null,
         // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
         // out), then Pending Finance in the sold log.
         _avail: (function () {
-          const r = soldFor(u, sold), d = dealFor(u, storeId, deals);
+          const r = soldFor(u, sold, storeId), d = dealFor(u, storeId, deals);
           if (r && (r.status === 'sold' || r.status === 'onorder')) return r.status;
           if (d && !isBackedOut(d.status)) return 'sold';
           if (r) return r.status === 'pending' ? 'pending' : 'check';
@@ -670,12 +671,15 @@ function build() {
     const r = state.inv[st.id];
     if (!r || !r.inventory) return;
     const p = L.prepare(r.inventory, today, state.sold, state.deals, st.id);
-    p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) seen['S' + String(u.stock).toUpperCase()] = 1; });
+    p.units.forEach(u => { u._storeId = st.id; u._store = st.label; u._generated = p.generated; state.units.push(u); if (u.vin) seen['V' + String(u.vin).toUpperCase()] = 1; if (u.stock) { seen['S' + String(u.stock).toUpperCase()] = 1; seen['S' + st.id + '|' + String(u.stock).toUpperCase()] = 1; } });
   });
   // Sold-log cars that are no longer in any store's inventory: "sold, gone".
-  const gone = state.sold ? state.sold.units.filter(r => !(r.vin && seen['V' + r.vin.toUpperCase()]) && !(!r.vin && r.stock && seen['S' + String(r.stock).toUpperCase()])) : [];
+  // (12/1) A record from the emailed report names its store: it is "still in vAuto" only if that
+  // store lists the stock #, and its store is known for picking alternatives.
+  const listed = r => (r.vin && seen['V' + r.vin.toUpperCase()]) || (!r.vin && r.stock && seen['S' + (r.store ? r.store + '|' : '') + String(r.stock).toUpperCase()]);
+  const gone = state.sold ? state.sold.units.filter(r => !listed(r)) : [];
   state.gone = L.prepare({ units: gone.map(r => Object.assign({}, r, { daysOnLot: null })) }, today, state.sold).units
-    .map(u => Object.assign(u, { _gone: true, _store: storeGuess(u) }));
+    .map(u => { const st = u.store && L.STORES.find(x => x.id === String(u.store)); return Object.assign(u, { _gone: true, _storeId: st ? st.id : undefined, _store: st ? st.label : storeGuess(u) }); });
   state.loaded = true;
   renderAsOf(); render();
 }
@@ -759,6 +763,7 @@ function nearMisses(q) {
 }
 
 function inScope(u) {
+  if (state.storeId !== 'all' && u._storeId && u._storeId !== state.storeId) return false;
   if (state.storeId !== 'all' && !u._gone && u._storeId !== state.storeId) return false;
   if (state.cond === 'new' && u.condition !== 'new') return false;
   if (state.cond === 'used' && u.condition === 'new') return false;

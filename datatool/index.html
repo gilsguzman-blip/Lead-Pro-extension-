@@ -124,7 +124,7 @@
     <p class="lede">Drop your two vAuto Merchandising exports (new + used). Parsed <b>here in your browser</b> — the file never leaves your machine. Filters to the five Community stores, strips every confidential column (cost, markup, book, appraisal, trade), tags new/CPO/used, and builds the clean per-store inventory.</p>
     <label class="drop" id="inv-drop">
       <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#e0a82e" stroke-width="1.4"><path d="M12 16V4m0 0L7 9m5-5 5 5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke-linecap="round"></path></svg>
-      <p class="big">Drop vAuto .xls files and/or the sold log .csv</p>
+      <p class="big">Drop vAuto .xls files and/or the sold log (.csv or the emailed Excel report)</p>
       <p class="small">or click · expects <code>Merch_w_Gap…xls</code> · drop both (new + used) · and/or the VinSolutions sold log <code>SoldLogExport….csv</code> (it can go alone: inventory is then left as is)</p>
       <input type="file" id="inv-file" accept=".xls,.xlsx,.csv" multiple="">
       <div class="files" id="inv-filelist"></div>
@@ -1114,7 +1114,30 @@ let invLoaded=[], invResult=null, soldLoaded=null;
 // status, sold date. NOTHING about the customer (name, phone, email, address), the deal (number,
 // price, gross) or the salesperson.
 var SOLDLOG_ID = 'soldlog';
-var SOLD_SAFE = ['vin', 'stock', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
+var SOLD_SAFE = ['vin', 'stock', 'store', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
+// (12/1) The emailed VinSolutions report (e.g. "Report-2458.xlsx") is a second layout: Dealer, Stock
+// Number, Year, Make, Model, Trim, Sold Date, Lead Status, Lead Status Type, Sold Datetime. It has the
+// store but no VIN and no new/used. Its dealer names -> store ids; any other dealer (Holmes Honda) is
+// dropped.
+var SOLD_DEALERS = { 'community toyota': '6189', 'community toyota tx': '6189', 'community kia': '6190', 'community kia tx': '6190',
+  'community honda': '6191', 'community honda tx': '6191', 'community honda lafayette': '24399', 'community honda of lafayette': '24399', 'audi lafayette': '21135' };
+function _slFirst(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v !== undefined) return v; } return undefined; }
+function _slFirstValue(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v != null && String(v).trim() !== '') return v; } return null; }
+function _slHas(row, keys) { return keys.some(function (k) { return _slGet(row, k) !== undefined; }); }
+var SL_STATUS = ['SoldStatus', 'Lead Status'], SL_DATE = ['SoldDate', 'Sold Datetime', 'Sold Date'], SL_VIN = ['VehicleVIN', 'VIN'],
+  SL_STOCK = ['VehicleStockNumber', 'Stock Number'], SL_YEAR = ['VehicleYear', 'Year'], SL_MAKE = ['VehicleMake', 'Make'], SL_MODEL = ['VehicleModel', 'Model'];
+// No InventoryType: used when the stock # reads used (P1234, or letters after the digits: 63201A) or the
+// car is older than last year's models; otherwise new. Only used to pick alternatives for a sold car
+// no longer in inventory; a car still in inventory keeps vAuto's own new/used.
+function _slCondition(it, stock, year, soldDate) {
+  it = String(it || '').trim().toUpperCase();
+  if (it === 'N') return 'new';
+  if (it === 'U') return 'used';
+  var st = String(stock || '').trim().toUpperCase(), sy = soldDate ? +soldDate.slice(0, 4) : null;
+  if (/^P\d+$/.test(st) || /\d[A-Z]{1,3}$/.test(st)) return 'used';
+  if (year && sy && year < sy - 1) return 'used';
+  return st ? 'new' : null;
+}
 var SOLD_STATUS = { 'delivered': 'sold', 'pending finance': 'pending', 'on order': 'onorder' };
 var SOLD_KEEP_DAYS = 60;
 function _slStr(v) { if (v == null) return null; var s = String(v).trim(); return s ? s : null; }
@@ -1147,25 +1170,45 @@ function _slDate(v) {
   if (h > 23 || mi > 59) { h = 0; mi = 0; }
   return y + '-' + p2(mo) + '-' + p2(d) + 'T' + p2(h) + ':' + p2(mi);
 }
-function isSoldLogRows(rows) { return !!(rows && rows.length && _slGet(rows[0], 'VehicleVIN') !== undefined && _slGet(rows[0], 'SoldStatus') !== undefined); }
+function isSoldLogRows(rows) {
+  if (!rows || !rows.length) return false;
+  var r = rows[0];
+  return (_slGet(r, 'VehicleVIN') !== undefined && _slGet(r, 'SoldStatus') !== undefined) ||
+         (_slGet(r, 'Stock Number') !== undefined && _slGet(r, 'Lead Status') !== undefined && _slHas(r, ['Sold Datetime', 'Sold Date']));
+}
+function _slKey(u) { return u.vin || ('#' + (u.store || '') + '#' + u.stock); }
 function parseSoldLog(rows) {
   if (!rows.length) throw new Error('The sold log has no rows.');
-  var need = ['SoldStatus', 'SoldDate', 'VehicleVIN', 'VehicleStockNumber'];
-  var missing = need.filter(function (c) { return _slGet(rows[0], c) === undefined; });
+  var r0 = rows[0], missing = [];
+  if (!_slHas(r0, SL_STATUS)) missing.push('SoldStatus');
+  if (!_slHas(r0, SL_DATE)) missing.push('SoldDate');
+  if (!_slHas(r0, SL_VIN) && !_slHas(r0, SL_STOCK)) missing.push('VehicleVIN', 'VehicleStockNumber');
+  if (!_slHas(r0, SL_VIN) && _slHas(r0, ['VehicleVIN', 'SoldStatus'])) missing.push('VehicleVIN');
+  if (!_slHas(r0, SL_STOCK) && _slHas(r0, ['VehicleVIN', 'SoldStatus'])) missing.push('VehicleStockNumber');
+  missing = missing.filter(function (c, i) { return missing.indexOf(c) === i; });
   if (missing.length) throw new Error('Sold log is missing column(s): ' + missing.join(', ') + '.');
   var byKey = {};
   rows.forEach(function (r) {
-    var vin = _slStr(_slGet(r, 'VehicleVIN')), stock = _slStr(_slGet(r, 'VehicleStockNumber'));
+    var vin = _slStr(_slFirst(r, SL_VIN)), stock = _slStr(_slFirst(r, SL_STOCK));
     if (!vin && !stock) return;
-    var statusText = _slStr(_slGet(r, 'SoldStatus')) || '';
-    var y = parseInt(_slGet(r, 'VehicleYear'), 10), year = isNaN(y) ? null : y;
-    var make = _slStr(_slGet(r, 'VehicleMake')), model = _slStr(_slGet(r, 'VehicleModel'));
-    var it = String(_slGet(r, 'InventoryType') || '').trim().toUpperCase();
-    var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
-      year: year, make: make, model: model, condition: it === 'N' ? 'new' : it === 'U' ? 'used' : null,
-      status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: _slDate(_slGet(r, 'SoldDate')) };
+    // The report also lists open leads ("Active Lead", type Active): only sales count.
+    var lst = _slGet(r, 'Lead Status Type');
+    if (lst !== undefined && String(lst || '').trim().toLowerCase() !== 'sold') return;
+    var store = null, dealer = _slGet(r, 'Dealer');
+    if (dealer !== undefined) {
+      store = SOLD_DEALERS[String(dealer || '').trim().toLowerCase().replace(/\s+/g, ' ')] || null;
+      if (!store) return;                                     // not one of the five Community stores
+    }
+    var statusText = _slStr(_slFirst(r, SL_STATUS)) || '';
+    var y = parseInt(_slFirst(r, SL_YEAR), 10), year = isNaN(y) ? null : y;
+    var make = _slStr(_slFirst(r, SL_MAKE)), model = _slStr(_slFirst(r, SL_MODEL)), trim = _slStr(_slGet(r, 'Trim'));
+    if (model && trim) model = model + ' ' + trim;
+    var soldDate = _slDate(_slFirstValue(r, SL_DATE));
+    var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock ? stock.toUpperCase() : null, store: store, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
+      year: year, make: make, model: model, condition: _slCondition(_slGet(r, 'InventoryType'), stock, year, soldDate),
+      status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: soldDate };
     Object.keys(rec).forEach(function (k) { if (SOLD_SAFE.indexOf(k) < 0) throw new Error('non-safe sold field: ' + k); });
-    var key = rec.vin || ('#' + stock);
+    var key = _slKey(rec);
     if (!byKey[key] || String(rec.soldDate) > String(byKey[key].soldDate)) byKey[key] = rec;
   });
   var out = Object.keys(byKey).map(function (k) { return byKey[k]; });
@@ -1174,7 +1217,7 @@ function parseSoldLog(rows) {
   var undated = out.filter(function (r) { return !r.soldDate; });
   if (out.length && undated.length > out.length * 0.1) {
     var sample = '';
-    for (var i = 0; i < rows.length && !sample; i++) { var sv = _slGet(rows[i], 'SoldDate'); if (sv != null && String(sv).trim()) sample = String(sv); }
+    for (var i = 0; i < rows.length && !sample; i++) { var sv = _slFirstValue(rows[i], SL_DATE); if (sv != null) sample = String(sv); }
     throw new Error('Could not read the SoldDate of ' + undated.length + ' of ' + out.length + ' cars (it reads "' + sample + '"). Nothing was published. Send this file to Lead Pro support.');
   }
   return out;
@@ -1191,10 +1234,10 @@ function mergeSold(prev, units, today) {
   ((prev && prev.units) || []).forEach(function (u) {
     if (!u.soldDate || u.soldDate < cut) return;
     if (from && u.soldDate >= from) return;
-    byKey[u.vin || ('#' + u.stock)] = u;
+    byKey[_slKey(u)] = u;
   });
   units.forEach(function (u) {
-    var k = u.vin || ('#' + u.stock);
+    var k = _slKey(u);
     // An undated record never replaces a dated one ("null" sorts after every date as text).
     if (!byKey[k] || (u.soldDate && (!byKey[k].soldDate || u.soldDate >= byKey[k].soldDate))) byKey[k] = u;
   });
@@ -1212,7 +1255,10 @@ dropWire('inv-drop','inv-file',async fileObjs=>{ msg('inv-msg','');
     if(/\.csv$/i.test(f.name)){ try{const rows=await readSoldCsv(f); if(!isSoldLogRows(rows)){msg('inv-msg','Skipped <b>'+f.name+'</b> — a .csv here must be the VinSolutions sold log (SoldStatus, VehicleVIN columns).','err');continue;} soldLoaded={name:f.name,rows};}
       catch(e){msg('inv-msg','Could not read <b>'+f.name+'</b>: '+e.message,'err');} continue; }
     if(!/\.xlsx?$/i.test(f.name)){msg('inv-msg','Skipped <b>'+f.name+'</b> — not an .xls/.xlsx or sold-log .csv.','err');continue;}
-    try{const rows=await readSheet(f);const pool=invDetectPool(rows);invLoaded=invLoaded.filter(x=>x.name!==f.name);invLoaded.push({name:f.name,rows,pool});}
+    try{const rows=await readSheet(f);
+      // (12/1) The emailed VinSolutions sold report is an Excel file too: known by its columns.
+      if(isSoldLogRows(rows)){soldLoaded={name:f.name,rows};continue;}
+      const pool=invDetectPool(rows);invLoaded=invLoaded.filter(x=>x.name!==f.name);invLoaded.push({name:f.name,rows,pool});}
     catch(e){msg('inv-msg','Could not read <b>'+f.name+'</b>: '+e.message,'err');}}
   $('inv-filelist').innerHTML=invLoaded.map(f=>`<span class="chip"><b>${f.name.replace(/^Merch_w_Gap.*?Group_/,'…')}</b> · ${f.rows.length} rows · <span class="pool">${f.pool}</span></span>`).join('')+
     (soldLoaded?`<span class="chip"><b>${soldLoaded.name}</b> · ${soldLoaded.rows.length} rows · <span class="pool">sold log</span></span>`:'');
