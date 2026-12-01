@@ -91,12 +91,14 @@ const SMS = 'Test, my email is agent.name@communitytoyotabaytown.example. The Ca
     check('control: the customer\'s own address (in the prompt) is kept', () => G('Test, I will send it to buyer@example.com today. Does that work?', 'sms', PR), 'Test, I will send it to buyer@example.com today. Does that work?');
     check('control: a draft with no address is returned as is', () => G(SMS.replace(/my email is \S+ /, ''), 'email', PR), SMS.replace(/my email is \S+ /, ''));
     check('nothing left: kept as written (never an empty draft)', () => quiet(() => G('My email is a.b@x.example.', 'sms', PR))[0], 'My email is a.b@x.example.');
-    check('the render pipeline runs it on both the text and the email', () => [/_lpEmailGuard\(_lpPhoneAskGuard\(cleanOutput\(rawSms, true\), 'sms'\), 'sms'\)/.test(src), /_lpEmailGuard\(_lpPhoneAskGuard\(cleanOutput\(rawEmail, false\), 'email'\), 'email'\)/.test(src)], [true, true]);
+    check('the render pipeline runs it last, on both the text and the email (outside the existing chain)', () => [/const smsText   = enforceSmsSig\(_lpEmailGuard\(_correctOurPhone\([^\n]*_canonAgentPhone\), 'sms'\)\);/.test(src), /const emailText = enforceEmailPhone\(_lpEmailGuard\(_correctOurPhone\([^\n]*_canonAgentPhone\), 'email'\), _emailStoreFallback\);/.test(src)], [true, true]);
 
     console.log(' 4. both prompts say so:');
-    const sys = String(run('buildSystemPrompt')('default') || ''), ref = String(run('buildSystemPromptSmsRefine')('Agent', 'Community Toyota Baytown', '555-010-0100') || '');
+    const sys = String(run('buildSystemPrompt')('default') || '');
+    sb.__L = LEAD(HIST434); run('lastScrapedData = globalThis.__L;');
+    const ref = String(quiet(() => run('_lpBuildSmsRefinePrompt')('Test, the Camry SE is here.', 'Hi Test,\n\nThe Camry SE is here.\n\nAgent Name', LEAD(HIST434)))[0] || '');
     check('main system prompt: never an email address not in the prompt word for word; offer the address on file', () => /EMAIL ADDRESSES: never write an email address unless it appears in this prompt, word for word\.[^\n]*never make one up\.[^\n]*address on file/.test(sys), true);
-    check('text rewrite: the same rule', () => /NO MADE-UP EMAIL ADDRESS\. Never write an email address that is not in front of you, word for word\.[^\n]*address on file/.test(ref), true);
+    check('text rewrite (its user turn; the system prompt stays under a tenth of the brief): the same rule', () => /NO MADE-UP EMAIL ADDRESS: never write an email address that is not in front of you, word for word\.[^\n]*address on file/.test(ref), true);
   }
   await br.close();
   console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');
