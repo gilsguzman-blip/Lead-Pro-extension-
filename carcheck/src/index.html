@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.6 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.7 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -124,7 +124,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .verdict .car .meta{font-size:14px;color:var(--muted);margin-top:2px}
 .say{margin-top:12px;font-size:14px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.25);border-radius:10px;padding:9px 11px}
 .say b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin-bottom:3px}
-.storechip{font-size:12px;color:var(--muted);font-weight:600}
+.storechip{font-size:15px;color:var(--gold);font-weight:800;letter-spacing:.01em}   /* v1.7: where the car is, at a glance */
+.verdict .head .storechip{font-size:17px}
 .unit .info .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .group{margin-top:20px}
 .group summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
