@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.901-dev (Dev. A CHAT AGENT'S QUESTION IS NOT THE CUSTOMER'S, AND NO EMAIL ADDRESS WE WERE NOT GIVEN. Owner, 12/1: "Don't know where the email in the message came from but it's totally made up and out of sorts" (Toyota Baytown lead 3124047773, Gubagoo chat, log434, on 9.7.900). Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. The text went out opening "<name>, my email is <agent>@<store domain>." -- an address that exists nowhere; the prompt held only the customer's own. Three causes. (1) THE INQUIRY READER READ THE CHAT AGENT. The lead-received note is the whole Gubagoo transcript, and its "please provide ..." pattern ran over every line, so the chat agent's "Can you please provide your e-mail as well?" became the customer's inquiry ([CUSTOMER REQUEST FROM INQUIRY], CUSTOMER'S INQUIRY and the text rewrite's WHAT THE CUSTOMER LAST SAID). New _lpChatGuestOnly (inside inlineScraper): in a note with speaker turns ("Name (12/01/26 10:28:56 am):"), only Guest/Customer/Visitor turns are read by the inquiry patterns; a note with fewer than two turns reads as before. (2) THE ARC TOOK THE WHOLE CHAT AS ONE CUSTOMER MESSAGE. The [GUBAGOO CHAT] entry carries [CUSTOMER] lines, so the bot's questions went out as OPEN QUESTION FROM CUSTOMER. When the entry has [CHAT BOT] lines, only its [CUSTOMER] lines count. (3) NO MADE-UP ADDRESS. New _lpEmailGuard at render, after the phone-ask guard, on the text and the email: a sentence carrying an email address that is not in the prompt word for word is removed ([LP EMAIL GUARD DIAG], address masked); if nothing would be left the draft is kept as written. Both prompts now say it: never write an email address that is not in front of you; you do not have the agent's or the dealership's; if they ask how to email us, offer to email them at the address on file. TESTS: new chat-email-901 (13 per build; part 1 runs the shipped inlineScraper in Chromium on the real note's markup, part 2 uses log434's own history with names, phone and address replaced). NON-VACUITY against 9.7.900: 10 fail per build, the 3 controls pass. VERIFIED: see the run below. Builds on v9.7.900.)
 // Lead Pro -- popup.js  v9.7.900-dev (Dev. THE SOLD LOG AND THE DEAL LOG HOLD BACK SOLD CARS FROM THE STORE'S INVENTORY. Owner, 12/1: "Can you see Lead Pro Version 9.7.899? If so then build the update" -- the update offered the same day, after the Gmail feed went live. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 unchanged (the Data Tool and the Gmail feed already publish dealer=soldlog and dealer=deallog). THE GAP: the extension read only its own store's inventory (GET /inventory?dealer=<store>), so a car vAuto still listed after it sold could be offered in a draft. On 11/30, 58 such cars at the five stores (P4941, a 2027 HR-V LX Delivered 11/28, among them); on the 12/1 live data the filter holds back 68: Toyota Baytown 16, Kia Baytown 14, Honda Baytown 19, Honda Lafayette 19 (14 sold log, 5 deal log), Audi Lafayette 0 (every Audi sale had already left vAuto). THE FIX: _lpPrefetchValueFacts fetches the sold log and the deal log once beside the stores (_lpSoldFeedsReady: shared, since=<version>, the same age limit as the store, so a grab re-reads a copy over a minute old), and the store's inventory counts as arrived only after they are applied (_lpApplySoldFilter), so a sold unit is never called in stock in between; if they do not answer within LP_SOLD_FEED_WAIT_MS (4 s) the inventory goes through unfiltered, exactly as before. A unit is held back when the sold log has it Delivered or On Order, or the deal log has it with any status but Backed Out (owner, 11/30: "if it's on the sheet it's sold the status doesn't matter unless it's marked Backed Out"); Pending Finance stays in, the deal can still fall through. Matching: VIN first; a stock # only when one side has no VIN, and only at the store the record names (the emailed VinSolutions report has no VIN but names the store); a deal-log row matches only its own store, by stock # or the VIN's last 8. Only records with a sold status count, so anything else in the feed holds nothing back. Every consumer reads the filtered list, the same as if vAuto had caught up (a stock # no longer listed already reads as not found); the unfiltered copy is kept (invRaw), so a car whose deal leaves the log comes back on the next refresh, and a new sold log re-filters every cached store. Logged as [LP SOLD FILTER DIAG]. TESTS: NEW sold-filter-900.test.js, 23 assertions per build (46), executing the shipped _lpPrefetchValueFacts, _lpSoldFeedsReady, _lpSoldReason and _lpApplySoldFilter with fetch stubbed: Delivered and On Order held back, Pending Finance kept, a stock # sold at another store kept, a deal-log RTB and C.O held back, a B.O kept, an Audi-tab row leaves Honda Lafayette alone, a deal that leaves the log brings its car back, since= on the sold log, no refetch inside the age limit, a slow sold log never blocks the inventory past the wait, records with no sold status and no published sold log change nothing, and dev === commercial on both regions. Against v9.7.899 it fails. phone-since-878, inv-grab-fresh-746 and batch-ab-868 pass unchanged. VERIFIED: run-all 349 suites green, 11548 assertions, 0 failed; dev===comm on every changed region. node --check clean on both builds; both manifests parse; version AND version_name bumped. Builds on v9.7.899.)
 // Lead Pro -- popup.js  v9.7.899-dev (Dev. THEY CANNOT COME IN UNTIL NEXT WEEK. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. Honda Lafayette lead 3122545541 (KBB ICO, 11/27, log433): the agent's connected call note read "he said they might be interested in upgrading their vehicle wouldn't be able to come out until possibly sometime next week for an appraisal", and the draft closed "Would 12:30 PM or 1:15 PM today work?". The scraper's schedule reader does read a connected call note as the customer's words (v9.7.828), but nothing in it read "until next week": the day scan needs a day name and the same-day block needs "today". With no hold, the visit decision was level 0 and the first-touch two-times line (v9.7.865/873) owned the close. (1) The scraper now reads "can't / won't / wouldn't be able to ... until (possibly / sometime) next week, next weekend, next month, after the holidays / Thanksgiving / Christmas / the new year", and "not until next week": customerScheduleConstraint "NOT UNTIL LATER: <when> | <source> | <their words>", customerSaidNotToday, [LP SCHED LATER DIAG]. (2) The prompt says "THEY CANNOT COME IN UNTIL NEXT WEEK (our call note: ...)": no time before then, not today, nothing this week, no same-day push; say what will be ready when they come and ask which day then works -- no clock times. (3) New level-2 visit hold "their EARLIEST DAY (they cannot come in until later)", in _LP_VISIT_HARD, so neither the first-touch two times nor the Add Appt chip overrides it. VERIFIED ON THE REAL PAGE (the saved dump through the shipped inlineScraper, not committed): 9.7.898 reads no constraint; 9.7.899 reads "next week" from the call note, and the replayed prompt's decision line is owned by the new hold with no two-times close. REPLAYED: the 18 saved dumps are unchanged. TESTS: new not-until-later-899 (5 per build; part 1 the shipped inlineScraper in Chromium). NON-VACUITY against 9.7.898: 4 fail per build, the control passes. VERIFIED: run-all 344 suites, 11150 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.898.)
 // Lead Pro -- popup.js  v9.7.898-dev (Dev. A COLOR FROM AN EARLIER LEAD, ABOUT ANOTHER CAR, IS NOT THIS LEAD'S ASK. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. Kia Baytown lead 3122500487 (TrueCar/Sams Club, 11/27, log432): a new 2027 Carnival Hybrid SX lead whose TrueCar vehicle is Astra Blue. The color reader took "black" ("matte black") out of the customer's 7/4 text on the older, lost Telluride lead -- "Xline Hybrid SX prestige. Was the matte black but had a mechanical issue with it so taking a glacier white." -- and the prompt said "THE CUSTOMER HAS MOVED OFF THE UNIT ON THE LEAD: they asked for BLACK" and "NO BLACK ONE IN STOCK", so every draft offered to keep watch for a matte black Carnival nobody asked for. Two fixes in the scraper's color reader: (1) a customer line dated before the current lead started counts only when it names this lead's model (here "Carnival"; the Telluride text does not); [LP COLOR ASK DIAG] logs how many were set aside. (2) In a line that says what they went with ("taking", "going with", "went with", "getting", "chose", "switched to", "settled on", "rather have" + a color), that color is theirs, not the one they turned down: the same text on a current lead reads white ("glacier white"). VERIFIED ON THE REAL PAGE (the saved dump, run through the shipped inlineScraper, not committed): 9.7.897 reads black / "matte black" and builds the moved-off line; 9.7.898 reads no color, and the prompt's color becomes "already settled: Astra Blue". TESTS: new old-lead-color-898 (4 per build, the shipped inlineScraper in Chromium). NON-VACUITY against 9.7.897: 3 fail per build, the control passes. VERIFIED: run-all 343 suites, 11140 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.897.)
@@ -688,6 +689,30 @@ function _lpPhoneAskGuard(text, kind, prompt) {
     if (!hits.length) return text;
     if (out.replace(/\s+/g, '').length < 15) { try { console.log('[LP PHONE ASK DIAG] ' + (kind || '?') + ': asks for a phone number we have ("' + hits[0] + '"), but nothing would be left -- kept as written'); } catch (e) {} return text; }
     try { console.log('[LP PHONE ASK DIAG] ' + (kind || '?') + ': removed ' + hits.length + ' sentence(s) asking for a phone number we already have ("' + hits.join('" / "') + '") (PF-6)'); } catch (e) {}
+    return out;
+  } catch (e) { return text; }
+}
+// (v9.7.901) NO EMAIL ADDRESS WE WERE NOT GIVEN. Toyota Baytown lead 3124047773 (12/1, log434): the text rewrite opened "Julie, my
+// email is kaylee.guzman@communitytoyotabaytown.com." -- an address that exists nowhere: the prompt held only the customer's own. A
+// sentence carrying an email address that does not appear in the prompt, word for word, is removed at render, SMS and email alike.
+var LP_EMAIL_IN_TEXT_RX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+function _lpEmailGuard(text, kind, prompt) {
+  try {
+    var t = String(text || '');
+    if (!t || t.indexOf('@') < 0) return text;
+    var p = String((prompt !== undefined) ? prompt : ((typeof window !== 'undefined' && window._lpLastUserPrompt) || '')).toLowerCase();
+    if (!p) return text;
+    var made = (t.match(LP_EMAIL_IN_TEXT_RX) || []).filter(function (a) { return p.indexOf(a.toLowerCase().replace(/\.+$/, '')) < 0; });
+    if (!made.length) return text;
+    var bad = function (s) { return made.some(function (a) { return s.indexOf(a) >= 0; }); };
+    var out = t.split('\n').map(function (line) {
+      if (!line.trim() || !bad(line)) return line;
+      var parts = line.split(/(?<=[!?]|\.(?=\s))\s+/), keep = parts.filter(function (s) { return !bad(s); });
+      return keep.length ? keep.join(' ') : null;
+    }).filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').replace(/[ \t]+$/gm, '').trim();
+    var masked = made.map(function (a) { return (typeof _lpMaskEmail === 'function') ? _lpMaskEmail(a) : '(address)'; }).join(', ');
+    if (out.replace(/\s+/g, '').length < 15) { try { console.warn('[LP EMAIL GUARD DIAG] ' + (kind || '?') + ': an email address not in the prompt (' + masked + '), and nothing would be left -- kept as written'); } catch (e) {} return text; }
+    try { console.warn('[LP EMAIL GUARD DIAG] ' + (kind || '?') + ': removed the sentence(s) with an email address that is not in the prompt (' + masked + ')'); } catch (e) {}
     return out;
   } catch (e) { return text; }
 }
@@ -14514,6 +14539,25 @@ function _lpScraperBotAuthor(msg) {
       var h = t.split(/-{5,}/)[0].replace(/^\s*By:\s*System\b[:\s-]*/i, '').replace(/\s+/g, ' ').trim();
       return (h.length >= 8 && /[a-z]{3,}[\s,]+[a-z]{2,}/i.test(h) && !/:\s*\S/.test(h)) ? h : t;
     }
+    // (v9.7.901) IN A CHAT TRANSCRIPT, ONLY THE GUEST'S TURNS ARE THE CUSTOMER'S WORDS. Toyota Baytown lead 3124047773 (Gubagoo chat,
+    // 12/1, log434): the chat agent's "Can you please provide your e-mail as well?" was read as the customer's inquiry, because the
+    // "please provide ..." pattern ran over the whole note. A turn is "Name (12/01/26 10:28:56 am):" and its text up to the next turn
+    // or a blank line; every turn not by Guest/Customer/Visitor is dropped before the inquiry readers look. Notes with fewer than two
+    // turn headers are returned as they are.
+    function _lpChatGuestOnly(text) {
+      var t = String(text || '');
+      var hdr = /^\s*([A-Za-z][A-Za-z .'-]{0,40}?)\s*\(\s*\d{1,2}\/\d{1,2}\/\d{2,4}[^)\n]*\)\s*:\s*(.*)$/;
+      var lines = t.split('\n');
+      if (lines.filter(function (l) { return hdr.test(l); }).length < 2) return t;
+      var out = [], speaker = null;
+      for (var i = 0; i < lines.length; i++) {
+        var m = hdr.exec(lines[i]);
+        if (m) { speaker = /^(?:guest|customer|visitor|you)$/i.test(m[1].trim()) ? 'them' : 'other'; if (speaker === 'them') out.push(lines[i]); continue; }
+        if (!lines[i].trim()) { speaker = null; out.push(lines[i]); continue; }
+        if (speaker !== 'other') out.push(lines[i]);
+      }
+      return out.join('\n');
+    }
     function _lpIsOurOwnSend(text) {
       var t = String(text || '');
       return /outbound text message|email reply to prospect|email sent to prospect|email failure|marketing campaign email|email auto response|email price change/i.test(t)
@@ -16673,12 +16717,13 @@ function _lpScraperBotAuthor(msg) {
         // Capture the CustomerComment first, skipping the "Click for Lead Info: <url>" prefix and stopping
         // at the structured-metadata markers, so the offer flows through the [CUSTOMER REQUEST FROM INQUIRY]
         // pipeline like any other inquiry. This is the missing FACT, not a new rule.
-        var custCommentMatch = content.match(/Customer\s*Comment\s*:\s*(?:Click for Lead Info\s*:\s*\S+\s+)?([^\n]{10,400}?)(?=\s*(?:Lead Type\s*:|Department\s*:|Visitor Score\s*:|Subject\s*:|Guest\s*\(|Related Vehicles\s*:|Customer ID\s*:|$))/i)
-          || content.match(/Consumer(?:\s+requests?)?[^\n]*(?:\n|$)([^\n]{10,200})/i)
-          || content.match(/Customer(?:\s+(?:comment|note|message|said))?[:\s]+([^\n]{10,200})/i)
-          || content.match(/\nNote:\s*([^\n]{10,200})/i);
+        var _lpCustSrc = _lpChatGuestOnly(content);   // (v9.7.901) never a chat agent's line
+        var custCommentMatch = _lpCustSrc.match(/Customer\s*Comment\s*:\s*(?:Click for Lead Info\s*:\s*\S+\s+)?([^\n]{10,400}?)(?=\s*(?:Lead Type\s*:|Department\s*:|Visitor Score\s*:|Subject\s*:|Guest\s*\(|Related Vehicles\s*:|Customer ID\s*:|$))/i)
+          || _lpCustSrc.match(/Consumer(?:\s+requests?)?[^\n]*(?:\n|$)([^\n]{10,200})/i)
+          || _lpCustSrc.match(/Customer(?:\s+(?:comment|note|message|said))?[:\s]+([^\n]{10,200})/i)
+          || _lpCustSrc.match(/\nNote:\s*([^\n]{10,200})/i);
         // Direct question pattern - customer typed something that looks like a question or statement
-        var directQuestion = content.match(/(?:^|\n)([^\n]{5,150}\?)(?:\s|$)/m);
+        var directQuestion = _lpCustSrc.match(/(?:^|\n)([^\n]{5,150}\?)(?:\s|$)/m);
         // (v9.7.819) A CRM FIELD IS NOT A QUESTION. Honda Baytown lead 2079723069 (log354): the KBB Instant Cash Offer note
         // prints "Traffic Source: KBB ? Mobile" (a dash the page shows as "?"), and "Traffic Source: KBB ?" went out as the
         // customer's open question -- 45 days and 43 of our messages later the text asked about it. A "Label: value" field
@@ -16697,7 +16742,7 @@ function _lpScraperBotAuthor(msg) {
         var _isStructuredIntake = /virtual retailing|visitor score|previous page views|net trade-in value|opened vr|click & go|loan payoff:|trade-in value:|kbb value range|estimate or real payoff|offer amount\s*:|traffic source\s*:|offer link\s*:/i.test(content);   // (v9.7.819) the KBB Instant Cash Offer note
         if(_isStructuredIntake) directQuestion = null;
         // Customer instruction pattern - "When responding please include X", "Please provide X"
-        var custInstruction = content.match(/(?:when responding|please (?:include|provide|send|give)|I(?:'d| would) like to (?:know|see|get)|can you (?:include|provide|send))\s+([^\n]{5,200})/i);
+        var custInstruction = _lpCustSrc.match(/(?:when responding|please (?:include|provide|send|give)|I(?:'d| would) like to (?:know|see|get)|can you (?:include|provide|send))\s+([^\n]{5,200})/i);
         var extractedCustQ = (custCommentMatch && custCommentMatch[1] && !/lead reference|customer id|lead id|dealer id|consumer requests to be contacted/i.test(custCommentMatch[1]))
           ? custCommentMatch[1].trim()
           : (directQuestion && !/click here|reply stop|lead from|in-market|follow up/i.test(directQuestion[1]))
@@ -25747,6 +25792,7 @@ var _LP_STANDING_RULES = [
   // (v9.7.769) log290, lead 2082889754: the text rewrite told an approved customer "You weren't pre-approved based on what I
   // have here". Nothing said a credit result is not ours to write.
   '- NO CREDIT DECISIONS IN WRITING: never tell the customer in a message whether they were approved, pre-approved, declined or not approved, even when a note records it. The finance team gives credit results in person or by phone. Write about the next step instead (reviewing options, the numbers, bringing the co-signer).',
+  '- EMAIL ADDRESSES: never write an email address unless it appears in this prompt, word for word. You do not have the agent\'s or the dealership\'s email address: never make one up. If they ask how to email us, say you can email them at the address on file, or that they can reply to this message.',   // (v9.7.901) log434
   '- RULES ARE FOR YOU, NOT FOR THE CUSTOMER: follow every rule in this prompt silently. Never tell the customer what you are not assuming, what you cannot say, confirm or approve, or what you will not put in writing, and never explain why you are not saying something. Say what you CAN do and move on. ("I\'m checking on the LE rather than assuming it\'s available", "so I can\'t say it\'s approved" and "without sharing her credit information in writing" are this failure.)',
   '- LANGUAGE: ALL responses are written in English, regardless of what language the customer used. AMERICAN ENGLISH SPELLING, ALWAYS: color, favorite, center, apologize, recognize, organize, canceled, labeled, acknowledgment, inquiry, license -- never colour, favourite, centre, apologise, recognise, organise, cancelled, labelled, acknowledgement, enquiry, licence. A factory paint name is written exactly as the factory spells it. The dealership uses an in-CRM translation tool for delivery to non-English-speaking customers. NEVER write any portion of the SMS, email, or voicemail in Spanish, French, or any non-English language. NEVER mix languages in a single message. Even if the customer\'s most recent message is in Spanish ("hola," "gracias," "cuando este") OR a prior agent has been replying in Spanish, your output must be 100% English. Do not translate phrases for them. Do not include Spanish greetings, closings, or filler phrases ("hola," "saludos," "que tenga buen dia"). The translation step happens after Lead Pro generates the message, not inside it. NEVER MENTION LANGUAGE TO THE CUSTOMER: this rule is about how you write, not something to tell them. Do not say you can only help in English, do not apologize for writing in English, do not remark on the language they wrote in or say you understand another language is easier for them, and do not offer, promise or arrange a Spanish-speaking teammate or a call in Spanish -- the agent translates the message and handles that. Write exactly what you would write to any customer.',
   '- EMOTIONAL CALIBRATION: If the customer\'s most recent message is emotionally elevated — urgency ("I need this NOW", "TODAY"), frustration, anger, profanity, or aggressive demand — do NOT match that energy. Respond with calm, grounded, professional tone. Acknowledge what they said directly without dismissing it, but never escalate, never use exclamation points to mirror their intensity, never adopt their urgency framing, and never use words in all caps. The dealership voice that earns trust under pressure is steady, not amplified. Mirroring heat reads as performative or unprofessional; staying calm reads as competent.',
@@ -26118,6 +26164,8 @@ function buildSystemPromptSmsRefine(agentFirst, storeName, phone) {
       + 'inside the CRM after this step, on the agent\'s command, and an agent who does not read '
       + 'that language cannot check what you wrote. Never write any part of the text in Spanish, '
       + 'French or any other language, and never mix languages in one message. Never mention language to them: no "in English", no apology, no offer of a Spanish speaker. Spell it the American way: color, favorite, center, apologize, canceled -- never colour, favourite, centre, apologise, cancelled.',
+    '  \u2022 NO MADE-UP EMAIL ADDRESS. Never write an email address that is not in front of you, word for word. You do not have '
+      + 'the agent\'s or the dealership\'s email address. If they ask how to email us, offer to email them at the address on file.',   // (v9.7.901) log434
     '  \u2022 RULES ARE FOR YOU, NOT FOR THE CUSTOMER. Follow them silently: never tell the customer what you are not '
       + 'assuming, cannot say or confirm, or will not put in writing, and never explain why. Say what you can do.',
     '  \u2022 NO CREDIT DECISIONS IN WRITING. Never tell the customer whether they were approved, pre-approved or declined '
@@ -30873,6 +30921,12 @@ function buildUserPrompt(data) {
       if (!isCust && !isAgent && !isCallNote) continue;
 
       var contentLines = entry.split('\n').slice(1).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 2; });
+      // (v9.7.901) A CHAT TRANSCRIPT IS NOT ONE CUSTOMER MESSAGE. The [GUBAGOO CHAT] entry carries [CUSTOMER] lines, so the whole
+      // chat -- the bot's questions included -- was read as the customer's last message and went out as an OPEN QUESTION FROM
+      // CUSTOMER (log434). When the entry has [CHAT BOT] lines, only its [CUSTOMER] lines are the customer's.
+      if (isCust && /\[CHAT BOT\]/i.test(entry)) {
+        contentLines = contentLines.filter(function(l){ return /^\[CUSTOMER\]/i.test(l); }).map(function(l){ return l.replace(/^\[CUSTOMER\]\s*/i, ''); });
+      }
       var msgText = contentLines.join(' ').substring(0, 1500).trim();
       // Strip Lead Pro's injected context block — it begins after '---' in agent notes
       // This prevents recycled VEHICLE CONFIRMED IN STOCK / VIN injections from poisoning the arc
@@ -37386,7 +37440,7 @@ async function generateAll() {
     } catch(e) { console.log('[LP RAW DIAG] error:', e.message); }
 
     var _canonAgentPhone = (window._leadProResolvedSigner && window._leadProResolvedSigner.phone) || '';
-    const smsText   = enforceSmsSig(_correctOurPhone(_lpFixStoreNames(_lpFinanceGuard(_lpAddressGuard(_lpPastTimeGuard(_lpHouseGuard(((typeof _lpAmericanSpelling === 'function') ? _lpAmericanSpelling(_lpPhoneAskGuard(cleanOutput(rawSms, true), 'sms')) : _lpPhoneAskGuard(cleanOutput(rawSms, true), 'sms')), 'sms'), 'sms'), 'sms'), 'sms')), _canonAgentPhone)); // (v9.7.431/429) finance guard + store-name canon
+    const smsText   = enforceSmsSig(_correctOurPhone(_lpFixStoreNames(_lpFinanceGuard(_lpAddressGuard(_lpPastTimeGuard(_lpHouseGuard(((typeof _lpAmericanSpelling === 'function') ? _lpAmericanSpelling(_lpEmailGuard(_lpPhoneAskGuard(cleanOutput(rawSms, true), 'sms'), 'sms')) : _lpEmailGuard(_lpPhoneAskGuard(cleanOutput(rawSms, true), 'sms'), 'sms')), 'sms'), 'sms'), 'sms'), 'sms')), _canonAgentPhone)); // (v9.7.431/429) finance guard + store-name canon
     // Re-derive correct phone for email enforcement using lead data
     // Store phone is fallback only — signer.phone takes priority inside enforceEmailPhone
     var _emailStoreFallback = '';
@@ -37397,7 +37451,7 @@ async function generateAll() {
       });
       if (_eds && _eds.phone) _emailStoreFallback = _eds.phone;
     }
-    const emailText = enforceEmailPhone(_correctOurPhone(_lpFixStoreNames(_lpFinanceGuard(_lpAddressGuard(_lpPastTimeGuard(_lpHouseGuard(((typeof _lpAmericanSpelling === 'function') ? _lpAmericanSpelling(_lpPhoneAskGuard(cleanOutput(rawEmail, false), 'email')) : _lpPhoneAskGuard(cleanOutput(rawEmail, false), 'email')), 'email'), 'email'), 'email'), 'email')), _canonAgentPhone), _emailStoreFallback); // (v9.7.431/429) finance guard + store-name canon
+    const emailText = enforceEmailPhone(_correctOurPhone(_lpFixStoreNames(_lpFinanceGuard(_lpAddressGuard(_lpPastTimeGuard(_lpHouseGuard(((typeof _lpAmericanSpelling === 'function') ? _lpAmericanSpelling(_lpEmailGuard(_lpPhoneAskGuard(cleanOutput(rawEmail, false), 'email'), 'email')) : _lpEmailGuard(_lpPhoneAskGuard(cleanOutput(rawEmail, false), 'email'), 'email')), 'email'), 'email'), 'email'), 'email')), _canonAgentPhone), _emailStoreFallback); // (v9.7.431/429) finance guard + store-name canon
 
     // Detect degraded response — retry up to 2 times if we got the generic placeholder.
     // The placeholder text comes from the worker's SAFE_FALLBACK_TEXT when all cascade
