@@ -20,9 +20,11 @@ attachment is ignored.
 Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, Price, Color, Interior, Odometer,
 Certified, Deleted Date, Class, Body.
 
-### Sold log (optional, for Car Check)
-If VinSolutions can email the **sold log** (`SoldLogExport….csv`) on a schedule, send it to the
-same address. The script publishes it beside the stores (cars only: no customer, salesperson or
+### Sold log (for Car Check and Lot Age)
+Schedule the VinSolutions sold-log report to email the same address (12/1: three times a day). The
+script knows the sold log **by its columns** (SoldStatus, VehicleVIN), not by its file name, so any
+report name works, as CSV or Excel. Any other spreadsheet in the email is ignored. Dates are read
+in any common form; a sold log whose dates cannot be read is refused with an email, not published. The script publishes it beside the stores (cars only: no customer, salesperson or
 deal data) and keeps 60 days of history, so the month-to-date log on the 1st does not forget the
 28th. VinSolutions' domain is allowed by default; if its emails come from elsewhere, the first one
 tells you what to add to `ALLOWED_SENDERS`. Otherwise drop the .csv into the Data Tool's

@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.2 (adds the VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.3 (sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -109,7 +109,10 @@ function _process(dry) {
 
   msgs.forEach(function (x) {
     var m = x.m;
-    var sheets = m.getAttachments().filter(function (a) { return (/\.xlsx?$/i.test(a.getName()) && poolFromName(a.getName())) || isSoldLogName(a.getName()); });
+    // (v1.3, 12/1) Gil's scheduled VinSolutions report may not be named "SoldLogExport...csv" and
+    // may come as Excel: any CSV or Excel attachment is a candidate, and the sold log is known by
+    // its columns (SoldStatus, VehicleVIN), not its name. vAuto reports are still known by name.
+    var sheets = m.getAttachments().filter(function (a) { return /\.(csv|xlsx?)$/i.test(a.getName()); });
     if (!sheets.length) return;
     var from = m.getFrom();
     if (!senderAllowed(from, senders)) {
@@ -125,14 +128,19 @@ function _process(dry) {
     var day = Utilities.formatDate(m.getDate(), TZ, 'yyyy-MM-dd');
     sheets.forEach(function (a) {
       try {
-        if (isSoldLogName(a.getName())) {
-          var sold = parseSoldLog(rowsFromValues(Utilities.parseCsv(a.copyBlob().getDataAsString())));
+        var isCsv = /\.csv$/i.test(a.getName()), named = !isCsv && poolFromName(a.getName());
+        var rows = null;
+        if (!named) {
+          // Any other spreadsheet that is not a sold log is ignored quietly (no alert).
+          try { rows = isCsv ? rowsFromValues(Utilities.parseCsv(a.copyBlob().getDataAsString())) : _rowsFromAttachment(a); } catch (eRows) { rows = null; }
+          if (!isSoldLogRows(rows)) { log.push(a.getName() + ': not a vAuto report or a sold log, ignored'); return; }
+          var sold = parseSoldLog(rows);
           cache.sold = mergeSold(cache.sold, sold, day);
-          log.push(a.getName() + ' (' + day + '): sold log, ' + sold.length + ' cars; ' + cache.sold.units.length + ' kept with history');
+          log.push(a.getName() + ' (' + day + '): sold log, ' + sold.length + ' cars; ' + cache.sold.units.length + ' kept with history, newest sale ' + (cache.sold.through || 'none'));
           changed = true;
           return;
         }
-        var rows = _rowsFromAttachment(a);
+        rows = _rowsFromAttachment(a);
         var res = normalizeRows(rows, day, poolFromName(a.getName()));
         var line = a.getName() + ' (' + day + '): ' + res.pool + ', ' + res.stats.kept + ' units kept of ' + res.stats.rows + ' rows, ' + Object.keys(res.stores).length + ' stores';
         var rejected = guardCounts(cache[res.pool], res, _prop('FORCE_NEXT') === 'true');
@@ -360,8 +368,10 @@ var _SL_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, 
 function _slDate(v) {
   var p2 = function (x) { return ('0' + x).slice(-2); };
   if (typeof v === 'string' && /^\d{5}(\.\d+)?$/.test(v.trim())) v = Number(v.trim());
-  if (typeof v === 'number' && v > 20000 && v < 80000) v = new Date(Math.round((v - 25569) * 86400000));
-  if (v instanceof Date) return isNaN(v) ? null : v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) + 'T' + p2(v.getUTCHours()) + ':' + p2(v.getUTCMinutes());
+  if (typeof v === 'number' && v > 20000 && v < 80000) { var u = new Date(Math.round((v - 25569) * 86400000)); return u.getUTCFullYear() + '-' + p2(u.getUTCMonth() + 1) + '-' + p2(u.getUTCDate()) + 'T' + p2(u.getUTCHours()) + ':' + p2(u.getUTCMinutes()); }
+  // A Date comes from a spreadsheet opened in Google Sheets, in the script's own time zone: its
+  // local parts are the time as written in the file.
+  if (v instanceof Date) return isNaN(v) ? null : v.getFullYear() + '-' + p2(v.getMonth() + 1) + '-' + p2(v.getDate()) + 'T' + p2(v.getHours()) + ':' + p2(v.getMinutes());
   var t = String(v || '').trim(), y, mo, d, rest, m;
   if ((m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})(?![0-9])(.*)$/))) { mo = +m[1]; d = +m[2]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; rest = m[4]; }
   else if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?![0-9])(.*)$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
@@ -599,4 +609,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };
+if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed };

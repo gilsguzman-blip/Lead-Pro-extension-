@@ -1132,8 +1132,10 @@ var _SL_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, 
 function _slDate(v) {
   var p2 = function (x) { return ('0' + x).slice(-2); };
   if (typeof v === 'string' && /^\d{5}(\.\d+)?$/.test(v.trim())) v = Number(v.trim());
-  if (typeof v === 'number' && v > 20000 && v < 80000) v = new Date(Math.round((v - 25569) * 86400000));
-  if (v instanceof Date) return isNaN(v) ? null : v.getUTCFullYear() + '-' + p2(v.getUTCMonth() + 1) + '-' + p2(v.getUTCDate()) + 'T' + p2(v.getUTCHours()) + ':' + p2(v.getUTCMinutes());
+  if (typeof v === 'number' && v > 20000 && v < 80000) { var u = new Date(Math.round((v - 25569) * 86400000)); return u.getUTCFullYear() + '-' + p2(u.getUTCMonth() + 1) + '-' + p2(u.getUTCDate()) + 'T' + p2(u.getUTCHours()) + ':' + p2(u.getUTCMinutes()); }
+  // A Date comes from a spreadsheet opened in Google Sheets, in the script's own time zone: its
+  // local parts are the time as written in the file.
+  if (v instanceof Date) return isNaN(v) ? null : v.getFullYear() + '-' + p2(v.getMonth() + 1) + '-' + p2(v.getDate()) + 'T' + p2(v.getHours()) + ':' + p2(v.getMinutes());
   var t = String(v || '').trim(), y, mo, d, rest, m;
   if ((m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})(?![0-9])(.*)$/))) { mo = +m[1]; d = +m[2]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; rest = m[4]; }
   else if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?![0-9])(.*)$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }

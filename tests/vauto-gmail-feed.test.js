@@ -195,6 +195,22 @@ check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
   delete dealTabs.AUDI; ctx.run();
   check('a missing tab: one alert, nothing published, last good deal log stays', [dposts.length, alerts.filter(a => /deal log/.test(a)).length], [2, 1]);
   check('PRIVACY: no customer in a deal-log upload', /"X"|"Y"|"Z"|Customer/.test(JSON.stringify(dposts)), false);
+  // v1.3 (12/1): Gil's scheduled VinSolutions report, whatever it is called, CSV or Excel
+  const soldRows2 = [SOLD_HEAD, srow('Delivered', '2026-12-01 10:15:00', '2027', 'Honda', 'CR-V', 'VNAME1', 'VINBYNAME00000001', 'N')];
+  const soldRows3 = [SOLD_HEAD, srow('Pending Finance', '2026-12-01 13:05:00', '2027', 'Kia', 'K5', 'VXLSX1', 'VINBYXLSX00000001', 'N')];
+  const nInv = posts.length, nAlerts = alerts.length;
+  thread.msgs.push({ getId: () => 'm4', getDate: () => new Date('2026-12-01T16:30:00Z'), getFrom: () => 'VinSolutions <reports@vinsolutions.com>', getSubject: () => 'Sold Report 10 AM',
+    getAttachments: () => [{ getName: () => 'Daily Sold Report.csv', copyBlob: () => ({ getDataAsString: () => JSON.stringify(soldRows2) }) },
+                           { getName: () => 'Notes.csv', copyBlob: () => ({ getDataAsString: () => JSON.stringify([['a', 'b'], ['1', '2']]) }) }] });
+  ctx.run();
+  let lastSold = posts[posts.length - 1].inventory.stores.soldlog.units;
+  check('sold log under any name (CSV) is read by its columns', [posts.length - nInv, lastSold.some(u => u.vin === 'VINBYNAME00000001' && u.soldDate === '2026-12-01T10:15')], [1, true]);
+  check('an unrelated CSV is ignored quietly (no alert)', alerts.length - nAlerts, 0);
+  thread.msgs.push({ getId: () => 'm5', getDate: () => new Date('2026-12-01T19:30:00Z'), getFrom: () => 'VinSolutions <reports@vinsolutions.com>', getSubject: () => 'Sold Report 1 PM',
+    getAttachments: () => [{ getName: () => 'Sold Report.xlsx', copyBlob: () => ({ values: soldRows3 }) }] });
+  ctx.run();
+  lastSold = posts[posts.length - 1].inventory.stores.soldlog.units;
+  check('sold log sent as Excel is read too, earlier sales kept', [lastSold.some(u => u.vin === 'VINBYXLSX00000001' && u.status === 'pending'), lastSold.some(u => u.vin === 'VINBYNAME00000001')], [true, true]);
   check('license key sent with the upload', posts[0].licenseKey, 'LP-TEST');
   // The fake search above ignores its query, so pin the query too: excluding by label is the bug.
   check('the Gmail search does not exclude labeled conversations', /GmailApp\.search\('[^']*-label/.test(gs), false);
@@ -222,6 +238,7 @@ check('record shape', SOLD.find(r => r.stock === 'VU391598'), { vin: '4T1DAACK2V
 const soldTxt = JSON.stringify(SOLD);
 check('PRIVACY: no customer, deal or salesperson data survives', /Pat|Customer|Main St|5550001111|example\.com|65472|30000|1200|Rep Name/.test(soldTxt), false);
 check('PRIVACY: only SOLD_SAFE fields', [...new Set(SOLD.flatMap(Object.keys))].every(k => F.SOLD_SAFE.includes(k)), true);
+check('a Date from Google Sheets reads as written (local time, not UTC)', F.parseSoldLog([{ SoldStatus: 'Delivered', SoldDate: new Date(2026, 10, 30, 14, 35), VehicleVIN: 'X', VehicleStockNumber: 'S' }])[0].soldDate, '2026-11-30T14:35');
 check('an Excel date number is read too', F.parseSoldLog([{ SoldStatus: 'Delivered', SoldDate: 46354.8125, VehicleVIN: 'X1', VehicleStockNumber: 'S' }])[0].soldDate, '2026-11-28T19:30');
 let soldMiss = null; try { F.parseSoldLog([{ SoldStatus: 'x', VehicleVIN: 'y' }]); } catch (e) { soldMiss = e.message; }
 check('a changed sold-log layout is refused by name', soldMiss, 'Sold log is missing column(s): SoldDate, VehicleStockNumber.');
