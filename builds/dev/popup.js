@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.900-dev (Dev. THE SOLD LOG AND THE DEAL LOG HOLD BACK SOLD CARS FROM THE STORE'S INVENTORY. Owner, 12/1: "Can you see Lead Pro Version 9.7.899? If so then build the update" -- the update offered the same day, after the Gmail feed went live. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 unchanged (the Data Tool and the Gmail feed already publish dealer=soldlog and dealer=deallog). THE GAP: the extension read only its own store's inventory (GET /inventory?dealer=<store>), so a car vAuto still listed after it sold could be offered in a draft. On 11/30, 58 such cars at the five stores (P4941, a 2027 HR-V LX Delivered 11/28, among them); on the 12/1 live data the filter holds back 68: Toyota Baytown 16, Kia Baytown 14, Honda Baytown 19, Honda Lafayette 19 (14 sold log, 5 deal log), Audi Lafayette 0 (every Audi sale had already left vAuto). THE FIX: _lpPrefetchValueFacts fetches the sold log and the deal log once beside the stores (_lpSoldFeedsReady: shared, since=<version>, the same age limit as the store, so a grab re-reads a copy over a minute old), and the store's inventory counts as arrived only after they are applied (_lpApplySoldFilter), so a sold unit is never called in stock in between; if they do not answer within LP_SOLD_FEED_WAIT_MS (4 s) the inventory goes through unfiltered, exactly as before. A unit is held back when the sold log has it Delivered or On Order, or the deal log has it with any status but Backed Out (owner, 11/30: "if it's on the sheet it's sold the status doesn't matter unless it's marked Backed Out"); Pending Finance stays in, the deal can still fall through. Matching: VIN first; a stock # only when one side has no VIN, and only at the store the record names (the emailed VinSolutions report has no VIN but names the store); a deal-log row matches only its own store, by stock # or the VIN's last 8. Only records with a sold status count, so anything else in the feed holds nothing back. Every consumer reads the filtered list, the same as if vAuto had caught up (a stock # no longer listed already reads as not found); the unfiltered copy is kept (invRaw), so a car whose deal leaves the log comes back on the next refresh, and a new sold log re-filters every cached store. Logged as [LP SOLD FILTER DIAG]. TESTS: NEW sold-filter-900.test.js, 23 assertions per build (46), executing the shipped _lpPrefetchValueFacts, _lpSoldFeedsReady, _lpSoldReason and _lpApplySoldFilter with fetch stubbed: Delivered and On Order held back, Pending Finance kept, a stock # sold at another store kept, a deal-log RTB and C.O held back, a B.O kept, an Audi-tab row leaves Honda Lafayette alone, a deal that leaves the log brings its car back, since= on the sold log, no refetch inside the age limit, a slow sold log never blocks the inventory past the wait, records with no sold status and no published sold log change nothing, and dev === commercial on both regions. Against v9.7.899 it fails. phone-since-878, inv-grab-fresh-746 and batch-ab-868 pass unchanged. VERIFIED: run-all 349 suites green, 11548 assertions, 0 failed; dev===comm on every changed region. node --check clean on both builds; both manifests parse; version AND version_name bumped. Builds on v9.7.899.)
 // Lead Pro -- popup.js  v9.7.899-dev (Dev. THEY CANNOT COME IN UNTIL NEXT WEEK. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. Honda Lafayette lead 3122545541 (KBB ICO, 11/27, log433): the agent's connected call note read "he said they might be interested in upgrading their vehicle wouldn't be able to come out until possibly sometime next week for an appraisal", and the draft closed "Would 12:30 PM or 1:15 PM today work?". The scraper's schedule reader does read a connected call note as the customer's words (v9.7.828), but nothing in it read "until next week": the day scan needs a day name and the same-day block needs "today". With no hold, the visit decision was level 0 and the first-touch two-times line (v9.7.865/873) owned the close. (1) The scraper now reads "can't / won't / wouldn't be able to ... until (possibly / sometime) next week, next weekend, next month, after the holidays / Thanksgiving / Christmas / the new year", and "not until next week": customerScheduleConstraint "NOT UNTIL LATER: <when> | <source> | <their words>", customerSaidNotToday, [LP SCHED LATER DIAG]. (2) The prompt says "THEY CANNOT COME IN UNTIL NEXT WEEK (our call note: ...)": no time before then, not today, nothing this week, no same-day push; say what will be ready when they come and ask which day then works -- no clock times. (3) New level-2 visit hold "their EARLIEST DAY (they cannot come in until later)", in _LP_VISIT_HARD, so neither the first-touch two times nor the Add Appt chip overrides it. VERIFIED ON THE REAL PAGE (the saved dump through the shipped inlineScraper, not committed): 9.7.898 reads no constraint; 9.7.899 reads "next week" from the call note, and the replayed prompt's decision line is owned by the new hold with no two-times close. REPLAYED: the 18 saved dumps are unchanged. TESTS: new not-until-later-899 (5 per build; part 1 the shipped inlineScraper in Chromium). NON-VACUITY against 9.7.898: 4 fail per build, the control passes. VERIFIED: run-all 344 suites, 11150 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.898.)
 // Lead Pro -- popup.js  v9.7.898-dev (Dev. A COLOR FROM AN EARLIER LEAD, ABOUT ANOTHER CAR, IS NOT THIS LEAD'S ASK. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. Kia Baytown lead 3122500487 (TrueCar/Sams Club, 11/27, log432): a new 2027 Carnival Hybrid SX lead whose TrueCar vehicle is Astra Blue. The color reader took "black" ("matte black") out of the customer's 7/4 text on the older, lost Telluride lead -- "Xline Hybrid SX prestige. Was the matte black but had a mechanical issue with it so taking a glacier white." -- and the prompt said "THE CUSTOMER HAS MOVED OFF THE UNIT ON THE LEAD: they asked for BLACK" and "NO BLACK ONE IN STOCK", so every draft offered to keep watch for a matte black Carnival nobody asked for. Two fixes in the scraper's color reader: (1) a customer line dated before the current lead started counts only when it names this lead's model (here "Carnival"; the Telluride text does not); [LP COLOR ASK DIAG] logs how many were set aside. (2) In a line that says what they went with ("taking", "going with", "went with", "getting", "chose", "switched to", "settled on", "rather have" + a color), that color is theirs, not the one they turned down: the same text on a current lead reads white ("glacier white"). VERIFIED ON THE REAL PAGE (the saved dump, run through the shipped inlineScraper, not committed): 9.7.897 reads black / "matte black" and builds the moved-off line; 9.7.898 reads no color, and the prompt's color becomes "already settled: Astra Blue". TESTS: new old-lead-color-898 (4 per build, the shipped inlineScraper in Chromium). NON-VACUITY against 9.7.897: 3 fail per build, the control passes. VERIFIED: run-all 343 suites, 11140 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.897.)
 // Lead Pro -- popup.js  v9.7.897-dev (Dev. A WEB FORM'S QUESTION REACHES THE PROMPT, AND THE FIRST REACH-OUT MAKES A LIGHT VISIT INVITE. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. (1) THE CUSTOMER'S COMMENT AHEAD OF A FORM'S FIELDS. Audi Lafayette lead 3122586517 (Dealer.com E-Pricer, 11/27, log430): the lead-received note was "I'm interested but need some clarification, Pictures show brown interior listing says black" followed by "---------- CCPA Consent: Checked ---------- CCPA_VERBIAGE: ... ---------- Submission Timestamp: ...". Both readers took the note whole -- [LP INTAKE REQ DIAG] REFUSED it as machine fields, and the inquiry reader found it over 600 characters -- so the question never reached the prompt and the draft only asked "cash or financing?". New _lpFormCommentHead (inside inlineScraper): the part ahead of the first dash rule is what the customer typed, used when it reads as words; both readers start from it. The question now arrives as [CUSTOMER REQUEST FROM INQUIRY] and as their verbatim stated intent. _lpStockInteriorLine also reads the form comment (leadIntakeReq), so on this lead the record's "Brown" answers it ("it has the brown interior"). (2) THE FIRST REACH-OUT: A LIGHT, OPEN VISIT INVITE. Owner, 11/27: "My agents are not liking the appointment avoidance ... a light ask for an appointment to come see the vehicle or go over options rather than the other questions." Rulings: an open invite with no times and no day; the first reach-out only. The 889 block becomes "FIRST REACH-OUT -- LIGHT VISIT INVITE, NO TIMES": answer what they asked, give before you ask, then one easy yes-or-no invitation to come see the car or go over their options -- no clock time, no day name, no "today/tomorrow/this weekend", and no other question; a car on its way is never invited to be seen. LP_JOURNEY_INVITE lets the buying-journey stage choose what the invite is about (look at their car, finish the online deal, go over the numbers, see it and drive it ...). Its visit hold moves from level 3 (no visit ask) to level 2 (no times), so the pre-889 light-ask lines stand again; the text rewrite ends on the same invitation. Follow-ups are unchanged (896's concrete question stays there); a customer who asked to come in and the Add Appt chip still get times. REPLAYED: of the 16 saved dumps, the 4 first touches change (the decision line, the block, and the light-ask lines a level-3 hold had neutralized); the 12 follow-ups are identical. TESTS: new form-comment-light-invite-897 (12 per build; part 1 runs the shipped inlineScraper in Chromium). INVERTED, 889's "no visit ask" assertions: imx-noappt-720 (3), chip-color-firsttouch-865 (2), offer-asked-867 (1), times-trims-hours-873 (1), first-reach-out-889 (2), three-fixes-891 (1), give-before-892 (1), give-and-ask-893 (2), concrete-initial-896 (1). NON-VACUITY against 9.7.896: 9 fail per build, the 3 controls pass. VERIFIED: run-all 342 suites, 11132 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.896.)
@@ -7918,7 +7919,7 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
   // new entry from the old snapshot; each feed is replaced only when its fetch settles — an
   // authoritative HTTP-ok response wins (including a legitimate empty), a FAILED fetch keeps
   // the stale copy. Incentives change daily at most; a 31-minute-old snapshot beats null.
-  var _c = { vf: (_lpVfExisting && _lpVfExisting.vf) || null, inv: (_lpVfExisting && _lpVfExisting.inv) || null, fetchedAt: Date.now(), pending: true, _settled: 0 };
+  var _c = { vf: (_lpVfExisting && _lpVfExisting.vf) || null, inv: (_lpVfExisting && _lpVfExisting.inv) || null, invRaw: (_lpVfExisting && _lpVfExisting.invRaw) || null, fetchedAt: Date.now(), pending: true, _settled: 0 };   // (v9.7.900) invRaw: the unfiltered copy
   _lpValueFactCache[dealerId] = _c;
   // (v9.7.419/417) Both feeds must settle (resolve or fail) before pending clears — clearing
   // after only one would let the other feed's still-in-flight request get duplicated too.
@@ -7951,13 +7952,20 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
       return r.ok ? r.json() : null;
     })
     .then(function(j){
+      // (v9.7.900) The sold log and the deal log are read before the inventory counts as arrived, so a unit they mark sold is
+      // never called in stock in between. A slow or failed read lets the inventory through unfiltered after LP_SOLD_FEED_WAIT_MS.
+      return _lpSoldFeedsReady(base, typeof maxAgeMs === 'number' ? maxAgeMs : 1800000).then(function () { return j; });
+    })
+    .then(function(j){
       if (j && j.unchanged && _c.inv) {   // (v9.7.878) the feed we hold is current: it arrived for this grab
+        if (!_c.invRaw) _c.invRaw = _c.inv;   // (v9.7.900) a copy held from before the filter existed is the unfiltered one
+        _lpApplySoldFilter(dealerId);   // (v9.7.900) the sold log may have changed even if the inventory has not
         _c.invSettledAt = Date.now();
         console.log('[LP VFC DIAG] inventory unchanged for dealer ' + dealerId + ' -- ' + ((_c.inv.units || []).length) + ' unit(s) in hand are current');
         return;
       }
       if (j && j.version) _c.invVer = String(j.version); else if (j !== null) _c.invVer = '';
-      if (j !== null) _c.inv = (j && j.inventory) || null; // authoritative (HTTP ok) — may legitimately clear
+      if (j !== null) { _c.invRaw = (j && j.inventory) || null; _c.inv = _c.invRaw; } // authoritative (HTTP ok) — may legitimately clear
       else if (_c.inv) console.log('[LP VFC DIAG] inventory fetch failed — keeping stale snapshot for dealer ' + dealerId);
       // (v9.7.430/428) Field-name normalization AT THE BOUNDARY: the live 7/13 [LP SOLD PIVOT DIAG]
       // settled the feed shape — units carry `stock`, NOT `stockNum` — so every u.stockNum consumer
@@ -7965,6 +7973,7 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
       // undefined since those blocks shipped. Normalize BOTH directions once here so every consumer
       // works regardless of feed shape, forever — instead of hedging at each read site.
       try { if (_c.inv && _c.inv.units && _c.inv.units.length) _c.inv.units.forEach(function(u){ if (u) { if (!u.stockNum && u.stock) u.stockNum = u.stock; else if (!u.stock && u.stockNum) u.stock = u.stockNum; } }); } catch(_ne){}
+      if (j !== null) _lpApplySoldFilter(dealerId);   // (v9.7.900) hold back units the sold log / deal log mark sold
       // (v9.7.606) STAMP WHEN THE DATA ACTUALLY ARRIVED. `fetchedAt` above is set when the REQUEST
       // is issued, so it says nothing about whether this cycle's units are in hand yet. Consumers
       // that assert a unit is physically on the lot need to know the difference.
@@ -7974,6 +7983,85 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
     })
     .catch(function(e){ console.log('[LP VFC DIAG] inventory fetch FAILED for dealer ' + dealerId + ': ' + (e && e.message || e)); })
     .finally(function(){ _lpVfSettle(); });
+}
+
+// (v9.7.900) THE SOLD LOG AND THE DEAL LOG HOLD BACK SOLD CARS FROM THE STORE'S INVENTORY. Owner, 12/1: "Can you see Lead Pro
+// Version 9.7.899? If so then build the update" -- the update offered the same day: the extension read only its own store's
+// inventory, so a car vAuto still listed after it sold (58 at the five stores on 11/30, P4941 among them) could be offered in a
+// draft. The sold log (VinSolutions, dealer=soldlog) and the Lafayette deal log (dealer=deallog) are published by the Data Tool
+// and the Gmail feed beside the stores; Car Check and Lot Age already read them. A unit is held back when the sold log has it
+// Delivered or On Order, or the deal log has it with any status but Backed Out (owner, 11/30: "if it's on the sheet it's sold
+// the status doesn't matter unless it's marked Backed Out"). Pending Finance stays in: the deal can still fall through. The
+// filtered list is what every consumer reads, the same as if vAuto had caught up; the unfiltered list is kept (invRaw) so a
+// car whose deal leaves the log comes back on the next refresh. Matching: VIN first; a stock # only when one side has no VIN,
+// and only at the store the record names (the emailed report has no VIN, but names the store). Logged as [LP SOLD FILTER DIAG].
+var _lpSoldFeeds = { sold: null, deal: null, soldVer: '', dealVer: '', fetchedAt: 0, inflight: null };
+var LP_SOLD_FEED_WAIT_MS = 4000;
+function _lpSoldKey(s) { return String(s || '').trim().toUpperCase(); }
+function _lpIsBackedOut(status) { return /^\s*(b\.?\s*o\.?|backed\s*-?\s*out)\s*$/i.test(String(status || '')); }
+// Fetch both feeds (once at a time, sharing the answer), at most maxAgeMs old. Resolves when both settle or after
+// LP_SOLD_FEED_WAIT_MS, whichever is first; a failure keeps what was in hand. Never rejects.
+function _lpSoldFeedsReady(base, maxAgeMs) {
+  try {
+    var age = Date.now() - (_lpSoldFeeds.fetchedAt || 0);
+    if (_lpSoldFeeds.inflight) return _lpSoldFeeds.inflight;
+    if (!base || age < (typeof maxAgeMs === 'number' ? maxAgeMs : 1800000)) return Promise.resolve(_lpSoldFeeds);
+    var one = function (id, verKey, dataKey) {
+      var url = base + '/inventory?dealer=' + id + (_lpSoldFeeds[verKey] ? '&since=' + encodeURIComponent(_lpSoldFeeds[verKey]) : '');
+      return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || j.unchanged) return;
+        _lpSoldFeeds[verKey] = j.version ? String(j.version) : '';
+        _lpSoldFeeds[dataKey] = j.inventory || null;
+      }).catch(function (e) { console.log('[LP SOLD FILTER DIAG] ' + id + ' fetch failed: ' + (e && e.message || e) + ' -- keeping the copy in hand'); });
+    };
+    var done = Promise.all([one('soldlog', 'soldVer', 'sold'), one('deallog', 'dealVer', 'deal')]).then(function () {
+      _lpSoldFeeds.fetchedAt = Date.now();
+      try { Object.keys(_lpValueFactCache).forEach(function (id) { _lpApplySoldFilter(id); }); } catch (e) {}
+    });
+    var timer = null;
+    var wait = new Promise(function (res) { timer = setTimeout(res, LP_SOLD_FEED_WAIT_MS); });
+    _lpSoldFeeds.inflight = Promise.race([done, wait]).then(function () { if (timer) clearTimeout(timer); _lpSoldFeeds.inflight = null; return _lpSoldFeeds; });
+    return _lpSoldFeeds.inflight;
+  } catch (e) { return Promise.resolve(_lpSoldFeeds); }
+}
+// Why a unit is held back, or null. Only real sold-log records count (a status of sold / onorder); only deal-log rows that
+// name this store and are not Backed Out.
+function _lpSoldReason(u, dealerId, feeds) {
+  feeds = feeds || _lpSoldFeeds;
+  var vin = _lpSoldKey(u && u.vin), stock = _lpSoldKey(u && (u.stock || u.stockNum)), best = null;
+  var sold = (feeds.sold && feeds.sold.units) || [];
+  for (var i = 0; i < sold.length; i++) {
+    var r = sold[i]; if (!r || (r.status !== 'sold' && r.status !== 'onorder')) continue;
+    var rv = _lpSoldKey(r.vin), rs = _lpSoldKey(r.stock), hit = false;
+    if (vin && rv) hit = vin === rv;
+    else if (stock && rs && stock === rs) hit = !r.store || String(r.store) === String(dealerId);
+    if (hit && (!best || String(r.soldDate || '') > String(best.date || ''))) best = { source: 'sold log', status: r.statusText || r.status, date: r.soldDate || '' };
+  }
+  if (best) return best;
+  var deal = (feeds.deal && feeds.deal.units) || [], dbest = null;
+  for (var k = 0; k < deal.length; k++) {
+    var g = deal[k]; if (!g || String(g.store) !== String(dealerId)) continue;
+    var gs = _lpSoldKey(g.stock); if (!gs) continue;
+    if (!(gs === stock || (vin && (vin.slice(-8) === gs || vin.slice(-7) === gs || vin.slice(-6) === gs)))) continue;
+    if (!dbest || String(g.dealDate || '') >= String(dbest.dealDate || '')) dbest = g;
+  }
+  if (dbest && !_lpIsBackedOut(dbest.status)) return { source: 'deal log', status: dbest.status || '', date: dbest.dealDate || '' };
+  return null;
+}
+// Rebuild a dealer's inventory from the unfiltered copy, holding back sold units.
+function _lpApplySoldFilter(dealerId) {
+  try {
+    var c = _lpValueFactCache[dealerId]; if (!c || !c.invRaw || !c.invRaw.units) return;
+    var keep = [], out = [];
+    c.invRaw.units.forEach(function (u) { var why = u ? _lpSoldReason(u, dealerId) : null; if (why) out.push({ stock: u.stock || u.stockNum || '', why: why }); else keep.push(u); });
+    var inv = {}; Object.keys(c.invRaw).forEach(function (k) { inv[k] = c.invRaw[k]; });
+    inv.units = keep; inv._lpSoldOut = out;
+    c.inv = inv;
+    var bySrc = { 'sold log': 0, 'deal log': 0 }; out.forEach(function (o) { bySrc[o.why.source]++; });
+    console.log('[LP SOLD FILTER DIAG] dealer ' + dealerId + ': ' + out.length + ' of ' + c.invRaw.units.length + ' unit(s) held back as sold (sold log ' + bySrc['sold log'] + ', deal log ' + bySrc['deal log'] + ')'
+      + (out.length ? ': ' + out.slice(0, 5).map(function (o) { return o.stock + ' ' + o.why.status + ' ' + String(o.why.date).slice(0, 10); }).join(', ') + (out.length > 5 ? ', ...' : '') : '')
+      + (_lpSoldFeeds.sold ? '' : ' [no sold log in hand]'));
+  } catch (e) { console.log('[LP SOLD FILTER DIAG] filter threw for dealer ' + dealerId + ': ' + (e && e.message)); }
 }
 
 // (v9.7.233) Lightweight model matcher shared by store incentives + inventory comparables.
