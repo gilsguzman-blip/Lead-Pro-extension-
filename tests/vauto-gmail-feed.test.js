@@ -139,7 +139,7 @@ check('...but only that address, not all of motosnap.com', F.senderAllowed('anyo
 // labeled conversations and would have read day 1 only. Both days must publish.
 {
   const vm = require('vm');
-  const posts = [], dposts = [], alerts = [], props = { LICENSE_KEY: 'LP-TEST' }, files = {};
+  const posts = [], dposts = [], alerts = [], props = { LICENSE_KEY: 'LP-TEST' }, files = {}, tzSet = [];
   // A stand-in for the Lafayette deal log sheet (two tabs). Deal-log uploads are kept apart from
   // the inventory uploads the checks below count.
   let dealTabs = { HONDA: [['Customer', 'RECAPPED', 'Unit', 'Stock#', 'DATE', 'New', 'Used'], ['X', 'RTB', '26 CIVIC', 'TE042989', '11/25/26', '1', '']],
@@ -163,12 +163,12 @@ check('...but only that address, not all of motosnap.com', F.senderAllowed('anyo
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
     UrlFetchApp: { fetch: (u, o) => { const b = JSON.parse(o.payload); (b.inventory.stores.deallog ? dposts : posts).push(b); return { getResponseCode: () => 200, getContentText: () => '{"ok":true}' }; } },
     MailApp: { sendEmail: (to, sub) => alerts.push(sub) },
-    Session: { getEffectiveUser: () => ({ getEmail: () => 'feed@example.com' }) },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'feed@example.com' }), getScriptTimeZone: () => 'America/Chicago' },
     Utilities: { formatDate: (d) => d.toISOString().slice(0, 10), parseCsv: (t) => JSON.parse(t), DigestAlgorithm: { MD5: 'md5' },
       computeDigest: (alg, body) => [...require('crypto').createHash('md5').update(body).digest()], base64Encode: (b) => Buffer.from(b).toString('base64') },
     // openById serves both: the vAuto Excel converted to a temporary sheet (getSheets) and the
     // deal log sheet (getSheetByName).
-    SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }],
+    SpreadsheetApp: { openById: () => ({ setSpreadsheetTimeZone: z => { tzSet.push(z); }, getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }],
       getName: () => 'NOVEMBER 26', getSheetByName: (t) => dealTabs[t] ? { getDataRange: () => ({ getDisplayValues: () => dealTabs[t] }) } : null }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Logger: { log() {} }, ScriptApp: {},
@@ -349,7 +349,7 @@ check('default deal log: the Lafayette sheet, HONDA -> Honda Lafayette, AUDI -> 
 // ---- v1.4 (12/1): an email that failed to read can be re-read after the cause is fixed ----
 {
   const vm = require('vm'); const g = fs.readFileSync(path.join(__dirname, '..', 'tools', 'vauto-gmail-feed', 'Code.gs'), 'utf8');
-  const props = { LICENSE_KEY: 'LP-TEST' }, posts = [], alerts = []; let driveOk = false;
+  const props = { LICENSE_KEY: 'LP-TEST' }, posts = [], alerts = [], tzSet = []; let driveOk = false;
   const vals = [HEAD, row({ 'Dealer Name': 'Community Kia TX', 'Stock #': 'K9', VIN: 'KV9', Vehicle: '2027 Kia K4 LX', Odometer: 3, Age: 2, Price: 21000 })];
   const msg = { getId: () => 'e1', getDate: () => new Date('2026-12-01T09:00:00Z'), getFrom: () => 'vAuto <reports@vauto.com>', getSubject: () => 'Merch',
     getAttachments: () => [{ getName: () => 'Merch w Gap PT AT CG CC NEW-Community Auto Group TX-2026-12-01-0354.xlsx', copyBlob: () => ({ values: vals }) }] };
@@ -358,11 +358,11 @@ check('default deal log: the Lafayette sheet, HONDA -> Honda Lafayette, AUDI -> 
   let tmp; const ctx = { module: undefined, console,
     GmailApp: { search: () => [thread], getUserLabelByName: () => ({}), createLabel: () => ({}) },
     DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), getFileById: () => ({ setTrashed() {} }) },
-    SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }], getName: () => 'x', getSheetByName: () => null }) },
+    SpreadsheetApp: { openById: () => ({ setSpreadsheetTimeZone: z => { tzSet.push(z); }, getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }], getName: () => 'x', getSheetByName: () => null }) },
     MimeType: { GOOGLE_SHEETS: 's', PLAIN_TEXT: 't' },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
     UrlFetchApp: { fetch: (u, o) => { posts.push(JSON.parse(o.payload)); return { getResponseCode: () => 200, getContentText: () => '{}' }; } },
-    MailApp: { sendEmail: (t, sub) => alerts.push(sub) }, Session: { getEffectiveUser: () => ({ getEmail: () => 'x@y' }) },
+    MailApp: { sendEmail: (t, sub) => alerts.push(sub) }, Session: { getEffectiveUser: () => ({ getEmail: () => 'x@y' }), getScriptTimeZone: () => 'America/Chicago' },
     Utilities: { formatDate: d => d.toISOString().slice(0, 10), parseCsv: t => JSON.parse(t), DigestAlgorithm: { MD5: 'md5' }, computeDigest: (a, b) => [...require('crypto').createHash('md5').update(b).digest()], base64Encode: b => Buffer.from(b).toString('base64') },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Logger: { log() {} }, ScriptApp: {} };
   props.DEAL_LOGS = '{}';
@@ -374,6 +374,11 @@ check('default deal log: the Lafayette sheet, HONDA -> Honda Lafayette, AUDI -> 
   check('not retried on its own (no alert every 30 minutes)', alerts.filter(a => /could not read/.test(a)).length, 1);
   driveOk = true; ctx.reread(); ctx.run();
   check('after the fix, reread() brings it back and it publishes', [JSON.parse(props.SEEN).e1, posts.some(p => p.inventory.stores['6190'] && p.inventory.stores['6190'].units[0].stock === 'K9')], ['done', true]);
+  check('the converted sheet is given the script time zone (a 5:52 PM sale read as 7:52 PM, 12/1)', tzSet.includes('America/Chicago'), true);
+  // an email an older version marked done without reading: rereadAll() brings everything back
+  props.SEEN = JSON.stringify({ e1: 'done' }); const before = posts.length;
+  ctx.run(); check('a done email is not read again by itself', posts.length, before);
+  ctx.rereadAll(); ctx.run(); check('rereadAll() reads it again', posts.length > before, true);
 }
 
 // ---- American spelling in what Gil reads ----

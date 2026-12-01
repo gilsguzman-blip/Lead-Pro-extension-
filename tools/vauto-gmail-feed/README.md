@@ -68,7 +68,8 @@ That's it. It now runs every 30 minutes on its own.
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows
 what it found and what it *would* publish, without publishing anything. If an email failed to read (for example before the Drive service was added), fix the cause and run
-**reread** once. If the log says
+**reread** once (or **rereadAll** to read every email of the last 7 days again: safe, and needed if an
+older version of the script marked a failed email as done). If the log says
 `SKIPPED (sender not allowed)`, vAuto sends from an address the script doesn't know yet: add that
 address (or its domain) to a script property `ALLOWED_SENDERS` (comma list; default
 `vauto.com,coxautoinc.com,coxautomotive.com`), then run **reread** once.

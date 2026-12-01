@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.4 (failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.5 (sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -83,6 +83,18 @@ function reread() {
   var seen = _seen(), n = 0;
   Object.keys(seen).forEach(function (id) { if (seen[id] === 'skipped' || seen[id] === 'error') { delete seen[id]; n++; } });
   _saveSeen(seen); Logger.log(n + ' skipped or failed email(s) will be read on the next run (or by dryRun now).');
+}
+
+/**
+ * (v1.5) Forget EVERY email read in the last 7 days, so the next run (or dryRun) reads them all
+ * again. For when an earlier version marked emails done that it could not read (12/1: "Drive is
+ * not defined" before the Drive service was added). Safe: inventory reports are re-read oldest
+ * first, and sold logs merge with the history.
+ */
+function rereadAll() {
+  var n = Object.keys(_seen()).length;
+  PropertiesService.getScriptProperties().setProperty('SEEN', '{}');
+  Logger.log(n + ' email(s) forgotten: everything from the last 7 days will be read again on the next run (or by dryRun now).');
 }
 
 /** The timer calls this. */
@@ -616,7 +628,12 @@ function _folder() { var it = DriveApp.getFoldersByName(CACHE_FOLDER); return it
 function _rowsFromAttachment(att) {
   var file = Drive.Files.create({ name: 'lp-feed-tmp-' + Date.now(), mimeType: MimeType.GOOGLE_SHEETS, parents: [_folder().getId()] }, att.copyBlob());
   try {
-    var sh = SpreadsheetApp.openById(file.id).getSheets()[0];
+    var ss = SpreadsheetApp.openById(file.id);
+    // (v1.5, 12/1) The converted sheet gets the Google account's time zone, which can differ from
+    // the script's: a sale at 5:52 PM in the file came back as 7:52 PM. Give the sheet the script's
+    // time zone, so a date reads exactly as written in the file.
+    try { ss.setSpreadsheetTimeZone(Session.getScriptTimeZone()); } catch (eTz) {}
+    var sh = ss.getSheets()[0];
     return rowsFromValues(sh.getDataRange().getValues());
   } finally {
     try { Drive.Files.remove(file.id); } catch (e) { DriveApp.getFileById(file.id).setTrashed(true); }
