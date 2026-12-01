@@ -130,6 +130,9 @@ check('exact address', F.senderAllowed('Me <me@example.com>', allow), true);
 check('look-alike domain refused', F.senderAllowed('x@notvauto.com', allow), false);
 check('other sender at an allowed address\'s domain refused', F.senderAllowed('other@example.com', allow), false);
 check('stranger refused', F.senderAllowed('someone@gmail.com', allow), false);
+const defaults = (fs.readFileSync(path.join(__dirname, '..', 'tools', 'vauto-gmail-feed', 'Code.gs'), 'utf8').match(/var DEFAULT_SENDERS = '([^']+)'/) || [])[1].split(',');
+check('the VinSolutions "Sold Log" scheduler address is allowed by default (12/1)', F.senderAllowed('Report Scheduler <reportscheduler@motosnap.com>', defaults), true);
+check('...but only that address, not all of motosnap.com', F.senderAllowed('anyone@motosnap.com', defaults), false);
 
 // ---- the whole run() against fake Gmail/Drive: two daily reports in ONE conversation ----
 // vAuto's subject is the same every day, so Gmail threads the reports. v1.0 first cut excluded
@@ -342,6 +345,36 @@ check('a tab mapped to any store but the five Community stores is refused (never
 let dhd = null; try { F.parseDealLog([['a', 'b'], ['c', 'd']], '24399'); } catch (e) { dhd = e.message; }
 check('a sheet without the header is refused, not published empty', /No header row/.test(dhd || ''), true);
 check('default deal log: the Lafayette sheet, HONDA -> Honda Lafayette, AUDI -> Audi Lafayette', Object.values(F.DEFAULT_DEAL_LOGS)[0], { HONDA: '24399', AUDI: '21135' });
+
+// ---- v1.4 (12/1): an email that failed to read can be re-read after the cause is fixed ----
+{
+  const vm = require('vm'); const g = fs.readFileSync(path.join(__dirname, '..', 'tools', 'vauto-gmail-feed', 'Code.gs'), 'utf8');
+  const props = { LICENSE_KEY: 'LP-TEST' }, posts = [], alerts = []; let driveOk = false;
+  const vals = [HEAD, row({ 'Dealer Name': 'Community Kia TX', 'Stock #': 'K9', VIN: 'KV9', Vehicle: '2027 Kia K4 LX', Odometer: 3, Age: 2, Price: 21000 })];
+  const msg = { getId: () => 'e1', getDate: () => new Date('2026-12-01T09:00:00Z'), getFrom: () => 'vAuto <reports@vauto.com>', getSubject: () => 'Merch',
+    getAttachments: () => [{ getName: () => 'Merch w Gap PT AT CG CC NEW-Community Auto Group TX-2026-12-01-0354.xlsx', copyBlob: () => ({ values: vals }) }] };
+  const thread = { getMessages: () => [msg], addLabel() {} };
+  const files = {}, folder = { getId: () => 'f', getFilesByName: n => { let d = !(n in files); return { hasNext: () => !d, next: () => { d = true; return { getBlob: () => ({ getDataAsString: () => files[n] }), setContent: c => { files[n] = c; } }; } }; }, createFile: (n, c) => { files[n] = c; } };
+  let tmp; const ctx = { module: undefined, console,
+    GmailApp: { search: () => [thread], getUserLabelByName: () => ({}), createLabel: () => ({}) },
+    DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), getFileById: () => ({ setTrashed() {} }) },
+    SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getDataRange: () => ({ getValues: () => tmp.values }) }], getName: () => 'x', getSheetByName: () => null }) },
+    MimeType: { GOOGLE_SHEETS: 's', PLAIN_TEXT: 't' },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
+    UrlFetchApp: { fetch: (u, o) => { posts.push(JSON.parse(o.payload)); return { getResponseCode: () => 200, getContentText: () => '{}' }; } },
+    MailApp: { sendEmail: (t, sub) => alerts.push(sub) }, Session: { getEffectiveUser: () => ({ getEmail: () => 'x@y' }) },
+    Utilities: { formatDate: d => d.toISOString().slice(0, 10), parseCsv: t => JSON.parse(t), DigestAlgorithm: { MD5: 'md5' }, computeDigest: (a, b) => [...require('crypto').createHash('md5').update(b).digest()], base64Encode: b => Buffer.from(b).toString('base64') },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Logger: { log() {} }, ScriptApp: {} };
+  props.DEAL_LOGS = '{}';
+  Object.defineProperty(ctx, 'Drive', { get() { if (!driveOk) throw new ReferenceError('Drive is not defined'); return { Files: { create: (m, b) => { tmp = b; return { id: 't' }; }, remove() {} } }; } });
+  vm.createContext(ctx); vm.runInContext(g, ctx);
+  ctx.run();
+  check('a report that fails to read ("Drive is not defined") is remembered as failed, one alert', [JSON.parse(props.SEEN).e1, alerts.filter(a => /could not read/.test(a)).length, posts.filter(p => p.inventory.stores['6190']).length], ['error', 1, 0]);
+  ctx.run();
+  check('not retried on its own (no alert every 30 minutes)', alerts.filter(a => /could not read/.test(a)).length, 1);
+  driveOk = true; ctx.reread(); ctx.run();
+  check('after the fix, reread() brings it back and it publishes', [JSON.parse(props.SEEN).e1, posts.some(p => p.inventory.stores['6190'] && p.inventory.stores['6190'].units[0].stock === 'K9')], ['done', true]);
+}
 
 // ---- American spelling in what Gil reads ----
 check('no British spellings in alerts', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled)/i.test(gs), false);

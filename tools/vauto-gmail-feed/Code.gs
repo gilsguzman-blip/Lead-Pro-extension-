@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.3 (sold log by content; VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.4 (failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -22,7 +22,7 @@
  * Script properties (Project Settings -> Script properties):
  *   LICENSE_KEY      required. Any active Lead Pro license key (POST /inventory checks it).
  *   ALLOWED_SENDERS  comma list of addresses or domains. Default: vauto.com, coxautoinc.com,
- *                    coxautomotive.com.
+ *                    coxautomotive.com, vinsolutions.com, reportscheduler@motosnap.com.
  *   ALERT_EMAIL      where alerts go. Default: this account.
  *   ENDPOINT         default https://leadpro-proxy.gilsguzman.workers.dev/inventory
  *   FORCE_NEXT       "true" to accept the next report even if a store's count dropped by half.
@@ -32,7 +32,9 @@
 var DEALER_MAP = {"Community Toyota TX":["6189","Toyota Baytown"],"Community Kia TX":["6190","Kia Baytown"],"Community Honda TX":["6191","Honda Baytown"],"Community Honda of Lafayette":["24399","Honda Lafayette"],"Audi Lafayette":["21135","Audi Lafayette"]};
 var INV_SAFE = ["stock","vin","vehicle","year","make","model","condition","certified","class","body","color","interior","odometer","daysOnLot","price"];
 var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age'];
-var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com,vinsolutions.com';
+// (12/1) Gil's scheduled VinSolutions "Sold Log" report arrives from reportscheduler@motosnap.com
+// (that exact address only, not the whole domain).
+var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com,vinsolutions.com,reportscheduler@motosnap.com';
 var DEFAULT_ENDPOINT = 'https://leadpro-proxy.gilsguzman.workers.dev/inventory';
 var LABEL_DONE = 'LP processed';
 var LABEL_SKIPPED = 'LP skipped';
@@ -75,10 +77,12 @@ function setup() {
 function dryRun() { return _process(true).concat(_processDeals(true)); }
 
 /** After adding a sender to ALLOWED_SENDERS: forget the skipped emails so the next run reads them. */
+// (v1.4, 12/1) Also forgets emails that FAILED to read ("Drive is not defined" before the Drive
+// service was added): after fixing the cause, reread() and they are read on the next run.
 function reread() {
   var seen = _seen(), n = 0;
-  Object.keys(seen).forEach(function (id) { if (seen[id] === 'skipped') { delete seen[id]; n++; } });
-  _saveSeen(seen); Logger.log(n + ' skipped email(s) will be read on the next run.');
+  Object.keys(seen).forEach(function (id) { if (seen[id] === 'skipped' || seen[id] === 'error') { delete seen[id]; n++; } });
+  _saveSeen(seen); Logger.log(n + ' skipped or failed email(s) will be read on the next run (or by dryRun now).');
 }
 
 /** The timer calls this. */
@@ -126,6 +130,7 @@ function _process(dry) {
       return;
     }
     var day = Utilities.formatDate(m.getDate(), TZ, 'yyyy-MM-dd');
+    var failed = false;
     sheets.forEach(function (a) {
       try {
         var isCsv = /\.csv$/i.test(a.getName()), named = !isCsv && poolFromName(a.getName());
@@ -152,11 +157,14 @@ function _process(dry) {
         log.push(line);
         if (Object.keys(res.stores).length) { cache[res.pool] = mergePool(cache[res.pool], res); changed = true; }
       } catch (e) {
+        failed = true;
         log.push('ERROR ' + a.getName() + ': ' + e.message);
         if (!dry) _alert('Lead Pro feed: could not read a vAuto report', a.getName() + '\nSubject: ' + m.getSubject() + '\n\n' + e.message + '\n\nNothing from this file was published; the last good inventory stays live.');
       }
     });
-    if (!dry) { x.t.addLabel(done); seen[m.getId()] = 'done'; }
+    // An email with a file that failed to read is remembered as 'error' (one alert, no repeats),
+    // so reread() can bring it back once the cause is fixed.
+    if (!dry) { if (!failed) x.t.addLabel(done); seen[m.getId()] = failed ? 'error' : 'done'; }
   });
   if (!dry) _saveSeen(seen);
 

@@ -21,7 +21,7 @@ Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, Price, Color, Interio
 Certified, Deleted Date, Class, Body.
 
 ### Sold log (for Car Check and Lot Age)
-Schedule the VinSolutions sold-log report to email the same address (12/1: three times a day). The
+Schedule the VinSolutions sold-log report to email the same address (12/1: three times a day, at 8 AM, 1 PM and 5 PM; it arrives from reportscheduler@motosnap.com, which is allowed by default). The script checks every 30 minutes, so each report is live by about 8:30, 1:30 and 5:30. The
 script knows the sold log **by its columns** (SoldStatus, VehicleVIN), not by its file name, so any
 report name works, as CSV or Excel. Any other spreadsheet in the email is ignored. Dates are read
 in any common form; a sold log whose dates cannot be read is refused with an email, not published. The script publishes it beside the stores (cars only: no customer, salesperson or
@@ -67,7 +67,8 @@ That's it. It now runs every 30 minutes on its own.
 
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows
-what it found and what it *would* publish, without publishing anything. If the log says
+what it found and what it *would* publish, without publishing anything. If an email failed to read (for example before the Drive service was added), fix the cause and run
+**reread** once. If the log says
 `SKIPPED (sender not allowed)`, vAuto sends from an address the script doesn't know yet: add that
 address (or its domain) to a script property `ALLOWED_SENDERS` (comma list; default
 `vauto.com,coxautoinc.com,coxautomotive.com`), then run **reread** once.
