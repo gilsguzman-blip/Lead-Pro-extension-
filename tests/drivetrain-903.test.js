@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 'use strict';
-require('./lib/fatal-guard.js')('drivetrain-902.test.js');
-// (v9.7.902) THE INVENTORY NOW CARRIES THE DRIVETRAIN. Owner, 12/3: "I updated the report to include drivetrain. Can you adjust
+require('./lib/fatal-guard.js')('drivetrain-903.test.js');
+// (v9.7.903) THE INVENTORY NOW CARRIES THE DRIVETRAIN. Owner, 12/3: "I updated the report to include drivetrain. Can you adjust
 // accordingly?" -- vAuto's "Drivetrain Type" (FWD, AWD, 4WD, RWD on every unit), published as unit.drive. Executes the shipped
 // _lpComparables, _lpComparablesWithUnits, _lpRankComparables, _lpLeadUnitDrive and _lpDriveLine. Placeholder data only.
 //
-// Usage: node tests/drivetrain-902.test.js <dev popup.js> <commercial popup.js>
+// Usage: node tests/drivetrain-903.test.js <dev popup.js> <commercial popup.js>
 const path = require('path'), vm = require('vm');
 const loadPopup = require('./helpers/load-popup.js');
 const BUILDS = process.argv.slice(2).filter(a => /popup\.js$/.test(a));
-if (!BUILDS.length) { console.error('usage: drivetrain-902.test.js <popup.js> [popup.js...]'); process.exit(2); }
+if (!BUILDS.length) { console.error('usage: drivetrain-903.test.js <popup.js> [popup.js...]'); process.exit(2); }
 let pass = 0, fail = 0;
 function check(name, fn, want) {
   let got; try { got = fn(); } catch (e) { got = 'THREW: ' + e.message; }
