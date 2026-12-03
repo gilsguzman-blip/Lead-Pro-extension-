@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v1.8 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v1.9 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
   published by the Data Tool from the vAuto export). Logic lives in lot-core.js (tested by
@@ -15,6 +15,8 @@
   salespeople." GET /inventory never required one; the key screen was the only gate. First open
   asks for the store once (remembered on the phone); the header changes it any time. Lead Pro
   branding: palette, shield logo, home-screen icon.
+  v1.9 (Gil, 12/3): its own home-screen icon, so it is not mistaken for Car Check: the shield
+  with a gold clock and a gold "LOT AGE" banner (icon-180/192/512.png).
 
   Customer fit first: oldest-first only orders the cars that already match what the customer
   asked for (model, trim words, color). It never suggests a different car.
