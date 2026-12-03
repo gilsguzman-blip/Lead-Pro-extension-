@@ -216,6 +216,20 @@ check('store-named record: matches at its store', SA({ stock: 'P4941', vin: '3CZ
 check('store-named record: not at another store', SA({ stock: 'P4941', vin: 'OTHER' }, '6190'), 'available');
 check('same stock # at two stores: each store gets its own record', [SA({ stock: 'DUP1' }, '6189'), SA({ stock: 'DUP1' }, '6190'), SA({ stock: 'DUP1' }, '24399')], ['sold', 'pending', 'available']);
 
+// ---- 12/3: drivetrain (vAuto's "Drivetrain Type", else what the name says, else nothing) ----
+const DV = (u) => L.prepare({ units: [u] }, '2026-12-03').units[0]._drive;
+check('drivetrain: the report\'s column', [DV({ vehicle: '2026 Toyota RAV4 LE', drive: 'FWD' }), DV({ vehicle: '2026 Toyota Tacoma TRD Off-Road', drive: '4WD' })], ['FWD', '4WD']);
+check('drivetrain: the column wins over the name', DV({ vehicle: '2027 Audi Q5 2.0T quattro', drive: 'RWD' }), 'RWD');
+check('drivetrain: no column -> the name ("quattro", "SH-AWD"), else nothing (never a guess)',
+  [DV({ vehicle: '2027 Audi Q5 2.0T quattro' }), DV({ vehicle: '2026 Acura RDX Technology Package SH-AWD' }), DV({ vehicle: '2026 Toyota RAV4 LE' })], ['AWD', 'AWD', null]);
+const DRU = L.prepare({ units: [
+  { vehicle: '2026 Toyota RAV4 LE', model: 'RAV4 LE', drive: 'FWD', stock: 'R1' }, { vehicle: '2026 Toyota RAV4 XLE', model: 'RAV4 XLE', drive: 'AWD', stock: 'R2' },
+  { vehicle: '2026 Toyota RAV4 XLE', model: 'RAV4 XLE', drive: 'AWD', stock: 'R3' }, { vehicle: '2026 Toyota RAV4 LE', model: 'RAV4 LE', stock: 'R4' },
+] }, '2026-12-03').units;
+check('drivetrain chips: what the list has, AWD first; cars with none get no chip', L.drives(DRU), [{ drive: 'AWD', count: 2 }, { drive: 'FWD', count: 1 }]);
+check('drivetrain filter', L.filter(DRU, { drive: 'AWD' }).map(u => u.stock).sort(), ['R2', 'R3']);
+check('searching "awd" finds the AWD cars', L.filter(DRU, { query: 'awd' }).map(u => u.stock).sort(), ['R2', 'R3']);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');

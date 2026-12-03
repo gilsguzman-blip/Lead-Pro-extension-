@@ -1,8 +1,8 @@
-/* Lead Pro Lot Age service worker v1.7.
+/* Lead Pro Lot Age service worker v1.8.
  * Caches the app shell so the app opens with no signal on the lot. Network first, so a new
  * build shows up on the next open. Inventory requests go to the proxy (another origin) and are
  * never touched here: the page keeps its own last-good copy. */
-const CACHE = 'lotage-v1.7';
+const CACHE = 'lotage-v1.8';
 const SHELL = ['./', 'index.html', 'app.css', 'lot-core.js', 'lot-data.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

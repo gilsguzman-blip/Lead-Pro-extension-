@@ -34,7 +34,8 @@ const gsSafe = gs.match(/var INV_SAFE = (\[[^\]]*\]);/);
 check('INV_SAFE matches the Data Tool', gsSafe && JSON.parse(gsSafe[1]), safe && JSON.parse(safe[1]));
 
 // ---- header row + rows ----
-const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Odometer', 'Age', 'Price', 'Deleted Date'];
+// (v1.6, 12/3) vAuto writes the drivetrain header on two lines: "Drivetrain\nType".
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Odometer', 'Age', 'Price', 'Deleted Date'];
 const row = (o) => HEAD.map(h => (h in o ? o[h] : ''));
 const RH = ['Dealer', 'Sales Rep', 'Lead Type', 'Lead Source', 'Customer', 'Stock Number', 'Year', 'Make', 'Model', 'Trim', 'Sold Date', 'Lead Status', 'Lead Status Type', 'Sold Datetime'];
 const rr = (dealer, stock, y, mk, md, tr, st, type, dt, sd) => [dealer, 'Rep Person', 'Phone', 'Phone  Up', 'Pat Customer', stock, y, mk, md, tr, sd === undefined ? dt : sd, st, type, dt];
@@ -45,8 +46,8 @@ const srow = (st, date, y, mk, md, stock, vin, it) => SOLD_HEAD.map(h => ({ Sold
 const newRows = [
   ['vAuto report: Merch w Gap'], [''],                // title rows above the header
   HEAD,
-  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'TE025193', VIN: '7FARS4H9XTE025193', Vehicle: '2026 Honda CR-V Hybrid Sport-L', Certified: 'No', Color: 'Platinum White Pearl', Odometer: 5, Age: 226, Price: 38742 }),
-  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'TB088544', VIN: '5FNYG1H8XTB088544', Vehicle: '2026 Honda Passport TrailSport Elite', Certified: 'No', Odometer: 9, Age: 105, Price: 50404 }),
+  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'TE025193', VIN: '7FARS4H9XTE025193', Vehicle: '2026 Honda CR-V Hybrid Sport-L', Certified: 'No', Color: 'Platinum White Pearl', 'Drivetrain\nType': 'AWD', Odometer: 5, Age: 226, Price: 38742 }),
+  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'TB088544', VIN: '5FNYG1H8XTB088544', Vehicle: '2026 Honda Passport TrailSport Elite', Certified: 'No', 'Drivetrain\nType': 'Front Wheel Drive', Odometer: 9, Age: 105, Price: 50404 }),
   row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'SOLD1', VIN: 'SOLDVIN', Vehicle: '2026 Honda Civic Sport', Odometer: 3, Age: 40, 'Deleted Date': '11/27/2026' }),
   row({ 'Dealer Name': 'Some Other Rooftop', 'Stock #': 'X1', VIN: 'XVIN', Vehicle: '2026 Honda Pilot EX-L', Odometer: 4, Age: 1 }),
   row({ 'Dealer Name': 'Audi Lafayette', 'Stock #': 'A1', VIN: 'WAUVIN1', Vehicle: '2026 Audi Q5 2.0T Premium Plus quattro', Certified: 'No', Odometer: 12, Age: 30, Price: '' }),
@@ -63,7 +64,12 @@ check('stats as the Data Tool counts them', R.stats, { rows: 5, kept: 3, other: 
 check('stores', Object.keys(R.stores).sort(), ['21135', '6191']);
 check('unit shape is the Data Tool shape', R.stores['6191'].units[0], {
   stock: 'TE025193', vin: '7FARS4H9XTE025193', vehicle: '2026 Honda CR-V Hybrid Sport-L', year: 2026, make: 'Honda', model: 'CR-V Hybrid Sport-L',
-  condition: 'new', certified: false, class: null, body: null, color: 'Platinum White Pearl', interior: null, odometer: 5, daysOnLot: 226, price: 38742 });
+  condition: 'new', certified: false, class: null, body: null, color: 'Platinum White Pearl', interior: null, drive: 'AWD', odometer: 5, daysOnLot: 226, price: 38742 });
+check('drivetrain: read under the two-line header, spelled out or not', [R.stores['6191'].units[1].drive, R.stores['21135'].units[0].drive], ['FWD', null]);
+check('drivetrain: only FWD, AWD, 4WD or RWD; anything else is left out', ['4WD', 'rwd', '4x4', 'All Wheel Drive', '2WD', 'Part-time', '', null].map(F._drive || (() => 'no _drive')),
+  ['4WD', 'RWD', '4WD', 'AWD', null, null, null, null]);
+check('drivetrain: a report without the column still reads (every car null)', F.normalizeRows(F.rowsFromValues([HEAD.filter(h => !/Drivetrain/.test(h)),
+  ['Community Honda TX', 'Q1', 'QVIN1', '2026 Honda Pilot EX-L', 'No', '', '', 'Black', '', 4, 10, 45000, '']]), '2026-12-03').stores['6191'].units[0].drive, null);
 let miss = null; try { F.normalizeRows([{ 'Dealer Name': 'x', VIN: 'y' }], '2026-11-28'); } catch (e) { miss = e.message; }
 check('a changed layout is refused by name', miss, 'Missing column(s): Stock #, Vehicle, Age. The vAuto report layout changed.');
 

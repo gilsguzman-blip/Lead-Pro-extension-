@@ -18,7 +18,9 @@ A name with NEW is the new cars. A name without it (the downloaded copies on 11/
 named NEW is full of used cars, nothing from it is published and you get an email. Any other
 attachment is ignored.
 Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, Price, Color, Interior, Odometer,
-Certified, Deleted Date, Class, Body.
+Certified, Deleted Date, Class, Body, Drivetrain Type.
+Drivetrain Type (added 12/3) is read as AWD, FWD, RWD or 4WD; a report without it still publishes,
+with the drivetrain left blank.
 
 ### Sold log (for Car Check and Lot Age)
 Schedule the VinSolutions sold-log report to email the same address (12/1: three times a day, at 8 AM, 1 PM and 5 PM; it arrives from reportscheduler@motosnap.com, which is allowed by default). The script checks every 30 minutes, so each report is live by about 8:30, 1:30 and 5:30. The
@@ -63,7 +65,8 @@ email a day and Car Check keeps the last deal log it had.
 That's it. It now runs every 30 minutes on its own.
 
 **Updating from an earlier version:** paste the new `Code.gs` over the old one, save, and run
-**setup** once more. v1.2 reads the deal log, so Google asks for one more permission (Sheets).
+**setup** once more. v1.2 reads the deal log, so Google asks for one more permission (Sheets). v1.6 (12/3) reads
+the Drivetrain Type column: paste the new `Code.gs` and save. No new permission and no setup run.
 
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows

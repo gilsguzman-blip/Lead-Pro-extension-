@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.902 (Commercial. THE DRIVETRAIN COMES FROM VAUTO NOW. Owner, 12/3: "I updated the report to include drivetrain. Can you adjust accordingly?" The vAuto Gmail feed (v1.6) and the Data Tool now carry each unit's drivetrain (AWD, FWD, RWD or 4WD) from the report's Drivetrain Type column; proxy v7.93 stores it unchanged. (1) The lead's own vehicle: when the scraper read no drivetrain, _lpDriveLine falls back to our inventory record of the unit (_lpLeadUnitDrive, by stock number or VIN). (2) Alternatives: _lpComparables and _lpComparablesWithUnits print the drivetrain beside the color, e.g. "(Ice Cap, AWD)", and the rule now says to state a drivetrain only where it is printed and to confirm it otherwise. (3) Ranking: _lpRankComparables takes the lead's drive. When the customer requires AWD/4WD, FWD and RWD units are left out; otherwise a matching drive sorts first within a tier. TESTS: new drivetrain-902 (11 per build); drivetrain-797 c2 updated to the new wording. NON-VACUITY against 9.7.901: 7 fail per build, the 4 controls pass. VERIFIED: run-all 351 suites, 11611 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.901.)
 // Lead Pro -- popup.js  v9.7.901 (Commercial. A CHAT AGENT'S QUESTION IS NOT THE CUSTOMER'S, AND NO EMAIL ADDRESS WE WERE NOT GIVEN. Owner, 12/1: "Don't know where the email in the message came from but it's totally made up and out of sorts" (Toyota Baytown lead 3124047773, Gubagoo chat, log434, on 9.7.900). Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. The text went out opening "<name>, my email is <agent>@<store domain>." -- an address that exists nowhere; the prompt held only the customer's own. Three causes. (1) THE INQUIRY READER READ THE CHAT AGENT. The lead-received note is the whole Gubagoo transcript, and its "please provide ..." pattern ran over every line, so the chat agent's "Can you please provide your e-mail as well?" became the customer's inquiry ([CUSTOMER REQUEST FROM INQUIRY], CUSTOMER'S INQUIRY and the text rewrite's WHAT THE CUSTOMER LAST SAID). New _lpChatGuestOnly (inside inlineScraper): in a note with speaker turns ("Name (12/01/26 10:28:56 am):"), only Guest/Customer/Visitor turns are read by the inquiry patterns; a note with fewer than two turns reads as before. (2) THE ARC TOOK THE WHOLE CHAT AS ONE CUSTOMER MESSAGE. The [GUBAGOO CHAT] entry carries [CUSTOMER] lines, so the bot's questions went out as OPEN QUESTION FROM CUSTOMER. When the entry has [CHAT BOT] lines, only its [CUSTOMER] lines count. (3) NO MADE-UP ADDRESS. New _lpEmailGuard at render, the last check before the signature, on the text and the email (the existing guard chain is untouched): a sentence carrying an email address that is not in the prompt word for word is removed ([LP EMAIL GUARD DIAG], address masked); if nothing would be left the draft is kept as written. The main system prompt and the text rewrite now say it: never write an email address that is not in front of you; you do not have the agent's or the dealership's; if they ask how to email us, offer to email them at the address on file. In the rewrite the rule sits in its user turn: its system prompt is held under a tenth of the brief's size (sms-refine), and the rule would have taken it over. TESTS: new chat-email-901 (13 per build; part 1 runs the shipped inlineScraper in Chromium on the real note's markup, part 2 uses log434's own history with names, phone and address replaced). NON-VACUITY against 9.7.900: 10 fail per build, the 3 controls pass. VERIFIED: run-all 350 suites, 11574 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.900.)
 // Lead Pro -- popup.js  v9.7.900 (Commercial. THE SOLD LOG AND THE DEAL LOG HOLD BACK SOLD CARS FROM THE STORE'S INVENTORY. Owner, 12/1: "Can you see Lead Pro Version 9.7.899? If so then build the update" -- the update offered the same day, after the Gmail feed went live. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 unchanged (the Data Tool and the Gmail feed already publish dealer=soldlog and dealer=deallog). THE GAP: the extension read only its own store's inventory (GET /inventory?dealer=<store>), so a car vAuto still listed after it sold could be offered in a draft. On 11/30, 58 such cars at the five stores (P4941, a 2027 HR-V LX Delivered 11/28, among them); on the 12/1 live data the filter holds back 68: Toyota Baytown 16, Kia Baytown 14, Honda Baytown 19, Honda Lafayette 19 (14 sold log, 5 deal log), Audi Lafayette 0 (every Audi sale had already left vAuto). THE FIX: _lpPrefetchValueFacts fetches the sold log and the deal log once beside the stores (_lpSoldFeedsReady: shared, since=<version>, the same age limit as the store, so a grab re-reads a copy over a minute old), and the store's inventory counts as arrived only after they are applied (_lpApplySoldFilter), so a sold unit is never called in stock in between; if they do not answer within LP_SOLD_FEED_WAIT_MS (4 s) the inventory goes through unfiltered, exactly as before. A unit is held back when the sold log has it Delivered or On Order, or the deal log has it with any status but Backed Out (owner, 11/30: "if it's on the sheet it's sold the status doesn't matter unless it's marked Backed Out"); Pending Finance stays in, the deal can still fall through. Matching: VIN first; a stock # only when one side has no VIN, and only at the store the record names (the emailed VinSolutions report has no VIN but names the store); a deal-log row matches only its own store, by stock # or the VIN's last 8. Only records with a sold status count, so anything else in the feed holds nothing back. Every consumer reads the filtered list, the same as if vAuto had caught up (a stock # no longer listed already reads as not found); the unfiltered copy is kept (invRaw), so a car whose deal leaves the log comes back on the next refresh, and a new sold log re-filters every cached store. Logged as [LP SOLD FILTER DIAG]. TESTS: NEW sold-filter-900.test.js, 23 assertions per build (46), executing the shipped _lpPrefetchValueFacts, _lpSoldFeedsReady, _lpSoldReason and _lpApplySoldFilter with fetch stubbed: Delivered and On Order held back, Pending Finance kept, a stock # sold at another store kept, a deal-log RTB and C.O held back, a B.O kept, an Audi-tab row leaves Honda Lafayette alone, a deal that leaves the log brings its car back, since= on the sold log, no refetch inside the age limit, a slow sold log never blocks the inventory past the wait, records with no sold status and no published sold log change nothing, and dev === commercial on both regions. Against v9.7.899 it fails. phone-since-878, inv-grab-fresh-746 and batch-ab-868 pass unchanged. VERIFIED: run-all 349 suites green, 11548 assertions, 0 failed; dev===comm on every changed region. node --check clean on both builds; both manifests parse; version AND version_name bumped. Builds on v9.7.899.)
 // Lead Pro -- popup.js  v9.7.899 (Commercial. THEY CANNOT COME IN UNTIL NEXT WEEK. Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. Honda Lafayette lead 3122545541 (KBB ICO, 11/27, log433): the agent's connected call note read "he said they might be interested in upgrading their vehicle wouldn't be able to come out until possibly sometime next week for an appraisal", and the draft closed "Would 12:30 PM or 1:15 PM today work?". The scraper's schedule reader does read a connected call note as the customer's words (v9.7.828), but nothing in it read "until next week": the day scan needs a day name and the same-day block needs "today". With no hold, the visit decision was level 0 and the first-touch two-times line (v9.7.865/873) owned the close. (1) The scraper now reads "can't / won't / wouldn't be able to ... until (possibly / sometime) next week, next weekend, next month, after the holidays / Thanksgiving / Christmas / the new year", and "not until next week": customerScheduleConstraint "NOT UNTIL LATER: <when> | <source> | <their words>", customerSaidNotToday, [LP SCHED LATER DIAG]. (2) The prompt says "THEY CANNOT COME IN UNTIL NEXT WEEK (our call note: ...)": no time before then, not today, nothing this week, no same-day push; say what will be ready when they come and ask which day then works -- no clock times. (3) New level-2 visit hold "their EARLIEST DAY (they cannot come in until later)", in _LP_VISIT_HARD, so neither the first-touch two times nor the Add Appt chip overrides it. VERIFIED ON THE REAL PAGE (the saved dump through the shipped inlineScraper, not committed): 9.7.898 reads no constraint; 9.7.899 reads "next week" from the call note, and the replayed prompt's decision line is owned by the new hold with no two-times close. REPLAYED: the 18 saved dumps are unchanged. TESTS: new not-until-later-899 (5 per build; part 1 the shipped inlineScraper in Chromium). NON-VACUITY against 9.7.898: 4 fail per build, the control passes. VERIFIED: run-all 344 suites, 11150 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.898.)
@@ -1869,15 +1870,34 @@ function _lpDriveRequired(d) {
     return /^all/.test(w) ? 'AWD' : /^four|4x4/.test(w) ? '4WD' : w.toUpperCase();
   } catch (e) { return ''; }
 }
+// (v9.7.902) THE INVENTORY NOW CARRIES THE DRIVETRAIN. Owner, 12/3: vAuto's report gained "Drivetrain Type" (FWD, AWD, 4WD or
+// RWD on every unit), published as unit.drive by the Gmail feed v1.6 and the Data Tool. A unit published before that has none.
+function _lpUnitDrive(u) {
+  var t = String((u && u.drive) || '').trim().toUpperCase();
+  return /^(AWD|FWD|RWD|4WD)$/.test(t) ? t : '';
+}
+// The unit on the lead in our own inventory, for its drivetrain when VinSolutions' record has none.
+function _lpLeadUnitDrive(d) {
+  try {
+    var inv = d && _lpValueFactCache[String(d.dealerId || '')] && _lpValueFactCache[String(d.dealerId || '')].inv;
+    var us = (inv && inv.units) || [], st = String((d && d.stockNum) || ''), vin = String((d && d.vin) || '');
+    for (var i = 0; i < us.length; i++) if ((st && (us[i].stock === st || us[i].stockNum === st)) || (vin && us[i].vin === vin)) return _lpUnitDrive(us[i]);
+  } catch (e) {}
+  return '';
+}
 function _lpDriveLine(d) {
   var dv = d && d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain] ? d.voiDrivetrain : '';
+  var dvSrc = 'VinSolutions\' record of this unit';
+  if (!dv) { dv = _lpLeadUnitDrive(d); if (dv) dvSrc = 'our inventory record of this unit'; }
   var veh = String((d && d.vehicle) || 'the vehicle on this lead');
   var req = _lpDriveRequired(d);
   if (req) return 'They told us ' + req + ' is required. That is settled: never ask whether ' + req + ' is a must or still required. '
-    + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (VinSolutions\' record of this unit). ' : '')
-    + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ' we do NOT have the drivetrain on record: do not say it is AWD, FWD, RWD or 4WD -- say you will make sure what you send them is ' + req + '.';
-  return 'They asked about the drivetrain. ' + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (VinSolutions\' record of this unit) -- answer with that. ' : '')
-    + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ' -- an alternative, a comparable, an inventory suggestion' + (dv ? '' : ', or the vehicle on this lead') + ' -- we do NOT have its drivetrain on record: '
+    + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (' + dvSrc + '). ' : '')
+    + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ': only where its drivetrain is printed beside it in this prompt (our inventory record), say it; '
+    + 'otherwise do not say it is AWD, FWD, RWD or 4WD -- say you will make sure what you send them is ' + req + '.';
+  return 'They asked about the drivetrain. ' + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (' + dvSrc + ') -- answer with that. ' : '')
+    + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ' -- an alternative, a comparable, an inventory suggestion' + (dv ? '' : ', or the vehicle on this lead') + ' -- '
+    + 'only where its drivetrain is printed beside it in this prompt (our inventory record), say it. Where none is printed we do NOT have it: '
     + 'do not say it is AWD, FWD, RWD or 4WD. Say you will confirm it for them (or ask whether AWD is a must), and keep moving.';
 }
 // (v9.7.796) A RETURNING CUSTOMER'S NEW LEAD STARTS ITS OWN CLOCK. Toyota Baytown lead 2099028967 (log317): a Click & Go
@@ -8504,7 +8524,7 @@ function _lpCheckConflictAdherence(text, conflict){
 function _lpComparables(leadVeh, units, soldStock, soldVin, cap, opts){
   if (opts) return _lpRankComparables(leadVeh, units, soldStock, soldVin, opts).slice(0, cap || 3)   // (v9.7.782)
     .map(function(o){ var u = o.u; var _cc = _lpCleanColor(u.color);
-      return u.vehicle + (_cc ? ' (' + _cc + ')' : '') + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : ''); });
+      return u.vehicle + _lpCompParen(_cc, u) + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : ''); });
   var _minYr = _lpCompYr(leadVeh);
   return units.map(function(u){ return { u: u, sc: _lpScore(leadVeh, u.vehicle || ((u.make||'') + ' ' + (u.model||''))) }; })
     .filter(function(o){ var _uYr = parseInt(o.u.year, 10) || _lpCompYr(o.u.vehicle); return !(_minYr && _uYr && _uYr < _minYr); }) // (v9.7.431/429) year floor
@@ -8513,7 +8533,12 @@ function _lpComparables(leadVeh, units, soldStock, soldVin, cap, opts){
     .slice(0, cap || 3)
     .map(function(o){ var u = o.u; // (v9.7.484/479) label certified units + scrub color codes
       var _cc = _lpCleanColor(u.color);
-      return u.vehicle + (_cc ? ' (' + _cc + ')' : '') + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : ''); }); }
+      return u.vehicle + _lpCompParen(_cc, u) + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : ''); }); }
+// (v9.7.902) "(color)" becomes "(color, AWD)" when the unit carries its drivetrain; unchanged when it does not.
+function _lpCompParen(color, u) {
+  var parts = [color, _lpUnitDrive(u)].filter(Boolean);
+  return parts.length ? ' (' + parts.join(', ') + ')' : '';
+}
 
 // (v9.7.484/479) Unit condition read from the feed's REAL fields. Settled empirically against
 // the 7/25 vAuto normalized export (946 units, all 5 rooftops): every unit carries
@@ -8664,9 +8689,14 @@ function _lpRankComparables(leadVeh, units, soldStock, soldVin, opts) {
   var fam = (typeof _lpModelFamilyKey === 'function') ? _lpModelFamilyKey(leadVeh) : '';
   var cls = '';
   try { for (var k = 0; k < units.length; k++) { var x = units[k]; if ((soldStock && (x.stock === soldStock || x.stockNum === soldStock)) || (soldVin && x.vin === soldVin)) { cls = String(x.class || ''); if (!price) price = Number(x.price) || 0; break; } } } catch (e) {}
+  // (v9.7.902) Drivetrain: when they told us AWD/4WD is required, a unit we know is FWD or RWD is never offered; when the car
+  // they asked about is AWD/4WD, the all-wheel units come first. A unit with no drivetrain on record is neither.
+  var needDrive = String((opts && opts.drive) || '').toUpperCase(), needAll = needDrive === 'AWD' || needDrive === '4WD';
+  var twoWheel = function (u) { var x = _lpUnitDrive(u); return x === 'FWD' || x === 'RWD'; };
   var pool = units.filter(function (u) {
     var st = u.stock || u.stockNum || '';
     if ((soldStock && st === soldStock) || (soldVin && u.vin === soldVin)) return false;
+    if (needAll && opts.driveRequired && twoWheel(u)) return false;
     var uy = parseInt(u.year, 10) || _lpCompYr(u.vehicle);
     return !(_minYr && uy && uy < _minYr);
   }).map(function (u) {
@@ -8676,27 +8706,27 @@ function _lpRankComparables(leadVeh, units, soldStock, soldVin, opts) {
     var band = (price && up) ? Math.floor(Math.abs(up - price) / LP_COMP_PRICE_BAND) : 9999;
     var ul = _lpCompLane(_lpUnitCondition(u));
     var uy = parseInt(u.year, 10) || _lpCompYr(u.vehicle) || 0;
-    return { u: u, sc: _lpScore(leadVeh, name), tier: tier, band: band, laneMiss: (lane && ul !== lane) ? 1 : 0,
+    return { u: u, sc: _lpScore(leadVeh, name), tier: tier, band: band, laneMiss: (lane && ul !== lane) ? 1 : 0, driveMiss: (needAll && twoWheel(u)) ? 1 : 0,
              yrGap: (leadYr && uy) ? Math.abs(uy - leadYr) : 99, miles: Number(u.odometer) || 0, days: Number(u.daysOnLot) || 0 };
   }).filter(function (o) { return o.tier < 9; });
   var best = pool.reduce(function (m, o) { return Math.min(m, o.tier); }, 9);
   // like model first: when the store has the model, the class and word fallbacks are not offered beside it
   pool = pool.filter(function (o) { return o.tier === best || best === 2; });
   return pool.sort(function (p, q) {
-    return (p.tier - q.tier) || (p.band - q.band) || (p.laneMiss - q.laneMiss) || (p.yrGap - q.yrGap) || (p.miles - q.miles) || (p.days - q.days);
+    return (p.tier - q.tier) || (p.driveMiss - q.driveMiss) || (p.band - q.band) || (p.laneMiss - q.laneMiss) || (p.yrGap - q.yrGap) || (p.miles - q.miles) || (p.days - q.days);
   });
 }
 
 function _lpComparablesWithUnits(leadVeh, units, soldStock, soldVin, cap, opts){
   if (opts) return _lpRankComparables(leadVeh, units, soldStock, soldVin, opts).slice(0, cap || 3)   // (v9.7.782)
-    .map(function(o){ var u = o.u; return { text: u.vehicle + (u.color ? ' (' + u.color + ')' : '') + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : (_lpUnitCondition(u) === 'used' ? ' — pre-owned' : '')), unit: u, inTransit: _lpUnitInTransit(u) }; });
+    .map(function(o){ var u = o.u; return { text: u.vehicle + _lpCompParen(u.color, u) + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : (_lpUnitCondition(u) === 'used' ? ' — pre-owned' : '')), unit: u, inTransit: _lpUnitInTransit(u) }; });
   var _minYr = _lpCompYr(leadVeh); // (v9.7.431/429) year floor — see _lpComparables
   return units.map(function(u){ return { u: u, sc: _lpScore(leadVeh, u.vehicle || ((u.make||'') + ' ' + (u.model||''))) }; })
     .filter(function(o){ var _uYr = parseInt(o.u.year, 10) || _lpCompYr(o.u.vehicle); return !(_minYr && _uYr && _uYr < _minYr); })
     .filter(function(o){ var _uStock = o.u.stock || o.u.stockNum || ''; return o.sc > 0 && (!soldStock || _uStock !== soldStock) && (!soldVin || o.u.vin !== soldVin); }) // (v9.7.429/427) feed may carry stockNum (the validated consumers read u.stockNum) — check both so the sold unit is actually excluded; only exclude on a truthy sold identifier
     .sort(function(p,q){ return (q.sc - p.sc) || ((p.u.daysOnLot||0) - (q.u.daysOnLot||0)); })
     .slice(0, cap || 3)
-    .map(function(o){ var u = o.u; return { text: u.vehicle + (u.color ? ' (' + u.color + ')' : '') + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : (_lpUnitCondition(u) === 'used' ? ' — pre-owned' : '')), unit: u, inTransit: _lpUnitInTransit(u) }; }); }
+    .map(function(o){ var u = o.u; return { text: u.vehicle + _lpCompParen(u.color, u) + (_lpUnitCondition(u) === 'cpo' ? ' — Certified Pre-Owned' : (_lpUnitCondition(u) === 'used' ? ' — pre-owned' : '')), unit: u, inTransit: _lpUnitInTransit(u) }; }); }
 
 // (v9.7.257) Chat vehicle candidate extractor. Pulls every "<make> <model...>" phrase out of the
 // chat/inquiry region of the brief so the inventory matcher can score each against real stock.
@@ -11611,7 +11641,7 @@ function populateFromData(d) {
           // (v9.7.781) the lead's own lane and the sold unit's price
           var _soldUnitPrice = 0;
           try { for (var _sui = 0; _sui < _cinv.units.length; _sui++) { var _su = _cinv.units[_sui]; if (d.stockNum && (_su.stock === d.stockNum || _su.stockNum === d.stockNum)) { _soldUnitPrice = Number(_su.price) || 0; break; } } } catch (eSup) {}
-          var _compsFull = _lpComparablesWithUnits(_lvSold, _cinv.units, d.stockNum, d.vin, 3, { cond: d.condition || '', price: _soldUnitPrice });
+          var _compsFull = _lpComparablesWithUnits(_lvSold, _cinv.units, d.stockNum, d.vin, 3, { cond: d.condition || '', price: _soldUnitPrice, drive: _lpDriveRequired(d) || d.voiDrivetrain || _lpLeadUnitDrive(d), driveRequired: !!_lpDriveRequired(d) });
           try { console.log('[LP SOLD PIVOT DIAG] comparables, ranked model > price > type > year/miles (lane ' + (_lpCompLane(d.condition) || 'any') + (_soldUnitPrice ? ', near $' + _soldUnitPrice : '') + '): ' + _compsFull.map(function (c) { return c.text + (c.unit && c.unit.price ? ' $' + c.unit.price : ''); }).join(' | ')); } catch (eSpl) {}
           var _comps = _compsFull.map(function(c){ return c.text; });
           if (!_comps.length) {
@@ -12167,7 +12197,7 @@ function populateFromData(d) {
     if (d.vehicle && !d.isSoldDelivered && !_incAdversarial && !_incIsFirstTouchLead && !_voiCrossSellSuppressed && !_cvcWwh && !_mmSugVoi) {   // (v9.7.801) no comparables to the program's pick // (v9.7.429/427) pristine first-touch flag — override-admitted incentives no longer unlock cross-sell
       var _cvcInv = _lpValueFactCache[d.dealerId] && _lpValueFactCache[d.dealerId].inv;
       if (_cvcInv && _cvcInv.units && _cvcInv.units.length) {
-        var _likeComps = _lpComparables(d.vehicle, _cvcInv.units, d.stockNum, d.vin, 2, { cond: d.condition || '' });   // (v9.7.781) same lane first
+        var _likeComps = _lpComparables(d.vehicle, _cvcInv.units, d.stockNum, d.vin, 2, { cond: d.condition || '', drive: _lpDriveRequired(d) || d.voiDrivetrain || _lpLeadUnitDrive(d), driveRequired: !!_lpDriveRequired(d) });   // (v9.7.781) same lane first
         // (v9.7.833) THE MODELS THEY NAMED ARE THE ONES THEY WANT. Toyota Baytown lead 2082278892: the customer asked for a white
         // Grand Highlander XLE AWD, "and possible a 4 runner"; this angle supplied a Blueprint CPO Highlander Hybrid, and two of our
         // messages offered it ("Would that color work for you?"). When their own messages name models, a comparable must be one of them.

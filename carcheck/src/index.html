@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.7 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.8 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -188,7 +188,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', power: null, trim: null, color: null,
+  cond: 'all', query: '', power: null, drive: null, trim: null, color: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -333,9 +333,12 @@ function similar(u) {
   const pool = state.units.filter(x => x !== u && x._avail === 'available' && x._family === u._family &&
     (kind === 'new' ? x.condition === 'new' : x.condition !== 'new') &&
     (from ? L.canOffer(from, x._storeId, kind) : (state.storeId === 'all' || x._storeId === state.storeId)));
-  const sameTrim = pool.filter(x => x._trimKey === u._trimKey).sort(L.byOldest);
-  const rest = pool.filter(x => x._trimKey !== u._trimKey).sort(L.byOldest);
-  return sameTrim.concat(rest).slice(0, 6);
+  // (v1.8, Gil 12/3) Drivetrain: an AWD or 4WD car is never answered with one we know is FWD or RWD;
+  // otherwise the same drivetrain comes first. Then the same trim, then oldest first.
+  const d = u._drive, allWheel = d === 'AWD' || d === '4WD';
+  const fit = allWheel ? pool.filter(x => !x._drive || x._drive === 'AWD' || x._drive === '4WD') : pool;
+  const rank = x => (d && x._drive === d ? 0 : 2) + (x._trimKey === u._trimKey ? 0 : 1);
+  return fit.slice().sort((a, b) => rank(a) - rank(b) || L.byOldest(a, b)).slice(0, 6);
 }
 
 // (11/30) A button row wider than the screen: with a mouse there was no way to reach the
@@ -388,7 +391,9 @@ function renderView() {
   }
 
   // A stock # or VIN: one verdict.
-  if (looksLikeId(q)) {
+  // (v1.8, 12/3) A model name with a digit in it ("rav4", "4runner") is a search, not a stock number: when nothing matches
+  // as a stock # or VIN but the words match cars, the words win.
+  if (looksLikeId(q) && !(idMatches(q).length === 0 && L.filter(state.units.filter(inScope), { query: q }).length)) {
     const hits = idMatches(q);
     if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
     if (!hits.length) {
@@ -414,20 +419,26 @@ function renderView() {
   const pws = L.powers(hits);
   if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
   const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
-  const trs = L.trims(byPower);
+  // (v1.8) drivetrain, only when the list mixes them
+  const drs = L.drives(byPower);
+  if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
+  const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
+  const trs = L.trims(byDrive);
   if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
-  const byTrim = state.trim ? byPower.filter(u => u._trimKey === state.trim) : byPower;
+  const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
   const cols = L.colors(byTrim);
   if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
   const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
-  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => (!state.power || u._power === state.power) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
+  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
   if (pws.length > 1) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
     pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
+  if (drs.length > 1) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
+    drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${nAvail(byPower, u => u._drive === x.drive)}</button>`).join('') + '</div>';
   if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
-    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byPower, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
+    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byDrive, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
   if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
     cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
@@ -490,7 +501,7 @@ function verdict(u) {
   let h = `<div class="verdict ${st.cls}"><div class="head"><span class="big">${st.word}</span>${u._store ? '<span class="storechip">' + esc(u._store) + '</span>' : ''}</div>
     <div class="why">${why(u)}</div>
     <div class="car"><div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))} ${esc(u._trim || '')}</div>
-    <div class="meta">${esc([u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${esc([u._drive, u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
     <div class="row">${idTags(u)}</div></div>
     <div class="say"><b>What to tell the customer</b>${esc(script(u))}</div></div>`;
   if (statusOf(u) !== 'available' && statusOf(u) !== 'unverified') {
@@ -517,16 +528,18 @@ function card(u) {
       <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
       <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
-      <div class="meta">${esc([u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
+      <div class="meta">${esc([u._drive, u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
       <div class="row">${cond ? `<span class="tag cond">${cond}</span>` : ''}${idTags(u)}</div>
     </div></article>`;
 }
 
 /* ---------- events ---------- */
-function resetNarrow() { state.power = null; state.trim = null; state.color = null; }
+function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; }
 $('view').addEventListener('click', ev => {
   const pw = ev.target.closest('[data-power]');
-  if (pw) { state.power = pw.dataset.power || null; state.trim = null; state.color = null; render(); return; }
+  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; render(); return; }
+  const dv = ev.target.closest('[data-drive]');
+  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; render(); return; }
   const co = ev.target.closest('[data-color]');
   if (co) { state.color = co.dataset.color || null; render(); return; }
   const tr = ev.target.closest('[data-trim]');

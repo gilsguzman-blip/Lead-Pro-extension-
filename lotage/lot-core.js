@@ -1,5 +1,5 @@
 /*
- * Lead Pro Lot Age — core logic (v1.4)
+ * Lead Pro Lot Age — core logic (v1.5)
  *
  * Pure functions, no DOM. Loaded by lotage/index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -161,6 +161,31 @@
     return { power, drive: drive.join(' '), base: base.charAt(0).toUpperCase() + base.slice(1) };
   }
 
+  // (v1.5, Gil 12/3) DRIVETRAIN. vAuto's report now carries "Drivetrain Type" (FWD, AWD, 4WD, RWD on every row, 12/3),
+  // published as unit.drive. A car published before that falls back to what its name says ("quattro", "SH-AWD", "4x4");
+  // otherwise null, never a guess.
+  const DRIVES = ['AWD', '4WD', 'FWD', 'RWD'];
+  function driveOf(unit) {
+    const v = String((unit && unit.drive) || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (DRIVES.includes(v)) return v;
+    if (/^(ALLWHEEL|ALLWHEELDRIVE|E-?AWD|SH-AWD)$/.test(v)) return 'AWD';
+    if (/^(4X4|FOURWHEEL|FOURWHEELDRIVE|4WD\/AWD)$/.test(v)) return '4WD';
+    if (/^(FRONTWHEEL|FRONTWHEELDRIVE|2WD|4X2)$/.test(v)) return v === '2WD' || v === '4X2' ? null : 'FWD';
+    if (/^(REARWHEEL|REARWHEELDRIVE)$/.test(v)) return 'RWD';
+    const n = String((unit && (unit.vehicle || unit.model)) || '');
+    if (/\b(quattro|AWD|e-?AWD|SH-AWD|xDrive|4MOTION|All[- ]Wheel)\b/i.test(n)) return 'AWD';
+    if (/\b(4WD|4x4)\b/i.test(n)) return '4WD';
+    if (/\b(FWD|FrontTrak)\b/i.test(n)) return 'FWD';
+    if (/\bRWD\b/i.test(n)) return 'RWD';
+    return null;
+  }
+  // Drivetrain chips, only when the list mixes them. Cars with no drivetrain on record get no chip.
+  function drives(units) {
+    const map = {};
+    for (const u of units) if (u._drive) map[u._drive] = (map[u._drive] || 0) + 1;
+    return DRIVES.filter(d => map[d]).map(d => ({ drive: d, count: map[d] }));
+  }
+
   function ageBand(age) {
     if (age === null || age === undefined) return 'unknown';
     if (age >= AGED_ALERT) return 'alert';
@@ -252,11 +277,12 @@
         _family: fam,
         _trim: trim(u),
         _power: tp.power,
+        _drive: driveOf(u),
         _trimBase: tp.base,
         _trimKey: fam + '|' + _norm(tp.base),
         // (v1.1) No body type here: vAuto's "Sport Utility" and "Passenger Van" made "sport" match every
         // CR-V and "pass" match every Odyssey.
-        _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior].join(' ')).split(' '),
+        _words: _norm([u.vehicle, u.year, u.make, _model(u), u.color, u.interior, driveOf(u)].join(' ')).split(' '),
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold, storeId) || null,
@@ -270,7 +296,7 @@
           if (r) return r.status === 'pending' ? 'pending' : 'check';
           return 'available';
         })(),
-        _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body].join(' ')),
+        _hay: _norm([u.vehicle, u.year, u.make, u.model, u.color, u.interior, u.stock, u.vin, u.body, driveOf(u)].join(' ')),
       });
     });
     return { store: inventory && inventory.store, generated: gen || null, units };
@@ -326,6 +352,7 @@
       (!opts.hideSold || u._avail === 'available' || u._avail === 'pending' || u._avail === 'check') &&
       (!opts.family || u._family === opts.family) &&
       (!opts.power || u._power === opts.power) &&
+      (!opts.drive || u._drive === opts.drive) &&
       (!opts.trim || u._trimKey === opts.trim) &&
       (!opts.color || _norm(u.color) === _norm(opts.color)));
     // Whole word vs starts-with is decided on the cars being searched, so at Kia "sport" still
@@ -397,5 +424,6 @@
     STORES, FAMILIES, AGED_WARN, AGED_ALERT,
     USED_POOLS, canOffer, SOLDLOG_ID, soldMap, soldFor, DEALLOG_ID, dealMap, dealFor, isBackedOut,
     daysBetween, todayISO, ageToday, family, trim, trimParts, ageBand, prepare, byOldest, filter, families, colors, summary, powers, trims,
+    DRIVES, driveOf, drives,
   };
 });

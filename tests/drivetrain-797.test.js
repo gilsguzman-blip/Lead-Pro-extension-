@@ -60,7 +60,7 @@ for (const f of BUILDS) {
      /DRIVETRAIN QUESTION: They asked about the drivetrain\. The 2026 Honda Civic Sedan Sport on this lead is FWD \(front-wheel drive\)[^\n]*answer with that\. For any OTHER vehicle[^\n]*do not say it is AWD, FWD, RWD or 4WD/.test(c1)], [true, true]);
   const c2 = ctx({ vehicle: '2026 Toyota RAV4', voiDrivetrain: '' });
   check('lead 2099028967: nothing on record and they asked -> no drivetrain stated for ANY vehicle; offer to confirm', () =>
-    [/\nDRIVETRAIN: /.test(c2), /DRIVETRAIN QUESTION: They asked about the drivetrain\. For any vehicle -- an alternative, a comparable, an inventory suggestion, or the vehicle on this lead -- we do NOT have its drivetrain on record: do not say it is AWD, FWD, RWD or 4WD\. Say you will confirm it/.test(c2)], [false, true]);
+    [/\nDRIVETRAIN: /.test(c2), /DRIVETRAIN QUESTION: They asked about the drivetrain\. For any vehicle -- an alternative, a comparable, an inventory suggestion, or the vehicle on this lead -- only where its drivetrain is printed beside it in this prompt \(our inventory record\), say it\. Where none is printed we do NOT have it: do not say it is AWD, FWD, RWD or 4WD\. Say you will confirm it/.test(c2)], [false, true]);
   check('control: not asked -> the fact is stated, no question line; an old question (20 days) -> no question line', () =>
     [/DRIVETRAIN QUESTION/.test(ctx({ voiDrivetrain: 'FWD', lastInboundMsg: 'what time do you close?' })),
      /DRIVETRAIN QUESTION/.test(ctx({ voiDrivetrain: 'FWD', relationshipSignals: { unansweredQuestions: [], lastInboundAgeDays: 20 } }))], [false, false]);

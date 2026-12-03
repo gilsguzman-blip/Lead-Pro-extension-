@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v1.7 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v1.8 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
   published by the Data Tool from the vAuto export). Logic lives in lot-core.js (tested by
@@ -93,7 +93,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 const state = {
   storeId: store.get('storeId') || null,       // null until picked on first open
   cond: store.get('cond') || 'new',
-  family: null, power: null, trim: null, color: null, query: '',
+  family: null, power: null, drive: null, trim: null, color: null, query: '',
   data: null,                                  // prepared inventory
   source: '',                                  // 'live' | 'cache'
 };
@@ -234,9 +234,13 @@ function renderView() {
   const pws = L.powers(base);
   if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
   const byPower = state.power ? base.filter(u => u._power === state.power) : base;
-  const trs = L.trims(byPower);
+  // (v1.8, Gil 12/3) drivetrain, only when the list mixes them
+  const drs = L.drives(byPower);
+  if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
+  const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
+  const trs = L.trims(byDrive);
   if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
-  const byTrim = state.trim ? byPower.filter(u => u._trimKey === state.trim) : byPower;
+  const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
   const cols = L.colors(byTrim);
   if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
   const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
@@ -250,6 +254,10 @@ function renderView() {
   if (pws.length > 1) {
     h += '<div class="chips" role="group" aria-label="Powertrain"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
       pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${p.count}</button>`).join('') + '</div>';
+  }
+  if (drs.length > 1) {
+    h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
+      drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${x.count}</button>`).join('') + '</div>';
   }
   if (trs.length > 1) {
     h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
@@ -282,7 +290,7 @@ function card(u, first) {
       <div class="v">${esc(title)}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
       ${colorLine ? `<div class="meta">${esc(colorLine)}</div>` : ''}
-      <div class="meta">${[money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="meta">${[u._drive, money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="row">
         <span class="tag cond">${cond}</span>
         ${u._avail === 'pending' ? `<span class="pill pending" title="Pending Finance in the sold log since ${esc(LotData.when(u._sold.soldDate))}">Deal pending</span>` : ''}
@@ -294,13 +302,15 @@ function card(u, first) {
 }
 
 /* ---------- events ---------- */
-function resetNarrow() { state.power = null; state.trim = null; state.color = null; }
+function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; }
 $('view').addEventListener('click', ev => {
   const fam = ev.target.closest('[data-fam]');
   if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
   if (ev.target.closest('#back')) { state.family = null; resetNarrow(); state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); render(); return; }
   const pw = ev.target.closest('[data-power]');
-  if (pw) { state.power = pw.dataset.power || null; state.trim = null; state.color = null; render(); return; }
+  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; render(); return; }
+  const dv = ev.target.closest('[data-drive]');
+  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; render(); return; }
   const tr = ev.target.closest('[data-trim]');
   if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
   const col = ev.target.closest('[data-color]');
