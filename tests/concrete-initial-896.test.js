@@ -50,7 +50,7 @@ for (const f of BUILDS) {
   const p1 = prompt(LEAD(NEW));
   // (v9.7.897) the first reach-out closes on a light visit invitation, not a question, so it no longer carries the question rule
   check('the first reach-out closes on a light invitation, with no other question (the concrete-question rule is for follow-ups, since v9.7.897)', () =>
-    [/FIRST REACH-OUT — LIGHT VISIT INVITE, NO TIMES/.test(p1), /The invitation is the close\. No other question/.test(p1), /Make the question concrete/.test(p1)], [true, true, false]);
+    [/FIRST REACH-OUT — WARM INVITE WITH TWO TIMES/.test(p1), /The time choice is the close\. No other question/.test(p1), /Make the question concrete/.test(p1)], [true, true, false]);   // (v9.7.904) the warm invite
   const p2 = prompt(FOLLOW_LEAD());
   check('a follow-up gets it as its own line', () => /\nCONCRETE QUESTION: Make the question concrete:/.test(p2), true);
   check('control: an exit gets no such line', () => /\nCONCRETE QUESTION:/.test(prompt(FOLLOW_LEAD({ convState: 'exit', hasExitSignal: true }))), false);
