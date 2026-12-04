@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.905-dev (Dev. THE INVENTORY ANSWER MATCHES THE DRIVETRAIN AND HYBRID OR GAS THEY ASKED FOR. Honda Baytown lead 3125637617 (log436): "a new 2027 Honda CR-V EX-L AWD in Crystal Black Pearl with black interior"; both black EX-Ls in the feed were FWD, and the draft said the EX-L AWD was in stock in black. Owner, 12/4: "we don't have a Black AWD CR-V in stock. The model said we do"; build it for every drivetrain and for hybrid against gas, "AWD vs 4WD are slightly different in tech". Extension only; proxy v7.93, reporter v1.26, gatherer v1.6, the Data Tool and the apps unchanged. (1) _lpWhatWeHave reads the drivetrain they want (_lpDriveWanted: a stated requirement, their own words, the vehicle name, then VinSolutions' drivetrain when no unit is on the lead) and hybrid, plug-in or gas (_lpPowerWanted); a sentence about the car they have now ("trading my Accord hybrid", "I drive an AWD Subaru") and a negated or either-way mention are not a request. Each unit fits, does not, or has no record: IN STOCK lists only units that fit; their trim and color in another drivetrain or power gets its own line ("but NOT AWD", each named for what it is, never as theirs); a unit with no record is neither confirmed nor denied. AWD and 4WD match only themselves; 2WD takes FWD or RWD. (2) Each unit's drivetrain is printed beside it ("Crystal Black Pearl, Black Leather interior, FWD"), and hybrid or gas when they asked; the stale "The feed does not list drivetrain" line is replaced by: state a drivetrain only where printed. (3) Hybrid or gas: _lpUnitPower reads the unit name ("Hybrid", "Plug-In"), a short list of models built only as hybrids that the feed names without the word (Camry 2025+, Sienna 2021+, Prius, Crown, Venza, RAV4 2026+, Niro 2023+, Insight, Prelude 2026+), and calls a unit gas only when the same model and year has a named hybrid in the feed; a trim built only as a hybrid says so when they want gas. (4) The lead's DRIVETRAIN line with no stock number or VIN is "DRIVETRAIN THEY ASKED FOR", and _lpDriveLine says "Their request names AWD", never "on this lead is AWD". (5) _lpDriveRequired: "it does not need to be AWD" is not a requirement. (6) Kept as before: a feed with no drivetrain on any unit of the model keeps the old wording and no drive filter; "Hybrid" in the vehicle name stays the trim (805/806), so only their own words ask for hybrid or gas, and not when every unit of the model already is one (every Prelude is a hybrid). TESTS: new drive-power-905 (24 per build). NON-VACUITY against 9.7.904: 19 fail per build, the 5 controls pass. VERIFIED: run-all 354 suites, 11695 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.904.)
 // Lead Pro -- popup.js  v9.7.904-dev (Dev. THE FIRST REACH-OUT IS A WARM INVITE WITH TWO TIMES, WORDED BY LEAD SOURCE. Owner, 12/4: "change it back to the first reach out with two appointment times asked but I want to preface it and present it in a certain way ... warm and inviting and personable like a real person interacting ... Each lead source will have to have this approach built in"; on the examples, "yes let's do it and keep your suggestions". Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6, the Data Tool and the apps unchanged. (1) _lpFirstReachOutBlock: a customer close by gets "FIRST REACH-OUT -- WARM INVITE WITH TWO TIMES": answer what they asked; one warm line that shows we read their lead; a warm invitation that follows from it; two specific times from the SUGGESTED APPOINTMENT TIMES (today if there is time left, else the next open day) as a simple choice, the same in every format. No other question (the buying-journey question is gone from the first touch), at most one exclamation point, and a VISIT DECISION hold still wins over the times. (2) _lpFirstReachWarm writes the warm line and the invitation by journey stage: an online deal (Click & Go, Gubagoo) acknowledges the first steps it shows and invites a test drive and going over options (no car picked: find the right one together); a trade-value lead acknowledges the initial offer and invites an in-person appraisal -- "a top-dollar offer" only on KBB / Instant Cash Offer, "the most we can for it" otherwise, never a number; pre-approval, price request, total loss, lease end, one car, a chosen model and no car each have theirs; Facebook thanks them for reaching out on Facebook; a car on its way is never a test drive (go over the details so it is ready when it arrives); a unit not confirmed on the lot is not said to be here; at Audi the visit is with their Brand Specialist. (3) The visit decision: a new chip value, first-reach, gives the two times on the first reach-out (soft holds set aside, hard holds still win) whenever _lpFirstReachTimesOk -- everyone but a customer beyond the visit radius, out of state or a distance buyer. They keep 897's light invite with no times. (4) The text rewrite keeps the email's warm line and ends on the same two times. (5) lotage/index.html: one comment no longer names the other app, so app-separation (failing on the branch since Lot Age v1.9) is green again. REPLAYED: of the 18 saved dumps, the 4 nearby first touches change (the warm block, the two-times decision line, the slot block back); the far Audi Q7 keeps the light invite; every follow-up is identical. TESTS: new warm-invite-904 (12 per build). UPDATED to the warm invite: imx-noappt-720 (1), chip-color-firsttouch-865 (2), offer-asked-867 (1), times-trims-hours-873 (1), first-reach-out-889 (4), give-before-892 (1), concrete-initial-896 (1); form-comment-light-invite-897's light-invite checks now use a customer beyond the visit radius. NON-VACUITY against 9.7.903: 10 fail per build, the 2 controls pass. VERIFIED: run-all 353 suites, 11647 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.903.)
 // Lead Pro -- popup.js  v9.7.903-dev (Dev. THE DRIVETRAIN COMES FROM VAUTO NOW. Owner, 12/3: "I updated the report to include drivetrain. Can you adjust accordingly?" The vAuto Gmail feed (v1.6) and the Data Tool now carry each unit's drivetrain (AWD, FWD, RWD or 4WD) from the report's Drivetrain Type column; proxy v7.93 stores it unchanged. (1) The lead's own vehicle: when the scraper read no drivetrain, _lpDriveLine falls back to our inventory record of the unit (_lpLeadUnitDrive, by stock number or VIN). (2) Alternatives: _lpComparables and _lpComparablesWithUnits print the drivetrain beside the color, e.g. "(Ice Cap, AWD)", and the rule now says to state a drivetrain only where it is printed and to confirm it otherwise. (3) Ranking: _lpRankComparables takes the lead's drive. When the customer requires AWD/4WD, FWD and RWD units are left out; otherwise a matching drive sorts first within a tier. TESTS: new drivetrain-903 (11 per build); drivetrain-797 c2 updated to the new wording. NON-VACUITY against 9.7.901 (the drivetrain code is untouched by 9.7.902): 7 fail per build, the 4 controls pass. VERIFIED: run-all 352 suites, 11623 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.902.)
 // Lead Pro -- popup.js  v9.7.902-dev (Dev. A STEP-BACK MESSAGE CARRIES WARMTH, NOT A FACT. Owner, 12/2: "Build warmth into the logic". Extension only; proxy v7.93, reporter v1.26, dashboard v1.12, gatherer v1.6 and the Data Tool unchanged. 12/1 feedback: the stalled step-back drafts ("text, email, or not at all?", "close it out or keep it open?") bolted a fact onto the goodbye -- "the 2023 Lexus RX 350 is front-wheel drive. Would you prefer we keep in touch by text, by email, or not at all?", "the Kelley Blue Book value for your Silverado is what I'd like to help with" -- because 892's GIVE BEFORE YOU ASK also rode the graceful close-out. The agent pressed Expand on nearly every one, and Expand's own wording ("that there is no pressure, that you are glad to help whenever the timing is right") went out as one stock sentence on 4 of her 8 expanded texts. (1) On rung 5's graceful close-out (PHASE 5 -- GRACEFUL CLOSE-OUT), LP_STEPBACK_WARMTH_RULE replaces GIVE BEFORE YOU ASK: no vehicle fact, spec, certification, price or offer; one short warm line in their own words for this customer (the door stays open, the timing is theirs, what they asked about is still here, thanks for considering us), varied, never the stock "There's no pressure / glad to help whenever the timing is right"; then the one question. Rung 5's "close-out already asked, now one new reason" variant and every earlier rung keep GIVE BEFORE YOU ASK. (2) The text rewrite: when the email steps back (LP_CO_CHANNEL_RX / LP_CO_RECORD_RX / LP_CO_TIMING_RX), the text steps back with the same warmth and does not "bring one new thing" -- in the pitch-out branch and outside it. (3) The Expand chip's step-back warmth is in their own words and varied, no longer the stock phrasing. REPLAYED: the 18 saved dumps are unchanged (none is a graceful close-out). TESTS: new stepback-warmth-902 (6 per build). NON-VACUITY against 9.7.901: 4 fail per build, the 2 controls pass. VERIFIED: run-all 351 suites, 11586 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.901.)
@@ -1807,7 +1808,9 @@ function _lpDriveAsked(d) {
 var LP_DRIVE_REQ_RX = /\b(awd|4wd|fwd|rwd|4x4|all[- ]?wheel(?:[- ]drive)?|four[- ]?wheel(?:[- ]drive)?)\b\s*[,:-]?\s*(?:is\s+)?(?:required|a\s+must|must|mandatory|non[- ]?negotiable|needed|necessary)\b|\b(?:need|needs|must\s+(?:have|be)|requires?|required|has\s+to\s+be|have\s+to\s+have)\s+(?:an?\s+|to\s+be\s+)?(awd|4wd|fwd|rwd|4x4|all[- ]?wheel(?:[- ]drive)?|four[- ]?wheel(?:[- ]drive)?)\b/i;
 function _lpDriveRequired(d) {
   try {
-    var m = LP_DRIVE_REQ_RX.exec(String((d && d.lastInboundMsg) || '')); if (!m) return '';
+    var _drT = String((d && d.lastInboundMsg) || ''), m = LP_DRIVE_REQ_RX.exec(_drT); if (!m) return '';
+    // (v9.7.905) "it does not need to be AWD" is the opposite of a requirement
+    if (/\b(?:no|not|don['\u2019]?t|doesn['\u2019]?t|do\s+not|does\s+not|never)\s*$/i.test(_drT.slice(Math.max(0, m.index - 20), m.index))) return '';
     var w = String(m[1] || m[2]).toLowerCase();
     return /^all/.test(w) ? 'AWD' : /^four|4x4/.test(w) ? '4WD' : w.toUpperCase();
   } catch (e) { return ''; }
@@ -1827,20 +1830,90 @@ function _lpLeadUnitDrive(d) {
   } catch (e) {}
   return '';
 }
+// (v9.7.905) WHAT THEY ASKED FOR, MATCHED AGAINST THE UNITS IN STOCK: THE DRIVETRAIN AND HYBRID OR GAS. Honda Baytown lead 3125637617
+// (log436): "a new 2027 Honda CR-V EX-L AWD in Crystal Black Pearl with black interior". Both black EX-Ls in the feed were FWD (the
+// AWD EX-Ls were Urban Gray and Radiant Red), the inventory answer matched on trim and color only and still said the feed had no
+// drivetrain, and the draft said the EX-L AWD was in stock in Crystal Black Pearl. Owner, 12/4: build it for every drivetrain and for
+// hybrid against gas; "AWD vs 4WD are slightly different in tech", so each one matches only itself.
+// A sentence about the car they have now ("I'm trading my Accord hybrid", "I drive an AWD Subaru") is not what they want.
+function _lpAskText(t) {
+  return String(t || '').split(/(?<=[.!?\n])\s+/).filter(function (s) { return !/\btrad(?:e|ing)\b|\bmy\s+(?:current|old|present)\b|\bi\s+(?:currently\s+)?(?:have|own|drive)\b|\bpay\s*off\b/i.test(s); }).join(' ');
+}
+var LP_DRIVE_WORD_RX = /\b(?:awd|fwd|rwd|4wd|2wd|4x4|4x2|all[- ]?wheel(?:[- ]drive)?|front[- ]?wheel(?:[- ]drive)?|rear[- ]?wheel(?:[- ]drive)?|four[- ]?wheel(?:[- ]drive)?)\b/gi;
+function _lpDriveCode(w) {
+  w = String(w || '').toLowerCase();
+  return (w === 'awd' || /^all/.test(w)) ? 'AWD' : (w === '4wd' || w === '4x4' || /^four/.test(w)) ? '4WD' : (w === 'fwd' || /^front/.test(w)) ? 'FWD' : (w === 'rwd' || /^rear/.test(w)) ? 'RWD' : '2WD';
+}
+function _lpDriveIn(text) {
+  var t = _lpAskText(text), m, seen = {}, n = 0; LP_DRIVE_WORD_RX.lastIndex = 0;
+  while ((m = LP_DRIVE_WORD_RX.exec(t))) {
+    var pre = t.slice(Math.max(0, m.index - 30), m.index), post = t.slice(m.index + m[0].length, m.index + m[0].length + 30);
+    if (/\b(?:no|not|don['’]?t|doesn['’]?t|do\s+not|does\s+not|without|never)\b[^.!?]{0,20}$/i.test(pre) || /^\s*(?:is\s+)?not\s+(?:required|needed|necessary|a\s+must)/i.test(post)) continue;
+    var c = _lpDriveCode(m[0]); if (!seen[c]) { seen[c] = 1; n++; }
+  }
+  return n === 1 ? Object.keys(seen)[0] : '';   // "AWD or FWD is fine" names no one drivetrain
+}
+// The drivetrain they want: a stated requirement, then their own words, then the vehicle name on the lead, then VinSolutions' record
+// of the vehicle on the lead when no unit is attached (that record is their request, not a car).
+function _lpDriveWanted(d, cust) {
+  try {
+    return _lpDriveRequired(d) || _lpDriveIn(cust) || _lpDriveIn(d && d.vehicle)
+      || ((d && d.voiDrivetrain && !d.stockNum && !d.vin && /^(AWD|FWD|RWD|4WD)$/.test(d.voiDrivetrain)) ? d.voiDrivetrain : '');
+  } catch (e) { return ''; }
+}
+function _lpDriveFits(want, have) { return have === want || (want === '2WD' && (have === 'FWD' || have === 'RWD')); }
+// Hybrid, plug-in hybrid or gas. The feed has no fuel column: the unit's name says "Hybrid" or "Plug-In" where the store's records do
+// (Honda and Kia name every hybrid; Toyota's Tacoma and Tundra hybrids too). These models are built only as hybrids, and the feed
+// names them without the word ("2027 Camry SE", "2026 Sienna LE"):
+var _LP_HYBRID_ONLY = [[/\bprius\b/i, 0, 0], [/\bcamry\b/i, 2025, 0], [/\bsienna\b/i, 2021, 0], [/\bcrown\b/i, 2023, 0], [/\bvenza\b/i, 2021, 2024],
+  [/\brav4\b/i, 2026, 0], [/\bniro\b/i, 2023, 0], [/\binsight\b/i, 0, 0], [/\bprelude\b/i, 2026, 0]];
+var LP_HYBRID_NAME_RX = /\bhybrid\b|\bhev\b|\bplug[- ]?in\b|\bphev\b/i;
+function _lpUnitYear(u) { return String((u && u.year) || (String((u && u.vehicle) || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0]); }
+// Model families and years in the feed that have a unit named as a hybrid: a unit of that model and year whose name does not say so is gas.
+function _lpHybridYears(units) {
+  var m = {};
+  (units || []).forEach(function (u) { if (LP_HYBRID_NAME_RX.test(String(u.vehicle || '') + ' ' + String(u.model || ''))) m[_lpModelFamilyKey(u.vehicle) + '|' + _lpUnitYear(u)] = 1; });
+  return m;
+}
+function _lpUnitPower(u, hyYears) {
+  var n = String((u && u.vehicle) || '') + ' ' + String((u && u.model) || ''), y = +_lpUnitYear(u) || 0;
+  if (/\bplug[- ]?in\b|\bphev\b|\bprime\b/i.test(n)) return 'PLUG-IN';
+  if (/\bhybrid\b|\bhev\b/i.test(n)) return 'HYBRID';
+  if (/\bev\b|\belectric\b/i.test(n)) return 'ELECTRIC';
+  for (var i = 0; i < _LP_HYBRID_ONLY.length; i++) { var h = _LP_HYBRID_ONLY[i]; if (h[0].test(n) && (!h[1] || y >= h[1]) && (!h[2] || y <= h[2])) return 'HYBRID'; }
+  return (hyYears && hyYears[_lpModelFamilyKey(u.vehicle) + '|' + _lpUnitYear(u)]) ? 'GAS' : '';   // '' -- the record cannot say
+}
+var _LP_POWER_NAME = { HYBRID: 'hybrid', 'PLUG-IN': 'plug-in hybrid', GAS: 'gas', ELECTRIC: 'electric' };
+function _lpPowerIn(text, isName) {
+  var s = isName ? String(text || '') : _lpAskText(text);
+  if (!s || /\bhybrid\s+or\s+(?:gas|not)\b|\bgas\s+or\s+(?:a\s+)?hybrid\b|\beither\b[^.!?]{0,20}\bhybrid\b/i.test(s)) return '';
+  var negHy = /\b(?:non[- ]?|not\s+(?:a\s+|the\s+)?|no\s+|don['’]?t\s+want\s+(?:a\s+|the\s+)?|do\s+not\s+want\s+(?:a\s+|the\s+)?|without\s+(?:a\s+|the\s+)?)hybrid\b/gi;
+  var gas = !isName && (negHy.test(s) || /\bgas(?:oline)?[- ](?:only|engine|model|version|one|powered)\b|\b(?:prefer|want|rather(?:\s+have)?|looking\s+for)\s+(?:the\s+|a\s+)?gas(?:oline)?\b(?!\s*(?:mileage|money|prices?|card|tank|station|costs?|saver|bill))/i.test(s));
+  var rest = s.replace(negHy, ' ');
+  var plug = isName ? /\bplug[- ]?in\b|\bphev\b|\bprime\b/i.test(rest) : /\bplug[- ]?in\b|\bphev\b|\b(?:prius|rav4)\s+prime\b/i.test(rest);
+  var hy = /\bhybrid\b|\bhev\b/i.test(rest);
+  if (gas && (hy || plug)) return '';
+  return gas ? 'GAS' : plug ? 'PLUG-IN' : hy ? 'HYBRID' : '';
+}
+// Their own words only: "Hybrid" in the vehicle name on the lead is already its trim (v9.7.805/806 read it there).
+function _lpPowerWanted(d, cust) { try { return _lpPowerIn(cust, false); } catch (e) { return ''; } }
 function _lpDriveLine(d) {
   var dv = d && d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain] ? d.voiDrivetrain : '';
   var dvSrc = 'VinSolutions\' record of this unit';
-  if (!dv) { dv = _lpLeadUnitDrive(d); if (dv) dvSrc = 'our inventory record of this unit'; }
+  // (v9.7.905) With no stock number or VIN on the lead there is no unit: VinSolutions' drivetrain is what they asked for.
+  var dvReq = (dv && !(d.stockNum || d.vin)) ? dv : ''; if (dvReq) dv = '';
+  if (!dv && !dvReq) { dv = _lpLeadUnitDrive(d); if (dv) dvSrc = 'our inventory record of this unit'; }
+  var reqNote = dvReq ? 'Their request names ' + _LP_DRIVE_NAME[dvReq] + ' (VinSolutions\' record of what they asked for -- no car is attached to this lead, so it is what they want, not a car we have). ' : '';
   var veh = String((d && d.vehicle) || 'the vehicle on this lead');
   var req = _lpDriveRequired(d);
-  if (req) return 'They told us ' + req + ' is required. That is settled: never ask whether ' + req + ' is a must or still required. '
+  if (req) return 'They told us ' + req + ' is required. That is settled: never ask whether ' + req + ' is a must or still required. ' + reqNote
     + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (' + dvSrc + '). ' : '')
     + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ': only where its drivetrain is printed beside it in this prompt (our inventory record), say it; '
     + 'otherwise do not say it is AWD, FWD, RWD or 4WD -- say you will make sure what you send them is ' + req + '.';
-  return 'They asked about the drivetrain. ' + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (' + dvSrc + ') -- answer with that. ' : '')
+  return 'They asked about the drivetrain. ' + reqNote + (dv ? 'The ' + veh + ' on this lead is ' + _LP_DRIVE_NAME[dv] + ' (' + dvSrc + ') -- answer with that. ' : '')
     + 'For ' + (dv ? 'any OTHER vehicle' : 'any vehicle') + ' -- an alternative, a comparable, an inventory suggestion' + (dv ? '' : ', or the vehicle on this lead') + ' -- '
     + 'only where its drivetrain is printed beside it in this prompt (our inventory record), say it. Where none is printed we do NOT have it: '
-    + 'do not say it is AWD, FWD, RWD or 4WD. Say you will confirm it for them (or ask whether AWD is a must), and keep moving.';
+    + 'do not say it is AWD, FWD, RWD or 4WD. Say you will confirm it for them' + (dvReq ? '' : ' (or ask whether AWD is a must)') + ', and keep moving.';
 }
 // (v9.7.796) A RETURNING CUSTOMER'S NEW LEAD STARTS ITS OWN CLOCK. Toyota Baytown lead 2099028967 (log317): a Click & Go
 // lead submitted that day, and a connected call five minutes before the grab (a trade-in, and "the
@@ -6132,6 +6205,13 @@ function _lpWhatWeHave(d) {
     var colors = Object.keys(_lpColorWords(_lpStripColorExclusions(cp && !_wwInt ? cp[1] : (_wwInt ? _wwInt.rest : cust))));   // (v9.7.818)
     var _wwPaint = colors.length ? '' : _lpPaintNameAsked(d.color, _wwInt ? _wwInt.rest : cust);
     if (_wwPaint) colors.push(_wwPaint);
+    // (v9.7.905) the drivetrain and hybrid-or-gas they asked for; each unit fits ('ok'), does not ('no'), or its record cannot say ('unk')
+    var _dvWant = _lpDriveWanted(d, cust), _pwWant = _lpPowerWanted(d, cust), _hyYrs = _pwWant ? _lpHybridYears(units) : null;
+    var _fit = function (u) { var r = 'ok';
+      if (_dvWant) { var dv = _lpUnitDrive(u); if (!dv) r = 'unk'; else if (!_lpDriveFits(_dvWant, dv)) return 'no'; }
+      if (_pwWant) { var pw = _lpUnitPower(u, _hyYrs); if (!pw) r = 'unk'; else if (pw !== _pwWant) return 'no'; }
+      return r; };
+    var _fitOk = function (u) { return _fit(u) !== 'no'; };
     var _paintOk = function (u) { return !!_wwPaint && String(u.color || '').toLowerCase().indexOf(_wwPaint.toLowerCase()) >= 0; };
     var asked = LP_AVAIL_ASK_RX.test(cust);
     // (v9.7.861) Our own promise to check, never answered, is the question (see _lpOwedStockCheck).
@@ -6171,6 +6251,10 @@ function _lpWhatWeHave(d) {
     var _trimStrict = function (u) { return !!want.norm && _lpTrimOf(u.vehicle).norm === want.norm; };
     var _trimSoft = function (u) { var n = _lpTrimOf(u.vehicle).norm; return !!want.norm && (n === want.norm || (!_wantHy && _noHy(n) === want.norm)); };
     var _famAll = units.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === fam; });
+    // (v9.7.905) a feed published before it carried the drivetrain: no unit of the model has one, so there is nothing to match
+    var _feedNoDrive = !_famAll.some(function (u) { return !!_lpUnitDrive(u); }); if (_feedNoDrive) _dvWant = '';
+    // ...and hybrid or gas is no question when every one of the model here is what they asked for (TrueCar's "Prelude Hybrid": every Prelude is one)
+    if (_pwWant && (pool.length ? pool : _famAll).every(function (u) { return _lpUnitPower(u, _hyYrs) === _pwWant; })) _pwWant = '';
     var trimOk = (!_famAll.some(_trimStrict) && _famAll.some(_trimSoft)) ? _trimSoft : _trimStrict;
     // (v9.7.806) "Hybrid" and nothing else is no trim at all when the model only comes as a hybrid: TrueCar's "Prelude Hybrid" is
     // the feed's "Prelude Base" (lead 2102985701 read NONE with a Prelude on the lot). Where the feed has hybrid and gas versions,
@@ -6181,33 +6265,42 @@ function _lpWhatWeHave(d) {
       want = { disp: '', norm: want.norm };
     }
     var colorOk0 = function (u) { var w = _lpColorWords(u.color); return colors.some(function (k) { return w[k]; }) || _paintOk(u); };
-    var adjSame = adjPool.filter(trimOk);
+    var adjSame = adjPool.filter(trimOk).filter(_fitOk);   // (v9.7.905)
     if (colors.length && adjSame.some(colorOk0)) adjSame = adjSame.filter(colorOk0);
     adjSame.sort(function (a, b) { return Number(b.year || 0) - Number(a.year || 0); });   // the newer year first
     // (v9.7.805) THEY ASKED FOR PRE-OWNED AND ONLY A NEW ONE MATCHES. Lead 2102225210: a pre-owned black Accord Touring; no pre-owned
     // Touring at all, two new 2026 Accord Touring in Crystal Black Pearl. Gil, 10/19: "name the new one and ask which".
-    var newAlt = (lane === 'pre' && want.norm) ? _famAll.filter(function (u) { return String(u.condition || '').toLowerCase() === 'new' && trimOk(u) && (!colors.length || colorOk0(u)); }) : [];
+    var newAlt = (lane === 'pre' && want.norm) ? _famAll.filter(function (u) { return String(u.condition || '').toLowerCase() === 'new' && trimOk(u) && (!colors.length || colorOk0(u)) && _fitOk(u); }) : [];
     newAlt.sort(function (a, b) { return Number(b.year || 0) - Number(a.year || 0); });
     if (!pool.length && !adjSame.length && !newAlt.length) return null;
     var colorOk = function (u) { var w = _lpColorWords(u.color); return colors.some(function (k) { return w[k]; }) || _paintOk(u); };
     var _kiaHid = false;   // (v9.7.866) a Kia unit's interior was left off the list
+    // (v9.7.905) each unit's drivetrain from the feed, and hybrid or gas when they asked, unless its name already says it
+    var _grpTag = function (u) { var t = [], dv = _lpUnitDrive(u), nm = String(u.vehicle || '') + ' ' + String(u.model || '');
+      if (dv && !new RegExp('\\b' + dv + '\\b', 'i').test(nm)) t.push(dv);
+      if (_pwWant) { var pw = _lpUnitPower(u, _hyYrs); if (pw && !(pw !== 'GAS' && LP_HYBRID_NAME_RX.test(nm))) t.push(_LP_POWER_NAME[pw]); }
+      return t.length ? ', ' + t.join(', ') : ''; };
     var grp = function (list) { var m = {}, order = [];
-      list.forEach(function (u) { var k = String(u.vehicle).replace(_LP_MAKE_RX, '').replace(/\s{2,}/g, ' ').trim() + ' (' + (u.color || 'color not listed') + ((u.interior && !(_lpKiaRec(u) && (_kiaHid = true))) ? ', ' + u.interior + ' interior' : '') + ')';   // (v9.7.806) interior; (v9.7.866) never a Kia's
+      list.forEach(function (u) { var k = String(u.vehicle).replace(_LP_MAKE_RX, '').replace(/\s{2,}/g, ' ').trim() + ' (' + (u.color || 'color not listed') + ((u.interior && !(_lpKiaRec(u) && (_kiaHid = true))) ? ', ' + u.interior + ' interior' : '') + _grpTag(u) + ')';   // (v9.7.806) interior; (v9.7.866) never a Kia's
         if (!m[k]) { m[k] = 0; order.push(k); } m[k]++; });
       return order.map(function (k) { return k + (m[k] > 1 ? ' x' + m[k] : ''); }).join('; '); };
     // (v9.7.805) a pre-owned ask spans model years (the pool is not filtered by year), and on a chat lead the year is the bot's placeholder
     var base = ((vy && lane !== 'pre') ? vy + ' ' : '') + (String(((pool[0] || adjSame[0] || newAlt[0] || {}).model) || '').split(/\s+/)[0] || 'model');
     var exact = pool.filter(function (u) { return (!want.norm || trimOk(u)) && (!colors.length || colorOk(u)); });
+    // (v9.7.905) their trim and color with another drivetrain or power (exactOff), or none on record (exactUnk), is not "in stock"
+    var exactOff = exact.filter(function (u) { return _fit(u) === 'no'; }), exactUnk = exact.filter(function (u) { return _fit(u) === 'unk'; });
+    exact = exact.filter(function (u) { return _fit(u) === 'ok'; });
+    if (exact.length) exactUnk = [];
     if (exact.length) newAlt = [];   // (v9.7.805) a pre-owned one is here: that is the answer
-    var sameTrim = (want.norm && colors.length) ? pool.filter(function (u) { return trimOk(u) && !colorOk(u); }) : [];
+    var sameTrim = (want.norm && colors.length) ? pool.filter(function (u) { return trimOk(u) && !colorOk(u) && _fitOk(u); }) : [];
     // their colour in other trims; with no colour named, every other trim of the model (v9.7.790)
     // (v9.7.872) A UNIT WHOSE TRIM THE FEED DOES NOT LIST IS NOT "NONE". The 11/12 feed lists 35 new Audis with no trim ("2027 Audi Q8
     // quattro" x12, "2026 Audi A5 quattro" x8) and the engine-only ones ("Q5 2.0T", "A6 3.0") read the same way. Owner, 11/12: the
     // model counts and the trim is to be confirmed. They are kept out of "other trims", and with none of their trim listed the
     // answer says we have the model and will confirm the trim, instead of NONE.
     var _noTrim = function (u) { return !_lpTrimOf(u.vehicle).norm; };
-    var trimless = (want.norm && !exact.length) ? pool.filter(function (u) { return _noTrim(u) && (!colors.length || colorOk(u)); }) : [];
-    var other = !want.norm ? [] : pool.filter(function (u) { return !trimOk(u) && !_noTrim(u) && (!colors.length || colorOk(u)); });
+    var trimless = (want.norm && !exact.length) ? pool.filter(function (u) { return _noTrim(u) && (!colors.length || colorOk(u)) && _fitOk(u); }) : [];
+    var other = !want.norm ? [] : pool.filter(function (u) { return !trimOk(u) && !_noTrim(u) && (!colors.length || colorOk(u)) && _fitOk(u); });
     var refPrices = pool.filter(trimOk).map(function (u) { return Number(u.price) || 0; }).filter(Boolean);
     // A trim is LOWER only when it is clearly cheaper than the cheapest unit of the trim they asked for: discounts make
     // neighbouring trims overlap (lead 2095742306: an Elite at $51,578 under a Touring at $52,890), and anything not clearly
@@ -6220,7 +6313,9 @@ function _lpWhatWeHave(d) {
     // the three closest in price, not the whole lot.
     if (exact.length && !colors.length) { lower = []; higher = []; }
     lower = lower.sort(function (a, b) { return (Number(b.price) || 0) - (Number(a.price) || 0); }).slice(0, 3);
-    var wantDesc = (want.disp ? 'the ' + base + ' ' + want.disp : 'the ' + base) + (colors.length ? ' in ' + colors.join(' or ') : '');
+    var _pwSay = (_pwWant && _pwWant !== 'GAS' && !LP_HYBRID_NAME_RX.test(want.disp || '')) ? ' ' + _LP_POWER_NAME[_pwWant] : '';
+    var _wdDisp = _pwWant === 'GAS' ? String(want.disp || '').replace(/\s*\bhybrid\b\s*/i, ' ').trim() : want.disp;   // gas: never "the Hybrid Sport-L ... gas"
+    var wantDesc = (_wdDisp ? 'the ' + base + ' ' + _wdDisp : 'the ' + base) + (_dvWant ? ' ' + _dvWant : '') + _pwSay + (colors.length ? ' in ' + colors.join(' or ') : '') + (_pwWant === 'GAS' ? ', gas (not a hybrid)' : '');
     var L = ['📦 WHAT WE HAVE IN THE ' + base.toUpperCase() + ' RIGHT NOW (this store\'s inventory feed, checked for this grab -- real units; never give a stock number or a price). They asked about ' + wantDesc + '.'];
     // (v9.7.799) Their trim in the other model year, when their year is not here: said as Gil words it -- "We have the 2027 Q7
     // Premium available" -- with no sentence about the year they asked for not being in stock.
@@ -6239,14 +6334,32 @@ function _lpWhatWeHave(d) {
         + grp(trimless) + '. ' + (trimless.length === 1 ? 'It' : 'One of them') + ' may be the ' + (want.disp || 'trim') + ' they want, so NEVER say that trim is not in stock. Say we have the ' + base + ' here and you will confirm the trim for them.');
       try { console.log('[LP WHAT WE HAVE DIAG] none listed as ' + want.disp + '; ' + trimless.length + ' unit(s) with no trim on record -- trim to confirm, not NONE'); } catch (eTl) {}
     }
-    else if (colors.length || want.norm) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
+    else if (exactUnk.length) {   // (v9.7.905)
+      var _unkW = [_dvWant, _pwWant ? _LP_POWER_NAME[_pwWant] : ''].filter(Boolean).join(' or ');
+      L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': the inventory record does not show whether ' + (exactUnk.length === 1 ? 'this one is ' : 'these are ') + _unkW + ' -- ' + grp(exactUnk) + '. '
+        + 'NEVER say one is or is not ' + _unkW + '; say we have the ' + base + (want.disp ? ' ' + want.disp : '') + (colors.length ? ' in ' + colors.join(' or ') : '') + ' and you will confirm that for them.');
+    }
+    else if (colors.length || want.norm || _dvWant || _pwWant) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
     else L.push('- In stock: ' + grp(pool.slice(0, 8)) + '.');
     if (newAlt.length) {
       L.push('- Brand NEW (they asked for pre-owned): ' + grp(newAlt) + '. No pre-owned one matches and this does -- the feed confirms it is here. Name it as a NEW one (never call it pre-owned, used or certified), and ask which they would rather: the new one, or for you to keep watching for a pre-owned '
         + (want.disp || 'one') + (colors.length ? ' in ' + colors.join(' or ') : '') + '. Never give its price.');
       try { console.log('[LP WHAT WE HAVE DIAG] asked pre-owned ' + want.disp + (colors.length ? ' in ' + colors.join('/') : '') + ' -- none pre-owned; ' + newAlt.length + ' new offered'); } catch (eNa) {}
     }
-    if (sameTrim.length) L.push('- The ' + (want.disp || base) + ' in other colors: ' + grp(sameTrim) + '. You may name these.');
+    // (v9.7.905) their trim and color, but not the drivetrain or power they asked for: named for what each one is, never as theirs
+    if (!exact.length && exactOff.length) {
+      var _offW = [_dvWant, _pwWant ? _LP_POWER_NAME[_pwWant] : ''].filter(Boolean).join(', ');
+      L.push('- ' + (want.disp ? 'The ' + base + ' ' + want.disp : 'The ' + base) + (colors.length ? ' in ' + colors.join(' or ') : '') + ', but NOT ' + _offW + ': ' + grp(exactOff) + '. '
+        + 'Each one\'s drivetrain' + (_pwWant ? ' and power' : '') + ' is printed beside it -- never call any of these ' + _offW + '.'
+        + (_dvWant === 'AWD' || _dvWant === '4WD' ? ' AWD and 4WD are different systems: a 4WD unit is not AWD, and an AWD unit is not 4WD.' : '')
+        + ' You may offer one as an option, saying plainly what it is (for example, "we have it in ' + (colors[0] || 'that trim') + ', ' + (_dvWant ? 'in ' + (_lpUnitDrive(exactOff[0]) || 'another drivetrain') : 'as a ' + (_LP_POWER_NAME[_lpUnitPower(exactOff[0], _hyYrs)] || 'different') + ' model') + '").');
+    }
+    // (v9.7.905) they want gas and their trim is only built as a hybrid here
+    var _trimAll = (_pwWant === 'GAS' && want.norm) ? pool.filter(trimOk) : [];
+    if (_trimAll.length && _trimAll.every(function (u) { var pw = _lpUnitPower(u, _hyYrs); return pw === 'HYBRID' || pw === 'PLUG-IN'; }))
+      L.push('- The ' + (_wdDisp || base) + ' comes only as a hybrid: every one in the feed is a hybrid. If they want gas, say so plainly and offer the gas options in the other lines.');
+    if (sameTrim.length) L.push('- The ' + (want.disp || base) + ((_dvWant || _pwSay) ? ((_dvWant ? ' ' + _dvWant : '') + _pwSay) : '') + (_pwWant === 'GAS' ? ' (gas)' : '') + ' in other colors: ' + grp(sameTrim) + '. You may name these.');
+    if (_dvWant || _pwWant) { try { console.log('[LP WHAT WE HAVE DIAG] asked drivetrain:' + (_dvWant || '-') + ' power:' + (_pwWant || '-') + ' | fit:' + exact.length + ' not-fit:' + exactOff.length + ' unknown:' + exactUnk.length + ' | other colors that fit:' + sameTrim.length); } catch (eDw) {} }
     var _cw = colors.join(' or '); _cw = _cw ? _cw.charAt(0).toUpperCase() + _cw.slice(1) + ' in' : 'In';
     if (lower.length) L.push('- ' + _cw + ' a lower trim: ' + grp(lower) + '. You may mention it as an option; do not push it.');
     // (v9.7.790) With none of their trim in stock there is no price to rank against: every other trim stays unnamed, and is called
@@ -6279,8 +6392,10 @@ function _lpWhatWeHave(d) {
       + (exact.length ? 'The unit(s) listed as IN STOCK are confirmed by the feed: this outranks any line in this prompt that says the vehicle\'s presence is not confirmed. '
                       : (_adjLine ? 'Lead with the ' + _adjName + ' as the answer. '
                       : 'If the exact one is not here, say so once, plainly, then offer what fits from the lines above and ask which they would rather. '))
-      + 'The feed does not list drivetrain: do not state AWD or 2WD for these units.');
-    return { text: L.join('\n'), exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '' };
+      + (_feedNoDrive ? 'The feed does not list drivetrain: do not state AWD or 2WD for these units' : 'A unit\'s drivetrain is printed beside it where the feed has one: state AWD, FWD, 4WD or RWD only from that, and never for a unit with none printed')
+      + (_dvWant ? '; never call a unit ' + _dvWant + ' unless ' + _dvWant + ' is printed beside it' : '') + '.'
+      + (_pwWant ? ' Hybrid or gas: a unit is a hybrid only where its name or label above says so, and gas only where labeled gas; otherwise do not say which it is.' : ''));
+    return { text: L.join('\n'), exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
   } catch (e) { return null; }
 }
 
@@ -10671,7 +10786,11 @@ function populateFromData(d) {
   if (d.vin && !d.stockNum) vehicleExtras.push('VIN: ' + d.vin + ' (in transit — do not say "in stock")');
   // (v9.7.797) the vehicle on the lead's drivetrain, and the rule for any unit we do not have it for
   try {
-    if (d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain]) vehicleExtras.push('DRIVETRAIN: ' + _LP_DRIVE_NAME[d.voiDrivetrain] + ' -- VinSolutions\' own record of this unit.');
+    // (v9.7.905) no stock number or VIN: no unit is on the lead, and VinSolutions' drivetrain is the one they asked for (lead 3125637617)
+    if (d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain]) vehicleExtras.push((d.stockNum || d.vin)
+      ? 'DRIVETRAIN: ' + _LP_DRIVE_NAME[d.voiDrivetrain] + ' -- VinSolutions\' own record of this unit.'
+      : 'DRIVETRAIN THEY ASKED FOR: ' + _LP_DRIVE_NAME[d.voiDrivetrain] + ' -- from their request in VinSolutions. No car is attached to this lead, so this is what they want, not a car we have: '
+        + 'never say a car here is ' + d.voiDrivetrain + ' unless ' + d.voiDrivetrain + ' is printed beside that unit in this prompt.');
     // (v9.7.845) the engine and transmission, stated only when what they raised is about them (see _lpPowertrain)
     var _ptR = _lpPowertrain(d), _ptC = _ptR ? _lpPowertrainConcern(d) : null;
     if (_ptR && _ptC) {
