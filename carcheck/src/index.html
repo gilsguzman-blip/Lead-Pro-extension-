@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.1 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.2 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -85,6 +85,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .fam:hover{border-color:var(--line-2)}
 .fam b{display:block;font-size:16px}
 .fam span{font-size:13px;color:var(--muted)}
+.fam .nw{white-space:nowrap}
 .crumb{display:flex;align-items:center;gap:8px;margin-top:16px}
 .crumb button{border:1px solid var(--line-2);background:var(--bg-2);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--gold)}
 .crumb .t{font-size:20px;font-weight:700}
@@ -403,10 +404,12 @@ function renderView() {
       ${!state.sold ? '<div class="hint" style="color:var(--pend-ink)">No sold log has been published, so nothing can be checked against sales: every car shows "In stock, not verified". Publish the sold log (Data Tool or the email feed).</div>'
         : salesUnchecked() ? '<div class="hint" style="color:var(--pend-ink)">The newest sold log is from ' + esc(D.when(state.sold.through, true)) + ': cars show "In stock, not verified" until a newer one is published.</div>' : ''}</div>`;
     {
-      // (v2.1, Gil 12/4) or pick a model: every model with an available car, most in stock first, with its oldest car's age.
-      const fams = L.families(state.units.filter(u => inScope(u) && u._avail === 'available'), 'all');
+      // (v2.1, Gil 12/4) or pick a model: every model with an available car, with its oldest car's age.
+      // (v2.2, Gil 12/4) in alphabetical order, numbers in number order (EV3, EV6, EV9; Q3 ... Q8).
+      const fams = L.families(state.units.filter(u => inScope(u) && u._avail === 'available'), 'all')
+        .sort((a, b) => a.family.localeCompare(b.family, 'en', { numeric: true, sensitivity: 'base' }));
       if (fams.length) v.innerHTML += '<h2>Or pick a model</h2><div class="grid">' + fams.map(f =>
-        `<button class="fam" data-fam="${esc(f.family)}"><b>${esc(f.family)}</b><span>${f.count} available${f.oldest !== null ? ' · oldest ' + f.oldest + 'd' : ''}</span></button>`).join('') + '</div>';
+        `<button class="fam" data-fam="${esc(f.family)}"><b>${esc(f.family)}</b><span>${f.count} available${f.oldest !== null ? ' · <span class="nw">oldest ' + f.oldest + 'd</span>' : ''}</span></button>`).join('') + '</div>';
       return;
     }
   }
