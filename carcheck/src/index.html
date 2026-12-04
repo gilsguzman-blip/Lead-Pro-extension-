@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.8 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v1.9 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -419,7 +419,7 @@ function renderView() {
   const pws = L.powers(hits);
   if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
   const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
-  // (v1.8) drivetrain, only when the list mixes them
+  // (v1.8) drivetrain. (v1.9, Gil 12/4) the row shows whenever a drivetrain is known, even one
   const drs = L.drives(byPower);
   if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
   const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
@@ -435,7 +435,7 @@ function renderView() {
   let h = '';
   if (pws.length > 1) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
     pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
-  if (drs.length > 1) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
+  if (drs.length) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
     drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${nAvail(byPower, u => u._drive === x.drive)}</button>`).join('') + '</div>';
   if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
     trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byDrive, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
