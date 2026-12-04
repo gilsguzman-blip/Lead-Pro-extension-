@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lot Age</title>
 <!--
-  Lead Pro Lot Age v2.0 — a phone web app (installable from the browser) that shows a
+  Lead Pro Lot Age v2.1 — a phone web app (installable from the browser) that shows a
   salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
   shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
   published by the Data Tool from the vAuto export). Logic lives in lot-core.js (tested by
@@ -236,7 +236,7 @@ function renderView() {
   const pws = L.powers(base);
   if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
   const byPower = state.power ? base.filter(u => u._power === state.power) : base;
-  // (v1.8, Gil 12/3) drivetrain. (v2.0, Gil 12/4) the row shows whenever a drivetrain is known, even one
+  // (v1.8, Gil 12/3) drivetrain. (v2.0, Gil 12/4) the row shows whenever a drivetrain is known, even one. (v2.1) so does Engine
   const drs = L.drives(byPower);
   if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
   const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
@@ -253,7 +253,7 @@ function renderView() {
        (s.oldest !== null ? '<span class="stat"><b>' + s.oldest + '</b>days oldest</span>' : '') +
        (s.avg !== null ? '<span class="stat"><b>' + s.avg + '</b>days avg</span>' : '') +
        (s.aged ? '<span class="stat"><b>' + s.aged + '</b>over ' + L.AGED_ALERT + ' days</span>' : '') + '</div>';
-  if (pws.length > 1) {
+  if (pws.length) {
     h += '<div class="chips" role="group" aria-label="Powertrain"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
       pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${p.count}</button>`).join('') + '</div>';
   }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v1.9 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.0 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -93,6 +93,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .unit{display:flex;gap:12px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px}
 .unit.dim{opacity:.72}
+.unit{position:relative}
+.unit.first{border:2px solid var(--gold)}
+.ribbon{position:absolute;top:-10px;right:12px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 9px;border-radius:999px;background:var(--gold);color:var(--gold-ink, #1a1200)}
 .age{flex:none;width:68px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
 .age b{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 .age span{font-size:12px;margin-top:3px}
@@ -419,7 +422,7 @@ function renderView() {
   const pws = L.powers(hits);
   if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
   const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
-  // (v1.8) drivetrain. (v1.9, Gil 12/4) the row shows whenever a drivetrain is known, even one
+  // (v1.8) drivetrain. (v1.9, Gil 12/4) the row shows whenever a drivetrain is known, even one. (v2.0) so does Engine
   const drs = L.drives(byPower);
   if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
   const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
@@ -433,7 +436,7 @@ function renderView() {
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
-  if (pws.length > 1) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
+  if (pws.length) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
     pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
   if (drs.length) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
     drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${nAvail(byPower, u => u._drive === x.drive)}</button>`).join('') + '</div>';
@@ -442,7 +445,10 @@ function renderView() {
   if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
     cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
-  h += avail.length ? '<div class="list">' + avail.map(u => card(u)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
+  // (v2.0, Gil 12/4) "Show first": the oldest car with a known age and no deal in the sold log or deal log
+  // gets the gold border and ribbon, as on the lot-age list.
+  const firstIdx = avail.findIndex(u => u._age !== null && statusOf(u) === 'available');
+  h += avail.length ? '<div class="list">' + avail.map((u, i) => card(u, i === firstIdx)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
   if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
   if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
   v.innerHTML = h;
@@ -517,12 +523,13 @@ function idTags(u) {
          (u.vin ? `<button class="tag" data-copy="${esc(u.vin)}">VIN …${esc(String(u.vin).slice(-8))}</button>` : '');
 }
 
-function card(u) {
+function card(u, first) {
   const st = STATUS[statusOf(u)] || STATUS.check;
   const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : u.condition === 'new' ? 'New' : '';
   const sub = statusOf(u) === 'available' || statusOf(u) === 'unverified' ? '' : u._sold ? ((u._sold.statusText || '') + ' ' + D.when(u._sold.soldDate)).trim()
     : u._deal ? ('Deal log ' + D.when(u._deal.dealDate) + (u._deal.status ? ' ' + u._deal.status : '')).trim() : '';
-  return `<article class="unit ${statusOf(u) === 'available' || statusOf(u) === 'unverified' ? '' : 'dim'}">
+  return `<article class="unit ${statusOf(u) === 'available' || statusOf(u) === 'unverified' ? '' : 'dim'}${first ? ' first' : ''}">
+    ${first ? '<span class="ribbon">Show first</span>' : ''}
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
       <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
