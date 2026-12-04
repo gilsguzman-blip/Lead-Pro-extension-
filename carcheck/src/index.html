@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.0 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.1 — for BDC agents: "is this car still available?"
 
   Joins three published sources, all five stores at once:
     - vAuto inventory    GET /inventory?dealer=<store>   (what is on the lot)
@@ -79,6 +79,18 @@ select.store{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line-2);
 .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:20px;width:30px;height:30px;cursor:pointer;display:none}
 .search.has .clear{display:block}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 8px;font-weight:700}
+/* (v2.1, Gil 12/4) the model list and the summary line */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fam{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink)}
+.fam:hover{border-color:var(--line-2)}
+.fam b{display:block;font-size:16px}
+.fam span{font-size:13px;color:var(--muted)}
+.crumb{display:flex;align-items:center;gap:8px;margin-top:16px}
+.crumb button{border:1px solid var(--line-2);background:var(--bg-2);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--gold)}
+.crumb .t{font-size:20px;font-weight:700}
+.stats{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.stat{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.stat b{color:var(--ink);font-size:15px;margin-right:3px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
 .chips{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
 .chips::-webkit-scrollbar{height:6px}
@@ -191,7 +203,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', power: null, drive: null, trim: null, color: null,
+  cond: 'all', query: '', family: null, power: null, drive: null, trim: null, color: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -381,22 +393,28 @@ function renderView() {
   if (!state.loaded) return;
   const q = state.query.trim();
   if (!state.units.length && !state.gone.length) { v.innerHTML = '<div class="msg err">No inventory could be loaded. Check your connection and tap refresh.</div>'; return; }
-  if (!q) {
+  if (!q && !state.family) {
     const n = state.units.filter(u => inScope(u) && u._avail === 'available').length;
     const flagged = state.units.filter(u => inScope(u) && u._avail !== 'available').length;
     const viaDeal = state.units.filter(u => inScope(u) && u._avail === 'sold' && u._deal && !(u._sold && u._sold.status === 'sold')).length;
     v.innerHTML = `<div class="empty" style="text-align:left">
       <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
-      <div class="hint">${n} cars available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + ' cars vAuto still lists are sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
+      <div class="hint">${n} ${n === 1 ? 'car' : 'cars'} available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + (flagged === 1 ? ' car vAuto still lists is' : ' cars vAuto still lists are') + ' sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
       ${!state.sold ? '<div class="hint" style="color:var(--pend-ink)">No sold log has been published, so nothing can be checked against sales: every car shows "In stock, not verified". Publish the sold log (Data Tool or the email feed).</div>'
         : salesUnchecked() ? '<div class="hint" style="color:var(--pend-ink)">The newest sold log is from ' + esc(D.when(state.sold.through, true)) + ': cars show "In stock, not verified" until a newer one is published.</div>' : ''}</div>`;
-    return;
+    {
+      // (v2.1, Gil 12/4) or pick a model: every model with an available car, most in stock first, with its oldest car's age.
+      const fams = L.families(state.units.filter(u => inScope(u) && u._avail === 'available'), 'all');
+      if (fams.length) v.innerHTML += '<h2>Or pick a model</h2><div class="grid">' + fams.map(f =>
+        `<button class="fam" data-fam="${esc(f.family)}"><b>${esc(f.family)}</b><span>${f.count} available${f.oldest !== null ? ' · oldest ' + f.oldest + 'd' : ''}</span></button>`).join('') + '</div>';
+      return;
+    }
   }
 
   // A stock # or VIN: one verdict.
   // (v1.8, 12/3) A model name with a digit in it ("rav4", "4runner") is a search, not a stock number: when nothing matches
   // as a stock # or VIN but the words match cars, the words win.
-  if (looksLikeId(q) && !(idMatches(q).length === 0 && L.filter(state.units.filter(inScope), { query: q }).length)) {
+  if (q && looksLikeId(q) && !(idMatches(q).length === 0 && L.filter(state.units.filter(inScope), { query: q }).length)) {
     const hits = idMatches(q);
     if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
     if (!hits.length) {
@@ -416,7 +434,7 @@ function renderView() {
   // row is built from what the rows above left. The number on a button counts AVAILABLE cars, so
   // it matches the list ("EX-L · 11" sat over 10 available: one was sold but still in vAuto).
   const pool = state.units.filter(inScope);
-  const hits = L.filter(pool, { query: q });
+  const hits = L.filter(pool, { query: q, family: state.family });
   const isAvail = u => u._avail === 'available';
   const nAvail = (arr, f) => arr.filter(u => f(u) && isAvail(u)).length;
   const pws = L.powers(hits);
@@ -432,10 +450,18 @@ function renderView() {
   const cols = L.colors(byTrim);
   if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
   const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
-  const gone = L.filter(state.gone.filter(inScope), { query: q }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
+  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
+  // (v2.1, Gil 12/4) a picked model gets a way back to the model list; every list gets the summary line,
+  // counted over the AVAILABLE cars it shows.
+  if (state.family) h += '<div class="crumb"><button id="back">‹ Models</button><span class="t">' + esc(state.family) + (q ? ' · “' + esc(q) + '”' : '') + '</span></div>';
+  const s = L.summary(avail);
+  if (s.count) h += '<div class="stats"><span class="stat"><b>' + s.count + '</b>available</span>' +
+    (s.oldest !== null ? '<span class="stat"><b>' + s.oldest + '</b>days oldest</span>' : '') +
+    (s.avg !== null ? '<span class="stat"><b>' + s.avg + '</b>days avg</span>' : '') +
+    (s.aged ? '<span class="stat"><b>' + s.aged + '</b>over ' + L.AGED_ALERT + ' days</span>' : '') + '</div>';
   if (pws.length) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
     pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
   if (drs.length) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
@@ -551,6 +577,9 @@ $('view').addEventListener('click', ev => {
   if (co) { state.color = co.dataset.color || null; render(); return; }
   const tr = ev.target.closest('[data-trim]');
   if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
+  const fam = ev.target.closest('[data-fam]');
+  if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
+  if (ev.target.closest('#back')) { state.family = null; state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); resetNarrow(); render(); return; }
   const cp = ev.target.closest('[data-copy]');
   if (cp) { const t = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t)); }
 });
