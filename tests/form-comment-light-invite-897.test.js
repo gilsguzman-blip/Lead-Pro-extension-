@@ -75,14 +75,17 @@ const EMAIL = 'Hi Test,\n\nThe 2026 CR-V EX is here. Would you like to come take
     const quiet = (g) => { const ol = sb.console.log, ow = sb.console.warn; sb.console.log = () => {}; sb.console.warn = () => {}; try { return g(); } finally { sb.console.log = ol; sb.console.warn = ow; } };
     const prompt = (d) => quiet(() => { run('activeFlags = new Set(); leadContext = ""; window._lpAddApptLeadId = "";'); sb.__L = d; run('lastScrapedData = globalThis.__L;'); sb.populateFromData(d);
       return String(sb.__lp.buildUserPrompt(panelPayload(src, sb, { lsd: d, context: String(run('leadContext') || '') }))); });
-    const p1 = prompt(LEAD(NEW));
+    // (v9.7.904) owner, 12/4: the warm invite with two times is now the first reach-out for everyone close by; the light invite below
+    // stays for a customer a long way off (more than 75 miles), so these checks use a ZIP beyond the visit radius.
+    const FAR_ZIP = (run('Object.keys(ZIP3_CENTROIDS).filter(function (z) { return (_customerDistanceMiles("6191", z + "01") || 0) > LP_VISIT_RADIUS_MILES; })[0]') || '') + '01';
+    const p1 = prompt(LEAD(NEW, { customerZip: FAR_ZIP }));
     check('the block invites them in -- to see the car or go over options -- with no time and no day', () =>
       [/FIRST REACH-OUT — LIGHT VISIT INVITE, NO TIMES: [^\n]*closes with a light, open invitation to come in -- to see the car, or to go over their options -- and offers no appointment time and no day/.test(p1), /BUILD ENGAGEMENT, NO VISIT ASK/.test(p1)], [true, false]);
     check('the journey chooses what the invitation is about (one car named: "to come see it in person, and drive it if they like")', () => /Let it choose what the invitation is about: to come see it in person, and drive it if they like\./.test(p1), true);
     check('the invitation is the close: no other question, and anything they asked is answered first', () =>
       [/The invitation is the close\. No other question: not what they drive, what they are comparing, their budget or their timeline\./.test(p1), /Answer anything they asked first/.test(p1)], [true, true]);
-    check('the visit decision is "no specific times", owned by the first reach-out (level 2, not "no visit ask")', () =>
-      [/VISIT DECISION FOR THIS MESSAGE: no specific appointment times and no same-day push in this message; invite them in only as that instruction allows -- the FIRST REACH-OUT \(a light invite: no times, no day\) owns this\./.test(p1), /SUGGESTED APPOINTMENT TIMES \(fallback only/.test(p1)], [true, false]);
+    check('the visit decision is "no specific times" (level 2, not "no visit ask"), owned by the first reach-out or the special-trip rule', () =>
+      [/VISIT DECISION FOR THIS MESSAGE: no specific appointment times and no same-day push in this message; invite them in only as that instruction allows -- the (?:FIRST REACH-OUT \(a light invite: no times, no day\)|SPECIAL TRIP rule [^)]*\)) owns this\./.test(p1), /SUGGESTED APPOINTMENT TIMES \(fallback only/.test(p1)], [true, false]);
     check('a car on its way: never invited to see it, invited to go over the details', () => /If it is not here yet \(on its way to us\), never invite them to see it: invite them to come go over the details or their options\./.test(p1), true);
     const pF = prompt(LEAD(E('11/24/2026', '10:00 AM', 'AGENT', 'Outbound Text Message', 'Test, thanks for asking about the CR-V EX. Is it still on your list?') + E('11/23/2026', '9:30 AM', 'CUSTOMER REQUEST FROM INQUIRY', 'Lead Received', 'I am interested in the CR-V EX.') + MARK('11/23/2026'),
       { convState: 'active-follow-up', hasOutbound: true, leadAgeDays: 4, totalNoteCount: 6 }));

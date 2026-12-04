@@ -130,7 +130,8 @@ for (const f of BUILDS) {
   };
   // (v9.7.889) owner, 11/20: the first reach-out builds engagement and makes no visit ask (it was "definitely offer a visit", 9/24)
   // (v9.7.897) owner, 11/27: the first reach-out makes a light, open visit invitation -- no times, no day
-  check('buildUserPrompt, Honda Lafayette, no vehicle, first touch: the link reaches the prompt, and the visit is a light invite with no times (v9.7.897)', () => { const p = imxP(''); return [p.includes(LINK), /OFFER A VISIT \(first reach-out, required\): [^\n]*without naming times[^\n]*Keep it a light ask/.test(p), /using the appointment times in this prompt/.test(p), /FIRST REACH-OUT \u2014 LIGHT VISIT INVITE, NO TIMES/.test(p)]; }, [true, true, false, true]);
+  // (v9.7.904) owner, 12/4: the first reach-out is a warm invite with two times again
+  check('buildUserPrompt, Honda Lafayette, no vehicle, first touch: the link reaches the prompt, and the visit uses the appointment times (the warm invite, v9.7.904)', () => { const p = imxP(''); return [p.includes(LINK), /OFFER A VISIT \(first reach-out, required\): [^\n]*without naming times[^\n]*Keep it a light ask/.test(p), /using the appointment times in this prompt/.test(p), /FIRST REACH-OUT \u2014 WARM INVITE WITH TWO TIMES/.test(p)]; }, [true, false, true, true]);
   check('...and "no appointment" pressed on this lead turns the visit off there too', () => { const p = imxP('2000000004'); return [p.includes(LINK), /OFFER A VISIT/.test(p)]; }, [true, false]);
   check('generateAll\'s prompt-input object carries the vehicle\'s condition (v9.7.721 read data.condition and it was never passed)', () => {
     const a = src.indexOf('    var _lpPromptInputData = {'), b = src.indexOf('\n    };\n', a);

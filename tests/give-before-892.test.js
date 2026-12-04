@@ -41,7 +41,8 @@ for (const f of BUILDS) {
 
   console.log(' give before you ask:');
   const p1 = prompt(LEAD(NEW));
-  check('the first reach-out: "GIVE BEFORE YOU ASK" -- a real fact, what we can do, or the offer -- ahead of the invitation (v9.7.897)', () => [/GIVE BEFORE YOU ASK\. Ahead of the invitation, one or two sentences that help them decide[^\n]*No padding/.test(p1), FU.test(p1)], [true, false]);
+  // (v9.7.904) the first reach-out's substance is now its warm line about what they did, ahead of the two times
+  check('the first reach-out: a warm line that shows we read their lead, not the follow-up "give before you ask" line (v9.7.904)', () => [/One warm line that shows you read their lead: /.test(p1), FU.test(p1)], [true, false]);
   const p2 = prompt(FOLLOW_LEAD());
   check('a follow-up: substance before the question, no length target, and a hold that keeps it small wins', () => [FU.test(p2), /One or two sentences of that, then the question\. No padding[^\n]*that rule wins\./.test(p2)], [true, true]);
   check('a stalled follow-up gets it too', () => FU.test(prompt(FOLLOW_LEAD({ leadAgeDays: 26, _isStalled: true }))), true);
