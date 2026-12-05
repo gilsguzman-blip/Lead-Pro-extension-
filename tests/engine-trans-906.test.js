@@ -78,19 +78,19 @@ for (const f of BUILDS) {
   console.log(' 3. the inventory answer matches them:');
   const tc = www({ dealerId: '6189', store: 'Community Toyota Baytown', vehicle: '2026 Toyota Tacoma TRD Sport', lastInboundMsg: 'Do you have a TRD Sport in Ice Cap? I want a V6.' });
   check('a V6 Tacoma asked, only the 4-cylinder here -> NONE; it is named as NOT a V6, with its engine printed', () =>
-    [/The 2026 Tacoma TRD Sport with a V6: NONE in stock today\./.test(tc), /but NOT a V6: 2026 Tacoma TRD Sport \(Ice Cap, Black Cloth interior, 4WD, 2\.4L 4-cylinder\)\. [^\n]*never call any of these a V6/.test(tc)], [true, true]);
+    [/The 2026 Tacoma TRD Sport with a V6: NONE in stock today\./.test(tc), /but NOT a V6: 2026 Tacoma TRD Sport \(Ice Cap, Black Cloth interior, 2\.4L 4-cylinder\)\. [^\n]*never call any of these a V6/.test(tc)], [true, true]);
   const tv = www({ lastInboundMsg: 'Do you have the EX-L in black? I do not want a CVT.' });
   check('"no CVT" on a CR-V EX-L (all CVT) -> NONE, the black one "with a CVT", never "not a CVT"', () =>
-    [/: NONE in stock today\./.test(tv), /but with a CVT: 2027 CR-V EX-L \(Crystal Black Pearl, Black Cloth interior, FWD, CVT\)\. [^\n]*never say any of these is not a CVT/.test(tv)], [true, true]);
+    [/: NONE in stock today\./.test(tv), /but with a CVT: 2027 CR-V EX-L \(Crystal Black Pearl, Black Cloth interior, CVT\)\. [^\n]*never say any of these is not a CVT/.test(tv)], [true, true]);
   const tm = www({ vehicle: '2026 Honda Civic Sport', lastInboundMsg: 'Do you have a Civic Sport in black? Looking for a manual transmission.' });
   check('a manual Civic Sport asked -> NONE, the CVT one named as NOT a manual', () =>
-    [/: NONE in stock today\./.test(tm), /but NOT a manual: 2026 Civic Sport \(Crystal Black Pearl, Black Cloth interior, FWD, CVT\)/.test(tm)], [true, true]);
+    [/: NONE in stock today\./.test(tm), /but NOT a manual: 2026 Civic Sport \(Crystal Black Pearl, Black Cloth interior, CVT\)/.test(tm)], [true, true]);
   const tt = www({ dealerId: '6189', store: 'Community Toyota Baytown', vehicle: '2026 Toyota Tundra SR5', lastInboundMsg: 'Do you have an SR5 in Ice Cap? No turbo please.' });
   check('"no turbo" on a Tundra whose record says only "3.4L V6" -> neither confirmed nor denied, never IN STOCK or NONE', () =>
-    [/the inventory record does not show whether this one is turbocharged -- 2026 Tundra SR5 \(Ice Cap, Black Cloth interior, 4WD, 3\.4L V6\)\. NEVER say one is or is not turbocharged/.test(tt), /IN STOCK|NONE in stock/.test(tt)], [true, false]);
+    [/the inventory record does not show whether this one is turbocharged -- 2026 Tundra SR5 \(Ice Cap, Black Cloth interior, 3\.4L V6\)\. NEVER say one is or is not turbocharged/.test(tt), /IN STOCK|NONE in stock/.test(tt)], [true, false]);
   const ta = www({ dealerId: '21135', store: 'Audi Lafayette', vehicle: '2027 Audi Q5 Premium', lastInboundMsg: 'Do you have a Q5 Premium in black? I do not want a turbo.' });
   check('"no turbo" on a Q5 whose record says TFSI -> NONE, named as turbocharged', () =>
-    [/: NONE in stock today\./.test(ta), /but turbocharged: 2027 Q5 Premium \(Mythos Black, Black Cloth interior, AWD, 2\.0L 4-cylinder turbo\)/.test(ta)], [true, true]);
+    [/: NONE in stock today\./.test(ta), /but turbocharged: 2027 Q5 Premium \(Mythos Black, Black Cloth interior, 2\.0L 4-cylinder turbo\)/.test(ta)], [true, true]);
   check('the final line: state engine and transmission only as printed; never say a unit is NOT turbocharged', () =>
     /Engine and transmission: state them only as printed beside a unit\. A unit is turbocharged only where "turbo" is printed; never say a unit is NOT turbocharged/.test(tt), true);
   check('control: a V6 asked on a Pilot (every one is a V6) -> IN STOCK as before, no engine wording', () => {
