@@ -66,7 +66,8 @@ That's it. It now runs every 30 minutes on its own.
 
 **Updating from an earlier version:** paste the new `Code.gs` over the old one, save, and run
 **setup** once more. v1.2 reads the deal log, so Google asks for one more permission (Sheets). v1.6 (12/3) reads
-the Drivetrain Type column: paste the new `Code.gs` and save. No new permission and no setup run.
+the Drivetrain Type column: paste the new `Code.gs` and save. No new permission and no setup run. v1.7 (12/4) reads
+the Engine and Transmission columns the same way: paste and save; the next report carries them (or run **reread** once).
 
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows

@@ -72,7 +72,7 @@ const APF = (hist, x) => LEAD(hist || APFHIST, Object.assign({ vehicle: '2026 Ho
       catch (e) { return 'THREW ' + e.message; } }, [row('JHMBF1D66TEST0001', 'Black Leather'), row('JHMBF1D66TEST0002', null)]);
     check('a unit carries its interior exactly as the export writes it ("Black Leather"); a blank one is null', () => Array.isArray(res) ? res.map(x => x[0]) : res, ['Black Leather', null]);
     check('...and cost, book and the other dealer-only columns are still left out', () => Array.isArray(res) ? res[0][1] : res,
-      'body,certified,class,color,condition,daysOnLot,drive,interior,make,model,odometer,price,stock,vehicle,vin,year');
+      'body,certified,class,color,condition,daysOnLot,drive,engine,interior,make,model,odometer,price,stock,transmission,vehicle,vin,year');
     await page.close();
   }
 
