@@ -31,10 +31,13 @@ for (const f of BUILDS) {
 
   console.log(' 1. each alternative carries its drivetrain:');
   check('"(color, AWD)" when the unit has it; "(color)" when it does not', () =>
+    quiet(() => fn('_lpComparables')('2026 Toyota RAV4 XLE', INV, 'R0', null, 3, { cond: 'new', showDrive: true })).sort(),
+    ['2026 Toyota RAV4 LE (Blueprint, FWD)', '2026 Toyota RAV4 XLE (Blueprint, AWD)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
+  check('...in the sold-pivot list too', () => quiet(() => fn('_lpComparablesWithUnits')('2026 Toyota RAV4 XLE', INV, 'R0', null, 3, { cond: 'new', showDrive: true })).map(c => c.text).sort(),
+    ['2026 Toyota RAV4 LE (Blueprint, FWD)', '2026 Toyota RAV4 XLE (Blueprint, AWD)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
+  check('(v9.7.908) the drivetrain not in play (no showDrive) -> "(color)" only: a printed fact is one the model can volunteer', () =>
     quiet(() => fn('_lpComparables')('2026 Toyota RAV4 XLE', INV, 'R0', null, 3, { cond: 'new' })).sort(),
-    ['2026 Toyota RAV4 LE (Blueprint, FWD)', '2026 Toyota RAV4 XLE (Blueprint, AWD)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
-  check('...in the sold-pivot list too', () => quiet(() => fn('_lpComparablesWithUnits')('2026 Toyota RAV4 XLE', INV, 'R0', null, 3, { cond: 'new' })).map(c => c.text).sort(),
-    ['2026 Toyota RAV4 LE (Blueprint, FWD)', '2026 Toyota RAV4 XLE (Blueprint, AWD)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
+    ['2026 Toyota RAV4 LE (Blueprint)', '2026 Toyota RAV4 XLE (Blueprint)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
   check('control: a feed without drivetrain reads exactly as before', () => quiet(() => fn('_lpComparables')('2026 Toyota RAV4 XLE', INV.map(u => { const c = Object.assign({}, u); delete c.drive; return c; }), 'R0', null, 3, { cond: 'new' })).sort(),
     ['2026 Toyota RAV4 LE (Blueprint)', '2026 Toyota RAV4 XLE (Blueprint)', '2026 Toyota RAV4 XLE Premium (Blueprint)']);
 

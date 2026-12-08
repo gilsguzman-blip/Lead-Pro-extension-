@@ -43,16 +43,20 @@ for (const f of BUILDS) {
 
   console.log(' 2. background only, never a talking point:');
   check('the lead\'s own 2026 Camry SE gets no "THIS VEHICLE IS A HYBRID" line', () => /THIS VEHICLE IS A HYBRID/.test(ctx('2026 Toyota Camry SE', ent('CUSTOMER', 'is it still there'))), false);
-  check('...it gets the background reference, framed as not to be volunteered',
-    () => /^BACKGROUND — powertrain reference \(new vehicles\)\. Do NOT bring this up on your own; use it only if gas vs hybrid or trims come up/.test(bg(ctx('2026 Toyota Camry SE', ent('CUSTOMER', 'is it still there')))), true);
+  // (v9.7.908) Owner, 12/5 (lead 3126019539, "the 2026 Sienna is hybrid-only" unasked): the reference is carried only once gas or
+  // hybrid has come up in their words or a staff note.
+  check('(v9.7.908) "is it still there" on a 2026 Camry SE -> no background reference at all (gas or hybrid has not come up)',
+    () => bg(ctx('2026 Toyota Camry SE', ent('CUSTOMER', 'is it still there'))), '');
+  check('...asked "does it come in gas?" -> the background reference, framed as not to be volunteered',
+    () => /^BACKGROUND — powertrain reference \(new vehicles\)\. Do NOT bring this up on your own; use it only if gas vs hybrid or trims come up/.test(bg(ctx('2026 Toyota Camry SE', ent('CUSTOMER', 'does it come in gas?')))), true);
 
-  console.log(' 3. carried wherever the model comes up, and nowhere else:');
+  console.log(' 3. carried wherever the model comes up with gas or hybrid, and nowhere else:');
   check('the customer asks about a Camry on a Corolla lead',
     () => /Toyota Camry 2026 and newer are hybrid-only in every trim/.test(bg(ctx('2026 Toyota Corolla LE', ent('CUSTOMER', 'is the new camry a hybrid?')))), true);
   check('RAV4 and Sienna named in the conversation are listed together',
-    () => /Toyota RAV4, Sienna 2026 and newer are hybrid-only/.test(bg(ctx('2026 Toyota Corolla LE', ent('CUSTOMER', 'deciding between a rav4 and a sienna')))), true);
+    () => /Toyota RAV4, Sienna 2026 and newer are hybrid-only/.test(bg(ctx('2026 Toyota Corolla LE', ent('CUSTOMER', 'deciding between a rav4 and a sienna, which gets better mpg')))), true);
   check('an Accord comes up -> the Accord trim split',
-    () => /New Honda Accord: LX and SE are gas; Sport, EX-L, Sport-L and Touring are hybrid/.test(bg(ctx('2026 Honda CR-V EX', ent('CUSTOMER', 'what about an accord sport'), 'honda'))), true);
+    () => /New Honda Accord: LX and SE are gas; Sport, EX-L, Sport-L and Touring are hybrid/.test(bg(ctx('2026 Honda CR-V EX', ent('CUSTOMER', 'what about an accord sport, is that the hybrid'), 'honda'))), true);
   check('a Civic comes up -> the Civic split',
     () => /New Honda Civic Sedan: LX and Sport are gas; Sport Hybrid and Sport Touring Hybrid are hybrid/.test(bg(ctx('2026 Honda Civic Sport', ent('CUSTOMER', 'is this one a hybrid'), 'honda'))), true);
   check('control: a lead that names none of these models carries nothing',

@@ -72,8 +72,9 @@ for (const f of BUILDS) {
   check('VinSolutions\' AWD alone, on a lead with no unit, is the request: the same NONE ("Do you have it in black?")', () =>
     /The 2027 CR-V EX-L AWD in black: NONE in stock today\./.test(www({ lastInboundMsg: 'Do you have it in black?', voiDrivetrain: 'AWD' })), true);
   const t0 = www({ lastInboundMsg: 'Do you have the EX-L in black?' });
-  check('control: no drivetrain asked -> IN STOCK as before, now with each unit\'s drivetrain printed', () =>
-    /The 2027 CR-V EX-L in black: IN STOCK -- 2027 CR-V EX-L \(Crystal Black Pearl, Black Leather interior, FWD\); 2027 CR-V EX-L \(Crystal Black Pearl, Gray Leather interior, FWD\)\./.test(t0), true);
+  check('control: no drivetrain asked -> IN STOCK as before; (v9.7.908) no drivetrain printed, and none to be stated', () =>
+    [/The 2027 CR-V EX-L in black: IN STOCK -- 2027 CR-V EX-L \(Crystal Black Pearl, Black Leather interior\); 2027 CR-V EX-L \(Crystal Black Pearl, Gray Leather interior\)\./.test(t0),
+     /The drivetrain has not come up: do not state AWD, FWD, 4WD or RWD for any unit\./.test(t0)], [true, true]);
   check('control: "it doesn\'t need to be AWD" and "AWD or FWD is fine" ask for no one drivetrain', () =>
     [/black: IN STOCK/.test(www({ lastInboundMsg: 'Do you have the EX-L in black? It does not need to be AWD.' })),
      /black: IN STOCK/.test(www({ lastInboundMsg: 'Do you have the EX-L in black? AWD or FWD is fine.' }))], [true, true]);
@@ -106,10 +107,10 @@ for (const f of BUILDS) {
   check('control: no named hybrid of that model and year, not hybrid-only -> the record cannot say', () => up('2026 Toyota Grand Highlander Limited'), '');
   const tH = www({ vehicle: '2027 Honda CR-V', lastInboundMsg: 'Do you have a CR-V hybrid in black?' });
   check('"a CR-V hybrid in black" -> only the hybrid is IN STOCK (it listed the gas EX-Ls with it)', () =>
-    /^- The 2027 CR-V hybrid in black: IN STOCK -- 2027 CR-V Hybrid Sport Touring \(Crystal Black Pearl, Gray Leather interior, AWD\)\.$/m.test(tH), true);
+    /^- The 2027 CR-V hybrid in black: IN STOCK -- 2027 CR-V Hybrid Sport Touring \(Crystal Black Pearl, Gray Leather interior\)\.$/m.test(tH), true);
   const tE = www({ lastInboundMsg: 'Do you have the EX-L as a hybrid in black?' });
   check('"the EX-L as a hybrid" -> NONE; the black EX-Ls are named as NOT hybrid, labeled gas', () =>
-    [/The 2027 CR-V EX-L hybrid in black: NONE in stock today\./.test(tE), /but NOT hybrid: 2027 CR-V EX-L \(Crystal Black Pearl, Black Leather interior, FWD, gas\)/.test(tE)], [true, true]);
+    [/The 2027 CR-V EX-L hybrid in black: NONE in stock today\./.test(tE), /but NOT hybrid: 2027 CR-V EX-L \(Crystal Black Pearl, Black Leather interior, gas\)/.test(tE)], [true, true]);
   const tG = www({ vehicle: '2027 Honda CR-V Hybrid Sport-L', lastInboundMsg: 'Do you have one in white? I would prefer gas, not the hybrid.' });
   check('gas asked on a trim built only as a hybrid -> NONE, and "comes only as a hybrid"', () =>
     [/The 2027 CR-V Sport-L in white, gas \(not a hybrid\): NONE in stock today\./.test(tG), /The Sport-L comes only as a hybrid/.test(tG)], [true, true]);
