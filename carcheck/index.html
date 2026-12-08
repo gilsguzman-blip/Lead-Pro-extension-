@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.3 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.4 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -903,7 +903,12 @@ function renderView() {
   // A stock # or VIN: one verdict.
   // (v1.8, 12/3) A model name with a digit in it ("rav4", "4runner") is a search, not a stock number: when nothing matches
   // as a stock # or VIN but the words match cars, the words win.
-  if (q && looksLikeId(q) && !(idMatches(q).length === 0 && L.filter(state.units.filter(inScope), { query: q }).length)) {
+  // (v2.4, Gil 12/8) A model year on its own ("2024") is a year search, not a piece of a stock number: it found
+  // stock 7F20240A, a 2020 BMW at Audi Lafayette, while the agent was at Toyota Baytown on Used. A year wins
+  // always, within the current store and New/Used choice (no 2019s there: "None available", not "Not found").
+  const wordHits = () => L.filter(state.units.filter(inScope), { query: q, family: state.family }).length;
+  const isYear = /^(19[89]\d|20[0-4]\d)$/.test(q);
+  if (q && !isYear && looksLikeId(q) && !(idMatches(q).length === 0 && wordHits())) {
     const hits = idMatches(q);
     if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
     if (!hits.length) {
