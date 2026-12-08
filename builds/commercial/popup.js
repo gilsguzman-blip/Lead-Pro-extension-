@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.910 (Commercial. THE UNASKED-POWERTRAIN GUARD NO LONGER CUTS DRAFTS TO PIECES. 12/8, Audi Lafayette, on 909: lead 3123569036 (a 2018 Titan whose prompt carried "DRIVETRAIN: 4WD -- VinSolutions' own record of this unit" on every grab) got a text of "[NAME]?" and an email of a greeting over a signature, then "Or would two-wheel drive work too?" (shipped in the expanded email); lead 3124513029 (a 2026 Camry SE) got "A practical setup for everyday driving." Reproduced exactly from what the model most likely wrote. Owner, 12/8: "yes build 910". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpUnaskedPowertrainGuard never touches a question: "Is 4WD a must?" asks and states nothing. (2) Clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its own ("I can confirm ...", "it is ..."), else it goes too, and "so/which/that ..." always goes; a sentence left with only a name or nothing goes. "...finished in Java Metallic and it is 4WD." keeps "...finished in Java Metallic."; the Camry sentence goes whole. (3) The floor: when cutting would leave no sentence of four words or more, the draft is left as it was and logged ("left in -- ... would leave no message"). (4) The unit's DRIVETRAIN line (v9.7.797) is printed only once the drivetrain has come up (v9.7.908's rule; a lead with no unit counts VinSolutions' drivetrain as their request, as before), so the model is not handed a talking point. TESTS: new guard-floor-910 (9 per build). NON-VACUITY against 9.7.909: 5 fail per build; 4 pass (the 3 controls, and "so ..." going, which 909 already did). VERIFIED: run-all 359 suites, 11809 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.909.)
 // Lead Pro -- popup.js  v9.7.909 (Commercial. NARRATING OUR OWN APPROACH. Audi Lafayette lead 2102723999 (12/5): the email said "We've been trying to reach you, and I wanted to offer something useful without steering you toward a visit." -- the VISIT DECISION line ("no visit ask ... offer something useful") read back to the customer. Owner, 12/5: "yes add the narration guard to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpHouseGuard, on every text, email and voicemail: a trailing clause that describes how we are handling them ("..., rather than asking you to come in for a visit", "..., and I wanted to offer something useful without steering you toward a visit") comes off its sentence and the rest stays; a sentence that is only that goes, through v9.7.864's narration remover, which now takes LP_STRATEGY_NARRATE_RX ("without steering/pushing/pressuring you", "steer you toward", "rather than asking for a visit", "I wanted to offer something useful", "visit ask", "toward a visit") beside LP_NARRATE_RX. The remover's own floor stands: a message that is nothing but narration is left as it was. "There is no pressure" and "we have been trying to reach you" (v9.7.816) are not narration and stay. (2) The main prompt's narration rule now says never to describe how you are handling them, with the same examples. The rewrite's prompt is left as it was (its output passes the same guard, and it stays inside the sms-refine size bound). TESTS: new strategy-narration-909 (6 per build). NON-VACUITY against 9.7.908: 4 fail per build, the 2 controls pass. VERIFIED: run-all 358 suites, 11791 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.908.)
 // Lead Pro -- popup.js  v9.7.908 (Commercial. A POWERTRAIN FACT NOBODY ASKED FOR DOES NOT GO OUT. Toyota Baytown lead 3126019539 (Edmunds, 12/5): the customer asked about a 2026 Sienna LE 8-passenger; the first text said "the 2026 Sienna is hybrid-only, and I can confirm the LE's 8-passenger setup ..." and the email "All 2026 Siennas are hybrid-only", from v9.7.719's background line, which says "Do NOT bring this up on your own". Owner, 12/5: "We can't have those sneaking through now that we have engine and drivetrain facts feeding the model"; "yes build 908". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpPtRaised(d): whether hybrid/gas, the drivetrain, or the engine/transmission came up -- in the customer's own words (the last message, their thread entries, the "CUSTOMER'S INQUIRY" block and "[CUSTOMER REQUEST FROM INQUIRY]" line), a staff note, or the vehicle they named ("CR-V Hybrid", "Pilot AWD"); never our own texts or emails, so one unasked line cannot keep the subject alive; a sentence about the car they have now is not about this one. (2) The background reference (Camry/RAV4/Sienna hybrid-only, the Accord and Civic trim splits, the Seltos plug-in line) is carried only once gas or hybrid has come up. (3) The drivetrain is printed beside a unit only when it is in play: the inventory answer (v9.7.905) and the alternatives lists (v9.7.903, opts.showDrive); otherwise the inventory answer says the drivetrain has not come up and not to state one. The engine and transmission were already printed only when asked (v9.7.906). (4) _lpUnaskedPowertrainGuard runs first in _lpHouseGuard, so on every text, email and voicemail after the rewrite step: when a subject has not come up, a clause that states it (hybrid-only / is a hybrid / gas-powered; is AWD / comes with all-wheel drive; V6, 4-cylinder, turbo, CVT, N-speed, 2.5L) is dropped with its leading "and", a "so ..." clause that leans on it goes too, a sentence that is only the fact goes, and a name left alone opens the next sentence. The vehicle's own name ("CR-V Hybrid Sport-L", "Q5 2.0T") is not a claim. Logged as [LP POWERTRAIN UNASKED DIAG]. TESTS: new unasked-pt-908 (13 per build); model-facts-719 updated to the owner's 12/5 rule (carried only once gas or hybrid comes up, plus a held-back check); drivetrain-903, drive-power-905 and engine-trans-906 updated (no drivetrain printed when it is not in play). NON-VACUITY against 9.7.907: 12 fail per build, the 1 control passes. VERIFIED: run-all 357 suites, 11779 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.907.)
 // Lead Pro -- popup.js  v9.7.907 (Commercial. TWO FIXES FROM THE 12/4 EXPORT. Owner, 12/4: "yes build 907". Extension only; proxy v7.93, reporter v1.26, gatherer v1.6, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) THE VEHICLE OF INTEREST IS THEIR TRADE, ON VINSOLUTIONS' OWN TRADE RECORD. Kia Baytown lead 3122049965 (Trade Pending): the Vehicle of Interest field held "2024 Kia Telluride", the trade record on the same lead "2024 Kia Telluride SX-Prestige X-Line / 29,766 miles", the CRM summary said they were in for service on their 2024 Telluride, and the note said "Interested in newer Telluride"; every draft asked "the 2024 Telluride or the 2027 Telluride Hybrid?" -- two thumbs down. _lpVoiIsTrade (v9.7.864) read only a staff note with mileage or payoff; it now also takes the trade record when it is the same year, make and model as the VOI (and has any trim the VOI names) and no stock number or VIN is on the lead. The VOI is treated as empty and the prompt says "THEIR TRADE IS THE 2024 KIA TELLURIDE: VinSolutions' own trade-in record on this lead is the same car (...), so it is the car they own ... never offer it", quoting the record's name and miles, never its value. A different year (a 2027 VOI with a 2024 trade) is an upgrade and stays. (2) THE EMAIL WAS SIGNED TWICE. Audi Lafayette lead 3125812324: VinSolutions writes the agent "First  Last" with two spaces, the model signs with one, and the signature strip looked for two, so the model's block stayed and ours went under it. enforceSmsSig and enforceEmailPhone collapse the signer's name to single spaces first (the signature prints it that way too). TESTS: new trade-sig-907 (8 per build). NON-VACUITY against 9.7.906: 5 fail per build, the 3 controls pass. VERIFIED: run-all 356 suites, 11749 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.906.)
@@ -7487,34 +7488,58 @@ function _lpUnaskedPowertrainGuard(text, channel) {
     if (!cats.length) return text;
     // a claim that is only the vehicle's own name ("Q5 2.0T", "Tacoma ... 4x4") is not one
     var claim = function (c) { for (var i = 0; i < cats.length; i++) { var m = c.match(LP_PT_CLAIM[cats[i]]); if (m && veh.indexOf(m[0].toLowerCase().replace(/^(?:is|are|has|have|with|in|comes?)\s+/, '').trim()) < 0) return cats[i]; } return ''; };
+    // (v9.7.910) THREE FLAWS FROM 12/8 (Audi Lafayette leads 3123569036 and 3124513029, on 909): "Test, is 4WD a must for you?" became
+    // "Test?" (and the email a greeting over a signature); "... and it is 4WD. Is 4WD a must, or would two-wheel drive work too?"
+    // became "Test, or would two-wheel drive work too?"; "The 2026 Camry SE has a 2.5L 4-cylinder hybrid, a practical setup for
+    // everyday driving." became "A practical setup for everyday driving." Now: a question is never touched (it asks; it states
+    // nothing); clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its
+    // own ("I can confirm ..."), else it goes too -- and with it, the sentence; and a draft is never cut down to no message at all.
+    var INDEP = /^(?:I|I['’](?:m|ll|d|ve)|we|we['’](?:re|ll|ve)|you|you['’](?:re|ll|d)|they|it|it['’]s|there|let['’]s|this one|he|she)\b/i;
     var hits = [];
     var lines = s.split('\n').map(function (line) {
       if (!line.trim()) return line;
       var sents = line.split(/(?<=[.!?])\s+/), out = [];
       for (var i = 0; i < sents.length; i++) {
         var sen = sents[i];
-        if (!claim(sen)) { out.push(sen); continue; }
+        if (/\?\s*$/.test(sen) || !claim(sen)) { out.push(sen); continue; }
         var end = (sen.match(/[.!?]+\s*$/) || [''])[0], body = sen.slice(0, sen.length - end.length);
-        var cl = body.split(/,\s+/), keep = [];
-        var _drop = false;   // a "so ..." / "which ..." clause right after a dropped one leans on it and goes too
-        cl.forEach(function (c, j) { var k = claim(c); if (k || (_drop && /^(?:so|which|that)\b/i.test(c.trim()))) { hits.push((k || 'follows') + ': "' + c.trim() + '"'); _drop = true; } else { keep.push(c); _drop = false; } });
-        if (keep.length === cl.length) { var k2 = claim(sen); hits.push(k2 + ': "' + sen.trim() + '"'); keep = []; }   // the claim spans the commas: the sentence goes
-        keep = keep.map(function (c, j) { return j > 0 || keep.length < cl.length ? c.replace(/^(?:and|but|so|which|while)\s+/i, '') : c; }).filter(function (c) { return c.trim(); });
+        var parts = body.split(/(,\s+|\s+(?=and\s))/), cl = [], seps = [];
+        for (var p = 0; p < parts.length; p += 2) { cl.push(parts[p]); seps.push(p > 0 ? parts[p - 1] : ''); }
+        var kept = [], after = false, any = false;
+        cl.forEach(function (c, j) {
+          var k = claim(c);
+          if (k) { hits.push(k + ': "' + c.trim() + '"'); after = true; any = true; return; }
+          if (after) {
+            var bare = c.trim().replace(/^(?:and|but|or|so|which|while)\s+/i, '');
+            // "so ...", "which ...", "that ..." lean on the clause that went, whatever follows them
+            if (/^(?:so|which|that)\b/i.test(c.trim()) || !INDEP.test(bare)) { hits.push('follows: "' + c.trim() + '"'); return; }
+            kept.push({ t: bare, sep: kept.length ? ', ' : '' }); after = false; return;
+          }
+          kept.push({ t: c, sep: kept.length ? (seps[j] || ', ') : '' });
+        });
+        if (!any) { hits.push(claim(sen) + ': "' + sen.trim() + '"'); kept = []; }   // the claim spans the clauses: the sentence goes
+        kept = kept.filter(function (x) { return x.t.trim(); });
         // only a name is left ("Test, the Sienna is hybrid-only."): it opens the next sentence instead
-        if (keep.length === 1 && /^[A-Z][\w'’-]*$/.test(keep[0].trim()) && i + 1 < sents.length) {
-          sents[i + 1] = keep[0].trim() + ', ' + sents[i + 1].replace(/^([A-Z])(?![A-Z])/, function (c) { return /^I\b/.test(sents[i + 1]) ? c : c.toLowerCase(); });
+        if (kept.length === 1 && /^[A-Z][\w'’-]*$/.test(kept[0].t.trim()) && i + 1 < sents.length) {
+          sents[i + 1] = kept[0].t.trim() + ', ' + sents[i + 1].replace(/^([A-Z])(?![A-Z])/, function (c) { return /^I\b/.test(sents[i + 1]) ? c : c.toLowerCase(); });
           continue;
         }
-        if (!keep.length) continue;
-        var joined = keep.join(', ');
+        if (!kept.length || (kept.length === 1 && /^[A-Z][\w'’-]*$/.test(kept[0].t.trim()))) continue;
+        var joined = kept.map(function (x, j) { return (j ? x.sep : '') + x.t; }).join('');
         joined = joined.charAt(0).toUpperCase() + joined.slice(1);
         out.push(joined + (end || '.'));
       }
       return out.join(' ');
     });
     if (!hits.length) return text;
+    var res = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+    // the floor: never a greeting and a signature with nothing between
+    if (!res.split(/\n|(?<=[.!?])\s+/).some(function (x) { x = x.trim(); return /[.!?]$/.test(x) && !/^Subject:/i.test(x) && x.split(/\s+/).length >= 4; })) {
+      try { console.log('[LP POWERTRAIN UNASKED DIAG] ' + channel + ': left in -- taking out ' + hits.join(' | ') + ' would leave no message'); } catch (eF) {}
+      return text;
+    }
     try { console.log('[LP POWERTRAIN UNASKED DIAG] ' + channel + ': dropped ' + hits.join(' | ') + ' -- nobody asked (raised: ' + JSON.stringify(rz) + ')'); } catch (eL) {}
-    return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+    return res;
   } catch (e) { return text; }
 }
 function _lpHouseGuard(text, channel) {
@@ -11043,7 +11068,9 @@ function populateFromData(d) {
   // (v9.7.797) the vehicle on the lead's drivetrain, and the rule for any unit we do not have it for
   try {
     // (v9.7.905) no stock number or VIN: no unit is on the lead, and VinSolutions' drivetrain is the one they asked for (lead 3125637617)
-    if (d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain]) vehicleExtras.push((d.stockNum || d.vin)
+    // (v9.7.910) ...and only once the drivetrain has come up (v9.7.908's rule): Audi lead 3123569036's 2018 Titan carried
+    // "DRIVETRAIN: 4WD -- VinSolutions' own record of this unit" on every grab, and every draft brought 4WD up unasked
+    if (d.voiDrivetrain && _LP_DRIVE_NAME[d.voiDrivetrain] && _lpPtRaised(d).drive) vehicleExtras.push((d.stockNum || d.vin)
       ? 'DRIVETRAIN: ' + _LP_DRIVE_NAME[d.voiDrivetrain] + ' -- VinSolutions\' own record of this unit.'
       : 'DRIVETRAIN THEY ASKED FOR: ' + _LP_DRIVE_NAME[d.voiDrivetrain] + ' -- from their request in VinSolutions. No car is attached to this lead, so this is what they want, not a car we have: '
         + 'never say a car here is ' + d.voiDrivetrain + ' unless ' + d.voiDrivetrain + ' is printed beside that unit in this prompt.');
