@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.911-dev (Dev. THE BAYTOWN STORES SHARE THEIR PRE-OWNED INVENTORY. Kia Baytown lead 3125073179 (12/9): "We want a jeep wrangler", and our 12/7 call note says she was "more interested in the red wrangler then the Telluride". Kia Baytown's own feed held no Jeep, so the off-franchise block (v9.7.483/739) said "we CANNOT sell ... We have NO Jeep units in inventory at all", and the draft told her "we're a Kia store and don't sell Jeep Wranglers" and offered a Telluride -- while Toyota Baytown held two used Wranglers, one in Flame Red. Owner, 12/9: "used inventory is shared ... The model should have seen that"; "Audi and Honda Lafayette do not share inventory. I don't want to name out 'at our sister store' for a used vehicle. The logistics ... will be left up to the Salesperson ... We just need to acknowledge we have that option to the customer." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpSharedUsedUnits(make, dealerId): the used and certified units of that make at the other Baytown stores (Toyota, Kia, Honda), from the feeds already loaded for every store; none for Lafayette or any store outside the Baytown group. _lpOffFranchiseGate and its four other callers are unchanged. (2) When the off-franchise block fires, those units join its list; the v9.7.739 arm ("PRE-OWNED <MAKE MODEL> IN STOCK -- THIS IS THE ANGLE") then leads with them instead of "we cannot sell / we have none". A shared unit is listed with its color and marked "(shared pre-owned inventory)", never with its store or stock number, and the model is told: say plainly we have it -- never which store or where it sits, never "here", on our lot or ready to see today, never the words "shared inventory"; the salesperson arranges seeing it. A color they named, in their words or our call notes ("the red wrangler"), sorts its unit first. A customer asking for it NEW still hears that this store cannot get one new. TESTS: new shared-used-911 (7 per build). NON-VACUITY against 9.7.910: 6 fail per build, the 1 control passes. VERIFIED: run-all 360 suites, 11823 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.910.)
 // Lead Pro -- popup.js  v9.7.910-dev (Dev. THE UNASKED-POWERTRAIN GUARD NO LONGER CUTS DRAFTS TO PIECES. 12/8, Audi Lafayette, on 909: lead 3123569036 (a 2018 Titan whose prompt carried "DRIVETRAIN: 4WD -- VinSolutions' own record of this unit" on every grab) got a text of "[NAME]?" and an email of a greeting over a signature, then "Or would two-wheel drive work too?" (shipped in the expanded email); lead 3124513029 (a 2026 Camry SE) got "A practical setup for everyday driving." Reproduced exactly from what the model most likely wrote. Owner, 12/8: "yes build 910". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpUnaskedPowertrainGuard never touches a question: "Is 4WD a must?" asks and states nothing. (2) Clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its own ("I can confirm ...", "it is ..."), else it goes too, and "so/which/that ..." always goes; a sentence left with only a name or nothing goes. "...finished in Java Metallic and it is 4WD." keeps "...finished in Java Metallic."; the Camry sentence goes whole. (3) The floor: when cutting would leave no sentence of four words or more, the draft is left as it was and logged ("left in -- ... would leave no message"). (4) The unit's DRIVETRAIN line (v9.7.797) is printed only once the drivetrain has come up (v9.7.908's rule; a lead with no unit counts VinSolutions' drivetrain as their request, as before), so the model is not handed a talking point. TESTS: new guard-floor-910 (9 per build). NON-VACUITY against 9.7.909: 5 fail per build; 4 pass (the 3 controls, and "so ..." going, which 909 already did). VERIFIED: run-all 359 suites, 11809 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.909.)
 // Lead Pro -- popup.js  v9.7.909-dev (Dev. NARRATING OUR OWN APPROACH. Audi Lafayette lead 2102723999 (12/5): the email said "We've been trying to reach you, and I wanted to offer something useful without steering you toward a visit." -- the VISIT DECISION line ("no visit ask ... offer something useful") read back to the customer. Owner, 12/5: "yes add the narration guard to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpHouseGuard, on every text, email and voicemail: a trailing clause that describes how we are handling them ("..., rather than asking you to come in for a visit", "..., and I wanted to offer something useful without steering you toward a visit") comes off its sentence and the rest stays; a sentence that is only that goes, through v9.7.864's narration remover, which now takes LP_STRATEGY_NARRATE_RX ("without steering/pushing/pressuring you", "steer you toward", "rather than asking for a visit", "I wanted to offer something useful", "visit ask", "toward a visit") beside LP_NARRATE_RX. The remover's own floor stands: a message that is nothing but narration is left as it was. "There is no pressure" and "we have been trying to reach you" (v9.7.816) are not narration and stay. (2) The main prompt's narration rule now says never to describe how you are handling them, with the same examples. The rewrite's prompt is left as it was (its output passes the same guard, and it stays inside the sms-refine size bound). TESTS: new strategy-narration-909 (6 per build). NON-VACUITY against 9.7.908: 4 fail per build, the 2 controls pass. VERIFIED: run-all 358 suites, 11791 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.908.)
 // Lead Pro -- popup.js  v9.7.908-dev (Dev. A POWERTRAIN FACT NOBODY ASKED FOR DOES NOT GO OUT. Toyota Baytown lead 3126019539 (Edmunds, 12/5): the customer asked about a 2026 Sienna LE 8-passenger; the first text said "the 2026 Sienna is hybrid-only, and I can confirm the LE's 8-passenger setup ..." and the email "All 2026 Siennas are hybrid-only", from v9.7.719's background line, which says "Do NOT bring this up on your own". Owner, 12/5: "We can't have those sneaking through now that we have engine and drivetrain facts feeding the model"; "yes build 908". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpPtRaised(d): whether hybrid/gas, the drivetrain, or the engine/transmission came up -- in the customer's own words (the last message, their thread entries, the "CUSTOMER'S INQUIRY" block and "[CUSTOMER REQUEST FROM INQUIRY]" line), a staff note, or the vehicle they named ("CR-V Hybrid", "Pilot AWD"); never our own texts or emails, so one unasked line cannot keep the subject alive; a sentence about the car they have now is not about this one. (2) The background reference (Camry/RAV4/Sienna hybrid-only, the Accord and Civic trim splits, the Seltos plug-in line) is carried only once gas or hybrid has come up. (3) The drivetrain is printed beside a unit only when it is in play: the inventory answer (v9.7.905) and the alternatives lists (v9.7.903, opts.showDrive); otherwise the inventory answer says the drivetrain has not come up and not to state one. The engine and transmission were already printed only when asked (v9.7.906). (4) _lpUnaskedPowertrainGuard runs first in _lpHouseGuard, so on every text, email and voicemail after the rewrite step: when a subject has not come up, a clause that states it (hybrid-only / is a hybrid / gas-powered; is AWD / comes with all-wheel drive; V6, 4-cylinder, turbo, CVT, N-speed, 2.5L) is dropped with its leading "and", a "so ..." clause that leans on it goes too, a sentence that is only the fact goes, and a name left alone opens the next sentence. The vehicle's own name ("CR-V Hybrid Sport-L", "Q5 2.0T") is not a claim. Logged as [LP POWERTRAIN UNASKED DIAG]. TESTS: new unasked-pt-908 (13 per build); model-facts-719 updated to the owner's 12/5 rule (carried only once gas or hybrid comes up, plus a held-back check); drivetrain-903, drive-power-905 and engine-trans-906 updated (no drivetrain printed when it is not in play). NON-VACUITY against 9.7.907: 12 fail per build, the 1 control passes. VERIFIED: run-all 357 suites, 11779 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.907.)
@@ -9152,6 +9153,33 @@ function _lpOffFranchiseGate(make, text, dealerId, cache) {
   return out;
 }
 
+// (v9.7.911) THE BAYTOWN STORES SHARE THEIR PRE-OWNED INVENTORY. Kia Baytown lead 3125073179 (12/9): "We want a jeep wrangler",
+// and our 12/7 call note says she was "more interested in the red wrangler then the Telluride". Kia Baytown's own feed had no Jeep,
+// so the off-franchise block said "we CANNOT sell ... We have NO Jeep units", and the draft told her "we're a Kia store and don't
+// sell Jeep Wranglers" -- while Toyota Baytown held two used Wranglers, one of them Flame Red. Owner, 12/9: "used inventory is
+// shared"; Audi and Honda Lafayette "do not share inventory"; "I don't want to name out 'at our sister store' for a used vehicle.
+// The logistics ... will be left up to the Salesperson ... We just need to acknowledge we have that option to the customer."
+// Used units of a make at the other Baytown stores, tagged _lpShared. Lafayette and any store outside the Baytown group: none.
+function _lpSharedUsedUnits(make, dealerId, cache) {
+  var out = [];
+  try {
+    var mk = _lpNormMake(make); if (!mk) return out;
+    var g = _lpStoreGroup({ dealerId: dealerId }); if (!g.sisters) return out;
+    var ids = {}; Object.keys(DEALER_ID_MAP).forEach(function (id) { ids[DEALER_ID_MAP[id]] = id; });
+    var c0 = cache || _lpValueFactCache;
+    Object.keys(g.sisters).forEach(function (b) {
+      var s = g.sisters[b], id = ids[s]; if (!id || s === g.store || String(id) === String(dealerId)) return;
+      var c = c0 && c0[id], units = (c && c.inv && c.inv.units) || [];
+      units.forEach(function (u) {
+        if (_lpNormMake(u.make) !== mk) return;
+        if (!(/used|pre|cert|cpo/i.test(String(u.condition || '')) || u.certified)) return;
+        var v = {}; for (var k in u) v[k] = u[k]; v._lpShared = true; out.push(v);
+      });
+    });
+  } catch (e) {}
+  return out;
+}
+
 function _lpNormMake(m){
   var t = String(m || '').trim().toLowerCase().replace(/[^a-z\-]/g, '');
   return _LP_MAKE_ALIAS[t] || t;
@@ -11445,6 +11473,24 @@ function populateFromData(d) {
         } catch (eOfN) {}
         var _ofUnits  = _ofGate.inventoryKnown ? _ofGate.units : null;
         var _ofMatch  = _ofGate.units;
+        // (v9.7.911) the Baytown stores' shared pre-owned units of that make join the list (never named by store), and a color
+        // they named -- in their words or our call notes ("the red wrangler") -- sorts its unit first
+        var _ofShared = _ofGate.fires ? _lpSharedUsedUnits(_ofHit.make, d.dealerId, _lpValueFactCache) : [];
+        if (_ofShared.length) {
+          var _ofClrTxt = _ofText;
+          try { _lpThreadEntries(String(d.history || d.conversationBrief || '')).forEach(function (x) { if (/NOTE/i.test(String(x.tag || '')) || /phone call/i.test(String(x.title || ''))) _ofClrTxt += ' ' + x.body; }); } catch (eOc) {}
+          var _ofClrs = Object.keys(_lpColorWords(_ofClrTxt));
+          var _ofClrHit = function (u) { var w = _lpColorWords(u.color); return _ofClrs.some(function (k) { return w[k]; }) ? 1 : 0; };
+          _ofShared.sort(function (a, b) { return (_ofClrHit(b) - _ofClrHit(a)) || ((+b.year || 0) - (+a.year || 0)); });
+          _ofMatch = _ofMatch.concat(_ofShared);
+          console.log('[LP OFF-FRANCHISE DIAG] shared pre-owned ' + _ofHit.make + ' in the Baytown group: ' + _ofShared.length + (_ofClrs.length ? ' | color named: ' + _ofClrs.join('/') : ''));
+        }
+        // how a unit is listed: ours with its stock number; a shared one with its color, marked, never with its store or stock number
+        var _ofUnitText = function (u) {
+          var v = (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim());
+          return u._lpShared ? v + (u.color ? ' in ' + u.color : '') + ' (shared pre-owned inventory)' : v + (u.stock || u.stockNum ? ' (stock ' + (u.stock || u.stockNum) + ')' : '');
+        };
+        var _ofSharedNote = ' A unit marked (shared pre-owned inventory) is ours to offer but may not be on this lot: say plainly that we have it -- never which store it is at or where it sits, never that it is "here", on our lot or ready to see today, and never the words "shared inventory". The salesperson will arrange seeing it.';
         var _ofSaidNew = _ofGate.saidNew;
         var _ofBrandCap = _ofBrand.charAt(0).toUpperCase() + _ofBrand.slice(1);
         var _ofMakeCap  = _ofHit.make.charAt(0).toUpperCase() + _ofHit.make.slice(1);
@@ -11473,10 +11519,7 @@ function populateFromData(d) {
         var _ofLeadUsed = /used|pre-?owned|certified|cpo/i.test(String(d.condition || '') + ' ' + String(d.vehicleCondition || ''));
         var _ofPreMsg = '';
         if (_ofGate.fires && _ofModelUnits.length) {
-          var _ofMList = _ofModelUnits.slice(0, 4).map(function(u){
-            return (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim())
-              + (u.stock || u.stockNum ? ' (stock ' + (u.stock || u.stockNum) + ')' : '');
-          }).join('; ');
+          var _ofMList = _ofModelUnits.slice(0, 4).map(_ofUnitText).join('; ');   // (v9.7.911)
           var _ofPre = '🚗 PRE-OWNED ' + (_ofMakeCap + ' ' + _ofModelCap).toUpperCase() + ' IN STOCK — THIS IS THE ANGLE. The customer asked about a '
             + (_ofSaidNew ? 'NEW ' : '') + _ofHit.phrase.toUpperCase() + (_ofLeadUsed ? ' (the lead\'s vehicle field says pre-owned)' : '')
             + '. We hold ' + _ofModelUnits.length + ' pre-owned ' + _ofMakeCap + ' ' + _ofModelCap + (_ofModelUnits.length === 1 ? '' : 's')
@@ -11486,7 +11529,8 @@ function populateFromData(d) {
             + 'comparable ' + _ofBrandCap + ' is only a fallback if none of these fit.'
             + (_ofSaidNew ? ' If they want it new, be straight that this is a ' + _ofBrandCap + ' store and cannot get a new ' + _ofMakeCap
                 + ', and that these pre-owned ones are what we can offer.' : '')
-            + (d.tradeDescription ? ' We will also appraise their ' + d.tradeDescription + ' either way.' : '');
+            + (d.tradeDescription ? ' We will also appraise their ' + d.tradeDescription + ' either way.' : '')
+            + (_ofModelUnits.slice(0, 4).some(function (u) { return u._lpShared; }) ? _ofSharedNote : '');   // (v9.7.911)
           _ofPreMsg = _ofPre;
           console.log('[LP OFF-FRANCHISE DIAG] arm:PRE-OWNED-MODEL-IN-STOCK | inStockOfModel:' + _ofModelUnits.length);
         }
@@ -11497,13 +11541,11 @@ function populateFromData(d) {
             + '. Do NOT say you will "check what we have", "look it up", "find one", or ask which year/trim '
             + 'they want as if we could source it — that is a promise this store cannot keep.';
           if (_ofMatch.length) {
-            var _ofList = _ofMatch.slice(0, 2).map(function(u){
-              return (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim())
-                + (u.stock || u.stockNum ? ' (stock ' + (u.stock || u.stockNum) + ')' : '');
-            }).join('; ');
+            var _ofList = _ofMatch.slice(0, 2).map(_ofUnitText).join('; ');   // (v9.7.911)
             _ofMsg += ' WHAT WE DO HAVE: ' + _ofMatch.length + ' used ' + _ofMakeCap
               + ' unit(s) in stock right now — ' + _ofList
-              + '. If that genuinely fits what they want, offer it honestly as a pre-owned option (never as new).';
+              + '. If that genuinely fits what they want, offer it honestly as a pre-owned option (never as new).'
+              + (_ofMatch.slice(0, 2).some(function (u) { return u._lpShared; }) ? _ofSharedNote : '');   // (v9.7.911)
           } else {
             _ofMsg += ' We have NO ' + _ofMakeCap + ' units in inventory at all right now.';
           }
