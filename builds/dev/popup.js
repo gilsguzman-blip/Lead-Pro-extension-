@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.913-dev (Dev. TWO FIXES FROM THE 12/9 EXPORT. Owner, 12/9: "yes add both to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) THEY ARE ALREADY COMING. Kia Baytown lead 3126698551 (AI Buying Signals): the appointment with their salesperson was set for Saturday and both drafts ended "Would you like to come in and go over the options with him?" / "Want to come back in and go over the new options with him?" -- the confirmation scenario forbade new times, not a come-in question. The visit decision now reads the confirmation's own task line ("TASK: Appointment is already confirmed.") as a level-3 hold, owned by "the APPOINTMENT CONFIRMATION (they are already coming)", and a hard one the Add Appt chip does not override; its rules add "Do NOT ask whether they would like to come in, stop by or visit -- they are already coming", closing on the day, the time and what will be ready, or one easy question about the visit; and _lpApptConfirmAskGuard (in _lpHouseGuard, on every format) drops a come-in question when an appointment is set ([LP APPT CONFIRM DIAG]) -- never when they asked to reschedule or can't make it, never on a lead with none, and never down to no message. (2) "THERE ISN'T A VEHICLE LISTED ON THIS INQUIRY". Toyota Baytown lead 3126836993 (TradePending) shipped "There isn't a vehicle listed on this inquiry; are you looking for another Toyota or a different make?". The 896 guard took only a leading clause ("With no vehicle attached ..., X"); LP_NO_VEH_SENT_RX takes the sentence form too ("There isn't / is no / I don't see a vehicle listed / attached / on ... inquiry / request / lead / file / record"): a whole sentence goes, a clause before ";" goes and the rest is capitalized, a name before it stays. TESTS: new appt-noveh-913 (8 per build). NON-VACUITY against 9.7.912: 6 fail per build, the 2 controls pass. VERIFIED: run-all 362 suites, 11851 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.912.)
 // Lead Pro -- popup.js  v9.7.912-dev (Dev. A TEXT-THREAD LOG IS NOT THE CUSTOMER'S MESSAGE. Toyota Baytown lead 3127580071 (Fullpath, 12/9): the inbound text note LP reads as their last message held the whole exchange, one turn per ISO timestamp -- our automated "Some exciting Toyota inventory", their "looking for a 2026 black leather seats for Toyota RAV4 hybrid", and our automated "I found a 2026 RAV4 Hybrid Limited in Storm Cloud with a black interior". The inventory answer took the bot's "Limited" as the trim and its "black interior" as a black paint ("the 2026 RAV4 Limited hybrid in black: NONE in stock"), and the draft opened "the 2026 RAV4 Limited Hybrid in black isn't in stock today". Owner, 12/9: "I don't think the customer asked about a Black limited hybrid ... Customer only suggested wanting black leather interior"; "yes build 912". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpTimestampedTurns reads that form ("<ISO time> incoming: ..." / "<ISO time> outgoing [Automated]: ..."); populateFromData, before anything reads the customer's words, keeps only their incoming turns as lastInboundMsg (links and "Reply STOP" lines removed; the log kept as d._lpInboundRaw; [LP INBOUND TURNS DIAG]), so all seventeen readers of their words see only theirs. A log with no turn of theirs leaves nothing of ours. _lpFpTurns (Fullpath's "Conversation: role: user content:" form) is unchanged. (2) _lpWhatWeHave: the interior they want starts the inventory answer as a paint or a trim does ("They asked about the 2026 RAV4 with a black interior"), and when any unit has that interior, IN STOCK lists only those. A paint and an interior together read as before. TESTS: new inbound-turns-912 (6 per build). NON-VACUITY against 9.7.911: 5 fail per build, the 1 control passes. VERIFIED: run-all 361 suites, 11835 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.911.)
 // Lead Pro -- popup.js  v9.7.911-dev (Dev. THE BAYTOWN STORES SHARE THEIR PRE-OWNED INVENTORY. Kia Baytown lead 3125073179 (12/9): "We want a jeep wrangler", and our 12/7 call note says she was "more interested in the red wrangler then the Telluride". Kia Baytown's own feed held no Jeep, so the off-franchise block (v9.7.483/739) said "we CANNOT sell ... We have NO Jeep units in inventory at all", and the draft told her "we're a Kia store and don't sell Jeep Wranglers" and offered a Telluride -- while Toyota Baytown held two used Wranglers, one in Flame Red. Owner, 12/9: "used inventory is shared ... The model should have seen that"; "Audi and Honda Lafayette do not share inventory. I don't want to name out 'at our sister store' for a used vehicle. The logistics ... will be left up to the Salesperson ... We just need to acknowledge we have that option to the customer." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpSharedUsedUnits(make, dealerId): the used and certified units of that make at the other Baytown stores (Toyota, Kia, Honda), from the feeds already loaded for every store; none for Lafayette or any store outside the Baytown group. _lpOffFranchiseGate and its four other callers are unchanged. (2) When the off-franchise block fires, those units join its list; the v9.7.739 arm ("PRE-OWNED <MAKE MODEL> IN STOCK -- THIS IS THE ANGLE") then leads with them instead of "we cannot sell / we have none". A shared unit is listed with its color and marked "(shared pre-owned inventory)", never with its store or stock number, and the model is told: say plainly we have it -- never which store or where it sits, never "here", on our lot or ready to see today, never the words "shared inventory"; the salesperson arranges seeing it. A color they named, in their words or our call notes ("the red wrangler"), sorts its unit first. A customer asking for it NEW still hears that this store cannot get one new. TESTS: new shared-used-911 (7 per build). NON-VACUITY against 9.7.910: 6 fail per build, the 1 control passes. VERIFIED: run-all 360 suites, 11823 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.910.)
 // Lead Pro -- popup.js  v9.7.910-dev (Dev. THE UNASKED-POWERTRAIN GUARD NO LONGER CUTS DRAFTS TO PIECES. 12/8, Audi Lafayette, on 909: lead 3123569036 (a 2018 Titan whose prompt carried "DRIVETRAIN: 4WD -- VinSolutions' own record of this unit" on every grab) got a text of "[NAME]?" and an email of a greeting over a signature, then "Or would two-wheel drive work too?" (shipped in the expanded email); lead 3124513029 (a 2026 Camry SE) got "A practical setup for everyday driving." Reproduced exactly from what the model most likely wrote. Owner, 12/8: "yes build 910". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpUnaskedPowertrainGuard never touches a question: "Is 4WD a must?" asks and states nothing. (2) Clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its own ("I can confirm ...", "it is ..."), else it goes too, and "so/which/that ..." always goes; a sentence left with only a name or nothing goes. "...finished in Java Metallic and it is 4WD." keeps "...finished in Java Metallic."; the Camry sentence goes whole. (3) The floor: when cutting would leave no sentence of four words or more, the draft is left as it was and logged ("left in -- ... would leave no message"). (4) The unit's DRIVETRAIN line (v9.7.797) is printed only once the drivetrain has come up (v9.7.908's rule; a lead with no unit counts VinSolutions' drivetrain as their request, as before), so the model is not handed a talking point. TESTS: new guard-floor-910 (9 per build). NON-VACUITY against 9.7.909: 5 fail per build; 4 pass (the 3 controls, and "so ..." going, which 909 already did). VERIFIED: run-all 359 suites, 11809 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.909.)
@@ -7403,6 +7404,12 @@ function _lpNoVehicleClauseGuard(text, channel) {
     if (!s) return text;
     LP_NO_VEH_CLAUSE_RX.lastIndex = 0;
     s = s.replace(LP_NO_VEH_CLAUSE_RX, function (m, a, c) { hits.push(m.slice(a.length, -1).trim()); return a + (c === 'I' ? c : c.toUpperCase()); });
+    LP_NO_VEH_SENT_RX.lastIndex = 0;   // (v9.7.913)
+    s = s.replace(LP_NO_VEH_SENT_RX, function (m, a, name, term, c) {
+      hits.push(m.slice(a.length + (name || '').length).replace(/[ \t]*[A-Za-z]?$/, '').trim());
+      if (!c) return a + (name ? name.replace(/,[ \t]+$/, '.') : '');
+      return a + (name || '') + (name ? (c === 'I' ? c : c.toLowerCase()) : (c === 'I' ? c : c.toUpperCase()));
+    });
     if (hits.length) try { console.log('[LP CRM WORDING DIAG] ' + channel + ': dropped "' + hits.join('" | "') + '"'); } catch (eL) {}
     return s;
   } catch (e) { return text; }
@@ -7505,8 +7512,34 @@ function _lpUnaskedPowertrainGuard(text, channel) {
     return res;
   } catch (e) { return text; }
 }
+// (v9.7.913) "THERE ISN'T A VEHICLE LISTED ON THIS INQUIRY" -- the CRM's state, read to the customer as its own sentence. Toyota
+// Baytown lead 3126836993 (TradePending, 12/9): "There isn't a vehicle listed on this inquiry; are you looking for another Toyota or a
+// different make?" (shipped) and "There isn't a vehicle attached to your inquiry, so I don't want to point you toward the wrong one."
+// Owner, 12/9: "yes add both to the next build". The sentence (or the clause before a ";") goes; a name before it stays.
+var LP_NO_VEH_SENT_RX = /(^|[.!?][ \t]+|\n[ \t]*)([A-Z][\w'\u2019-]*,[ \t]+)?(?:there\s+(?:isn['\u2019]t|is\s+not|is\s+no|['\u2019]s\s+no)|I\s+(?:don['\u2019]t|do\s+not)\s+see)\s+(?:a\s+|any\s+)?(?:specific\s+|particular\s+)?vehicle\s+(?:listed|attached|noted|selected|on)\b[^.;!?\n]*?\b(?:inquiry|request|lead|file|record)\b[^.;!?\n]*([.;!?])[ \t]*([A-Za-z])?/gi;
+// (v9.7.913) THEY ARE ALREADY COMING. Kia Baytown lead 3126698551 (12/9): the appointment with their salesperson was set for Saturday
+// and both drafts ended "Would you like to come in and go over the options with him?" / "Want to come back in and go over the new
+// options with him?". On an appointment confirmation a question asking them to come in goes (the visit decision holds it too).
+var LP_COME_IN_ASK_RX = /(^|[.!?][ \t]+|\n[ \t]*)(?:(?:Would|Do)\s+you\s+(?:like|want)\s+to\s+(?:come|stop|swing|drop)\s+(?:back\s+)?(?:in|by)\b|Want\s+to\s+(?:come|stop|swing)\s+(?:back\s+)?(?:in|by)\b|Can\s+you\s+(?:come|stop)\s+(?:back\s+)?(?:in|by)\b|Are\s+you\s+able\s+to\s+come\s+(?:back\s+)?in\b)[^?\n]*\?[ \t]*/g;
+function _lpApptConfirmAskGuard(text, channel) {
+  try {
+    var s = String(text || ''); if (!s) return text;
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null;
+    if (!d || !d.hasApptSet || d.hasMissedCallBackPromise) return text;
+    if (/\b(?:reschedul\w*|can['\u2019]?t\s+make|cannot\s+make|move\s+(?:it|the\s+appointment|my\s+appointment))\b/i.test(String(d.lastInboundMsg || ''))) return text;
+    var hits = [];
+    LP_COME_IN_ASK_RX.lastIndex = 0;
+    var r = s.replace(LP_COME_IN_ASK_RX, function (m, a) { hits.push(m.slice(a.length).trim()); return a; });
+    if (!hits.length) return text;
+    r = r.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    if (!r.split(/\n|(?<=[.!?])\s+/).some(function (x) { x = x.trim(); return /[.!?]$/.test(x) && !/^Subject:/i.test(x) && x.split(/\s+/).length >= 4; })) return text;
+    try { console.log('[LP APPT CONFIRM DIAG] ' + channel + ': dropped "' + hits.join('" | "') + '" -- the appointment is set; they are already coming'); } catch (eL) {}
+    return r;
+  } catch (e) { return text; }
+}
 function _lpHouseGuard(text, channel) {
   try { text = _lpUnaskedPowertrainGuard(text, channel); } catch (eUp) {}   // (v9.7.908)
+  try { text = _lpApptConfirmAskGuard(text, channel); } catch (eAc) {}   // (v9.7.913)
   try { text = _lpInitialGreetingGuard(text, channel); } catch (eIg) {}   // (v9.7.896)
   try { text = _lpNoVehicleClauseGuard(text, channel); } catch (eNv) {}   // (v9.7.896)
   try { text = _lpVagueQuestionDiag(text, channel); } catch (eVq) {}   // (v9.7.896) log only
@@ -28653,6 +28686,7 @@ var _LP_VISIT_HOLDS = [
   [2, /no appointment times: the visit is for signing, once the numbers are settled\.$/, 'the QUIET CUSTOMER\'s own way to buy (the numbers by text or email first)'],   // (v9.7.861)
   [2, /^TIMING — APPOINTMENT FELL THROUGH/, 'APPOINTMENT FELL THROUGH'],
   [2, /THERE IS A LIVE APPOINTMENT ON THIS LEAD/, 'the LIVE APPOINTMENT block (a time is already booked)'],
+  [3, /^TASK: Appointment is already confirmed\./, 'the APPOINTMENT CONFIRMATION (they are already coming)'],   // (v9.7.913) lead 3126698551
   [1, /^TIMING NOTE: Customer said they cannot come in TODAY/, 'TIMING NOTE (not today)'],
   // "do not press for an appointment hard" -- times are still allowed, a same-day push is not
   [1, /This is not a hot lead\. Soft re-engage/, 'the RELATIONSHIP READING (not a hot lead)'],
@@ -28672,7 +28706,8 @@ var _LP_VISIT_HARD = ['the SHIPPING question (they are buying from a distance)',
   'the CALL WITH THE NUMBERS note (they want a call, not texts)', 'THEIR TIMELINE (they told us when)',   // (v9.7.864)
   'the DECLINE (this one does not work for them; they will keep looking)',   // (v9.7.874)
   'their SCHEDULE (they cannot make our hours)',   // (v9.7.875)
-  'their EARLIEST DAY (they cannot come in until later)'];   // (v9.7.899)
+  'their EARLIEST DAY (they cannot come in until later)',   // (v9.7.899)
+  'the APPOINTMENT CONFIRMATION (they are already coming)'];   // (v9.7.913)
 function _lpVisitDecision(text, chip) {
   var best = { level: 0, owner: '' }, seen = [], seenLv = [];
   try {
@@ -29681,7 +29716,8 @@ function buildUserPrompt(data) {
     scenarioRules = [
       '- Appointment is already set. Do not re-pitch. Do not offer new times unless the customer asked to reschedule.',
       '- If the customer asked a question, answer it first, then confirm the appointment.',
-      '- Keep it warm — they are already coming in.'
+      '- Keep it warm — they are already coming in.',
+      '- Do NOT ask whether they would like to come in, stop by or visit -- they are already coming (v9.7.913). Close by confirming the day and time and what will be ready for them, or with one easy question about the visit (who is coming with them, anything they want ready).'
     ].join('\n');
 
   } else if (sc.isPauseSignal) {
