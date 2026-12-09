@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.912-dev (Dev. A TEXT-THREAD LOG IS NOT THE CUSTOMER'S MESSAGE. Toyota Baytown lead 3127580071 (Fullpath, 12/9): the inbound text note LP reads as their last message held the whole exchange, one turn per ISO timestamp -- our automated "Some exciting Toyota inventory", their "looking for a 2026 black leather seats for Toyota RAV4 hybrid", and our automated "I found a 2026 RAV4 Hybrid Limited in Storm Cloud with a black interior". The inventory answer took the bot's "Limited" as the trim and its "black interior" as a black paint ("the 2026 RAV4 Limited hybrid in black: NONE in stock"), and the draft opened "the 2026 RAV4 Limited Hybrid in black isn't in stock today". Owner, 12/9: "I don't think the customer asked about a Black limited hybrid ... Customer only suggested wanting black leather interior"; "yes build 912". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpTimestampedTurns reads that form ("<ISO time> incoming: ..." / "<ISO time> outgoing [Automated]: ..."); populateFromData, before anything reads the customer's words, keeps only their incoming turns as lastInboundMsg (links and "Reply STOP" lines removed; the log kept as d._lpInboundRaw; [LP INBOUND TURNS DIAG]), so all seventeen readers of their words see only theirs. A log with no turn of theirs leaves nothing of ours. _lpFpTurns (Fullpath's "Conversation: role: user content:" form) is unchanged. (2) _lpWhatWeHave: the interior they want starts the inventory answer as a paint or a trim does ("They asked about the 2026 RAV4 with a black interior"), and when any unit has that interior, IN STOCK lists only those. A paint and an interior together read as before. TESTS: new inbound-turns-912 (6 per build). NON-VACUITY against 9.7.911: 5 fail per build, the 1 control passes. VERIFIED: run-all 361 suites, 11835 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.911.)
 // Lead Pro -- popup.js  v9.7.911-dev (Dev. THE BAYTOWN STORES SHARE THEIR PRE-OWNED INVENTORY. Kia Baytown lead 3125073179 (12/9): "We want a jeep wrangler", and our 12/7 call note says she was "more interested in the red wrangler then the Telluride". Kia Baytown's own feed held no Jeep, so the off-franchise block (v9.7.483/739) said "we CANNOT sell ... We have NO Jeep units in inventory at all", and the draft told her "we're a Kia store and don't sell Jeep Wranglers" and offered a Telluride -- while Toyota Baytown held two used Wranglers, one in Flame Red. Owner, 12/9: "used inventory is shared ... The model should have seen that"; "Audi and Honda Lafayette do not share inventory. I don't want to name out 'at our sister store' for a used vehicle. The logistics ... will be left up to the Salesperson ... We just need to acknowledge we have that option to the customer." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpSharedUsedUnits(make, dealerId): the used and certified units of that make at the other Baytown stores (Toyota, Kia, Honda), from the feeds already loaded for every store; none for Lafayette or any store outside the Baytown group. _lpOffFranchiseGate and its four other callers are unchanged. (2) When the off-franchise block fires, those units join its list; the v9.7.739 arm ("PRE-OWNED <MAKE MODEL> IN STOCK -- THIS IS THE ANGLE") then leads with them instead of "we cannot sell / we have none". A shared unit is listed with its color and marked "(shared pre-owned inventory)", never with its store or stock number, and the model is told: say plainly we have it -- never which store or where it sits, never "here", on our lot or ready to see today, never the words "shared inventory"; the salesperson arranges seeing it. A color they named, in their words or our call notes ("the red wrangler"), sorts its unit first. A customer asking for it NEW still hears that this store cannot get one new. TESTS: new shared-used-911 (7 per build). NON-VACUITY against 9.7.910: 6 fail per build, the 1 control passes. VERIFIED: run-all 360 suites, 11823 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.910.)
 // Lead Pro -- popup.js  v9.7.910-dev (Dev. THE UNASKED-POWERTRAIN GUARD NO LONGER CUTS DRAFTS TO PIECES. 12/8, Audi Lafayette, on 909: lead 3123569036 (a 2018 Titan whose prompt carried "DRIVETRAIN: 4WD -- VinSolutions' own record of this unit" on every grab) got a text of "[NAME]?" and an email of a greeting over a signature, then "Or would two-wheel drive work too?" (shipped in the expanded email); lead 3124513029 (a 2026 Camry SE) got "A practical setup for everyday driving." Reproduced exactly from what the model most likely wrote. Owner, 12/8: "yes build 910". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpUnaskedPowertrainGuard never touches a question: "Is 4WD a must?" asks and states nothing. (2) Clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its own ("I can confirm ...", "it is ..."), else it goes too, and "so/which/that ..." always goes; a sentence left with only a name or nothing goes. "...finished in Java Metallic and it is 4WD." keeps "...finished in Java Metallic."; the Camry sentence goes whole. (3) The floor: when cutting would leave no sentence of four words or more, the draft is left as it was and logged ("left in -- ... would leave no message"). (4) The unit's DRIVETRAIN line (v9.7.797) is printed only once the drivetrain has come up (v9.7.908's rule; a lead with no unit counts VinSolutions' drivetrain as their request, as before), so the model is not handed a talking point. TESTS: new guard-floor-910 (9 per build). NON-VACUITY against 9.7.909: 5 fail per build; 4 pass (the 3 controls, and "so ..." going, which 909 already did). VERIFIED: run-all 359 suites, 11809 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.909.)
 // Lead Pro -- popup.js  v9.7.909-dev (Dev. NARRATING OUR OWN APPROACH. Audi Lafayette lead 2102723999 (12/5): the email said "We've been trying to reach you, and I wanted to offer something useful without steering you toward a visit." -- the VISIT DECISION line ("no visit ask ... offer something useful") read back to the customer. Owner, 12/5: "yes add the narration guard to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpHouseGuard, on every text, email and voicemail: a trailing clause that describes how we are handling them ("..., rather than asking you to come in for a visit", "..., and I wanted to offer something useful without steering you toward a visit") comes off its sentence and the rest stays; a sentence that is only that goes, through v9.7.864's narration remover, which now takes LP_STRATEGY_NARRATE_RX ("without steering/pushing/pressuring you", "steer you toward", "rather than asking for a visit", "I wanted to offer something useful", "visit ask", "toward a visit") beside LP_NARRATE_RX. The remover's own floor stands: a message that is nothing but narration is left as it was. "There is no pressure" and "we have been trying to reach you" (v9.7.816) are not narration and stay. (2) The main prompt's narration rule now says never to describe how you are handling them, with the same examples. The rewrite's prompt is left as it was (its output passes the same guard, and it stays inside the sms-refine size bound). TESTS: new strategy-narration-909 (6 per build). NON-VACUITY against 9.7.908: 4 fail per build, the 2 controls pass. VERIFIED: run-all 358 suites, 11791 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.908.)
@@ -6311,7 +6312,8 @@ function _lpWhatWeHave(d) {
     var _wwTrim = _lpTrimOf(d.vehicle);
     if (!_wwTrim.norm) { var _wwCt = _lpCustTrimFromWords(units, fam, cust); if (_wwCt) _wwTrim = _lpTrimObj(_wwCt); }   // (v9.7.805)
     var firstTouch = _wwConv === 'first-touch' && !!_wwTrim.norm && !_lpLeadHasContact(d);
-    if (!colors.length && !asked && !firstTouch) return null;
+    // (v9.7.912) the interior they want is what they asked about too (lead 3127580071: "a 2026 black leather seats for Toyota RAV4 hybrid")
+    if (!colors.length && !asked && !firstTouch && !_wwInt) return null;
     var lane = _lpCompLane(d.condition), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];
     // (v9.7.799) THE MODEL YEAR CHANGES OVER. A new unit from the year next to theirs (2027 for a 2026, or the other way) is kept
     // aside: the same trim in that year is an answer of its own (Audi Lafayette lead 2099714300: seven 2027 Q7 Premiums in stock,
@@ -6397,6 +6399,9 @@ function _lpWhatWeHave(d) {
     // (v9.7.905) their trim and color with another drivetrain or power (exactOff), or none on record (exactUnk), is not "in stock"
     var exactOff = exact.filter(function (u) { return _fit(u) === 'no'; }), exactUnk = exact.filter(function (u) { return _fit(u) === 'unk'; });
     exact = exact.filter(function (u) { return _fit(u) === 'ok'; });
+    // (v9.7.912) ...and when they named an interior, the units that have it come first: only those, when any do
+    var _intHas = function (u) { return !!(_wwInt && _lpColorWords(u.interior)[_wwInt.color]); };
+    if (_wwInt && exact.some(_intHas)) exact = exact.filter(_intHas);
     if (exact.length) exactUnk = [];
     if (exact.length) newAlt = [];   // (v9.7.805) a pre-owned one is here: that is the answer
     var sameTrim = (want.norm && colors.length) ? pool.filter(function (u) { return trimOk(u) && !colorOk(u) && _fitOk(u); }) : [];
@@ -6422,7 +6427,7 @@ function _lpWhatWeHave(d) {
     lower = lower.sort(function (a, b) { return (Number(b.price) || 0) - (Number(a.price) || 0); }).slice(0, 3);
     var _pwSay = (_pwWant && _pwWant !== 'GAS' && !LP_HYBRID_NAME_RX.test(want.disp || '')) ? ' ' + _LP_POWER_NAME[_pwWant] : '';
     var _wdDisp = _pwWant === 'GAS' ? String(want.disp || '').replace(/\s*\bhybrid\b\s*/i, ' ').trim() : want.disp;   // gas: never "the Hybrid Sport-L ... gas"
-    var wantDesc = (_wdDisp ? 'the ' + base + ' ' + _wdDisp : 'the ' + base) + (_dvWant ? ' ' + _dvWant : '') + _pwSay + (colors.length ? ' in ' + colors.join(' or ') : '') + (_pwWant === 'GAS' ? ', gas (not a hybrid)' : '') + _asks.map(function (a) { return a.say || ''; }).join('');
+    var wantDesc = (_wdDisp ? 'the ' + base + ' ' + _wdDisp : 'the ' + base) + (_dvWant ? ' ' + _dvWant : '') + _pwSay + (colors.length ? ' in ' + colors.join(' or ') : (_wwInt ? ' with a ' + _wwInt.color + ' interior' : '')) + (_pwWant === 'GAS' ? ', gas (not a hybrid)' : '') + _asks.map(function (a) { return a.say || ''; }).join('');
     var L = ['📦 WHAT WE HAVE IN THE ' + base.toUpperCase() + ' RIGHT NOW (this store\'s inventory feed, checked for this grab -- real units; never give a stock number or a price). They asked about ' + wantDesc + '.'];
     // (v9.7.799) Their trim in the other model year, when their year is not here: said as Gil words it -- "We have the 2027 Q7
     // Premium available" -- with no sentence about the year they asked for not being in stock.
@@ -6446,7 +6451,7 @@ function _lpWhatWeHave(d) {
       L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': the inventory record does not show whether ' + (exactUnk.length === 1 ? 'this one is ' : 'these are ') + _unkW + ' -- ' + grp(exactUnk) + '. '
         + 'NEVER say one is or is not ' + _unkW + '; say we have the ' + base + (want.disp ? ' ' + want.disp : '') + (colors.length ? ' in ' + colors.join(' or ') : '') + ' and you will confirm that for them.');
     }
-    else if (colors.length || want.norm || _dvWant || _pwWant) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
+    else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
     else L.push('- In stock: ' + grp(pool.slice(0, 8)) + '.');
     if (newAlt.length) {
       L.push('- Brand NEW (they asked for pre-owned): ' + grp(newAlt) + '. No pre-owned one matches and this does -- the feed confirms it is here. Name it as a NEW one (never call it pre-owned, used or certified), and ask which they would rather: the new one, or for you to keep watching for a pre-owned '
@@ -10112,7 +10117,42 @@ function _lpVisitMovedOn(d) {
   } catch (e) { return null; }
 }
 var LP_VISIT_TEMPLATE_RX = /^(?:⚠ VISIT CONFIRMATION REQUIRED|CRITICAL CONTEXT: The customer has already seen|WHAT THIS MESSAGE MUST DO|CLOSE WITH ONE CONCRETE OFFER|TONE: Warm, specific, low-pressure|NOTE ON DATA: Walk-in leads|NO VEHICLE ON THE LEAD FOR THIS VISIT|THIN VISIT DATA)/;
+// (v9.7.912) A TEXT-THREAD LOG IS NOT THE CUSTOMER'S MESSAGE. Toyota Baytown lead 3127580071 (Fullpath, 12/9): the inbound text note
+// LP reads as their last message held the whole exchange, one turn per ISO timestamp --
+//   2026-12-08T22:35:33.0000000+00:00 outgoing [Automated]: Hi Test, it's Ella. Some exciting Toyota inventory ...
+//   2026-12-09T00:18:02.0000000+00:00 incoming: looking for a 2026 black leather seats for Toyota RAV4 hybrid
+//   2026-12-09T00:18:14.0000000+00:00 outgoing [Automated]: I found a 2026 RAV4 Hybrid Limited in Storm Cloud with a black interior ...
+// -- and the inventory answer took the bot's "Limited" as the trim they want and its "black interior" as a black paint: "the 2026
+// RAV4 Limited hybrid in black: NONE in stock". Owner, 12/9: "Customer only suggested wanting black leather interior."
+// Returns { theirs, kept, dropped } -- their own (incoming) turns, links and opt-out lines removed -- or null when the text is not
+// in that form. _lpFpTurns reads Fullpath's other form ("Conversation: role: user content: ...").
+var LP_TS_TURN_RX = /\b\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:?\d\d|Z)?\s+(incoming|outgoing)\b(?:\s*\[[^\]]*\])?\s*:\s*/gi;
+function _lpTimestampedTurns(s) {
+  try {
+    s = String(s || ''); LP_TS_TURN_RX.lastIndex = 0;
+    var m, k = [];
+    while ((m = LP_TS_TURN_RX.exec(s))) k.push({ them: /^incoming$/i.test(m[1]), at: m.index, from: LP_TS_TURN_RX.lastIndex });
+    if (!k.length) return null;
+    var theirs = [], dropped = 0;
+    k.forEach(function (x, i) {
+      var t = s.slice(x.from, i + 1 < k.length ? k[i + 1].at : s.length)
+        .replace(/\S*(?:https?:\/\/|www\.)\S*/g, ' ').replace(/\s*Reply STOP to (?:opt out|cancel|unsubscribe|end)[^.!?]*[.!?]?/gi, ' ')
+        .replace(/\s{2,}/g, ' ').trim();
+      if (!t) return;
+      if (x.them) theirs.push(t); else dropped++;
+    });
+    return { theirs: theirs.join(' '), kept: theirs.length, dropped: dropped };
+  } catch (e) { return null; }
+}
 function populateFromData(d) {
+  // (v9.7.912) the customer's own turns of a timestamped text log, before anything reads their words (see _lpTimestampedTurns)
+  try {
+    var _tsIn = String(d.lastInboundMsg || ''), _ts = _lpTimestampedTurns(_tsIn);
+    if (_ts) {
+      d._lpInboundRaw = _tsIn; d.lastInboundMsg = _ts.theirs;
+      console.log('[LP INBOUND TURNS DIAG] a timestamped text log: kept ' + _ts.kept + ' of their turn(s), dropped ' + _ts.dropped + ' of ours -- read as their words: "' + _ts.theirs.slice(0, 120) + '"');
+    }
+  } catch (eTs) {}
   // (v9.7.874) AUDIT #2 ST-3: THE PAUSE FIELD WAS NEVER TRUE. The scraper sets hasPauseSignal = false and a pause arrives as
   // convState 'pause', so the readers that check only the field (865's color check among them) never saw one. It mirrors the state.
   try { if (String(d.convState || '').toLowerCase() === 'pause') d.hasPauseSignal = true; } catch (ePs) {}
