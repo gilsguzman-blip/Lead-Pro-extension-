@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.916 (Commercial. THE DRIVETRAIN, ANNOUNCED UNASKED AGAIN -- FROM A LEAD FORM'S VEHICLE FIELD. Owner, 12/10: "Model is announcing the drivetrain again I don't see if it was asked about". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Kia Baytown lead 3128579498 (TrueCar): the whole inquiry was the form's "VEHICLE: 2025 Toyota 4Runner Limited RWD Heritage Blue / PORTOBELLO" -- the style the site lists, drive and all. _lpDriveAsked read the "RWD" as a question, so the prompt said "🚙 DRIVETRAIN QUESTION: They asked about the drivetrain ... answer with that", and both generations opened with it ("the 2025 4Runner SR5 here is rear-wheel drive", "the blue 2025 4Runner Limited is rear-wheel drive"). _lpPtRaised read it the same way, and VinSolutions' body-style tag on the vehicle ("4Runner Limited (4dr 4x2)") too, so the unasked-powertrain guard let it through. NOW: NEW _lpDriveFormFree sets a labeled vehicle field (VEHICLE:, Vehicle of interest:, Year/Make/Model:, Trim:, Style:, Configuration:) aside before _lpDriveAsked, _lpDriveRequired and _lpPtRaised read the drivetrain; _lpPtRaised also ignores the parenthetical body-style tag. The customer's own sentences still count ("Is it AWD?", "Comments: does it have 4WD?", "Need AWD"), and so does a drive in the vehicle they named ("Pilot AWD"). AND THE GUARD KEEPS THE CAR: when it drops "the 2025 4Runner SR5 here is rear-wheel drive", the "it" that follows takes the car's name -- "..., and it's here" becomes "the blue 2025 4Runner Limited is here", and "..., but it's a different configuration" becomes "the 2025 4Runner SR5 here is a different configuration". TESTS: NEW form-drive-916.test.js (9 per build, 18). NON-VACUITY against v9.7.915: 6 of 9 fail; the 3 that pass are controls. VERIFIED: run-all 365 suites, 11907 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.915.)
 // Lead Pro -- popup.js  v9.7.915 (Commercial. THREE FOR THE LEADS THAT HAVE GONE QUIET. Owner, 12/10: "Build 915 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) GIVE, WARMLY, THEN ASK ON BOTH STALLED PATHS: 914 put it on the never-replied ladder only; the engaged-then-quiet 🔴 STALLED block now carries it too, one wording (NEW LP_GIVE_WARMLY_RULE), and both push it to the text rewrite (window._lpActiveProhibitions, once). A step-back still names one specific thing of theirs: their car or trade by name, what is already done (an application, an appraisal), or what we keep ready for them. (2) OUR LAST QUESTION, STILL UNANSWERED: a Telluride lead's 9:57 AM text asked whether a hybrid was a must-have; with no reply, the 3:22 PM draft asked it again in other words -- the prompt said only "do not repeat questions". NEW _lpOurLastQuestion: when the newest text or email on the thread is ours and asked a question, populateFromData quotes it ("🔁 OUR LAST QUESTION (date, still unanswered): ... Do NOT ask it again in any wording") and logs [LP LAST QUESTION DIAG]. Not on a first touch, and not once they have replied. (3) THE STILL-INTERESTED QUESTION ON A QUIET LEAD: the day's thumbs-down ended "Are you still looking for one?", the question the stalled rules ban and only the prompt held. NEW _lpStillInterestedGuard in _lpHouseGuard drops it when our message is the newest and another question remains; an only question, a customer who wrote last and a first touch are left alone; [LP STILL-INTERESTED DIAG]. TESTS: NEW still-lastq-915.test.js (13 per build, 26); refine-prohibitions and warm-stall-dup-914 read the ladder's rule through the shared constant. NON-VACUITY against v9.7.914: 11 of 13 fail; the 2 that pass are controls. VERIFIED: run-all 364 suites, 11889 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.914.)
 // Lead Pro -- popup.js  v9.7.914 (Commercial. GIVE, WARMLY, THEN ASK ON EVERY STALLED FOLLOW-UP, AND A NAME SAID TWICE. Owner, 12/9: "Fix it. Also 19 expands is way more than a pattern. Let's go ahead and expand and warm up the follow up logic she was changing manually." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) On 12/9 one agent pressed Expand on 19 stalled follow-ups and sent 17 of them: the drafts were a bare check-in ("Is the K5 still on your list?", "... A yes or no is fine.") and Expand's own recipe (v9.7.896/902) is what she wanted. The STALLED LEAD RE-ENGAGEMENT block now carries it as its default: "GIVE, WARMLY, THEN ASK" -- open with what you can do for them or a concrete next step, said warmly, before any question; never a bare question or only a question; the one specific thing that makes the message worth reading (the options you can line up, what you can check or send, what stays ready for them); a step-back warm in your own words (the door stays open, the timing is theirs, thanks for considering us) and varied, never a stock line or a one-line check-in. It is pushed with the rules the text rewrite carries verbatim (v9.7.689), so the rewrite is held to it. No length is set (the owner's 9/16 ruling). (2) "the 2026 Honda Civic Type R TYPE R is here in Championship White" (Honda Baytown, Facebook, on 912): a run of one to three words said again right after itself collapses to one -- on the lead's vehicle in populateFromData (any case: "Civic Type R TYPE R" -> "Civic Type R"), and in every draft through _lpHouseGuard when the run starts with a capital ([LP DUP NAME DIAG]); lowercase repeats and phone digits are left alone. TESTS: new warm-stall-dup-914 (6 per build); refine-prohibitions updated (the close-out rung now carries 4 rules into the rewrite). NON-VACUITY against 9.7.913: 6 fail per build (its one control needs the new guard to run). VERIFIED: run-all 363 suites, 11863 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.913.)
 // Lead Pro -- popup.js  v9.7.913 (Commercial. TWO FIXES FROM THE 12/9 EXPORT. Owner, 12/9: "yes add both to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) THEY ARE ALREADY COMING. Kia Baytown lead 3126698551 (AI Buying Signals): the appointment with their salesperson was set for Saturday and both drafts ended "Would you like to come in and go over the options with him?" / "Want to come back in and go over the new options with him?" -- the confirmation scenario forbade new times, not a come-in question. The visit decision now reads the confirmation's own task line ("TASK: Appointment is already confirmed.") as a level-3 hold, owned by "the APPOINTMENT CONFIRMATION (they are already coming)", and a hard one the Add Appt chip does not override; its rules add "Do NOT ask whether they would like to come in, stop by or visit -- they are already coming", closing on the day, the time and what will be ready, or one easy question about the visit; and _lpApptConfirmAskGuard (in _lpHouseGuard, on every format) drops a come-in question when an appointment is set ([LP APPT CONFIRM DIAG]) -- never when they asked to reschedule or can't make it, never on a lead with none, and never down to no message. (2) "THERE ISN'T A VEHICLE LISTED ON THIS INQUIRY". Toyota Baytown lead 3126836993 (TradePending) shipped "There isn't a vehicle listed on this inquiry; are you looking for another Toyota or a different make?". The 896 guard took only a leading clause ("With no vehicle attached ..., X"); LP_NO_VEH_SENT_RX takes the sentence form too ("There isn't / is no / I don't see a vehicle listed / attached / on ... inquiry / request / lead / file / record"): a whole sentence goes, a clause before ";" goes and the rest is capitalized, a name before it stays. TESTS: new appt-noveh-913 (8 per build). NON-VACUITY against 9.7.912: 6 fail per build, the 2 controls pass. VERIFIED: run-all 362 suites, 11851 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.912.)
@@ -1871,20 +1872,27 @@ function _lpPowertrainConcern(d) {
     return { t: hits[hits.length - 1].t, date: hits[hits.length - 1].date, words: words.join(' / ').slice(0, 240), customer: hits.some(function (h) { return h.customer; }) };
   } catch (e) { return null; }
 }
+// (v9.7.916) A LEAD FORM'S VEHICLE FIELD IS NOT THE CUSTOMER RAISING THE DRIVETRAIN. Kia Baytown lead 3128579498 (12/10, TrueCar):
+// the inquiry was only the form's "VEHICLE: 2025 Toyota 4Runner Limited RWD Heritage Blue / PORTOBELLO" -- the style the site lists,
+// drive and all -- and it read as "They asked about the drivetrain", so both drafts opened "the 4Runner ... is rear-wheel drive".
+// Owner: "Model is announcing the drivetrain again I don't see if it was asked about". A labeled vehicle field is set aside before
+// the drivetrain is read; the customer's own sentences ("Is it AWD?", "the EX-L AWD in black") still count.
+var LP_FORM_VEH_FIELD_RX = /(^|\n)[ \t"'\u201c]*(?:vehicle(?:\s+of\s+interest)?|year\s*\/\s*make\s*\/\s*model|trim|style|configuration)\s*:[^\n]*/gi;
+function _lpDriveFormFree(t) { return String(t || '').replace(LP_FORM_VEH_FIELD_RX, '$1'); }
 var _LP_DRIVE_NAME = { AWD: 'AWD (all-wheel drive)', FWD: 'FWD (front-wheel drive)', RWD: 'RWD (rear-wheel drive)', '4WD': '4WD (four-wheel drive)', '2WD': '2WD' };
 function _lpDriveAsked(d) {
   try {
     if (!d || d.inboundPreVisit) return false;
     var age = d.relationshipSignals ? d.relationshipSignals.lastInboundAgeDays : null;
     if (typeof age === 'number' && age >= 14) return false;
-    return LP_DRIVE_RX.test(String(d.lastInboundMsg || ''));
+    return LP_DRIVE_RX.test(_lpDriveFormFree(d.lastInboundMsg));   // (v9.7.916)
   } catch (e) { return false; }
 }
 // (v9.7.818) "-AWD, required" is a requirement they stated, not a question (lead 2102063788: the draft asked "Is AWD still a must?").
 var LP_DRIVE_REQ_RX = /\b(awd|4wd|fwd|rwd|4x4|all[- ]?wheel(?:[- ]drive)?|four[- ]?wheel(?:[- ]drive)?)\b\s*[,:-]?\s*(?:is\s+)?(?:required|a\s+must|must|mandatory|non[- ]?negotiable|needed|necessary)\b|\b(?:need|needs|must\s+(?:have|be)|requires?|required|has\s+to\s+be|have\s+to\s+have)\s+(?:an?\s+|to\s+be\s+)?(awd|4wd|fwd|rwd|4x4|all[- ]?wheel(?:[- ]drive)?|four[- ]?wheel(?:[- ]drive)?)\b/i;
 function _lpDriveRequired(d) {
   try {
-    var _drT = String((d && d.lastInboundMsg) || ''), m = LP_DRIVE_REQ_RX.exec(_drT); if (!m) return '';
+    var _drT = _lpDriveFormFree((d && d.lastInboundMsg) || ''), m = LP_DRIVE_REQ_RX.exec(_drT); if (!m) return '';   // (v9.7.916)
     // (v9.7.905) "it does not need to be AWD" is the opposite of a requirement
     if (/\b(?:no|not|don['\u2019]?t|doesn['\u2019]?t|do\s+not|does\s+not|never)\s*$/i.test(_drT.slice(Math.max(0, m.index - 20), m.index))) return '';
     var w = String(m[1] || m[2]).toLowerCase();
@@ -7483,7 +7491,8 @@ function _lpPtRaised(d) {
     });
     var t = _lpAskText(parts.join('\n')), veh = String(d.vehicle || '');
     r.power = LP_PT_POWER_RX.test(t) || /\bhybrid\b|\bplug[- ]?in\b|\belectric\b/i.test(veh);
-    r.drive = LP_DRIVE_RX.test(t) || LP_DRIVE_RX.test(veh) || !!(d.voiDrivetrain && !d.stockNum && !d.vin);
+    // (v9.7.916) not from a lead form's vehicle field, nor VinSolutions' body-style tag on the vehicle ("4Runner Limited (4dr 4x2)")
+    r.drive = LP_DRIVE_RX.test(_lpAskText(parts.map(_lpDriveFormFree).join('\n'))) || LP_DRIVE_RX.test(veh.replace(/\([^)]*\)/g, ' ')) || !!(d.voiDrivetrain && !d.stockNum && !d.vin);
     r.engine = LP_PT_ENGINE_RX.test(t);
   } catch (e) {}
   return r;
@@ -7520,14 +7529,22 @@ function _lpUnaskedPowertrainGuard(text, channel) {
         var end = (sen.match(/[.!?]+\s*$/) || [''])[0], body = sen.slice(0, sen.length - end.length);
         var parts = body.split(/(,\s+|\s+(?=and\s))/), cl = [], seps = [];
         for (var p = 0; p < parts.length; p += 2) { cl.push(parts[p]); seps.push(p > 0 ? parts[p - 1] : ''); }
-        var kept = [], after = false, any = false;
+        var kept = [], after = false, any = false, subj = '';
         cl.forEach(function (c, j) {
           var k = claim(c);
-          if (k) { hits.push(k + ': "' + c.trim() + '"'); after = true; any = true; return; }
+          if (k) {
+            hits.push(k + ': "' + c.trim() + '"'); after = true; any = true;
+            // (v9.7.916) the car the dropped clause named ("the 2025 4Runner SR5 here is rear-wheel drive") carries to an "it" that follows
+            var sm = c.match(LP_PT_CLAIM[k]), sj = sm ? c.slice(0, sm.index).trim() : '';
+            subj = /^(?:the|this|that|our|your|their)\s+\S/i.test(sj) && sj.split(/\s+/).length <= 8 && !/[,;]/.test(sj) ? sj : '';
+            return;
+          }
           if (after) {
             var bare = c.trim().replace(/^(?:and|but|or|so|which|while)\s+/i, '');
+            var named = !!subj && /^it(?:['’]s\b|\s+(?:is|has|comes)\b)/i.test(bare);
+            if (named) bare = bare.replace(/^it(?:['’]s\b|\s+is\b)/i, subj + ' is').replace(/^it(?=\s)/i, subj);
             // "so ...", "which ...", "that ..." lean on the clause that went, whatever follows them
-            if (/^(?:so|which|that)\b/i.test(c.trim()) || !INDEP.test(bare)) { hits.push('follows: "' + c.trim() + '"'); return; }
+            if (/^(?:so|which|that)\b/i.test(c.trim()) || (!named && !INDEP.test(bare))) { hits.push('follows: "' + c.trim() + '"'); return; }
             kept.push({ t: bare, sep: kept.length ? ', ' : '' }); after = false; return;
           }
           kept.push({ t: c, sep: kept.length ? (seps[j] || ', ') : '' });
