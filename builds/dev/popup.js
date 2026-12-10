@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.915-dev (Dev. THREE FOR THE LEADS THAT HAVE GONE QUIET. Owner, 12/10: "Build 915 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) GIVE, WARMLY, THEN ASK ON BOTH STALLED PATHS: 914 put it on the never-replied ladder only; the engaged-then-quiet 🔴 STALLED block now carries it too, one wording (NEW LP_GIVE_WARMLY_RULE), and both push it to the text rewrite (window._lpActiveProhibitions, once). A step-back still names one specific thing of theirs: their car or trade by name, what is already done (an application, an appraisal), or what we keep ready for them. (2) OUR LAST QUESTION, STILL UNANSWERED: a Telluride lead's 9:57 AM text asked whether a hybrid was a must-have; with no reply, the 3:22 PM draft asked it again in other words -- the prompt said only "do not repeat questions". NEW _lpOurLastQuestion: when the newest text or email on the thread is ours and asked a question, populateFromData quotes it ("🔁 OUR LAST QUESTION (date, still unanswered): ... Do NOT ask it again in any wording") and logs [LP LAST QUESTION DIAG]. Not on a first touch, and not once they have replied. (3) THE STILL-INTERESTED QUESTION ON A QUIET LEAD: the day's thumbs-down ended "Are you still looking for one?", the question the stalled rules ban and only the prompt held. NEW _lpStillInterestedGuard in _lpHouseGuard drops it when our message is the newest and another question remains; an only question, a customer who wrote last and a first touch are left alone; [LP STILL-INTERESTED DIAG]. TESTS: NEW still-lastq-915.test.js (13 per build, 26); refine-prohibitions and warm-stall-dup-914 read the ladder's rule through the shared constant. NON-VACUITY against v9.7.914: 11 of 13 fail; the 2 that pass are controls. VERIFIED: run-all 364 suites, 11889 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.914.)
 // Lead Pro -- popup.js  v9.7.914-dev (Dev. GIVE, WARMLY, THEN ASK ON EVERY STALLED FOLLOW-UP, AND A NAME SAID TWICE. Owner, 12/9: "Fix it. Also 19 expands is way more than a pattern. Let's go ahead and expand and warm up the follow up logic she was changing manually." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) On 12/9 one agent pressed Expand on 19 stalled follow-ups and sent 17 of them: the drafts were a bare check-in ("Is the K5 still on your list?", "... A yes or no is fine.") and Expand's own recipe (v9.7.896/902) is what she wanted. The STALLED LEAD RE-ENGAGEMENT block now carries it as its default: "GIVE, WARMLY, THEN ASK" -- open with what you can do for them or a concrete next step, said warmly, before any question; never a bare question or only a question; the one specific thing that makes the message worth reading (the options you can line up, what you can check or send, what stays ready for them); a step-back warm in your own words (the door stays open, the timing is theirs, thanks for considering us) and varied, never a stock line or a one-line check-in. It is pushed with the rules the text rewrite carries verbatim (v9.7.689), so the rewrite is held to it. No length is set (the owner's 9/16 ruling). (2) "the 2026 Honda Civic Type R TYPE R is here in Championship White" (Honda Baytown, Facebook, on 912): a run of one to three words said again right after itself collapses to one -- on the lead's vehicle in populateFromData (any case: "Civic Type R TYPE R" -> "Civic Type R"), and in every draft through _lpHouseGuard when the run starts with a capital ([LP DUP NAME DIAG]); lowercase repeats and phone digits are left alone. TESTS: new warm-stall-dup-914 (6 per build); refine-prohibitions updated (the close-out rung now carries 4 rules into the rewrite). NON-VACUITY against 9.7.913: 6 fail per build (its one control needs the new guard to run). VERIFIED: run-all 363 suites, 11863 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.913.)
 // Lead Pro -- popup.js  v9.7.913-dev (Dev. TWO FIXES FROM THE 12/9 EXPORT. Owner, 12/9: "yes add both to the next build". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) THEY ARE ALREADY COMING. Kia Baytown lead 3126698551 (AI Buying Signals): the appointment with their salesperson was set for Saturday and both drafts ended "Would you like to come in and go over the options with him?" / "Want to come back in and go over the new options with him?" -- the confirmation scenario forbade new times, not a come-in question. The visit decision now reads the confirmation's own task line ("TASK: Appointment is already confirmed.") as a level-3 hold, owned by "the APPOINTMENT CONFIRMATION (they are already coming)", and a hard one the Add Appt chip does not override; its rules add "Do NOT ask whether they would like to come in, stop by or visit -- they are already coming", closing on the day, the time and what will be ready, or one easy question about the visit; and _lpApptConfirmAskGuard (in _lpHouseGuard, on every format) drops a come-in question when an appointment is set ([LP APPT CONFIRM DIAG]) -- never when they asked to reschedule or can't make it, never on a lead with none, and never down to no message. (2) "THERE ISN'T A VEHICLE LISTED ON THIS INQUIRY". Toyota Baytown lead 3126836993 (TradePending) shipped "There isn't a vehicle listed on this inquiry; are you looking for another Toyota or a different make?". The 896 guard took only a leading clause ("With no vehicle attached ..., X"); LP_NO_VEH_SENT_RX takes the sentence form too ("There isn't / is no / I don't see a vehicle listed / attached / on ... inquiry / request / lead / file / record"): a whole sentence goes, a clause before ";" goes and the rest is capitalized, a name before it stays. TESTS: new appt-noveh-913 (8 per build). NON-VACUITY against 9.7.912: 6 fail per build, the 2 controls pass. VERIFIED: run-all 362 suites, 11851 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.912.)
 // Lead Pro -- popup.js  v9.7.912-dev (Dev. A TEXT-THREAD LOG IS NOT THE CUSTOMER'S MESSAGE. Toyota Baytown lead 3127580071 (Fullpath, 12/9): the inbound text note LP reads as their last message held the whole exchange, one turn per ISO timestamp -- our automated "Some exciting Toyota inventory", their "looking for a 2026 black leather seats for Toyota RAV4 hybrid", and our automated "I found a 2026 RAV4 Hybrid Limited in Storm Cloud with a black interior". The inventory answer took the bot's "Limited" as the trim and its "black interior" as a black paint ("the 2026 RAV4 Limited hybrid in black: NONE in stock"), and the draft opened "the 2026 RAV4 Limited Hybrid in black isn't in stock today". Owner, 12/9: "I don't think the customer asked about a Black limited hybrid ... Customer only suggested wanting black leather interior"; "yes build 912". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) _lpTimestampedTurns reads that form ("<ISO time> incoming: ..." / "<ISO time> outgoing [Automated]: ..."); populateFromData, before anything reads the customer's words, keeps only their incoming turns as lastInboundMsg (links and "Reply STOP" lines removed; the log kept as d._lpInboundRaw; [LP INBOUND TURNS DIAG]), so all seventeen readers of their words see only theirs. A log with no turn of theirs leaves nothing of ours. _lpFpTurns (Fullpath's "Conversation: role: user content:" form) is unchanged. (2) _lpWhatWeHave: the interior they want starts the inventory answer as a paint or a trim does ("They asked about the 2026 RAV4 with a black interior"), and when any unit has that interior, IN STOCK lists only those. A paint and an interior together read as before. TESTS: new inbound-turns-912 (6 per build). NON-VACUITY against 9.7.911: 5 fail per build, the 1 control passes. VERIFIED: run-all 361 suites, 11835 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.911.)
@@ -7555,10 +7556,68 @@ function _lpDupNameGuard(text, channel) {
     return hits.length ? r : text;
   } catch (e) { return text; }
 }
+// (v9.7.915) GIVE, WARMLY, THEN ASK -- ONE WORDING, BOTH STALLED PATHS. v9.7.914 put it in the never-replied ladder only; a customer who
+// replied once and went quiet gets the 🔴 STALLED flag block instead (Kia Baytown lead 3115945447, 12/10: "I can check current
+// Telluride options and send a video ... Is keeping the hybrid powertrain a must-have?"), and on 12/10 one agent still pressed Expand
+// on 7 follow-ups, 5 of them step-backs her Expand gave a named specific ("I can keep the appraisal details for your 2024 Jeep Grand
+// Cherokee L organized", "your application is already completed"). Owner, 12/10: "Build 915 with all three".
+var LP_GIVE_WARMLY_RULE = 'GIVE, WARMLY, THEN ASK: open with what you can do for them or a concrete next step, said warmly -- the way a person '
+  + 'who is glad to help them would say it -- BEFORE any question. Never open with a bare question, and never send only a question: add '
+  + 'the one specific thing that makes this message worth reading (the options you can line up, what you can check or send, what stays '
+  + 'ready for them). If this message steps back (giving them room, asking how they would like to hear from us, offering to close the '
+  + 'file), make it warm in your own words for this customer -- the door stays open, the timing is theirs, thanks for considering us -- '
+  + 'and vary it: never a stock line, and never a one-line check-in. A step-back still names one specific thing of theirs: their car or '
+  + 'trade by name, what is already done (an application, an appraisal), or what we keep ready for them.';
+// (v9.7.915) OUR LAST QUESTION, STILL UNANSWERED. The same lead: at 9:57 AM our text asked "Is a hybrid a must-have, or would you consider
+// a gas Telluride too?"; at 3:22 PM, with no reply, the draft asked "Is keeping the hybrid powertrain a must-have?". The prompt said only
+// "Do NOT repeat questions or content already sent". When the newest message on the thread is ours (no reply since) and it asked a
+// question, returns { date, question }; otherwise null. Our own messages only: texts and emails.
+function _lpOurLastQuestion(d) {
+  try {
+    var es = _lpThreadEntries(String((d && (d.history || d.conversationBrief || d.context)) || '')).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    for (var i = 0; i < es.length; i++) {
+      var x = es[i], tag = String(x.tag || '').trim();
+      if (/CUSTOMER/i.test(tag)) return null;   // they replied after it
+      if (!(/^AGENT$/i.test(tag) && /text message|email/i.test(String(x.title || '')))) continue;
+      var b = String(x.body || '').replace(/^\s*(?:Sent to:[^\n]*\n\s*)?(?:Sent by:[^\n]*\n\s*)?/i, '').replace(/^\s*By:\s*[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*)?\s*/, '')
+        .replace(/\s+/g, ' ').trim();
+      var qs = b.split(/(?<=[.!?])\s+/).filter(function (s) { return /\?\s*$/.test(s) && s.split(/\s+/).length >= 3; });
+      return qs.length ? { date: x.date || '', question: qs[qs.length - 1].slice(0, 200) } : null;
+    }
+  } catch (e) {}
+  return null;
+}
+// (v9.7.915) THE STILL-INTERESTED QUESTION, ON A LEAD THAT HAS GONE QUIET. Toyota Baytown lead 2104797235 (12/10, 47 days, the day's one
+// thumbs-down): the draft that shipped ended "Are you still looking for one?" -- the question the stalled rules ban, held only by the
+// prompt. When the newest message is ours (no reply since) and another question remains, that one goes.
+var LP_STILL_Q_RX = /\b(?:are|were)\s+you\s+still\s+(?:looking|interested|shopping|in\s+the\s+market|considering|thinking\s+about)\b|\bstill\s+(?:interested|looking|shopping|in\s+the\s+market)\b|\bstill\s+on\s+your\s+(?:list|radar)\b/i;
+function _lpStillInterestedGuard(text, channel) {
+  try {
+    var s = String(text || ''); if (!s) return text;
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null;
+    if (!d || String(d.convState || '') === 'first-touch') return text;
+    var es = _lpThreadEntries(String(d.history || d.conversationBrief || d.context || '')).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    var newest = es.filter(function (x) { return /CUSTOMER/i.test(String(x.tag || '')) || (/^AGENT$/i.test(String(x.tag || '').trim()) && /text message|email|phone call/i.test(String(x.title || ''))); })[0];
+    if (!newest || /CUSTOMER/i.test(String(newest.tag || ''))) return text;   // they wrote last: not a quiet lead
+    var hits = [];
+    var out = s.split('\n').map(function (line) {
+      var sents = line.split(/(?<=[.!?])\s+/);
+      var qn = sents.filter(function (x) { return /\?\s*$/.test(x); }).length;
+      return sents.filter(function (x) {
+        if (/\?\s*$/.test(x) && LP_STILL_Q_RX.test(x) && qn > 1) { hits.push(x.trim()); qn--; return false; }
+        return true;
+      }).join(' ');
+    }).join('\n');
+    if (!hits.length) return text;
+    try { console.log('[LP STILL-INTERESTED DIAG] ' + channel + ': dropped "' + hits.join('" | "') + '" -- they have gone quiet; another question stays'); } catch (eL) {}
+    return out;
+  } catch (e) { return text; }
+}
 function _lpHouseGuard(text, channel) {
   try { text = _lpUnaskedPowertrainGuard(text, channel); } catch (eUp) {}   // (v9.7.908)
   try { text = _lpApptConfirmAskGuard(text, channel); } catch (eAc) {}   // (v9.7.913)
   try { text = _lpDupNameGuard(text, channel); } catch (eDn) {}   // (v9.7.914)
+  try { text = _lpStillInterestedGuard(text, channel); } catch (eSi) {}   // (v9.7.915)
   try { text = _lpInitialGreetingGuard(text, channel); } catch (eIg) {}   // (v9.7.896)
   try { text = _lpNoVehicleClauseGuard(text, channel); } catch (eNv) {}   // (v9.7.896)
   try { text = _lpVagueQuestionDiag(text, channel); } catch (eVq) {}   // (v9.7.896) log only
@@ -13429,6 +13488,15 @@ function populateFromData(d) {
     if (!_lpColorIsLive(d)) leadContext = leadContext.replace(/COLOR PREFERENCE: Customer mentioned ([^.\n]+)\. Match this in your message or acknowledge availability honestly\./,
       function (m, c) { return 'COLOR (background only -- do not bring it up in this message): they mentioned ' + c + ' earlier; ' + _lpColorWhyQuiet(d) + ', so the color is not what this message is about. If they ask, answer it plainly.'; });
   } catch (eClr) {}
+  // (v9.7.915) our last question, still unanswered: quoted, so it is not asked again in other words
+  try {
+    var _olq = String(d.convState || '') === 'first-touch' ? null : _lpOurLastQuestion(d);
+    if (_olq) {
+      vehicleExtras.push('🔁 OUR LAST QUESTION (' + (_olq.date || 'our newest message') + ', still unanswered): "' + _olq.question.replace(/"/g, "'") + '" -- they have not answered it. '
+        + 'Do NOT ask it again in any wording, and do not ask a near copy of it; give them something new instead.');
+      console.log('[LP LAST QUESTION DIAG] ' + (_olq.date || '') + ': "' + _olq.question.slice(0, 100) + '" -- quoted so it is not asked again');
+    }
+  } catch (eOlq) {}
   if (d._lpVoiTrade) vehicleExtras.push('THEIR TRADE IS THE ' + d._lpVoiTrade.vehicle.toUpperCase() + ': '
     + (d._lpVoiTrade.src === 'record' ? 'VinSolutions\' own trade-in record on this lead is the same car ("' + d._lpVoiTrade.quote.replace(/"/g, "'") + '"), so it is the car they own.'   // (v9.7.907)
       : 'the staff note (' + d._lpVoiTrade.date + ') gives its own details ("' + d._lpVoiTrade.quote.replace(/"/g, "'") + '"), and only an owner knows those.')
@@ -34637,7 +34705,10 @@ function buildUserPrompt(data) {
       '');
   }
   if (flags.includes('stalled')) {
+    // (v9.7.915) the gone-quiet path gives, warmly, then asks too -- and the text rewrite is held to it, as on the ladder
+    try { if (Array.isArray(window._lpActiveProhibitions) && window._lpActiveProhibitions.indexOf(LP_GIVE_WARMLY_RULE) < 0) window._lpActiveProhibitions.push(LP_GIVE_WARMLY_RULE); } catch (eGw) {}
     lines.push('🔴 STALLED: this lead has gone quiet — repeated outreach with no reply, or 5+ days of silence. Whatever has already been tried did not work, so do not send another version of it.',
+      '- ' + LP_GIVE_WARMLY_RULE,
       // (v9.7.457/455) SPECULATION FIX — two live downs, back to back days, same shape: "usually
       // because they found the right car elsewhere or their priorities shifted" (Lexus NX, 7/15) and
       // "they found a different offer, or something on their end changed (timing, baby due date, or
@@ -35222,12 +35293,7 @@ function buildUserPrompt(data) {
     // the follow up logic she was changing manually." On 12/9 one agent pressed Expand on 19 stalled follow-ups and sent 17: the
     // drafts were a bare check-in ("Is the K5 still on your list?", "... A yes or no is fine."), and Expand's own recipe is what she
     // wanted. It is the default here now, and the text rewrite carries it (it is pushed with the rules below). No length is set.
-    _pushProhibition('GIVE, WARMLY, THEN ASK: open with what you can do for them or a concrete next step, said warmly -- the way a person '
-      + 'who is glad to help them would say it -- BEFORE any question. Never open with a bare question, and never send only a question: add '
-      + 'the one specific thing that makes this message worth reading (the options you can line up, what you can check or send, what stays '
-      + 'ready for them). If this message steps back (giving them room, asking how they would like to hear from us, offering to close the '
-      + 'file), make it warm in your own words for this customer -- the door stays open, the timing is theirs, thanks for considering us -- '
-      + 'and vary it: never a stock line, and never a one-line check-in.');
+    _pushProhibition(LP_GIVE_WARMLY_RULE);   // (v9.7.915) one wording, both stalled paths
     // The close-out rung is the one that forbids asserting why they went quiet, and it is the one
     // the refine pass is most likely to "improve" by guessing. Carried across with the rest.
     if (/GRACEFUL CLOSE-OUT/.test(stalledPhase)) {

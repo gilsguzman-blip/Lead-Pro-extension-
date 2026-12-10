@@ -30,10 +30,14 @@ for (const f of BUILDS) {
   console.log(' 1. the stalled block gives, warmly, before it asks -- and the rewrite is held to it:');
   const a = src.indexOf("    lines.push('STALLED LEAD RE-ENGAGEMENT -- ' + stalledPhase);"), b = src.indexOf("window._lpActiveProhibitions = _stalledProhibitions.slice();", a);
   const blk = a >= 0 && b > a ? src.slice(a, b) : '';
-  check('"GIVE, WARMLY, THEN ASK" is in the stalled block, pushed with the rules the rewrite carries', () => /_pushProhibition\('GIVE, WARMLY, THEN ASK: open with what you can do for them or a concrete next step, said warmly/.test(blk), true);
+  // (v9.7.915) one wording for both stalled paths: the ladder pushes LP_GIVE_WARMLY_RULE by name
+  const gw0 = src.indexOf('var LP_GIVE_WARMLY_RULE = '), rule = gw0 >= 0 ? src.slice(gw0, src.indexOf("';\n", src.indexOf('what we keep ready for them.', gw0)) + 3) : '';
+  check('"GIVE, WARMLY, THEN ASK" is in the stalled block, pushed with the rules the rewrite carries', () =>
+    /_pushProhibition\('GIVE, WARMLY, THEN ASK: open with what you can do for them or a concrete next step, said warmly/.test(blk) || (/_pushProhibition\(LP_GIVE_WARMLY_RULE\)/.test(blk) && /'GIVE, WARMLY, THEN ASK: open with what you can do for them or a concrete next step, said warmly/.test(rule)), true);
+  const txt = blk + '\n' + rule;
   check('...never a bare question or only a question; one specific useful thing; a step-back warm and varied; no length set', () =>
-    [/Never open with a bare question, and never send only a question/.test(blk), /the options you can line up, what you can check or send, what stays /.test(blk),
-     /the door stays open, the timing is theirs, thanks for considering us/.test(blk), /never a one-line check-in/.test(blk), /\b(?:short|sentences? max|\d+ sentences)\b/i.test((blk.match(/GIVE, WARMLY[\s\S]*?\);/) || [''])[0])],
+    [/Never open with a bare question, and never send only a question/.test(txt), /the options you can line up, what you can check or send, what stays /.test(txt),
+     /the door stays open, the timing is theirs, thanks for considering us/.test(txt), /never a one-line check-in/.test(txt), /\b(?:short|sentences? max|\d+ sentences)\b/i.test(rule || (blk.match(/GIVE, WARMLY[\s\S]*?\);/) || [''])[0])],
     [true, true, true, true, false]);
 
   console.log(' 2. a name said twice is said once:');

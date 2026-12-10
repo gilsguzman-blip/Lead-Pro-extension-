@@ -79,6 +79,10 @@ function extract(file) {
     helpers = src.slice(ch, cfEnd) + '\n' + helpers;
   }
 
+  // (v9.7.915) the ladder pushes the shared GIVE, WARMLY rule by name -- lifted with it, when the build has it
+  const gw = src.indexOf('var LP_GIVE_WARMLY_RULE = ');
+  if (gw >= 0) { const ge = src.indexOf("';\n", src.indexOf('what we keep ready for them.', gw)) + 3; helpers = src.slice(gw, ge) + '\n' + helpers; }
+
   const ladder = new vm.Script(
     // (v9.7.702) data.leadAgeDays and ageDays_final come from the same scrape in the real prompt.
     '(function(ctx_raw, ageDays_final, data, window){\n var lines = []; var logs = [];\n' +
