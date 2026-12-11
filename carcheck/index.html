@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.4 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.5 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -196,7 +196,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.5)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.6)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -349,6 +349,16 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     else if ((m = t.match(/\bhybrid\b/i))) power = 'Hybrid';
     else if ((m = t.match(/^ev\b/i))) power = 'Electric';
     if (m) words = t.replace(m[0], ' ').split(/\s+/).filter(Boolean);
+    // (12/11, Gil) vAuto's Engine and Transmission settle what the name does not say: "2025 Lexus ES 300h
+    // Luxury" has no "Hybrid" in it. An engine that says Hybrid, or an eCVT (every eCVT on the lot on 12/11
+    // was a hybrid: Camry, Prelude, Prius, Crown Signia, ES 300h), is a hybrid; "Electric Motor" is electric.
+    // Lexus's own "h" names (ES 300h, NX 350h; "450h+" is the plug-in) count too. Never turns a hybrid back to gas.
+    if (power === 'Gas') {
+      const eng = String(unit.engine || ''), trans = String(unit.transmission || '');
+      if (/\bplug-?in\b|\bphev\b/i.test(eng) || /\b\d{3}h\+(?=\s|$)/i.test(_model(unit))) power = 'Plug-in Hybrid';
+      else if (/\bhybrid\b/i.test(eng) || /\be-?cvt\b/i.test(trans) || /\b\d{3}h\b/i.test(_model(unit))) power = 'Hybrid';
+      else if (/\belectric motor\b/i.test(eng)) power = 'Electric';
+    }
     const drive = words.filter(w => DRIVE_RX.test(w)).map(w => w.toUpperCase());
     words = words.filter(w => !DRIVE_RX.test(w));
     if (AUDI_FAMILIES.has(fam) || /^audi$/i.test(unit.make || '')) words = words.filter(w => !AUDI_ENGINE_RX.test(w));

@@ -230,6 +230,22 @@ check('drivetrain chips: what the list has, AWD first; cars with none get no chi
 check('drivetrain filter', L.filter(DRU, { drive: 'AWD' }).map(u => u.stock).sort(), ['R2', 'R3']);
 check('searching "awd" finds the AWD cars', L.filter(DRU, { query: 'awd' }).map(u => u.stock).sort(), ['R2', 'R3']);
 
+// ---- (12/11, Gil) engine and transmission settle hybrid vs gas when the name does not ----
+const PW = L.prepare({ generated: '2026-12-11', units: [
+  { stock: 'E1', vehicle: '2025 Lexus ES 300h Luxury', year: 2025, make: 'Lexus', model: 'ES 300h Luxury', engine: '2.5L I4 DOHC 16V VVT', transmission: 'eCVT', daysOnLot: 132 },
+  { stock: 'E2', vehicle: '2026 Honda Prelude Base', year: 2026, make: 'Honda', model: 'Prelude Base', engine: '2.0L I4 Atkinson Cycle 16V DOHC', transmission: 'eCVT', daysOnLot: 5 },
+  { stock: 'E3', vehicle: '2026 Toyota Sequoia 1794 Edition', year: 2026, make: 'Toyota', model: 'Sequoia 1794 Edition', engine: 'V6 Hybrid', transmission: '10-Speed Automatic', daysOnLot: 9 },
+  { stock: 'E4', vehicle: '2026 Toyota C-HR SE', year: 2026, make: 'Toyota', model: 'C-HR SE', engine: 'Electric Motor', transmission: '1-Speed Automatic', daysOnLot: 3 },
+  { stock: 'E5', vehicle: '2024 Lexus RX 450h+ Luxury', year: 2024, make: 'Lexus', model: 'RX 450h+ Luxury', engine: '2.5L I4', transmission: 'eCVT', daysOnLot: 40 },
+  { stock: 'E6', vehicle: '2024 Lexus TX 350', year: 2024, make: 'Lexus', model: 'TX 350', engine: '2.4L I4 Turbocharged', transmission: '8-Speed Automatic', daysOnLot: 36 },
+  { stock: 'E7', vehicle: '2026 Honda CR-V EX', year: 2026, make: 'Honda', model: 'CR-V EX', engine: '1.5L I4 Turbocharged', transmission: 'CVT', daysOnLot: 20 },
+  { stock: 'E8', vehicle: '2026 Honda CR-V Hybrid Sport', year: 2026, make: 'Honda', model: 'CR-V Hybrid Sport', engine: null, transmission: null, daysOnLot: 20 },
+] }, '2026-12-11').units;
+const PWOF = Object.fromEntries(PW.map(u => [u.stock, u._power]));
+check('engine/transmission: ES 300h (eCVT), Prelude (eCVT), Sequoia ("V6 Hybrid") are hybrids; C-HR "Electric Motor" is electric; RX 450h+ is the plug-in',
+  [PWOF.E1, PWOF.E2, PWOF.E3, PWOF.E4, PWOF.E5], ['Hybrid', 'Hybrid', 'Hybrid', 'Electric', 'Plug-in Hybrid']);
+check('a plain CVT or a turbo stays gas; the name still decides with no engine on record', [PWOF.E6, PWOF.E7, PWOF.E8], ['Gas', 'Gas', 'Hybrid']);
+
 // ---- stores match the Data Tool ----
 const fs = require('fs');
 const dt = fs.readFileSync(path.join(__dirname, '..', 'datatool', 'index.html'), 'utf8');
