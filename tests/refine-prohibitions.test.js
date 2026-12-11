@@ -79,6 +79,10 @@ function extract(file) {
     helpers = src.slice(ch, cfEnd) + '\n' + helpers;
   }
 
+  // (v9.7.915) the ladder pushes the shared GIVE, WARMLY rule by name -- lifted with it, when the build has it
+  const gw = src.indexOf('var LP_GIVE_WARMLY_RULE = ');
+  if (gw >= 0) { const ge = src.indexOf("';\n", src.indexOf('what we keep ready for them.', gw)) + 3; helpers = src.slice(gw, ge) + '\n' + helpers; }
+
   const ladder = new vm.Script(
     // (v9.7.702) data.leadAgeDays and ageDays_final come from the same scrape in the real prompt.
     '(function(ctx_raw, ageDays_final, data, window){\n var lines = []; var logs = [];\n' +
@@ -173,7 +177,7 @@ check('every carried rule is also PUSHED into the main prompt — one wording, n
          return r.carried.filter(p => !/ASSERT NOTHING/.test(p)).every(p => joined.indexOf(p) >= 0); }, true);
 
 check('the diagnostic names the count and the phase',
-  i => /\[LP ACTIVE PROHIBITIONS DIAG\] 3 rule\(s\) carried into the SMS refine pass \| phase:PHASE 5/
+  i => /\[LP ACTIVE PROHIBITIONS DIAG\] 4 rule\(s\) carried into the SMS refine pass \| phase:PHASE 5/   // (v9.7.914) + GIVE, WARMLY, THEN ASK
          .test(ladder(i, 9).logs.join(' ')), true);
 
 // ── THE REFINE PROMPT ─────────────────────────────────────────────────────────────────────
@@ -192,8 +196,8 @@ check('the still-interested test arrives verbatim, not paraphrased',
   i => runRefine(i, ladder(i, 9).carried)
          .indexOf('if the only sensible answers to what you wrote are "yes, still interested"') >= 0, true);
 
-check('all three rules render',
-  i => (runRefine(i, ladder(i, 9).carried).match(/^ {2}• /gm) || []).length, 3);
+check('all four rules render (v9.7.914: + GIVE, WARMLY, THEN ASK)',
+  i => (runRefine(i, ladder(i, 9).carried).match(/^ {2}• /gm) || []).length, 4);
 
 check('it says a rewrite is still bound by them',
   i => /A REWRITE IS STILL BOUND BY THEM/.test(runRefine(i, ladder(i, 9).carried)), true);
