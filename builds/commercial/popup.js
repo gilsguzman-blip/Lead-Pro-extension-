@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.918 (Commercial. THE REWRITE CHANGES THE SHAPE OF THE TEXT, NOT ITS FACTS; "CONFIRM IT IS AVAILABLE" ONLY FOR A CONFIRMED UNIT; THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS. Owner, 12/11: "VOI was generic but the model says the Civic is ready to test drive ... I've been seeing a rash of these simple mistakes on already built logic. Why is this happening?" Then: "Build 918 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Honda Lafayette lead 3128888660: the first pass said "I'd be glad to set you up for a test drive, and I'll have everything ready"; the text rewrite -- which shipped on all 12 generations in the week's logs and sees a handful of the brief's rules -- shipped "the 2026 Honda Civic is ready for a test drive", no unit identified. A 12/10 Sienna: "I'll confirm the Heavy Metal color and AWD configuration" became "is here in Heavy Metal with AWD" (VinSolutions' record of that unit: FWD; no color in the feed). (1) NEW _lpRewriteNewFacts, the last of the rewrite's checks: what the rewrite states that neither the first pass nor the email states, and our records do not hold, sends the first pass -- the car is here, in stock, available or ready when its presence is not confirmed; a color the feed does not give this unit; a drivetrain that is not its record; an appointment time. A clause that says we will confirm or check something states nothing, nor does a question (for color and drivetrain); "I'll have everything ready" is not a claim about the car. Logged as [LP SMS REFINE DIAG] kept the first pass -- the rewrite .... On the week's pairs: the Civic and the Sienna are held; the Carnival and Pilot ("is here", confirmed units) and three rewordings ship. The rewrite is also told, when the unit is not confirmed ("THE CAR IS NOT CONFIRMED HERE"). populateFromData keeps its presence decision on the lead (d._lpPresenceConfirmed; NEW _lpPresenceOk reads it). (2) "Confirm the vehicle is real and available" (third-party leads) and "Your job is to confirm the vehicle is real, available" (CarGurus) are said only of a unit confirmed here; otherwise: give them a reason to visit, the unit is not confirmed here, say what you will have ready. (3) THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS A: the 12/10 Sienna (stock held back as "Delivered 2026-12-01" by the sold filter) was confirmed by the Status A fallback ("nothing says otherwise"), and both drafts said it "is here". _lpFeedUnitCheck now reads the sold filter's held-back list: such a unit is not confirmed, and the reason says "held back as sold (sold log: Delivered 2026-12-01)". The customer is not told it sold (owner's question left open; the safe default). Presence is carried on the panel's prompt payload (_lpPromptInputData; payload-808's audit). TESTS: NEW rewrite-facts-918.test.js (16 per build, 32). Three older controls whose stubbed rewrite broke the rewrite's own rules now use realistic text, each still passing on v9.7.917: otd-creditapp-839 (its rewrite said an unconfirmed Accord "is ready"; it now opens on the proposal), clickgo-840 (its first pass now carries both times its rewrite offers), visit-radius-847 (at level 0 it asserts the CALL-BACK guard is silent; the invented times are held by the fact check). mastermind-offer-800 and mastermind-pick-801 found two gaps in the presence pattern, both fixed: "we have the ... available" is a claim, and "isn't in stock" is not. NON-VACUITY against v9.7.917: 13 of 16 fail; the 3 that pass are controls. VERIFIED: run-all 367 suites, 11961 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.917.)
 // Lead Pro -- popup.js  v9.7.917 (Commercial. THE CAR WE SOLD THEM IS NOT THE CAR THEY WANT, NOR THEIR TRADE. Owner, 12/11: "Agent's chat pulled the 2025 previously sold car and not the secondary vehicle that was actually the trade vehicle on the lead a 2023 Rav4." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Toyota Baytown lead 3128615608 (TradePending): VinSolutions' own record of the lead lists NO vehicle of interest (VehiclesOfInterest empty) and one trade, the 2023 RAV4 Hybrid LE; its Vehicle Info box shows the 2025 Camry we sold them in 2025, with that car's VIN. Lead Pro pinned the Camry as the car they want -- "Vehicle of Interest: 2025 Toyota Camry", the VIN "in transit", "VIN on file but no stock number ... commit to verify", similar Camrys, "THIS IS THE VEHICLE FOR THIS LEAD" -- while also saying it was their own car. The draft that went out read "TradePending gave you an initial offer on your 2025 Camry ... I'll verify whether the exact Camry you asked about is available"; a later generation on 916 named the RAV4 as the trade but still promised to "verify the exact Camry unit". NOW: in populateFromData, when the page data says the lead has no vehicle of interest, the pinned car is their Sales-history car (same year, same model) and carries no stock number, the Vehicle of Interest is treated as empty and its VIN goes with it ([LP OWN VEHICLE DIAG]). Lease-end and loyalty leads keep it. And the current-vehicle line, which offered their own car "as a potential trade-in" when no vehicle of interest is set, now says on a lead whose trade is another car: "The trade on THIS lead is their 2023 Toyota RAV4 Hybrid LE, NOT this car: never call this car their trade, and never say an offer or appraisal is for it." Replayed on the 12/11 export: no Vehicle of Interest, no VIN line, no similar Camrys, "Vehicle: (none specified)", TRADE-IN: 2023 Toyota RAV4 Hybrid LE. TESTS: NEW own-pinned-917.test.js (9 per build, 18). NON-VACUITY against v9.7.916: 4 of 9 fail; the 5 that pass are controls. VERIFIED: run-all 366 suites, 11925 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.916.)
 // Lead Pro -- popup.js  v9.7.916 (Commercial. THE DRIVETRAIN, ANNOUNCED UNASKED AGAIN -- FROM A LEAD FORM'S VEHICLE FIELD. Owner, 12/10: "Model is announcing the drivetrain again I don't see if it was asked about". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Kia Baytown lead 3128579498 (TrueCar): the whole inquiry was the form's "VEHICLE: 2025 Toyota 4Runner Limited RWD Heritage Blue / PORTOBELLO" -- the style the site lists, drive and all. _lpDriveAsked read the "RWD" as a question, so the prompt said "🚙 DRIVETRAIN QUESTION: They asked about the drivetrain ... answer with that", and both generations opened with it ("the 2025 4Runner SR5 here is rear-wheel drive", "the blue 2025 4Runner Limited is rear-wheel drive"). _lpPtRaised read it the same way, and VinSolutions' body-style tag on the vehicle ("4Runner Limited (4dr 4x2)") too, so the unasked-powertrain guard let it through. NOW: NEW _lpDriveFormFree sets a labeled vehicle field (VEHICLE:, Vehicle of interest:, Year/Make/Model:, Trim:, Style:, Configuration:) aside before _lpDriveAsked, _lpDriveRequired and _lpPtRaised read the drivetrain; _lpPtRaised also ignores the parenthetical body-style tag. The customer's own sentences still count ("Is it AWD?", "Comments: does it have 4WD?", "Need AWD"), and so does a drive in the vehicle they named ("Pilot AWD"). AND THE GUARD KEEPS THE CAR: when it drops "the 2025 4Runner SR5 here is rear-wheel drive", the "it" that follows takes the car's name -- "..., and it's here" becomes "the blue 2025 4Runner Limited is here", and "..., but it's a different configuration" becomes "the 2025 4Runner SR5 here is a different configuration". TESTS: NEW form-drive-916.test.js (9 per build, 18). NON-VACUITY against v9.7.915: 6 of 9 fail; the 3 that pass are controls. VERIFIED: run-all 365 suites, 11907 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.915.)
 // Lead Pro -- popup.js  v9.7.915 (Commercial. THREE FOR THE LEADS THAT HAVE GONE QUIET. Owner, 12/10: "Build 915 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) GIVE, WARMLY, THEN ASK ON BOTH STALLED PATHS: 914 put it on the never-replied ladder only; the engaged-then-quiet 🔴 STALLED block now carries it too, one wording (NEW LP_GIVE_WARMLY_RULE), and both push it to the text rewrite (window._lpActiveProhibitions, once). A step-back still names one specific thing of theirs: their car or trade by name, what is already done (an application, an appraisal), or what we keep ready for them. (2) OUR LAST QUESTION, STILL UNANSWERED: a Telluride lead's 9:57 AM text asked whether a hybrid was a must-have; with no reply, the 3:22 PM draft asked it again in other words -- the prompt said only "do not repeat questions". NEW _lpOurLastQuestion: when the newest text or email on the thread is ours and asked a question, populateFromData quotes it ("🔁 OUR LAST QUESTION (date, still unanswered): ... Do NOT ask it again in any wording") and logs [LP LAST QUESTION DIAG]. Not on a first touch, and not once they have replied. (3) THE STILL-INTERESTED QUESTION ON A QUIET LEAD: the day's thumbs-down ended "Are you still looking for one?", the question the stalled rules ban and only the prompt held. NEW _lpStillInterestedGuard in _lpHouseGuard drops it when our message is the newest and another question remains; an only question, a customer who wrote last and a first touch are left alone; [LP STILL-INTERESTED DIAG]. TESTS: NEW still-lastq-915.test.js (13 per build, 26); refine-prohibitions and warm-stall-dup-914 read the ladder's rule through the shared constant. NON-VACUITY against v9.7.914: 11 of 13 fail; the 2 that pass are controls. VERIFIED: run-all 364 suites, 11889 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.914.)
@@ -9791,7 +9792,7 @@ function _lpMissedApptIsPrior(d) {
 function _lpFeedUnitCheck(d) {
   var out = _lpFeedUnitCheckFeed(d);
   try {
-    if (!out.confirmed && !(out.inFeed && !out.matchesVoi) && _lpVinSolutionsActive(d)) {
+    if (!out.confirmed && !out.soldHeld && !(out.inFeed && !out.matchesVoi) && _lpVinSolutionsActive(d)) {   // (v9.7.918) not a unit the sold log holds back
       out.confirmed = true;
       out.source = 'vinsolutions';
       out.why = (out.why ? out.why + '; ' : '') + 'VinSolutions lists this unit in its active inventory (Status A) and nothing says otherwise -- confirmed';
@@ -9818,7 +9819,16 @@ function _lpFeedUnitCheck(d) {
         if (u && u.stock && (String(u.stock).toUpperCase() === want || (wantVin && String(u.vin || '').toUpperCase() === wantVin))) { out.unit = u; break; }
       }
       out.inFeed = !!out.unit;
-      if (!out.inFeed) { out.why = 'stock not in the live feed'; return out; }
+      // (v9.7.918) A UNIT THE SOLD LOG HOLDS BACK IS NOT HERE, WHATEVER VINSOLUTIONS' STATUS SAYS. Toyota Baytown lead (12/10, log442):
+      // the Sienna's stock was held back as "Delivered 2026-12-01" by the sold filter, so it was "not in the live feed" -- and the
+      // VinSolutions fallback (Status A, "nothing says otherwise") confirmed it, so both drafts said the Sienna "is here".
+      if (!out.inFeed) {
+        var _sh = null;
+        try { var _shO = (inv._lpSoldOut || []); for (var _shI = 0; _shI < _shO.length; _shI++) if (String(_shO[_shI].stock || '').trim().toUpperCase() === want) { _sh = _shO[_shI].why; break; } } catch (eSh) {}
+        out.soldHeld = _sh;
+        out.why = _sh ? 'held back as sold (' + _sh.source + ': ' + String(_sh.status || '').trim() + ' ' + String(_sh.date || '').slice(0, 10) + '), so it is not here whatever VinSolutions\' status says' : 'stock not in the live feed';
+        return out;
+      }
       var voi = String(d.vehicle || d.vehicleRaw || '').trim();
       if (!voi) { out.matchesVoi = true; out.why = 'in feed; lead names no vehicle to compare'; }
       else {
@@ -11196,6 +11206,7 @@ function populateFromData(d) {
       + ' | inventoryWarning:' + !!d.inventoryWarning + ' pendingSale:' + !!d.vehiclePendingSale
       + ' inTransit:' + !!d.isInTransit + ' agentSaidNotAvail:' + _agentSaidNotAvailPres);
   }
+  d._lpPresenceConfirmed = false;   // (v9.7.918) until the block below confirms it
   // (v9.7.286) VEHICLE-PRESENCE LANGUAGE GUARD. "Pulled up" implies the unit is physically on the lot
   // and waiting — misleading when in transit / at another store / unconfirmed. Gate on confirmed presence.
   if ((d.vehicle && String(d.vehicle).trim()) || d.stockNum || (d.vehicleRaw && String(d.vehicleRaw).trim())) {
@@ -11205,6 +11216,7 @@ function populateFromData(d) {
     // turned every stray or stale stock number into "it's here".
     var _confirmedPresent = _lpFeedUnitCheck(d).confirmed && !d.isInTransit && !d.inventoryWarning && !d.vehiclePendingSale && !_agentSaidNotAvailPres
       && !((_lpSoldClaimForVoi(d) || {}).counts);   // (v9.7.856) M-2: what we told them outranks the feed
+    d._lpPresenceConfirmed = !!_confirmedPresent;   // (v9.7.918) read by the text rewrite's fact check and the scenario rules
     vehicleExtras.push(_confirmedPresent
       ? 'PRESENCE LANGUAGE: Skip the "pulled up" cliché. This unit\'s stock is confirmed, so "have it ready for you to see" or "have everything ready" both work — just don\'t lean on "pulled up."'
       : (d._lpRepNotOnLot   // (v9.7.802) the rep told them it is still in service
@@ -26644,6 +26656,85 @@ var LP_BROWSE_REVEAL_RX = /\b(?:(?:saw|see|noticed|notice) (?:that )?you(?:'ve| 
 // (v9.7.847) An appointment time offered: "2:15 or 3:00", "10 AM", "3:30 PM". The signature's phone number is not one.
 var LP_TIME_OFFER_RX = /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])|\b\d{1,2}(?::\d{2})?\s+or\s+\d{1,2}:\d{2}\b|\b\d{1,2}:\d{2}\s+or\s+\d{1,2}(?::\d{2})?\b/i;
 var LP_VISIT_ASK_RX = /\b(?:come (?:in|by|back|see)|stop (?:in|by)|swing by|drop by|visit us|(?:what|which) (?:day|time)s?\b[^.?!\n]{0,40}\b(?:work|good|best|come)|when (?:can|could|would|will) you (?:come|stop|make it|be able)|\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s+or\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)|\b(?:want|like|ready|care|open) to (?:revisit|see it again|take another look|go over)\b[^.?!\n]*\?|\b(?:revisit|go over)\b[^.?!\n]{0,60}\btogether\b[^.?!\n]*\?)/i;   // (v9.7.844) question forms: lead 2107308865
+// (v9.7.918) IS THE LEAD'S UNIT CONFIRMED HERE? populateFromData decides it (live feed, VinSolutions, the sold log, what we told
+// them) and keeps it on the lead; the generation payload does not carry it, so the scrape is read when it is missing.
+function _lpPresenceOk(data) {
+  try {
+    var s = (data && data._lpPresenceConfirmed !== undefined) ? data : ((typeof lastScrapedData !== 'undefined' && lastScrapedData) || {});
+    return s._lpPresenceConfirmed === true;
+  } catch (e) { return false; }
+}
+// (v9.7.918) THE REWRITE CHANGES THE SHAPE OF THE TEXT, NOT ITS FACTS. Honda Lafayette lead 3128888660 (12/11): the first pass said
+// "I'd be glad to set you up for a test drive, and I'll have everything ready"; the rewrite shipped "the 2026 Honda Civic is ready for
+// a test drive" -- no unit identified. Toyota Baytown (12/10, log442): "I'll confirm the Heavy Metal color and AWD configuration"
+// became "is here in Heavy Metal with AWD" (VinSolutions' record of that unit: FWD; no color in the feed). The rewrite ships on every
+// generation and sees a handful of the brief's rules. Owner, 12/11: "I've been seeing a rash of these simple mistakes on already built
+// logic." What the rewrite states that neither the first pass nor the email states (the email's facts are the rewrite's to carry),
+// and our records do not hold, sends the first pass instead:
+//   - the car is here, in stock, available or ready, when its presence is not confirmed;
+//   - a color the feed does not give this unit, or a drivetrain that is not its record;
+//   - an appointment time in neither the first pass nor the email.
+// A clause that says we will confirm or check something states nothing; nor does a question, for color and drivetrain.
+var LP_RW_HEDGE_RX = /\b(?:confirm(?:s|ed|ing)?|check(?:s|ing)?|verify(?:ing)?|whether|see\s+if|find\s+out|look(?:ing)?\s+into|make\s+sure|double[- ]check)\b/i;
+var LP_RW_PRESENCE_RX = /\b(?:is|are)\s+(?:(?:still|already|now|right)\s+)?(?:here|in\s+stock|on\s+(?:the|our)\s+lot|available|ready)\b|\b(?:it|they)['\u2019](?:s|re)\s+(?:(?:still|already|now|right)\s+)?(?:here|in\s+stock|on\s+(?:the|our)\s+lot|available|ready)\b|\bready\s+(?:for\s+(?:a|your|the)\s+test[- ]?drive|to\s+(?:see|view|test[- ]?drive|drive))\b|\bwe\s+(?:do\s+)?(?:have|['\u2019]ve\s+got)\s+(?:it|one|the\s+[^.!?,\n]{1,40}?)\s+(?:here|in\s+stock|on\s+(?:the|our)\s+lot|available)\b|\bin\s+stock\b/gi;
+function _lpRwClauses(text) {
+  return String(text || '').split(/\n|(?<=[.!?])\s+|;\s*|,\s*(?=(?:and|but|so)\s)|\s+(?=(?:and|but)\s+(?:I|I['\u2019]\w+|we|we['\u2019]\w+)\b)/)
+    .map(function (c) { return String(c || '').trim(); }).filter(function (c) { return c && !LP_RW_HEDGE_RX.test(c); });
+}
+function _lpRwPresence(text) {
+  var hits = [];
+  _lpRwClauses(text).forEach(function (c) {
+    var m; LP_RW_PRESENCE_RX.lastIndex = 0;
+    while ((m = LP_RW_PRESENCE_RX.exec(c))) {
+      var pre = c.slice(0, m.index).trim().toLowerCase(), last = (pre.match(/([a-z'\u2019]+)\s*$/) || ['', ''])[1];
+      if (/(?:\bnot|n['\u2019]t|\bno\s+longer|\bnever|\bout\s+of)\s*$/.test(pre) || /^(?:is|are)\s+(?:not|no\s+longer)\b/i.test(m[0])) continue;   // "isn't in stock" says the opposite
+      // "everything is ready", "I'll have everything ready for your test drive", "times are available" -- not the car
+      if (/^(?:everything|all|paperwork|time|times|slot|slots|appointment|appointments|team|offer|numbers|details|proposal|options|someone|manager|i|we|you|that|this)$/.test(last)) continue;
+      if (/\bready\b/.test(m[0]) && /\b(?:everything|paperwork|details|all\s+set)\b[^.!?]{0,20}$/.test(pre)) continue;
+      hits.push(m[0]);
+    }
+  });
+  return hits;
+}
+function _lpRwStated(text, rx) {
+  var seen = {};
+  _lpRwClauses(text).forEach(function (c) { if (/\?\s*$/.test(c)) return; var m; rx.lastIndex = 0; while ((m = rx.exec(c))) seen[m[0].toLowerCase()] = 1; });
+  return Object.keys(seen);
+}
+function _lpRwTimes(text) {
+  var seen = {}, m, rx = /\b(1[0-2]|0?[1-9]):([0-5]\d)\b|\b(1[0-2]|0?[1-9])\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])/gi;
+  while ((m = rx.exec(String(text || '')))) seen[(+(m[1] || m[3])) + ':' + (m[2] || '00')] = 1;
+  return seen;
+}
+function _lpRewriteNewFacts(pass1, out, email, d) {
+  var why = [];
+  try {
+    d = d || {};
+    var base = String(pass1 || '') + '\n' + String(email || '');
+    var veh = String(d.vehicle || d.vehicleRaw || '').trim() || String(d.stockNum || '').trim();
+    // the car is here
+    if (veh && !_lpPresenceOk(d)) {
+      var pOut = _lpRwPresence(out);
+      if (pOut.length && !_lpRwPresence(base).length) why.push('said the car is here or ready ("' + pOut[0] + '") but its presence is not confirmed');
+    }
+    var unit = null; try { unit = _lpFeedUnitCheck(d).unit || null; } catch (eU) {}
+    // a color
+    var CRX = /\b(?:white|black|gr[ae]y|silver|blue|red|green|gold|beige|tan|brown|bronze|copper|orange|yellow|purple|maroon|burgundy)\b(?!\s+(?:friday|glove|light))/gi;
+    var paint = String(d.color || '').trim(), pRx = paint && !CRX.test(paint) && paint.length >= 4 ? new RegExp('\\b' + paint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi') : null;
+    CRX.lastIndex = 0;
+    var cIn = function (t) { var a = _lpRwStated(t, CRX); if (pRx) a = a.concat(_lpRwStated(t, pRx)); return a; };
+    var c1 = cIn(base), unitPaint = String((unit && unit.color) || '').toLowerCase();
+    cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
+    // a drivetrain
+    var rec = String(d.voiDrivetrain || (typeof _lpUnitDrive === 'function' ? _lpUnitDrive(unit) : '') || '').toUpperCase();
+    var d1 = _lpRwStated(base, LP_DRIVE_WORD_RX).map(_lpDriveCode);
+    _lpRwStated(out, LP_DRIVE_WORD_RX).map(_lpDriveCode).forEach(function (k) { if (d1.indexOf(k) < 0 && k !== rec) why.push('stated ' + k + (rec ? ' (its record: ' + rec + ')' : ' (no drivetrain on record)')); });
+    // appointment times
+    var tOld = _lpRwTimes(base), tNew = Object.keys(_lpRwTimes(out)).filter(function (t) { return !tOld[t]; });
+    if (tNew.length) why.push('offered ' + tNew.join(' / '));
+  } catch (e) {}
+  return why;
+}
 function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   d = d || {};
   var out = [];
@@ -26656,6 +26747,12 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   // 2093513607's rewrite read her 9:22 AM "llegare un poquito tarde" (visit 9:55 AM) and shipped "thanks for letting us
   // know you're running a little late"; lead 2092136687's answered a pre-visit mileage question the visit had handled.
   // Both first passes were right. Same rule as the payload: left out, not annotated.
+  // (v9.7.918) the presence rule, which this pass did not carry (lead 3128888660: "the 2026 Honda Civic is ready for a test drive")
+  if (String(d.vehicle || d.vehicleRaw || '').trim() && !_lpPresenceOk(d)) {
+    out.push('\u2501\u2501\u2501 THE CAR IS NOT CONFIRMED HERE \u2501\u2501\u2501');
+    out.push('Never write that it is here, in stock, on the lot, available or ready (to see, for a test drive) -- not even by shortening "I\'ll have everything ready" or "set you up for a test drive". Say what you will have ready for them.');
+    out.push('');
+  }
   var _rfAudi = String(d.dealerId) === '21135' && !d.isSoldDelivered;   // (v9.7.881) Audi Lafayette never discloses a sale
   if (_rfAudi) { out.push('STORE POLICY (Audi Lafayette): never tell the customer a vehicle is sold, on hold, pending or no longer available, even if the email or the first draft does. Leave any sale out of the text entirely.'); out.push(''); }
   if (String(d.dealerId) === '21135') { out.push('STORE POLICY (Audi Lafayette): a walkaround video or photos come from the Brand Specialist, never from you -- "I\'ll have ' + (d.salesRep ? 'your Audi Brand Specialist, ' + String(d.salesRep).split(/\s+/)[0] + ',' : 'one of our Audi Brand Specialists') + ' send you a walkaround video".'); out.push(''); }   // (v9.7.890)
@@ -27684,6 +27781,15 @@ async function _lpRefineSms(pass1, emailText, d) {
         }
       }
     } catch (eRfSb) {}
+    // (v9.7.918) Last: the rewrite stated what the first pass did not and our records do not hold (see _lpRewriteNewFacts).
+    try {
+      var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
+      if (_rfNf.length) {
+        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite ' + _rfNf.join('; ') + ' -- it is in neither the first pass nor the email | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfNf) {}
     console.log('[LP SMS REFINE DIAG] ran | ' + (Date.now() - t0) + 'ms | shipped:pass2'
       + '\n    pass1: ' + JSON.stringify(String(pass1).slice(0, 220))
       + '\n    pass2: ' + JSON.stringify(out.slice(0, 220)));
@@ -29582,7 +29688,8 @@ function buildUserPrompt(data) {
       ? '- Follow-up: read the transcript and continue naturally from where things left off.'
       : [
         '- WHAT THIS SOURCE MEANS (facts about the customer you cannot see in the message): CarGurus inquiries are usually a canned template ("Is this still available?", "I\'d like to know more") — the message TEXT is low-signal, so do not parrot it back or over-read it. The customer has already seen your price next to a deal rating and your dealer reviews, and they typically inquire on several similar listings at multiple stores in the same sitting — you are in a reply race where speed and substance win.',
-        '- CarGurus buyers have already seen your price and compared it against other listings. They are not shopping — they are validating. Your job is to confirm the vehicle is real, available, and worth coming in to see.',
+        '- CarGurus buyers have already seen your price and compared it against other listings. They are not shopping — they are validating. ' + (_lpPresenceOk(data) ? 'Your job is to confirm the vehicle is real, available, and worth coming in to see.'   // (v9.7.918)
+          : 'Your job is to show them it is worth coming in to see. This unit is NOT confirmed here: never say it is here, in stock, available or ready -- say what you will have ready for them.'),
         '- Answer their real question — is it real, is it still here, is the price real — with one concrete, specific detail about THIS unit (condition note, feature, mileage, color) that proves a human looked at the actual car. Specificity is what separates your reply from the other three dealers\' auto-responders.',
         '- Do not re-pitch the price as a deal or discount — the price is why they inquired. Confirm it stands.',
         '- Tone: direct and real. No sales-speak. They can tell.'
@@ -29836,7 +29943,8 @@ function buildUserPrompt(data) {
       : [
         '- Treat like a marketplace lead. Customer compared you to other dealers — they need a reason to choose you.',
         '- Do NOT mention the specific lead source or aggregator name.',
-        '- Confirm the vehicle is real and available, give them a reason to visit, close in whatever way fits where this customer is.',
+        _lpPresenceOk(data) ? '- Confirm the vehicle is real and available, give them a reason to visit, close in whatever way fits where this customer is.'   // (v9.7.918)
+          : '- Give them a reason to visit and close in whatever way fits where this customer is. This unit is NOT confirmed here: never say it is here, in stock, available or ready -- say what you will have ready for them.',
         '- Tone: direct and confident. No fluff.'
       ].join('\n');
 
@@ -36102,6 +36210,7 @@ async function generateAll() {
       // it. Tests passed because they hand buildUserPrompt data with the field already on it.
       outboundSends: lastScrapedData ? (lastScrapedData.outboundSends || []) : [],
       _lpNamedModel: lastScrapedData ? (lastScrapedData._lpNamedModel || null) : null,   // (v9.7.716)
+      _lpPresenceConfirmed: lastScrapedData ? lastScrapedData._lpPresenceConfirmed === true : false,   // (v9.7.918) read by _lpPresenceOk
       store, vehicle: vehicleForPrompt, leadSource,
       // (v9.7.722) The VOI's condition. v9.7.721's IdentityMax offer guidance reads data.condition to keep the
       // new-car offer off a pre-owned vehicle, and this literal never carried it: on the panel it was always
