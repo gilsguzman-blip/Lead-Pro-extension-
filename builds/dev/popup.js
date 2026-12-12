@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.920-dev (Dev. TWO FROM THE 12/12 REPORT: SHORTER CUTS, OR IT TRIES ONCE MORE; A REJECTED DRAFT IS COUNTED, AND SO IS WHAT HAPPENED TO ITS LEAD. Owner, 12/12: "Build 920 with both". Extension and reporter v1.28; proxy v7.93 unchanged, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged; either can deploy first. (1) Toyota Baytown lead 3129202478 (12/12, on 918): Shorter was pressed and the text came back 241 characters from 241 -- the same message with "go over" changed to "review"; Kia Baytown lead 3129200363 the same morning, 298 -> 285 on the second press. The chip asks for 60-70% of the previous length, and the model mostly rewords. NEW _lpShorterArm (the chip click): the text on screen when Shorter is pressed is kept. NEW _lpShorterEnsure (generateAll, after the text rewrite and before the opener check and every other guard): a text that did not lose at least 15% (LP_SHORTER_MIN_CUT) is sent back once with a hard target, 65% of the text on screen (LP_SHORTER_TARGET), and the retry ships only if _lpShorterCheck passes it: really shorter but not cut to under 35%, every time it offered still there, its question, the customer's name, and no number, color, presence or other fact the text did not already have (_lpRewriteNewFacts, against the text alone). Otherwise the draft ships as it came. The text only; the email is not retried. The retry's system prompt opens on the rewrite's own first sentence, so the proxy's short-reply rule for the rewrite (v7.88) covers a reply under 150 characters with no proxy change; it counts with the SMS rewrite in the report. [LP SHORTER DIAG], and the feedback row carries meta.shorter: cut, retried:shipped, retried:kept:<why> or skipped:<why>. Two anchors other suites read are kept: the retry's prompt does not open "Return ONLY the JSON object" (regen-variance finds the main prompt's end by it), and the chip's settle keeps v9.7.871's two resets next to each other. (2) REPORTER v1.28: 12/12's "Rejected Sessions (10)" was one agent pressing chips on five leads, every one sent within a minute of its last chip. NEW _rejectedByLead: the section now reads "10 drafts on 5 leads, all 5 sent later" over one row per lead (when, store, drafts left unsent, chips and regenerates in order, "sent 08:10 after add-appt" or "not sent", the lead link); each rejected draft still counts, and the per-draft table is kept, folded beneath. A Shorter line under Top Chips Used counts meta.shorter. TESTS: NEW shorter-920.test.js (19 per build, 38) runs _lpShorterArm, _lpShorterEnsure with the worker stubbed and _lpFeedbackCaptureMeta, and reads the proxy's own rewrite marker; NEW reporter-v128.test.js (14) runs _rejectedByLead, _feedbackMeasures, runReport's aggregation and buildReport. NON-VACUITY: v9.7.919 fails all 19 per build (none of the functions exist there); reporter v1.27 fails 13 of 14, the one that passes is a control. VERIFIED: run-all 371 suites, 12065 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.919.)
 // Lead Pro -- popup.js  v9.7.919-dev (Dev. FOUR FROM THE 12/11 REPORT: THE VEHICLE-FIRST OPENER HELD IN CODE; WHY THE TEXT REWRITE DID OR DID NOT SHIP, COUNTED; A FEEDBACK ROW BELONGS TO ITS OWN LEAD; WHO IS ON WHICH BUILD. Owner, 12/12: "Build 919 with all four". Extension and reporter v1.27; proxy v7.93 unchanged (it already stores a feedback row's meta whole), the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged; either can deploy first. (1) Audi Lafayette lead 3128762202 (12/11, on 914): the text opened "the 2026 Audi options are what I can check for you." -- the shape v9.7.874 named in both opener rules and left to the prompt. NEW _lpWhatIOpenerGuard, first in _lpHouseGuard (text, email, voicemail): "the <vehicle> is/are what I/we [can] <verb> [tail]" becomes "I can check the 2026 Audi options for you." Only when the noun phrase names a vehicle (a year, a capitalized make or model, or a word such as options, model or trim) and the tail reads right with the vehicle moved in front of it ("for you", "ready", "today", "before you visit"); "the CR-V is what I can get you numbers on" and "the best part is what I can check" are left as they are. [LP VEHICLE-FIRST OPENER DIAG]. (2) 918 holds a rewrite that states what nothing backs, and the report could not say how often: every outcome lived only in the agent's console. Each [LP SMS REFINE DIAG] outcome now also leaves one fixed code (NEW _lpRefineOutcomeCode and _lpRefineNote; _lpRefineSms logs through them, and so does the Spanish net at its call site): "shipped", "held:<why>" (new-fact:presence, color, drive or time; chip; spanish; visit-ask; and the rest, one per check) or "skipped:<why>" -- a code, never the line, since the lines quote the drafts. It is emptied at the start of every generation and the feedback row carries it as meta.smsRewrite. (3) Honda Baytown lead 2108754054 (12/11, on 918): a regenerate left unsent, the next lead grabbed, a voicemail made and copied there -- and that copy was credited to the first lead as "sent after a regenerate", with nothing on screen. Only Generate opened a new feedback session. NEW _lpFeedbackCloseForLead: when populateFromData loads a different lead, the last lead's row is sent then (unsent, trigger "lead_changed") and closed, with the drafts the grab cleared (clearFields keeps them for it; drafts.onScreen.clearedByGrab). NEW _lpFeedbackOwnsDraft: the Copy button and a hand copy credit a row only with a draft stamped for its own lead. Re-grabbing the same lead changes nothing. The Copy button keeps its "Feedback: record copy interaction" line where feedback-copy and chip-feedback-equity-871 lift it, and both copy paths check that _lpFeedbackOwnsDraft exists before asking it, so a lifted copy path still records. (4) REPORTER v1.27: a By Build table (sessions, shipped and first-try on the By Store denominator, who generated on it, last seen; the newest build marked, older ones "behind") and a Text rewrite block (rewrite shipped, first draft kept, not run; per reason, the drafts and how many were sent). TESTS: NEW opener-credit-919.test.js (20 per build, 40) runs _lpHouseGuard, _lpRefineSms with the worker stubbed, _lpFeedbackCaptureMeta, clearFields, populateFromData and _lpFeedbackSend; NEW reporter-v127.test.js (12) runs _feedbackMeasures, runReport's aggregation and buildReport. NON-VACUITY: v9.7.918 fails 15 of 20 per build, the 5 that pass are controls, and on 918 the 12/11 row comes back exactly (copy_vm, neutral, the first lead); reporter v1.26 fails 11 of 12, the one that passes is a control. VERIFIED: run-all 369 suites, 12013 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.918.)
 // Lead Pro -- popup.js  v9.7.918-dev (Dev. THE REWRITE CHANGES THE SHAPE OF THE TEXT, NOT ITS FACTS; "CONFIRM IT IS AVAILABLE" ONLY FOR A CONFIRMED UNIT; THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS. Owner, 12/11: "VOI was generic but the model says the Civic is ready to test drive ... I've been seeing a rash of these simple mistakes on already built logic. Why is this happening?" Then: "Build 918 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Honda Lafayette lead 3128888660: the first pass said "I'd be glad to set you up for a test drive, and I'll have everything ready"; the text rewrite -- which shipped on all 12 generations in the week's logs and sees a handful of the brief's rules -- shipped "the 2026 Honda Civic is ready for a test drive", no unit identified. A 12/10 Sienna: "I'll confirm the Heavy Metal color and AWD configuration" became "is here in Heavy Metal with AWD" (VinSolutions' record of that unit: FWD; no color in the feed). (1) NEW _lpRewriteNewFacts, the last of the rewrite's checks: what the rewrite states that neither the first pass nor the email states, and our records do not hold, sends the first pass -- the car is here, in stock, available or ready when its presence is not confirmed; a color the feed does not give this unit; a drivetrain that is not its record; an appointment time. A clause that says we will confirm or check something states nothing, nor does a question (for color and drivetrain); "I'll have everything ready" is not a claim about the car. Logged as [LP SMS REFINE DIAG] kept the first pass -- the rewrite .... On the week's pairs: the Civic and the Sienna are held; the Carnival and Pilot ("is here", confirmed units) and three rewordings ship. The rewrite is also told, when the unit is not confirmed ("THE CAR IS NOT CONFIRMED HERE"). populateFromData keeps its presence decision on the lead (d._lpPresenceConfirmed; NEW _lpPresenceOk reads it). (2) "Confirm the vehicle is real and available" (third-party leads) and "Your job is to confirm the vehicle is real, available" (CarGurus) are said only of a unit confirmed here; otherwise: give them a reason to visit, the unit is not confirmed here, say what you will have ready. (3) THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS A: the 12/10 Sienna (stock held back as "Delivered 2026-12-01" by the sold filter) was confirmed by the Status A fallback ("nothing says otherwise"), and both drafts said it "is here". _lpFeedUnitCheck now reads the sold filter's held-back list: such a unit is not confirmed, and the reason says "held back as sold (sold log: Delivered 2026-12-01)". The customer is not told it sold (owner's question left open; the safe default). Presence is carried on the panel's prompt payload (_lpPromptInputData; payload-808's audit). TESTS: NEW rewrite-facts-918.test.js (16 per build, 32). Three older controls whose stubbed rewrite broke the rewrite's own rules now use realistic text, each still passing on v9.7.917: otd-creditapp-839 (its rewrite said an unconfirmed Accord "is ready"; it now opens on the proposal), clickgo-840 (its first pass now carries both times its rewrite offers), visit-radius-847 (at level 0 it asserts the CALL-BACK guard is silent; the invented times are held by the fact check). mastermind-offer-800 and mastermind-pick-801 found two gaps in the presence pattern, both fixed: "we have the ... available" is a claim, and "isn't in stock" is not. NON-VACUITY against v9.7.917: 13 of 16 fail; the 3 that pass are controls. VERIFIED: run-all 367 suites, 11961 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.917.)
 // Lead Pro -- popup.js  v9.7.917-dev (Dev. THE CAR WE SOLD THEM IS NOT THE CAR THEY WANT, NOR THEIR TRADE. Owner, 12/11: "Agent's chat pulled the 2025 previously sold car and not the secondary vehicle that was actually the trade vehicle on the lead a 2023 Rav4." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Toyota Baytown lead 3128615608 (TradePending): VinSolutions' own record of the lead lists NO vehicle of interest (VehiclesOfInterest empty) and one trade, the 2023 RAV4 Hybrid LE; its Vehicle Info box shows the 2025 Camry we sold them in 2025, with that car's VIN. Lead Pro pinned the Camry as the car they want -- "Vehicle of Interest: 2025 Toyota Camry", the VIN "in transit", "VIN on file but no stock number ... commit to verify", similar Camrys, "THIS IS THE VEHICLE FOR THIS LEAD" -- while also saying it was their own car. The draft that went out read "TradePending gave you an initial offer on your 2025 Camry ... I'll verify whether the exact Camry you asked about is available"; a later generation on 916 named the RAV4 as the trade but still promised to "verify the exact Camry unit". NOW: in populateFromData, when the page data says the lead has no vehicle of interest, the pinned car is their Sales-history car (same year, same model) and carries no stock number, the Vehicle of Interest is treated as empty and its VIN goes with it ([LP OWN VEHICLE DIAG]). Lease-end and loyalty leads keep it. And the current-vehicle line, which offered their own car "as a potential trade-in" when no vehicle of interest is set, now says on a lead whose trade is another car: "The trade on THIS lead is their 2023 Toyota RAV4 Hybrid LE, NOT this car: never call this car their trade, and never say an offer or appraisal is for it." Replayed on the 12/11 export: no Vehicle of Interest, no VIN line, no similar Camrys, "Vehicle: (none specified)", TRADE-IN: 2023 Toyota RAV4 Hybrid LE. TESTS: NEW own-pinned-917.test.js (9 per build, 18). NON-VACUITY against v9.7.916: 4 of 9 fail; the 5 that pass are controls. VERIFIED: run-all 366 suites, 11925 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.916.)
@@ -27916,6 +27917,128 @@ function _lpRefineNote() {
   try { console.log.apply(console, arguments); } catch (eL) {}
   try { var c = _lpRefineOutcomeCode(arguments[0]); if (c) window._lpRefineOutcome = c; } catch (eC) {}
 }
+// ── (v9.7.920) SHORTER CUTS, OR IT TRIES ONCE MORE ─────────────────────────────────────────────────────────────────────
+// Toyota Baytown lead 3129202478 (12/12, on 918): Shorter was pressed and the text came back 241 characters from 241 -- the same
+// message with "go over" changed to "review". Kia Baytown lead 3129200363 the same morning: 298 -> 285 on the second press. The chip
+// asks for 60-70% of the previous length, and a model asked to shorten a 240-character text mostly rewords it. The text on screen
+// when Shorter is pressed is kept (_lpShorterArm). Once the new draft is through the rewrite step, a text that did not lose at least
+// LP_SHORTER_MIN_CUT of its length is sent back once with a hard character target (_lpShorterEnsure). The retry ships only if it
+// really is shorter and kept every time it offered, its question and the customer's name, and added no fact, number or color;
+// otherwise the draft ships as it came. The text only: the email is not retried. [LP SHORTER DIAG] says what happened, and the
+// feedback row carries one code (meta.shorter): cut | retried:shipped | retried:kept:<why> | skipped:<why>.
+// The retry's system prompt opens on the rewrite's own first sentence (the email IS going out), so the proxy's short-reply rule
+// for the rewrite (v7.88: a reply that is only a short text is not an empty draft) covers it with no proxy change.
+var LP_SHORTER_MIN_CUT = 0.15;   // the text must lose at least this share of its length
+var LP_SHORTER_TARGET = 0.65;    // the retry's hard target, inside the chip's own 60-70%
+function _lpSmsBody(t) { return String(t || '').split('\n')[0].trim(); }
+function _lpShorterNote(code, line) {
+  try { window._lpShorterOutcome = String(code || ''); } catch (e) {}
+  try { console.log('[LP SHORTER DIAG] ' + line); } catch (e2) {}
+}
+function _lpShorterArm(key) {
+  try {
+    window._lpShorterFrom = null;
+    if (key !== 'shorter') return;
+    var el = document.getElementById('output-sms');
+    var body = _lpSmsBody(el && el.value);
+    if (body.length < 40) return;
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null;
+    window._lpShorterFrom = { lead: String((d && d.autoLeadId) || window._activeLeadId || ''), body: body, at: Date.now() };
+  } catch (e) {}
+}
+function _lpShorterSystem() {
+  return 'An email to this customer has ALREADY been written and is going out. '
+    + 'You are shortening the text message that goes with it, for a car dealership. You change its length and nothing else.\n'
+    + 'Answer with ONLY the JSON object {"sms":"..."}: the shortened text on one line, with no signature.';
+}
+function _lpShorterPrompt(body, target) {
+  return [
+    'THE TEXT (' + body.length + ' characters):',
+    body,
+    '',
+    'Rewrite it in at most ' + target + ' characters. Count them: a longer text cannot be used.',
+    '- Keep the customer\'s name where it opens, the vehicle as it is named, every day and time it offers, and its question.',
+    '- Cut repeats, filler and pleasantries first, then anything the question does not need.',
+    '- Add nothing: no fact, price, color, time, feature, promise or question that is not already in it.',
+    '- The same voice, in plain American English, with no emoji.'
+  ].join('\n');
+}
+// Why the retry may not ship, or ''. Strict: the retry is measured against the text it was given, not the email.
+function _lpShorterCheck(body, nb, d) {
+  body = String(body || ''); nb = String(nb || '');
+  var a = body.length;
+  if (!nb) return 'empty';
+  if (nb.length > a * (1 - LP_SHORTER_MIN_CUT)) return 'not-shorter';
+  if (nb.length < a * 0.35) return 'over-cut';
+  var t0 = _lpRwTimes(body), t1 = _lpRwTimes(nb);
+  for (var k in t0) if (!t1[k]) return 'dropped-time';
+  if (/\?/.test(body) && !/\?/.test(nb)) return 'dropped-question';
+  var first = String((d && d.name) || '').trim().split(/\s+/)[0] || '';
+  if (first.length > 1) {
+    var nrx = new RegExp('(?:^|[^A-Za-zÀ-ɏ])' + first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ɏ])', 'i');
+    if (nrx.test(body) && !nrx.test(nb)) return 'dropped-name';
+  }
+  var nums = {};
+  (body.match(/\d+/g) || []).forEach(function (m) { nums[+m] = 1; });
+  if ((nb.match(/\d+/g) || []).some(function (m) { return !nums[+m]; })) return 'new-number';
+  if (typeof _lpRewriteNewFacts === 'function' && _lpRewriteNewFacts(body, nb, '', d || {}).length) return 'new-fact';
+  if (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(nb) && !_lpLooksSpanish(body)) return 'spanish';
+  if (typeof LP_META_LEAK_RX !== 'undefined' && LP_META_LEAK_RX.test(nb) && !LP_META_LEAK_RX.test(body)) return 'meta';
+  return '';
+}
+// Returns the text to ship: rawSms as it came, or the retry's body with rawSms's own lines after it.
+async function _lpShorterEnsure(rawSms, d) {
+  var key = '', from = null;
+  try { key = String(window._lpRegenChipKey || ''); from = window._lpShorterFrom || null; } catch (e0) {}
+  if (key !== 'shorter') return rawSms;
+  if (!from || !from.body) { _lpShorterNote('skipped:no-before', 'skipped — the text on screen when Shorter was pressed was not kept'); return rawSms; }
+  var lead = String((d && d.autoLeadId) || '');
+  if (from.lead && lead && from.lead !== lead) { _lpShorterNote('skipped:other-lead', 'skipped — the text kept at the press belongs to another lead'); return rawSms; }
+  var s = String(rawSms || ''), body = _lpSmsBody(s);
+  if (!body) { _lpShorterNote('skipped:no-sms', 'skipped — this draft has no text'); return rawSms; }
+  var a = from.body.length, b = body.length;
+  var pct = function (x) { return Math.round(100 * (1 - x / a)); };
+  if (b <= a * (1 - LP_SHORTER_MIN_CUT)) { _lpShorterNote('cut', 'cut ' + a + ' -> ' + b + ' chars (' + pct(b) + '% shorter), no retry'); return rawSms; }
+  var target = Math.max(90, Math.round(a * LP_SHORTER_TARGET));
+  var t0 = Date.now(), nb = '', why = '';
+  try {
+    var endpoint = getEndpoint();
+    if (!endpoint || !endpoint.url) why = 'no-endpoint';
+    else {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      var resp = await fetch(endpoint.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(_lpAttachLicense({
+          system_instruction: { parts: [{ text: _lpShorterSystem() }] },
+          contents: [{ role: 'user', parts: [{ text: _lpShorterPrompt(body, target) }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 400, topP: 0.9, responseMimeType: 'application/json' }
+        })),
+        signal: ctrl.signal
+      }).finally(function () { clearTimeout(timer); });
+      var data = await resp.json();
+      if (data && data.error) why = 'worker-error';
+      else if (data && data.candidates && data.candidates[0] && data.candidates[0]._fallback) why = 'fallback';
+      else {
+        var txt = '';
+        try { txt = data.candidates[0].content.parts[0].text || ''; } catch (eP) { txt = ''; }
+        var obj = null;
+        try { obj = JSON.parse(txt); } catch (eJ) { var m = String(txt).match(/\{[^]*\}/); if (m) { try { obj = JSON.parse(m[0]); } catch (eJ2) { obj = null; } } }
+        nb = (obj && typeof obj.sms === 'string') ? _lpSmsBody(obj.sms) : '';
+        why = _lpShorterCheck(body, nb, d);
+      }
+    }
+  } catch (eF) { why = (eF && eF.name === 'AbortError') ? 'timeout' : 'error'; }
+  try { if (window._lpGenTiming) window._lpGenTiming.shorter = Date.now() - t0; } catch (eT) {}
+  if (why) {
+    _lpShorterNote('retried:kept:' + why, 'retried (' + a + ' -> ' + b + ' chars, ' + pct(b) + '% shorter; target ' + target + ') and kept the draft — ' + why
+      + (nb ? ' (the retry: ' + nb.length + ' chars)' : '') + ' | ' + (Date.now() - t0) + 'ms');
+    return rawSms;
+  }
+  _lpShorterNote('retried:shipped', 'retried: ' + a + ' -> ' + b + ' -> ' + nb.length + ' chars (' + pct(nb.length) + '% shorter than the text on screen; target ' + target + ') | ' + (Date.now() - t0) + 'ms');
+  return nb + s.slice(s.split('\n')[0].length);
+}
 async function _lpRefineSms(pass1, emailText, d) {
   var t0 = Date.now();
   var _rfNote = (typeof _lpRefineNote === 'function') ? _lpRefineNote : function () { console.log.apply(console, arguments); };   // (v9.7.919)
@@ -36495,6 +36618,7 @@ async function generateAll() {
   // ordinary lead the agent grabs. Same lead-change hazard the draft history resets for.
   try { window._lpActiveProhibitions = []; } catch (eAPc) {}
   try { window._lpRefineOutcome = ''; } catch (eRo) {}   // (v9.7.919) this generation's rewrite outcome, set by _lpRefineNote
+  try { window._lpShorterOutcome = ''; } catch (eSo) {}   // (v9.7.920) and the Shorter check's, set by _lpShorterNote
 
   // Track if this is a regen (output already exists) for feedback signal
   var _isRegenSession = (function() {
@@ -37964,6 +38088,9 @@ async function generateAll() {
     } catch (eRf) {
       try { _lpRefineNote('[LP SMS REFINE DIAG] kept the first pass \u2014 call site threw: ' + (eRf && eRf.message || eRf)); } catch (eRf2) {}
     }
+
+    // (v9.7.920) Shorter: a text that did not get shorter is sent back once with a hard target (see _lpShorterEnsure).
+    try { rawSms = await _lpShorterEnsure(rawSms, lastScrapedData); } catch (eSh) {}
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
     (function() {
@@ -39493,6 +39620,7 @@ document.querySelectorAll('.regen-chip').forEach(function(chip) {
     if (!directive) return;
     window._lpRegenDirective = directive;
     window._lpRegenChipKey = key;   // (v9.7.748) so the SMS rewrite knows which chip this version carries
+    try { _lpShorterArm(key); } catch (eSa) {}   // (v9.7.920) the text on screen now, for the Shorter check
     // (v9.7.228) "Address Distance" button: the regen directive set only tone; it
     // alone never set activeFlags, so the REMOTE block (suppress-visit, numbers-first,
     // conditional-visit) never fired and the message kept pushing an appointment. Treat
@@ -39540,6 +39668,7 @@ document.querySelectorAll('.regen-chip').forEach(function(chip) {
       window._lpRegenDirective = '';
       window._lpRegenChipKey = '';
       window._lpPendingChipKey = '';   // (v9.7.871) never carried to a later generate
+      window._lpShorterFrom = null;   // (v9.7.920)
       window._lpBypassEdgeCache = false;
       window._lpSuppressApptChip = false;
       if (_addedDistanceFlag) activeFlags.delete('distance');
@@ -39873,6 +40002,7 @@ function _lpFeedbackCaptureMeta() {
     directives:      (window._lpPromptFacts && window._lpPromptFacts.directives) || [],
     promptChars:     (window._lpPromptFacts && window._lpPromptFacts.chars) || null,
     keyInfoRows:     (lastScrapedData.keyInfo && lastScrapedData.keyInfo.length) || 0,
+    shorter:         String(window._lpShorterOutcome || '').slice(0, 40),   // (v9.7.920) cut | retried:shipped | retried:kept:<why> | skipped:<why>; '' = Shorter not pressed
     smsRewrite:      String(window._lpRefineOutcome || '').slice(0, 48),   // (v9.7.919) shipped | held:<why> | skipped:<why>; '' = the rewrite step never ran
     // (v9.7.311) Routing trace — PII-free decisions that shape the draft (exit/pause, fresh-lead,
     // director mode) but were invisible in meta until now.
