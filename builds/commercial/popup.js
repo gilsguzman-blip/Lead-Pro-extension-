@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.919 (Commercial. FOUR FROM THE 12/11 REPORT: THE VEHICLE-FIRST OPENER HELD IN CODE; WHY THE TEXT REWRITE DID OR DID NOT SHIP, COUNTED; A FEEDBACK ROW BELONGS TO ITS OWN LEAD; WHO IS ON WHICH BUILD. Owner, 12/12: "Build 919 with all four". Extension and reporter v1.27; proxy v7.93 unchanged (it already stores a feedback row's meta whole), the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged; either can deploy first. (1) Audi Lafayette lead 3128762202 (12/11, on 914): the text opened "the 2026 Audi options are what I can check for you." -- the shape v9.7.874 named in both opener rules and left to the prompt. NEW _lpWhatIOpenerGuard, first in _lpHouseGuard (text, email, voicemail): "the <vehicle> is/are what I/we [can] <verb> [tail]" becomes "I can check the 2026 Audi options for you." Only when the noun phrase names a vehicle (a year, a capitalized make or model, or a word such as options, model or trim) and the tail reads right with the vehicle moved in front of it ("for you", "ready", "today", "before you visit"); "the CR-V is what I can get you numbers on" and "the best part is what I can check" are left as they are. [LP VEHICLE-FIRST OPENER DIAG]. (2) 918 holds a rewrite that states what nothing backs, and the report could not say how often: every outcome lived only in the agent's console. Each [LP SMS REFINE DIAG] outcome now also leaves one fixed code (NEW _lpRefineOutcomeCode and _lpRefineNote; _lpRefineSms logs through them, and so does the Spanish net at its call site): "shipped", "held:<why>" (new-fact:presence, color, drive or time; chip; spanish; visit-ask; and the rest, one per check) or "skipped:<why>" -- a code, never the line, since the lines quote the drafts. It is emptied at the start of every generation and the feedback row carries it as meta.smsRewrite. (3) Honda Baytown lead 2108754054 (12/11, on 918): a regenerate left unsent, the next lead grabbed, a voicemail made and copied there -- and that copy was credited to the first lead as "sent after a regenerate", with nothing on screen. Only Generate opened a new feedback session. NEW _lpFeedbackCloseForLead: when populateFromData loads a different lead, the last lead's row is sent then (unsent, trigger "lead_changed") and closed, with the drafts the grab cleared (clearFields keeps them for it; drafts.onScreen.clearedByGrab). NEW _lpFeedbackOwnsDraft: the Copy button and a hand copy credit a row only with a draft stamped for its own lead. Re-grabbing the same lead changes nothing. The Copy button keeps its "Feedback: record copy interaction" line where feedback-copy and chip-feedback-equity-871 lift it, and both copy paths check that _lpFeedbackOwnsDraft exists before asking it, so a lifted copy path still records. (4) REPORTER v1.27: a By Build table (sessions, shipped and first-try on the By Store denominator, who generated on it, last seen; the newest build marked, older ones "behind") and a Text rewrite block (rewrite shipped, first draft kept, not run; per reason, the drafts and how many were sent). TESTS: NEW opener-credit-919.test.js (20 per build, 40) runs _lpHouseGuard, _lpRefineSms with the worker stubbed, _lpFeedbackCaptureMeta, clearFields, populateFromData and _lpFeedbackSend; NEW reporter-v127.test.js (12) runs _feedbackMeasures, runReport's aggregation and buildReport. NON-VACUITY: v9.7.918 fails 15 of 20 per build, the 5 that pass are controls, and on 918 the 12/11 row comes back exactly (copy_vm, neutral, the first lead); reporter v1.26 fails 11 of 12, the one that passes is a control. VERIFIED: run-all 369 suites, 12013 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.918.)
 // Lead Pro -- popup.js  v9.7.918 (Commercial. THE REWRITE CHANGES THE SHAPE OF THE TEXT, NOT ITS FACTS; "CONFIRM IT IS AVAILABLE" ONLY FOR A CONFIRMED UNIT; THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS. Owner, 12/11: "VOI was generic but the model says the Civic is ready to test drive ... I've been seeing a rash of these simple mistakes on already built logic. Why is this happening?" Then: "Build 918 with all three". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Honda Lafayette lead 3128888660: the first pass said "I'd be glad to set you up for a test drive, and I'll have everything ready"; the text rewrite -- which shipped on all 12 generations in the week's logs and sees a handful of the brief's rules -- shipped "the 2026 Honda Civic is ready for a test drive", no unit identified. A 12/10 Sienna: "I'll confirm the Heavy Metal color and AWD configuration" became "is here in Heavy Metal with AWD" (VinSolutions' record of that unit: FWD; no color in the feed). (1) NEW _lpRewriteNewFacts, the last of the rewrite's checks: what the rewrite states that neither the first pass nor the email states, and our records do not hold, sends the first pass -- the car is here, in stock, available or ready when its presence is not confirmed; a color the feed does not give this unit; a drivetrain that is not its record; an appointment time. A clause that says we will confirm or check something states nothing, nor does a question (for color and drivetrain); "I'll have everything ready" is not a claim about the car. Logged as [LP SMS REFINE DIAG] kept the first pass -- the rewrite .... On the week's pairs: the Civic and the Sienna are held; the Carnival and Pilot ("is here", confirmed units) and three rewordings ship. The rewrite is also told, when the unit is not confirmed ("THE CAR IS NOT CONFIRMED HERE"). populateFromData keeps its presence decision on the lead (d._lpPresenceConfirmed; NEW _lpPresenceOk reads it). (2) "Confirm the vehicle is real and available" (third-party leads) and "Your job is to confirm the vehicle is real, available" (CarGurus) are said only of a unit confirmed here; otherwise: give them a reason to visit, the unit is not confirmed here, say what you will have ready. (3) THE SOLD LOG OUTRANKS VINSOLUTIONS' STATUS A: the 12/10 Sienna (stock held back as "Delivered 2026-12-01" by the sold filter) was confirmed by the Status A fallback ("nothing says otherwise"), and both drafts said it "is here". _lpFeedUnitCheck now reads the sold filter's held-back list: such a unit is not confirmed, and the reason says "held back as sold (sold log: Delivered 2026-12-01)". The customer is not told it sold (owner's question left open; the safe default). Presence is carried on the panel's prompt payload (_lpPromptInputData; payload-808's audit). TESTS: NEW rewrite-facts-918.test.js (16 per build, 32). Three older controls whose stubbed rewrite broke the rewrite's own rules now use realistic text, each still passing on v9.7.917: otd-creditapp-839 (its rewrite said an unconfirmed Accord "is ready"; it now opens on the proposal), clickgo-840 (its first pass now carries both times its rewrite offers), visit-radius-847 (at level 0 it asserts the CALL-BACK guard is silent; the invented times are held by the fact check). mastermind-offer-800 and mastermind-pick-801 found two gaps in the presence pattern, both fixed: "we have the ... available" is a claim, and "isn't in stock" is not. NON-VACUITY against v9.7.917: 13 of 16 fail; the 3 that pass are controls. VERIFIED: run-all 367 suites, 11961 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.917.)
 // Lead Pro -- popup.js  v9.7.917 (Commercial. THE CAR WE SOLD THEM IS NOT THE CAR THEY WANT, NOR THEIR TRADE. Owner, 12/11: "Agent's chat pulled the 2025 previously sold car and not the secondary vehicle that was actually the trade vehicle on the lead a 2023 Rav4." Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Toyota Baytown lead 3128615608 (TradePending): VinSolutions' own record of the lead lists NO vehicle of interest (VehiclesOfInterest empty) and one trade, the 2023 RAV4 Hybrid LE; its Vehicle Info box shows the 2025 Camry we sold them in 2025, with that car's VIN. Lead Pro pinned the Camry as the car they want -- "Vehicle of Interest: 2025 Toyota Camry", the VIN "in transit", "VIN on file but no stock number ... commit to verify", similar Camrys, "THIS IS THE VEHICLE FOR THIS LEAD" -- while also saying it was their own car. The draft that went out read "TradePending gave you an initial offer on your 2025 Camry ... I'll verify whether the exact Camry you asked about is available"; a later generation on 916 named the RAV4 as the trade but still promised to "verify the exact Camry unit". NOW: in populateFromData, when the page data says the lead has no vehicle of interest, the pinned car is their Sales-history car (same year, same model) and carries no stock number, the Vehicle of Interest is treated as empty and its VIN goes with it ([LP OWN VEHICLE DIAG]). Lease-end and loyalty leads keep it. And the current-vehicle line, which offered their own car "as a potential trade-in" when no vehicle of interest is set, now says on a lead whose trade is another car: "The trade on THIS lead is their 2023 Toyota RAV4 Hybrid LE, NOT this car: never call this car their trade, and never say an offer or appraisal is for it." Replayed on the 12/11 export: no Vehicle of Interest, no VIN line, no similar Camrys, "Vehicle: (none specified)", TRADE-IN: 2023 Toyota RAV4 Hybrid LE. TESTS: NEW own-pinned-917.test.js (9 per build, 18). NON-VACUITY against v9.7.916: 4 of 9 fail; the 5 that pass are controls. VERIFIED: run-all 366 suites, 11925 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.916.)
 // Lead Pro -- popup.js  v9.7.916 (Commercial. THE DRIVETRAIN, ANNOUNCED UNASKED AGAIN -- FROM A LEAD FORM'S VEHICLE FIELD. Owner, 12/10: "Model is announcing the drivetrain again I don't see if it was asked about". Extension only; proxy v7.93, reporter v1.26, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Kia Baytown lead 3128579498 (TrueCar): the whole inquiry was the form's "VEHICLE: 2025 Toyota 4Runner Limited RWD Heritage Blue / PORTOBELLO" -- the style the site lists, drive and all. _lpDriveAsked read the "RWD" as a question, so the prompt said "🚙 DRIVETRAIN QUESTION: They asked about the drivetrain ... answer with that", and both generations opened with it ("the 2025 4Runner SR5 here is rear-wheel drive", "the blue 2025 4Runner Limited is rear-wheel drive"). _lpPtRaised read it the same way, and VinSolutions' body-style tag on the vehicle ("4Runner Limited (4dr 4x2)") too, so the unasked-powertrain guard let it through. NOW: NEW _lpDriveFormFree sets a labeled vehicle field (VEHICLE:, Vehicle of interest:, Year/Make/Model:, Trim:, Style:, Configuration:) aside before _lpDriveAsked, _lpDriveRequired and _lpPtRaised read the drivetrain; _lpPtRaised also ignores the parenthetical body-style tag. The customer's own sentences still count ("Is it AWD?", "Comments: does it have 4WD?", "Need AWD"), and so does a drive in the vehicle they named ("Pilot AWD"). AND THE GUARD KEEPS THE CAR: when it drops "the 2025 4Runner SR5 here is rear-wheel drive", the "it" that follows takes the car's name -- "..., and it's here" becomes "the blue 2025 4Runner Limited is here", and "..., but it's a different configuration" becomes "the 2025 4Runner SR5 here is a different configuration". TESTS: NEW form-drive-916.test.js (9 per build, 18). NON-VACUITY against v9.7.915: 6 of 9 fail; the 3 that pass are controls. VERIFIED: run-all 365 suites, 11907 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.915.)
@@ -7675,7 +7676,43 @@ function _lpStillInterestedGuard(text, channel) {
     return out;
   } catch (e) { return text; }
 }
+// (v9.7.919) THE VEHICLE-FIRST OPENER, HELD IN CODE. Audi Lafayette lead 3128762202 (12/11, on 914): the text opened "the 2026 Audi
+// options are what I can check for you." -- the shape v9.7.874 named in both opener rules ("the Odyssey options are what we can check
+// for you") and left to the prompt. A sentence "the <vehicle> is/are what I/we [can] <verb> [for you]" is turned around: "I can check
+// the 2026 Audi options for you." Only when the noun phrase names a vehicle (a year, a capitalized make or model, or a word such as
+// options, model or trim) and the words after the verb are a short tail that reads right with the vehicle moved in front of it ("for
+// you", "ready", "today", "before you visit"); "the CR-V is what I can get you numbers on" and "the best part is what I can check" are
+// left as they are. [LP VEHICLE-FIRST OPENER DIAG] logs each one.
+var LP_WHAT_I_TAIL = '(?:\\s+(?:for\\s+your\\s+visit|for\\s+you\\s+to\\s+(?:see|compare|review|drive|look\\s+at)|for\\s+you(?:\\s+today)?|ready(?:\\s+for\\s+(?:you|your\\s+visit))?|today|right\\s+now|first|next|in\\s+person|this\\s+week|before\\s+you\\s+(?:come\\s+in|visit|arrive|stop\\s+by))){0,3}';
+var LP_WHAT_I_RX = new RegExp('^((?:[^,.!?\\n]{1,40},\\s+)?)((?:the|your|this|that|these|those)\\s+[A-Za-z0-9][\\w\'’&/.-]*(?:\\s+[A-Za-z0-9][\\w\'’&/.-]*){0,7}?)'
+  + '\\s+(?:is|are)\\s+what\\s+(I|we)((?:[\'’](?:ll|d)|\\s+(?:can|could|will|would))(?:\\s+(?:like\\s+to|be\\s+able\\s+to))?)?'
+  + '\\s+((?:(?:also|easily|happily|quickly)\\s+)?)([a-z]+(?:\\s+(?:up|out|together|aside|over))?)(' + LP_WHAT_I_TAIL + ')\\s*([.!])\\s*$', 'i');
+var LP_WHAT_I_VEH_RX = /\b(?:19|20)\d{2}\b|\b(?:options?|models?|trims?|choices|lineup|inventory|vehicles?|cars?|SUVs?|trucks?|sedans?|minivans?|hybrids?|units?)\b/i;
+function _lpWhatIOpenerGuard(text, channel) {
+  try {
+    var s = String(text || ''); if (!s || !/\bwhat\s+(?:I|we)\b/i.test(s)) return text;
+    var hits = [];
+    var out = s.split('\n').map(function (line) {
+      return line.split(/(?<=[.!?])\s+/).map(function (sent) {
+        var m = LP_WHAT_I_RX.exec(sent);
+        if (!m) return sent;
+        var greet = m[1] || '', np = m[2], subj = m[3], mod = m[4] || '', adv = m[5] || '', verb = m[6], tail = m[7] || '', end = m[8];
+        if (/^(?:do|be|not|never)\b/i.test(verb)) return sent;
+        if (!(LP_WHAT_I_VEH_RX.test(np) || /\s[A-Z]/.test(np))) return sent;
+        np = np.replace(/^(The|Your|This|That|These|Those)\b/, function (x) { return x.toLowerCase(); });
+        subj = subj === 'I' || subj === 'i' ? 'I' : (greet ? 'we' : 'We');
+        var res = greet + subj + mod + ' ' + adv + verb + ' ' + np + tail + end;
+        hits.push('"' + sent.trim().slice(0, 90) + '" -> "' + res.trim().slice(0, 90) + '"');
+        return res;
+      }).join(' ');
+    }).join('\n');
+    if (!hits.length) return text;
+    try { console.log('[LP VEHICLE-FIRST OPENER DIAG] ' + (channel || 'draft') + ': turned around ' + hits.join(' | ')); } catch (eL) {}
+    return out;
+  } catch (e) { return text; }
+}
 function _lpHouseGuard(text, channel) {
+  try { text = _lpWhatIOpenerGuard(text, channel); } catch (eWi) {}   // (v9.7.919)
   try { text = _lpUnaskedPowertrainGuard(text, channel); } catch (eUp) {}   // (v9.7.908)
   try { text = _lpApptConfirmAskGuard(text, channel); } catch (eAc) {}   // (v9.7.913)
   try { text = _lpDupNameGuard(text, channel); } catch (eDn) {}   // (v9.7.914)
@@ -8188,12 +8225,15 @@ document.querySelectorAll('.btn-copy').forEach(function(btn) {
     const field = document.getElementById('output-' + pane);
     if (!field || !field.value) return;
 
+    // (v9.7.919) only when the draft copied was written for this row's lead
+    if (typeof _lpFeedbackOwnsDraft !== 'function' || _lpFeedbackOwnsDraft(field, pane)) {
     // Feedback: record copy interaction
     _lpFeedback.hasCopied       = true;
     _lpFeedback.copiedAfterChip = _lpFeedback.chipCount > 0;
     _lpFeedback.copiedAfterRegen= _lpFeedback.regenCount > 0;
     // Send implicit signal when agent copies — this is the primary quality signal
     _lpFeedbackSend('copy_' + pane);
+    }
 
     if (pane === 'email') {
       var rawText = field.value;
@@ -8257,6 +8297,7 @@ document.querySelectorAll('.btn-copy').forEach(function(btn) {
     try {
       if (!_cpField.value) return;
       if (!_lpFeedback.generationId) return;           // nothing generated yet
+      if (typeof _lpFeedbackOwnsDraft === 'function' && !_lpFeedbackOwnsDraft(_cpField, _cpPane)) return;   // (v9.7.919) written for another lead
       _lpFeedback.manualCopiedPanes = _lpFeedback.manualCopiedPanes || [];
       if (_lpFeedback.manualCopiedPanes.indexOf(_cpPane) !== -1) return;
       _lpFeedback.manualCopiedPanes.push(_cpPane);
@@ -10407,6 +10448,7 @@ function populateFromData(d) {
   } catch (eVs) {}
   // (v9.7.604) Drop a voicemail belonging to a different lead before anything renders. See
   // _lpVmForLead above for why this is stamped rather than cleared unconditionally.
+  try { _lpFeedbackCloseForLead(d && d.autoLeadId, 'lead load'); } catch (eFbCl) {}   // (v9.7.919) before anything below clears its drafts
   try {
     var _vmEl = document.getElementById('output-vm');
     if (_vmEl && String(_vmEl.value || '').trim()) {
@@ -13891,6 +13933,14 @@ function clearFields() {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.classList.remove('populated'); }
   });
+  // (v9.7.919) The drafts this grab is about to clear, kept for the row they belong to (_lpFeedbackCloseForLead sends it with them).
+  try {
+    if (_lpFeedback.generationId) {
+      var _cfS = document.getElementById('output-sms'), _cfE = document.getElementById('output-email');
+      var _cfs = _cfS ? String(_cfS.value || '') : '', _cfe = _cfE ? String(_cfE.value || '') : '';
+      if (_cfs || _cfe) _lpFeedback.clearedDrafts = { sms: _cfs, email: _cfe };
+    }
+  } catch (eCfd) {}
   ['sms','email'].forEach(function(k) {
     const f = document.getElementById('output-' + k);
     if (f) f.value = '';
@@ -27391,18 +27441,63 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
 // Returns the refined text, or null to keep the first pass. NEVER throws, and never returns
 // something the caller has to validate further -- every failure is a null and a logged reason,
 // because a refine pass that can blank an agent's draft is worse than one that does nothing.
+// (v9.7.919) WHY THE TEXT REWRITE DID OR DID NOT SHIP, AS A CODE THE DAILY REPORT CAN COUNT. 12/11: 918 holds a rewrite that states
+// what neither the first pass nor the email does, and the report could not say how often -- every outcome lived only in the agent's
+// console ([LP SMS REFINE DIAG]). Each of those lines now also leaves one short fixed code on window._lpRefineOutcome, and the feedback
+// row carries it (meta.smsRewrite): "shipped", "held:<why>" or "skipped:<why>". A code, never the line: the lines quote the drafts.
+// The last line of a generation wins, so the Spanish net at the call site can turn "shipped" into "held:spanish".
+var LP_RF_HELD_CODES = [
+  [/worker error/, 'worker-error'], [/SAFE_FALLBACK/, 'safe-fallback'], [/empty response/, 'empty'], [/no sms field/, 'no-sms-field'],
+  [/timed out/, 'timeout'], [/threw/, 'error'], [/its own instructions/, 'instructions-leak'], [/the refine introduced/, 'language-flip'],
+  [/came back in Spanish/, 'spanish'], [/emails are bouncing/, 'bounce-ask'], [/named where the customer came from/, 'named-source'],
+  [/Concierge title/, 'concierge-title'], [/missed appointment/, 'missed-appt'], [/asked about what we sent/, 'sent-question'],
+  [/bare question/, 'bare-question'], [/trying to reach you/, 'trying-to-reach'], [/took up a question/, 'new-question'],
+  [/answered yes/, 'answered-yes'], [/\((?:inquiry|suggest)\) and the rewrite dropped it/, 'click-path-model'],
+  [/out-the-door price off|drive-out off/, 'otd-deferred'], [/saw their browsing/, 'browsing'], [/no visit ask/, 'visit-ask'],
+  [/no appointment times/, 'times'], [/texted STOP/, 'stop'], [/owner offer/, 'offer-tie'], [/Mastermind/, 'mastermind'],
+  [/dropped the (?:price of the car|offer) they acted on/, 'dropped-price'], [/after the call moved them/, 'call-moved'],
+  [/hold policy/, 'hold-policy'], [/named a drivetrain/, 'drivetrain'], [/carried a link/, 'link'], [/asked whether they want it/, 'want-it'],
+  [/credit decision/, 'credit'], [/vehicle is gone/, 'gone'], [/stop or close out/, 'close-out'], [/pushed back or countered on price/, 'price-hedge'],
+  [/opened on the car being here/, 'repeat-here'], [/asked whether to check back|counted our messages/, 'step-back']
+];
+function _lpRefineOutcomeCode(line) {
+  var m = String(line || '').split('\n')[0];
+  if (m.indexOf('[LP SMS REFINE DIAG]') < 0) return '';
+  if (/\bran \|.*\bshipped:pass2\b/.test(m)) return 'shipped';
+  if (/\bskipped —/.test(m)) {
+    return 'skipped:' + (/turned off/.test(m) ? 'off' : /no first-pass SMS/.test(m) ? 'no-sms' : /no usable email/.test(m) ? 'no-email' : /no endpoint/.test(m) ? 'no-endpoint' : 'other');
+  }
+  if (!/kept the first pass/.test(m)) return '';
+  if (/kept the first pass — chip "/.test(m)) return 'held:chip';
+  if (/in neither the first pass nor the email/.test(m)) {   // (v9.7.918) what the rewrite stated that nothing backs
+    var k = [];
+    if (/said the car is here/.test(m)) k.push('presence');
+    if (/stated the color/.test(m)) k.push('color');
+    if (/\bstated (?!the color)[A-Z0-9]{3}\b/.test(m)) k.push('drive');
+    if (/\boffered \d/.test(m)) k.push('time');
+    return 'held:new-fact' + (k.length ? ':' + k.join('+') : '');
+  }
+  var bare = m.replace(/\("[^\n]*?"\)/g, '()');   // quoted draft text never decides the code
+  for (var i = 0; i < LP_RF_HELD_CODES.length; i++) if (LP_RF_HELD_CODES[i][0].test(bare)) return 'held:' + LP_RF_HELD_CODES[i][1];
+  return 'held:other';
+}
+function _lpRefineNote() {
+  try { console.log.apply(console, arguments); } catch (eL) {}
+  try { var c = _lpRefineOutcomeCode(arguments[0]); if (c) window._lpRefineOutcome = c; } catch (eC) {}
+}
 async function _lpRefineSms(pass1, emailText, d) {
   var t0 = Date.now();
+  var _rfNote = (typeof _lpRefineNote === 'function') ? _lpRefineNote : function () { console.log.apply(console, arguments); };   // (v9.7.919)
   // (v9.7.740) Kept for _lpDumpPrompt(): the rewrite step's own prompt and reply were never captured, and the
   // log shows only 220 characters of each draft. Reset on every call so a dump never shows a previous lead's.
   try { window._lpLastRefine = { at: new Date().toISOString(), pass1: String(pass1 || ''), system: '', user: '', raw: '', result: '', shipped: '' }; } catch (eLr0) {}
   try {
-    if (window.LEADPRO_SMS_REFINE === false) { console.log('[LP SMS REFINE DIAG] skipped \u2014 turned off (window.LEADPRO_SMS_REFINE === false)'); return null; }
-    if (!pass1) { console.log('[LP SMS REFINE DIAG] skipped \u2014 no first-pass SMS to replace (suppressed or empty)'); return null; }
-    if (!emailText || String(emailText).trim().length < 80) { console.log('[LP SMS REFINE DIAG] skipped \u2014 no usable email to derive from'); return null; }
+    if (window.LEADPRO_SMS_REFINE === false) { _rfNote('[LP SMS REFINE DIAG] skipped \u2014 turned off (window.LEADPRO_SMS_REFINE === false)'); return null; }
+    if (!pass1) { _rfNote('[LP SMS REFINE DIAG] skipped \u2014 no first-pass SMS to replace (suppressed or empty)'); return null; }
+    if (!emailText || String(emailText).trim().length < 80) { _rfNote('[LP SMS REFINE DIAG] skipped \u2014 no usable email to derive from'); return null; }
 
     var endpoint = getEndpoint();
-    if (!endpoint || !endpoint.url) { console.log('[LP SMS REFINE DIAG] skipped \u2014 no endpoint resolved'); return null; }
+    if (!endpoint || !endpoint.url) { _rfNote('[LP SMS REFINE DIAG] skipped \u2014 no endpoint resolved'); return null; }
 
     var sgn = (window._leadProResolvedSigner) || {};
     var ctx = (window._leadProResolvedContext) || {};
@@ -27432,16 +27527,16 @@ async function _lpRefineSms(pass1, emailText, d) {
     }).finally(function () { clearTimeout(timer); });
 
     var data = await resp.json();
-    if (data && data.error) { console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 worker error: ' + (data.error.message || data.error)); return null; }
+    if (data && data.error) { _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 worker error: ' + (data.error.message || data.error)); return null; }
     // Same SAFE_FALLBACK guard the other two call sites carry: the cascade fallback is a generic
     // appointment push, and rendering it as a refined draft is exactly the v9.7.379/377 hazard.
     if (data && data.candidates && data.candidates[0] && data.candidates[0]._fallback) {
-      console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 worker returned SAFE_FALLBACK'); return null;
+      _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 worker returned SAFE_FALLBACK'); return null;
     }
     var txt = '';
     try { txt = data.candidates[0].content.parts[0].text || ''; } catch (eP) { txt = ''; }
     try { window._lpLastRefine.raw = txt; } catch (eLr2) {}
-    if (!txt) { console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 empty response'); return null; }
+    if (!txt) { _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 empty response'); return null; }
 
     var obj = null;
     try { obj = JSON.parse(txt); } catch (eJ) {
@@ -27449,11 +27544,11 @@ async function _lpRefineSms(pass1, emailText, d) {
       if (m) { try { obj = JSON.parse(m[0]); } catch (eJ2) { obj = null; } }
     }
     var out = obj && typeof obj.sms === 'string' ? obj.sms.trim() : '';
-    if (!out) { console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 no sms field in the response'); return null; }
+    if (!out) { _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 no sms field in the response'); return null; }
     // (v9.7.823) The rewrite talked about the email or the first draft ("Those times aren't specified in the email, so I shouldn't
     // invent them"): the first pass ships.
     if (typeof LP_META_LEAK_RX !== 'undefined' && LP_META_LEAK_RX.test(out) && !LP_META_LEAK_RX.test(String(pass1 || ''))) {
-      console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite talked about its own instructions ("' + String((out.match(LP_META_LEAK_RX) || [''])[0]).slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
+      _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite talked about its own instructions ("' + String((out.match(LP_META_LEAK_RX) || [''])[0]).slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
       return null;
     }
 
@@ -27487,7 +27582,7 @@ async function _lpRefineSms(pass1, emailText, d) {
         if (_rfIntro.indexOf(_rfCh) === -1) _rfIntro += _rfCh;
       }
       if (_rfIntro) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the refine introduced '
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the refine introduced '
           + _rfIntro.length + ' character(s) the first pass did not have (' + JSON.stringify(_rfIntro)
           + '), which is what a language flip looks like. The first pass is known-good and ships.'
           + ' | ' + (Date.now() - t0) + 'ms');
@@ -27498,7 +27593,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.697) N3: on a bouncing lead, a rewrite that drops the email-address ask loses to the first pass.
     try {
       if (d && d.emailBounce && d.emailBounce.count && /e-?mail/i.test(String(pass1 || '')) && !/e-?mail/i.test(out)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 emails are bouncing and the rewrite dropped the ask for a good address | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 emails are bouncing and the rewrite dropped the ask for a good address | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfE) {}
@@ -27519,7 +27614,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       };
       if (_rfSrc && (_rfSrc.shape === 'brand' || _rfSrc.shape === 'place') && _rfSrcN
           && _rfNames(pass1) && !_rfNames(out)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it named where the customer came from ("'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it named where the customer came from ("'
           + _rfSrc.name + '") and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27530,7 +27625,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // source-name guard above: a required element the first pass carried and the rewrite lost means pass 1 ships.
     try {
       if (/\bconcierge\b/i.test(String(pass1 || '')) && !/\bconcierge\b/i.test(out)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it carried the Concierge title and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it carried the Concierge title and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfC) {}
@@ -27538,7 +27633,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.778) The first pass acknowledged the missed appointment on this lead and the rewrite dropped it: the first pass ships.
     try {
       if (_lpMissOnThisLead(d) && LP_MISS_ACK_RX.test(String(pass1 || '')) && !LP_MISS_ACK_RX.test(out)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it acknowledged the missed appointment ("'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it acknowledged the missed appointment ("'
           + (String(pass1 || '').match(LP_MISS_ACK_RX) || [''])[0] + '") and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27549,7 +27644,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfSa = _lpSentAsk(pass1);
       if (_rfSa && !_lpSentAsk(out)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it asked about what we sent ("' + _rfSa.slice(0, 80) + '") and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it asked about what we sent ("' + _rfSa.slice(0, 80) + '") and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfSa) {}
@@ -27562,7 +27657,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       var _rfSents = function (t) { return String(t || '').split('\n')[0].trim().split(/(?<=[.!?])\s+/).filter(function (x) { return /[a-z]{3,}/i.test(x); }); };
       var _rfP1S = _rfSents(pass1), _rfOutS = _rfSents(out);
       if (_rfP1S.length >= 2 && _rfOutS.length === 1 && /\?\s*$/.test(_rfOutS[0])) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite cut it to a bare question ("' + _rfOutS[0].slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite cut it to a bare question ("' + _rfOutS[0].slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfBq) {}
@@ -27572,7 +27667,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       var _rfPoG = (d && d.convState !== 'call-followup') ? _lpPitchOut(d) : null;
       if (_rfPoG && _rfPoG.calls.length && _lpTryingLead(pass1) && !_lpTryingLead(out) && !((typeof _lpIsRegenPass === 'function') && _lpIsRegenPass())   // (v9.7.827) a regen may move it
           && !(_lpStopIsCurrent(d) && LP_TEXT_INVITE_RX.test(String(pass1 || '')))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it opened on "we have been trying to reach you" and the rewrite did not | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it opened on "we have been trying to reach you" and the rewrite did not | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfTr) {}
@@ -27582,7 +27677,7 @@ async function _lpRefineSms(pass1, emailText, d) {
         return _lpTookUpQuestion(q, out) && !_lpTookUpQuestion(q, emailText) && !_lpTookUpQuestion(q, pass1);
       });
       if (_rfQs.length) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite took up a question neither the email nor the first draft did ("' + String(_rfQs[0].question || '').slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite took up a question neither the email nor the first draft did ("' + String(_rfQs[0].question || '').slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfQs) {}
@@ -27593,11 +27688,11 @@ async function _lpRefineSms(pass1, emailText, d) {
       if (d && d.clickPath) {
         var _rfP1b = String(pass1 || '').split(/\n/)[0], _rfLt = (typeof _lpClickLater === 'function') ? _lpClickLater(d) : null;
         if (/^[^.?!]*\byes\b/i.test(_rfP1b) && !/\byes\b/i.test(out)) {
-          console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it answered yes and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
+          _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it answered yes and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
           return null;
         }
         if (_rfLt && (_rfLt.mode === 'inquiry' || _rfLt.mode === 'suggest') && _lpModelRx(_rfLt.display).test(String(pass1 || '')) && !_lpModelRx(_rfLt.display).test(out)) {
-          console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 it named the ' + _rfLt.display + ' (' + _rfLt.mode + ') and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
+          _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 it named the ' + _rfLt.display + ' (' + _rfLt.mode + ') and the rewrite dropped it | ' + (Date.now() - t0) + 'ms');
           return null;
         }
       }
@@ -27609,7 +27704,7 @@ async function _lpRefineSms(pass1, emailText, d) {
         var _rfOtdWhy = (_lpOtdDeferral(out, true) && !_lpOtdDeferral(pass1, true)) ? 'the rewrite opened by putting the out-the-door price off ("' + _lpOtdDeferral(out, true).slice(0, 80) + '")'
           : (!_lpIsLafayette(d) && _lpOtdDeferral(out) && !_lpOtdDeferral(pass1)) ? 'the rewrite put the drive-out off ("' + _lpOtdDeferral(out).slice(0, 80) + '")' : '';
         if (_rfOtdWhy) {
-          console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 ' + _rfOtdWhy + ' | ' + (Date.now() - t0) + 'ms');
+          _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 ' + _rfOtdWhy + ' | ' + (Date.now() - t0) + 'ms');
           return null;
         }
       }
@@ -27617,7 +27712,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.837) A click path is on this lead and the rewrite says we saw their browsing (the first pass did not): the first pass ships.
     try {
       if (d && d.clickPath && LP_BROWSE_REVEAL_RX.test(out) && !LP_BROWSE_REVEAL_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite said we saw their browsing ("' + (out.match(LP_BROWSE_REVEAL_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite said we saw their browsing ("' + (out.match(LP_BROWSE_REVEAL_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfBr) {}
@@ -27625,20 +27720,20 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfVd2 = (typeof _lpLastVisitDecision === 'object' && _lpLastVisitDecision) ? _lpLastVisitDecision : null;
       if (_rfVd2 && _rfVd2.level === 3 && LP_VISIT_ASK_RX.test(out) && !LP_VISIT_ASK_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the prompt decided on no visit ask (' + (_rfVd2.owner || '?') + ') and the rewrite added one ("' + (out.match(LP_VISIT_ASK_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the prompt decided on no visit ask (' + (_rfVd2.owner || '?') + ') and the rewrite added one ("' + (out.match(LP_VISIT_ASK_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
       // (v9.7.847) No appointment times (level 2), and the rewrite added one the first pass did not offer.
       var _rfNoSig = function (x) { return String(x || '').split(/\n\s*\n/)[0]; };
       if (_rfVd2 && _rfVd2.level === 2 && LP_TIME_OFFER_RX.test(_rfNoSig(out)) && !LP_TIME_OFFER_RX.test(_rfNoSig(pass1))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the prompt decided on no appointment times (' + (_rfVd2.owner || '?') + ') and the rewrite added one ("' + (_rfNoSig(out).match(LP_TIME_OFFER_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the prompt decided on no appointment times (' + (_rfVd2.owner || '?') + ') and the rewrite added one ("' + (_rfNoSig(out).match(LP_TIME_OFFER_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfVa) {}
     // (v9.7.793) After a STOP, a rewrite that invites them to text (and the first pass did not) does not ship.
     try {
       if (_lpStopIsCurrent(d) && LP_TEXT_INVITE_RX.test(out) && !LP_TEXT_INVITE_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass — the customer texted STOP and the rewrite invited them to text ("' + (out.match(LP_TEXT_INVITE_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass — the customer texted STOP and the rewrite invited them to text ("' + (out.match(LP_TEXT_INVITE_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfTi) {}
@@ -27646,7 +27741,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.800) The rewrite tied the owner offer to a vehicle and the first pass did not: the first pass ships.
     try {
       if (_lpIsMastermind(d) && LP_OFFER_TIE_RX.test(out) && !LP_OFFER_TIE_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite tied the owner offer to a vehicle ("' + (out.match(LP_OFFER_TIE_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite tied the owner offer to a vehicle ("' + (out.match(LP_OFFER_TIE_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfOt) {}
@@ -27655,7 +27750,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rgMmSug = ((typeof _lpMmSuggestedVoi === 'function') ? _lpMmSuggestedVoi(d) : ''), _rgMmRx = _rgMmSug ? _lpMmVoiRx(_rgMmSug, d) : null;
       if (_rgMmRx && _rgMmRx.test(out) && !_rgMmRx.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named the Mastermind program\'s suggested car ("' + String((out.match(_rgMmRx) || [''])[0]).trim() + '") | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named the Mastermind program\'s suggested car ("' + String((out.match(_rgMmRx) || [''])[0]).trim() + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfMv) {}
@@ -27664,7 +27759,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rgFp = (typeof _lpFullpath === 'function') ? _lpFullpath(d) : null;
       if (_rgFp && _rgFp.key && String(pass1 || '').replace(/\s/g, '').indexOf(_rgFp.key) >= 0 && out.replace(/\s/g, '').indexOf(_rgFp.key) < 0) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite dropped the ' + (_rgFp.kind === 'unit' ? 'price of the car' : 'offer') + ' they acted on (' + _rgFp.key + ') | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite dropped the ' + (_rgFp.kind === 'unit' ? 'price of the car' : 'offer') + ' they acted on (' + _rgFp.key + ') | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfFg) {}
@@ -27673,7 +27768,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rgCw = (typeof _lpCallWants === 'function') ? _lpCallWants(d) : null, _rgLm = _rgCw ? _lpModelRx(_rgCw.leadModel) : null;
       if (_rgLm && _rgLm.test(out) && !_rgLm.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite went back to the ' + _rgCw.leadModel + ' after the call moved them to the ' + _rgCw.display + ' | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite went back to the ' + _rgCw.leadModel + ' after the call moved them to the ' + _rgCw.display + ' | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfCg) {}
@@ -27681,7 +27776,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.798) The rewrite told them we can't hold it, and they never asked: the first pass ships.
     try {
       if (LP_HOLD_TALK_RX.test(out) && !LP_HOLD_TALK_RX.test(String(pass1 || '')) && !LP_HOLD_ASK_RX.test(String((d && d.lastInboundMsg) || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite raised the hold policy ("' + (out.match(LP_HOLD_TALK_RX) || [''])[0] + '") and they never asked | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite raised the hold policy ("' + (out.match(LP_HOLD_TALK_RX) || [''])[0] + '") and they never asked | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfHd) {}
@@ -27689,7 +27784,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.797) The rewrite named a drivetrain the first pass did not: the first pass ships.
     try {
       if (LP_DRIVE_RX.test(out) && !LP_DRIVE_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named a drivetrain ("' + (out.match(LP_DRIVE_RX) || [''])[0] + '") the first pass did not | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named a drivetrain ("' + (out.match(LP_DRIVE_RX) || [''])[0] + '") the first pass did not | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfDg) {}
@@ -27699,7 +27794,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       var _rfU1 = String(pass1 || '').match(/(?:https?:\/\/|www\.)[^\s<>"]+/i);
       if (_rfU1) _rfU1[0] = _rfU1[0].replace(/[.,;:!?)\]]+$/, '');   // a sentence's full stop is not part of the link
       if (_rfU1 && out.indexOf(_rfU1[0]) === -1) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass — it carried a link (' + _rfU1[0].slice(0, 60) + ') and the rewrite dropped or changed it | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass — it carried a link (' + _rfU1[0].slice(0, 60) + ') and the rewrite dropped or changed it | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfU) {}
@@ -27708,7 +27803,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfOp = _lpOfferTurnedPromise(pass1, out);
       if (_rfOp) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass — it asked whether they want it ("'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass — it asked whether they want it ("'
           + (_lpChipBody(pass1).match(LP_OFFER_ASK_RX) || [''])[0].slice(0, 80) + '") and the rewrite promised it ("' + _rfOp + '") with no question | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27717,7 +27812,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.769) A credit result the first pass did not state: the first pass ships.
     try {
       if (LP_CREDIT_DECISION_RX.test(out) && !LP_CREDIT_DECISION_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite stated a credit decision ("'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite stated a credit decision ("'
           + (out.match(LP_CREDIT_DECISION_RX) || [''])[0] + '") that the first pass did not | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27725,7 +27820,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.755) "It's gone" about a unit confirmed in stock: the rewrite does not ship.
     try {
       if (d && d._lpInvConfirmedAvailable && LP_GONE_RX.test(out) && !LP_GONE_RX.test(String(emailText || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite says the vehicle is gone ("' + (out.match(LP_GONE_RX) || [''])[0]
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite says the vehicle is gone ("' + (out.match(LP_GONE_RX) || [''])[0]
           + '") but it is confirmed in stock and the email says it is here | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27734,7 +27829,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfCoE = (typeof _lpCloseOutEligible === 'function') ? _lpCloseOutEligible(d) : null;
       if (_rfCoE && !_rfCoE.eligible && LP_WITHDRAW_RX.test(out) && !LP_WITHDRAW_RX.test(String(pass1 || ''))) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite offered to stop or close out ("'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite offered to stop or close out ("'
           + (out.match(LP_WITHDRAW_RX) || [''])[0] + '") on a lead not eligible for that (' + _rfCoE.reason + ') | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -27743,7 +27838,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfHedge = /\b(?:can(?:'|\u2019)?t|cannot|can not|unable to)\s+(?:yet\s+)?confirm\b|\bis(?:n't|n\u2019t|\s+not)\s+(?:yet\s+)?(?:confirmed|final)\b|\bnot\s+(?:yet\s+)?(?:a\s+)?(?:confirmed|final)\b/i;
       if (typeof _lpPricePushback === 'function' && _rfHedge.test(out) && !_rfHedge.test(String(pass1 || '')) && _lpPricePushback(d)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the customer pushed back or countered on price, and the rewrite hedged on the number ("can\u2019t confirm" / "not final") where the first pass did not | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the customer pushed back or countered on price, and the rewrite hedged on the number ("can\u2019t confirm" / "not final") where the first pass did not | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfH) {}
@@ -27753,7 +27848,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       for (var _rci = 0; _rci < _rfCk.length; _rci++) {
         var _rfWhy = _lpChipBroken(_rfCk[_rci], pass1, out);
         if (_rfWhy) {
-          console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 chip "' + _rfCk[_rci] + '": ' + _rfWhy + ' | ' + (Date.now() - t0) + 'ms');
+          _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 chip "' + _rfCk[_rci] + '": ' + _rfWhy + ' | ' + (Date.now() - t0) + 'ms');
           return null;
         }
       }
@@ -27764,7 +27859,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfLastTxt = _lpOurEntries(d).filter(function (x) { return /text message/i.test(x.title); })[0], _rfCust = _lpCustSignals(d)[0];   // (v9.7.855) a call after counts
       if (_rfLastTxt && LP_HERE_RX.test(_rfLastTxt.body) && !(_rfCust && _rfCust.t > _rfLastTxt.t) && _lpOpensOnHere(out) && !_lpOpensOnHere(pass1)) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite opened on the car being here, which our ' + _rfLastTxt.date + ' text already said | ' + (Date.now() - t0) + 'ms');
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite opened on the car being here, which our ' + _rfLastTxt.date + ' text already said | ' + (Date.now() - t0) + 'ms');
         return null;
       }
     } catch (eRfHere) {}
@@ -27775,7 +27870,7 @@ async function _lpRefineSms(pass1, emailText, d) {
         var _rfSbRx = [LP_OUR_COUNT_RX, LP_CHECKBACK_ASK_RX];
         for (var _rfSb = 0; _rfSb < _rfSbRx.length; _rfSb++) {
           if (_rfSbRx[_rfSb].test(out) && !_rfSbRx[_rfSb].test(String(pass1 || ''))) {
-            console.log('[LP SMS REFINE DIAG] kept the first pass — the rewrite ' + (_rfSb ? 'asked whether to check back' : 'counted our messages') + ' ("' + (out.match(_rfSbRx[_rfSb]) || [''])[0] + '") on a lead not at the step-back point | ' + (Date.now() - t0) + 'ms');
+            _rfNote('[LP SMS REFINE DIAG] kept the first pass — the rewrite ' + (_rfSb ? 'asked whether to check back' : 'counted our messages') + ' ("' + (out.match(_rfSbRx[_rfSb]) || [''])[0] + '") on a lead not at the step-back point | ' + (Date.now() - t0) + 'ms');
             return null;
           }
         }
@@ -27785,18 +27880,18 @@ async function _lpRefineSms(pass1, emailText, d) {
     try {
       var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
       if (_rfNf.length) {
-        console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite ' + _rfNf.join('; ') + ' -- it is in neither the first pass nor the email | ' + (Date.now() - t0) + 'ms'
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite ' + _rfNf.join('; ') + ' -- it is in neither the first pass nor the email | ' + (Date.now() - t0) + 'ms'
           + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
         return null;
       }
     } catch (eRfNf) {}
-    console.log('[LP SMS REFINE DIAG] ran | ' + (Date.now() - t0) + 'ms | shipped:pass2'
+    _rfNote('[LP SMS REFINE DIAG] ran | ' + (Date.now() - t0) + 'ms | shipped:pass2'
       + '\n    pass1: ' + JSON.stringify(String(pass1).slice(0, 220))
       + '\n    pass2: ' + JSON.stringify(out.slice(0, 220)));
     return out;
   } catch (e) {
     var why = (e && e.name === 'AbortError') ? 'timed out at 25s' : ('threw: ' + (e && e.message || e));
-    console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 ' + why + ' | ' + (Date.now() - t0) + 'ms');
+    _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 ' + why + ' | ' + (Date.now() - t0) + 'ms');
     return null;
   }
 }
@@ -35937,6 +36032,7 @@ async function generateAll() {
   // repopulates it, so a close-out lead's rules can never reach the refine call on the next,
   // ordinary lead the agent grabs. Same lead-change hazard the draft history resets for.
   try { window._lpActiveProhibitions = []; } catch (eAPc) {}
+  try { window._lpRefineOutcome = ''; } catch (eRo) {}   // (v9.7.919) this generation's rewrite outcome, set by _lpRefineNote
 
   // Track if this is a regen (output already exists) for feedback signal
   var _isRegenSession = (function() {
@@ -37365,7 +37461,7 @@ async function generateAll() {
       var _lpRfT0 = Date.now();   // (v9.7.851) [LP GRAB TIMING]
       var _rfSms = await _lpRefineSms(rawSms, rawEmail, lastScrapedData);
       // (v9.7.888) a rewrite in Spanish over an English first pass does not ship (the accent check misses Spanish written without accents)
-      try { if (_rfSms && _lpLooksSpanish(_rfSms) && !_lpLooksSpanish(rawSms)) { console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite came back in Spanish'); _rfSms = null; } } catch (eRfEs) {}
+      try { if (_rfSms && _lpLooksSpanish(_rfSms) && !_lpLooksSpanish(rawSms)) { _lpRefineNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite came back in Spanish'); _rfSms = null; } } catch (eRfEs) {}
       try { if (window._lpGenTiming) window._lpGenTiming.rewrite = Date.now() - _lpRfT0; } catch (eT) {}
       if (_rfSms) rawSms = _rfSms;
       try { rawSms = _lpUnbracketName(rawSms, (lastScrapedData && lastScrapedData.name) || ''); } catch (eUbR) {}   // (v9.7.732) the refine pass writes the SMS again
@@ -37374,7 +37470,7 @@ async function generateAll() {
         window._lpLastRefine.shipped = String(rawSms || '');
       } catch (eLr3) {}
     } catch (eRf) {
-      try { console.log('[LP SMS REFINE DIAG] kept the first pass \u2014 call site threw: ' + (eRf && eRf.message || eRf)); } catch (eRf2) {}
+      try { _lpRefineNote('[LP SMS REFINE DIAG] kept the first pass \u2014 call site threw: ' + (eRf && eRf.message || eRf)); } catch (eRf2) {}
     }
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
@@ -39102,6 +39198,31 @@ function _lpFeedbackFlush(reason) {
   } catch (e) { /* never let feedback break a generate */ }
 }
 
+// (v9.7.919) A ROW BELONGS TO ITS OWN LEAD. Honda Baytown lead 2108754054 (12/11, on 918): the agent regenerated, did not send it,
+// grabbed the next lead and made and copied a voicemail there. Only Generate opened a new feedback session, so that copy was credited to
+// the first lead as "sent after a regenerate" -- with nothing on screen, since the grab had cleared the text and email and the voicemail
+// was stamped for the other lead. Now a different lead closes the last lead's row as soon as it loads (unsent, trigger "lead_changed"),
+// with the drafts the grab cleared; and a copy of a draft stamped for another lead is never credited to this row.
+function _lpFeedbackCloseForLead(newLead, where) {
+  try {
+    var now = String(newLead || ''), was = String((_lpFeedback.meta && _lpFeedback.meta.autoLeadId) || (_lpFeedback.identity && _lpFeedback.identity.autoLeadId) || '');
+    if (!_lpFeedback.generationId || !now || !was || now === was) return false;
+    console.log('[LP FEEDBACK] lead changed ' + was + ' -> ' + now + ' (' + (where || '?') + ') -- the last lead\'s row is closed now; nothing done on this lead is credited to it');
+    _lpFeedbackFlush('lead_changed');
+    _lpFeedback.generationId = null;   // flushed: the reset below must not send it again
+    _lpFeedbackReset(true);
+    return true;
+  } catch (e) { return false; }
+}
+function _lpFeedbackOwnsDraft(el, pane) {
+  try {
+    var st = String((el && el.dataset && el.dataset.lpLeadId) || ''), was = String((_lpFeedback.meta && _lpFeedback.meta.autoLeadId) || (_lpFeedback.identity && _lpFeedback.identity.autoLeadId) || '');
+    if (!st || !was || st === was) return true;
+    console.log('[LP FEEDBACK] the ' + pane + ' copied was written for lead ' + st + ', not lead ' + was + ' -- not credited to that lead\'s row');
+    return false;
+  } catch (e) { return true; }
+}
+
 function _lpFeedbackReset(_lpfInit) {
   // Flush BEFORE the wipe. Safe ordering, verified against the call site: _lpFeedbackReset runs
   // at the TOP of a generate, before any new draft is rendered, so the output fields still hold
@@ -39133,6 +39254,7 @@ function _lpFeedbackReset(_lpfInit) {
   _lpFeedback.chipsUsed       = [];
   _lpFeedback.hasCopied       = false;
   _lpFeedback.manualCopiedPanes = []; // (v9.7.549/548) per-pane dedupe for the native copy path
+  _lpFeedback.clearedDrafts   = null; // (v9.7.919) a grab's stash belongs to the row just flushed
   _lpFeedback.copiedAfterChip = false;
   _lpFeedback.copiedAfterRegen= false;
   _lpFeedback.explicitRating  = null;
@@ -39254,6 +39376,7 @@ function _lpFeedbackCaptureMeta() {
     directives:      (window._lpPromptFacts && window._lpPromptFacts.directives) || [],
     promptChars:     (window._lpPromptFacts && window._lpPromptFacts.chars) || null,
     keyInfoRows:     (lastScrapedData.keyInfo && lastScrapedData.keyInfo.length) || 0,
+    smsRewrite:      String(window._lpRefineOutcome || '').slice(0, 48),   // (v9.7.919) shipped | held:<why> | skipped:<why>; '' = the rewrite step never ran
     // (v9.7.311) Routing trace — PII-free decisions that shape the draft (exit/pause, fresh-lead,
     // director mode) but were invisible in meta until now.
     route:           (function(){
@@ -39507,8 +39630,9 @@ function _lpFeedbackSend(triggerReason, isFlush) {
       // through whole but drops workerRequestId, signal, trigger, chipCount and meta.flags. A new
       // top-level key would be dropped with them. This one describes the draft capture, so it
       // belongs with the drafts on the merits as well as by necessity.
+      var _cdr = (!_g('output-sms') && !_g('output-email') && _lpFeedback.clearedDrafts) || null;   // (v9.7.919) what the grab cleared
       payload.drafts = {
-        final: { sms:_lpScrubPII(_g('output-sms')), email:_lpScrubPII(_g('output-email')),
+        final: { sms:_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms')), email:_lpScrubPII(_cdr ? _cdr.email : _g('output-email')),
                  voicemail:_lpScrubPII(_lpVmForLead(_vmWant)) },
         prior: _scrub3(window._leadProPriorDraft || null),
         onScreen: {
@@ -39518,6 +39642,7 @@ function _lpFeedbackSend(triggerReason, isFlush) {
           builtBy: isFlush ? ('flush:' + isFlush) : 'live'
         }
       };
+      if (_cdr) payload.drafts.onScreen.clearedByGrab = true;   // (v9.7.919) the lengths above are 0 because a grab cleared them; final is what it cleared
     } catch(e) { /* never block feedback on a capture error */ }
   }
   fetch(endpoint + 'feedback', {
