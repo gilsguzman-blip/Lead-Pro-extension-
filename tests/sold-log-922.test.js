@@ -86,9 +86,14 @@ for (const f of BUILDS) {
   check('FIRST REACH-OUT: "say once, plainly, that the 2027 Kia Telluride LX has sold, then invite them to come see what we have instead"', () =>
     [/^3\. A warm invitation that follows from it: say once, plainly, that the 2027 Kia Telluride LX has sold, then invite them to come see what we have instead \(VEHICLE STATUS names it\)\./m.test(a.p),
      /its place on the lot is not confirmed/.test(a.p)], [true, false]);
+  // (v9.7.925) with the alternative in this grab's inventory the first reach-out gets two times and the light ask stands down
+  // (sold-times-925); it still speaks when the inventory in hand predates this grab -- that is the shape checked here.
+  run('_lpValueFactCache["6190"].fetchedAt = Date.now();');
+  const st = built(LEAD());
+  run('_lpValueFactCache["6190"].fetchedAt = Date.now() - 5000;');
   check('FIRST HUMAN TOUCH: the light ask says it sold and names what we have, not "confirm the vehicle is here"', () =>
-    [/LIGHT ASK, NO TIMES[^\n]*ask LIGHTLY: say once, plainly, that the one they asked about has sold and name what we have instead \(VEHICLE STATUS\), say when the store is open/.test(a.p),
-     /confirm the vehicle is here/.test(a.p)], [true, false]);
+    [/LIGHT ASK, NO TIMES[^\n]*ask LIGHTLY: say once, plainly, that the one they asked about has sold and name what we have instead \(VEHICLE STATUS\), say when the store is open/.test(st.p),
+     /confirm the vehicle is here/.test(st.p)], [true, false]);
   check('the diagnostic names the sold-log record', () => a.logs.some(l => /^\[LP SOLD LOG DIAG\] stock K0001 -- Delivered 2026-11-09 per the sold log/.test(l)), true);
 
   console.log(' 3. the text rewrite:');

@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.925 (Commercial. THE CAR SOLD AND THE ONE WE OFFER IS HERE: THE INVITATION NAMES TWO REAL TIMES. Owner, 12/13, on 924's result for Kia Baytown lead 3129550094 (log450): "Build 925 with the two Monday times". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a Sunday (the store closed) the first reach-out told them the Telluride LX sold and offered another in Panthera Metal, and the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES". None were printed: the appointment chain skipped every sold vehicle, the sold SITUATION line said "do not offer appointment times for a vehicle that no longer exists", and the first-human-touch light ask said "no times". The draft wrote "We're open Monday at 9 AM", the opening hour. (1) The SOLD pivot keeps the alternative it leads with on the lead (d._lpSoldPivotInStock: the paired one, or the first of the ranked list) only when this grab's inventory shows it and it is not in transit; each populate clears it first, the generation payload carries it, and [LP SOLD PIVOT DIAG] says which. (2) NEW _lpSoldPivotInStockOn and _lpSoldPivotTimesOk: with it, the first reach-out (v9.7.904; a customer inside the visit radius) and the agent's Add Appt chip get the SUGGESTED APPOINTMENT TIMES and the timing line; the sold SITUATION line says the times are to come see the one we offer instead, never the one that sold; the light ask stands down (the VISIT DECISION already set it aside); and times the automated assistant already named do not withhold them, as on a first touch with the car here. [LP TIMES DIAG] names the alternative. A stale snapshot, an alternative in transit, a follow-up without the chip, an appointment set, a customer past the radius, Audi Lafayette: no times, as before. Replaying the log450 dump: "Option: 9:15 AM Monday, December 14", "Option: 10:30 AM Monday, December 14" and "The times, said once with their day: 9:15 AM or 10:30 AM tomorrow (Monday, December 14)"; the light ask is gone, the SITUATION line names the alternative, the time-format line is in, and nothing else moved. TESTS: NEW sold-times-925.test.js (18 per build, 36) runs the real sold filter, populateFromData and buildUserPrompt; it passes in Chicago, UTC, Los Angeles and UTC+14 time. sold-log-922's light-ask check now runs on a snapshot that predates the grab (where the light ask still speaks); step2-697 reads the new close-override term. NON-VACUITY against v9.7.924: 10 of 18 fail; the 8 that pass are the sold pivot itself, the two times on a car in stock, and six controls (a follow-up without the chip, a stale snapshot, in transit, an appointment set, a customer past the radius, Audi). Ten mutations of the change each fail at least one check. VERIFIED: run-all 377 suites, 12250 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.924.)
 // Lead Pro -- popup.js  v9.7.924 (Commercial. "CUSTOMER REPLIED" ON A CUSTOMER WHO HAD NOT. Owner, 12/13, after 923 on Kia Baytown lead 3129550094: "Check the live conversation line too", then "Build 924". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. log448 and log449 both carried "LIVE CONVERSATION: Customer replied within the last few hours ... references exactly what the customer said" on a Facebook lead the customer had not written on, and the log read "hasOutbound:true | hasCustomerReply:undefined -> LIVE CONVERSATION (replied)" while the persona resolver in the same log read hasCustomerReply: false. CAUSE: the frame merge carries hasCustomerReply only when it is true (PASS 1 ORs it and hasApptSet, hasOutbound and the rest across lead frames and never writes false; none of the six leads dumped this month carries hasApptSet or a false reply flag), so v9.7.712's three-way split, keyed on "hasCustomerReply === false", never took its not-replied branch on a real lead: every same-day lead the automated assistant had written to read "Customer replied". FIX: the split reads replied as the rest of the file does -- the scraped flag or a customer entry (_hasCustomerReplied, v9.7.301, on the page text and on the transcript), or a call where someone talked with them (_lpTalkedOnCall, v9.7.833), since the scraped flag counts only texts and emails and a customer who phoned in has answered. The diagnostic adds "read as replied:". Replaying the log449 dump: "FRESH INQUIRY -- CAME IN WITHIN THE LAST FEW HOURS, AND THEY HAVE NOT REPLIED". NOT CHANGED: the v9.7.786 push-back guard has the same "=== false" test, but v9.7.788 already requires a customer entry after a priced message of ours, so a lead form can never be a counter; reading it as above would only add a way to miss a counter logged from a phone call. TESTS: NEW live-reply-924.test.js (9 per build, 18) runs PASS 1's own boolean rule on a frame that said false, then populateFromData on the merged lead; a mutation without the call reading fails it. log245-712.test.js: its control "hasCustomerReply absent keeps the old two-way reading" pinned the defect and now reads not-replied, with a new control for a customer text in the transcript (11 per build). NON-VACUITY against v9.7.923: 3 of 9 fail; the 6 that pass are the merge check and five controls that read replied either way. VERIFIED: run-all 376 suites, 12214 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.923.)
 // Lead Pro -- popup.js  v9.7.923 (Commercial. THE SOLD PIVOT HOLDS ITS INCENTIVE ON A FIRST TOUCH, AND THE THANK-YOU COMES BEFORE THE NEWS. Owner, 12/13, on 922's result for Kia Baytown lead 3129550094 (log448): "seems to be good"; two things in it were not, and then: "Build 923 with both". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) The sold pivot paired "$750 Owner Loyalty Bonus (current Kia owners)" with the alternative on a first touch, while the same log said "[LP INCENTIVE DIAG] suppressed -- first-touch, no customer-asked override matched". The pivot runs before the STORE INCENTIVE gate and checked only for an adversarial state. NEW _lpIncentiveFirstTouchHold gives the gate's answer in one call, in the gate's own order (v9.7.296 first touch, .415 the customer asked, .616 three outreaches on this lead, .658 only the automated assistant has written, .726 the customer is waiting on us). While it holds, the pivot names the alternatives with no price (PIVOT TO THESE) and logs why. A rate question in their newest message (the v9.7.794 test) counts as asking, so that path still answers with the rate. The gate's own code is unchanged. (2) The text rewrite kept the sale first and put "Thanks for reaching out on Facebook." after it: THE VEHICLE THEY ASKED ABOUT HAS SOLD said "FIRST and plainly", and the model put the news ahead of the thank-you too. It now gives the order (their first name, the warm line if the text keeps one, the sale, the alternative) and says never to thank them after the news. NEW _lpThanksAfterSold (LP_WARM_THANKS_RX: thanks for reaching out, for your interest, glad you reached out; not "thank you for understanding"): a rewrite that thanks them after the sale where the first pass did not does not ship; the first pass ships, logged "[LP SMS REFINE DIAG] kept the first pass -- the rewrite thanked them (...) after telling them it sold". Replaying the log448 dump: the pivot names the 2027 Telluride LX (Panthera Metal), then the S and the EX, with no price and no Owner Loyalty Bonus. TESTS: NEW sold-pivot-923.test.js (21 per build, 42) runs the gate's own code beside the new helper on six shapes, populateFromData with the real sold filter, _lpBuildSmsRefinePrompt and _lpRefineSms (worker stubbed); it passes in Chicago, UTC, Los Angeles and UTC+14 time. offer-refine-783.test.js reads the new order line. NON-VACUITY against v9.7.922: 14 of 21 fail; the 7 that pass are the gate-lift check and six controls (they asked about specials, a follow-up they have not answered, a rate question, the thank-you ahead of the news, "thank you for understanding", a first pass that already had it). VERIFIED: run-all 375 suites, 12194 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.922.)
 // Lead Pro -- popup.js  v9.7.922 (Commercial. THE SOLD LOG SAYS IT SOLD: TELL THEM, AND OFFER WHAT WE HAVE. Owner, 12/13: "The LX Telluride was sold according to CarCheck, but the model says it isn't confirmed. Should have acknowledged the sold and pivoted to other LX options." Then: "Build 922". This answers v9.7.918's open question (a unit only the sold log calls sold: tell the customer?). Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Kia Baytown lead 3129550094 (12/13, Facebook, on 921): the 2027 Telluride LX on the lead was delivered 11/9 per the store's sold log; vAuto still listed it and VinSolutions showed it active (Status A). The sold filter held it back, so v9.7.918 called it "NOT confirmed available ... offer to confirm the exact unit", the customer was not told, and the draft said "I'm checking on the exact unit, since it isn't confirmed on our lot". (1) NEW _lpSoldLogHold (the decision) and _lpSoldLogOn (the reader; populateFromData keeps it on the lead as d._lpSoldLog, and the generation payload carries it): a sold-log hold on the lead's unit takes the SOLD pivot that VinSolutions' own sold flag takes -- VEHICLE STATUS: SOLD, tell them once and plainly, pivot to real in-stock units, and the scenario reads the vehicle as sold. Not at Audi Lafayette (the store never discloses a sale), in transit, when this customer bought it or it is in their Sales history, on a loyalty or lease-end lead, or on a deal-log hold (a deal in progress is not a sale; those stay "not confirmed"). With an appointment set, the sold flag's own rule: not disclosed in writing, handled at the visit. VEHICLE ON LEAD says "SOLD: the store's sold log shows it delivered; the inventory listing has not caught up"; PRESENCE LANGUAGE says it sold (not "may be in transit or at another store"); the first reach-out's invitation says "say once, plainly, that the [car] has sold, then invite them to come see what we have instead"; the first-human-touch light ask says the same instead of "confirm the vehicle is here"; the text rewrite is told "THE CAR ON THE LEAD HAS SOLD ... Keep the first draft's sentence that it sold, once and plainly, and the vehicle it offers instead" instead of "THE CAR IS NOT CONFIRMED HERE". A sold log record of a deal that later came back is not visible to Lead Pro; until the sold log changes, the car reads as sold. [LP SOLD LOG DIAG] names the record. (2) THE PIVOT RANKED WITHOUT A PRICE: the comparables rank model, then price nearest the unit they wanted, but a unit the sold filter holds back is not in the filtered list, so its price was unknown and every Telluride tied; on this lead the pivot led with a $58,960 Hybrid SX Prestige. The pivot now reads the held-back unit's price and class from the unfiltered copy (invRaw), and _lpRankComparables takes opts.cls: on this lead, 2027 Telluride LX (Panthera Metal) $41,070, then the S and the EX. TESTS: NEW sold-log-922.test.js (16 per build, 32) runs the real sold filter (_lpApplySoldFilter over _lpSoldFeeds), _lpSoldLogHold, populateFromData, buildUserPrompt and _lpBuildSmsRefinePrompt. The first-human-touch suite runs the light-ask block on its own, so the new reader is called behind a typeof guard there and in _lpFirstReachWarm. NON-VACUITY against v9.7.921: 11 of 16 fail; the 5 that pass are the existing sold filter and four controls (Audi, a deal-log hold, a unit in stock, VinSolutions' own sold flag). VERIFIED: run-all 374 suites, 12152 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.921.)
@@ -9906,6 +9907,26 @@ function _lpSoldLogOn(data) {
     return s._lpSoldLog || null;
   } catch (e) { return null; }
 }
+// (v9.7.925) THE CAR ON THE LEAD SOLD, THE ONE WE OFFER INSTEAD IS HERE, AND THIS MESSAGE ASKS FOR THE VISIT WITH TWO TIMES.
+// populateFromData's SOLD pivot keeps the alternative on the lead (d._lpSoldPivotInStock) only when this grab's inventory
+// shows it on the lot and it is not in transit; the generation payload carries it. The times are for the messages that
+// already ask for two: the first reach-out (v9.7.904) and the agent's Add Appt chip. A follow-up on a sold lead keeps its
+// own rule, and an appointment already set keeps the sold flag's (not disclosed in writing; handled at the visit).
+function _lpSoldPivotInStockOn(data) {
+  try {
+    var s = (data && data._lpSoldPivotInStock !== undefined) ? data : ((typeof lastScrapedData !== 'undefined' && lastScrapedData) || {});
+    return s._lpSoldPivotInStock || null;
+  } catch (e) { return null; }
+}
+function _lpSoldPivotTimesOk(data) {
+  try {
+    var s = _lpSoldPivotInStockOn(data);
+    if (!s || !data || data.hasApptSet) return null;
+    if (typeof _lpAddApptOn === 'function' && _lpAddApptOn(data)) return { vehicle: s.vehicle, why: 'the agent asked for the appointment' };
+    if (typeof _lpFirstReachOut === 'function' && _lpFirstReachOut(data) && typeof _lpFirstReachTimesOk === 'function' && _lpFirstReachTimesOk(data)) return { vehicle: s.vehicle, why: 'the first reach-out' };
+  } catch (e) {}
+  return null;
+}
 function _lpFeedUnitCheck(d) {
   var out = _lpFeedUnitCheckFeed(d);
   try {
@@ -11270,6 +11291,7 @@ function populateFromData(d) {
   if (d.color && !d.noSpecificVehicle) vehicleExtras.push('Color: ' + d.color);
   if (d.color &&  d.noSpecificVehicle) vehicleExtras.push('Color: ' + d.color + ' (expressed interest — specific unit not confirmed)');
   d._lpSoldLog = _lpSoldLogHold(d);   // (v9.7.922) the sold log says it sold: the SOLD pivot below
+  d._lpSoldPivotInStock = null;   // (v9.7.925) the SOLD pivot below sets it when the alternative it leads with is confirmed in stock
   if (d._lpSoldLog) { try { console.log('[LP SOLD LOG DIAG] stock ' + d.stockNum + ' -- ' + d._lpSoldLog.status + ' ' + String(d._lpSoldLog.date || '').slice(0, 10) + ' per the sold log; the inventory listing has not caught up -- the customer is told it sold, and the pivot offers what we have'); } catch (eSl) {} }
   if (d.stockNum) {
     // (v9.7.282) A stock number is an INTERNAL identifier — never the customer-facing vehicle name.
@@ -12605,6 +12627,21 @@ function populateFromData(d) {
                 + (_compsFull.length > 1 ? ' They are listed CLOSEST MATCH FIRST -- model, then price nearest the one they wanted, then pre-owned or new as they shop. Name the FIRST one unless the conversation points to another (a color, trim, year or budget they have stated).' : '')
                 + ' ' + _compsFull.map(function(c){ return c.text + (c.inTransit ? ' (in transit)' : ''); }).join('; '));
             }
+            // (v9.7.925) THE ALTERNATIVE IS HERE, SO THE INVITATION CAN NAME A TIME. Kia Baytown lead 3129550094 (log450, Sunday
+            // 12/13, the store closed): the first reach-out told them the Telluride sold and offered another in Panthera Metal,
+            // and the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES" -- but a sold vehicle kept
+            // those times out of the prompt, so the draft wrote "We're open Monday at 9 AM", the opening hour. Owner, 12/13: "Build
+            // 925 with the two Monday times". The pivot records the alternative it leads with (the paired one, or the first of the
+            // ranked list) when this grab's inventory shows it on the lot; a stale snapshot or a unit in transit records nothing,
+            // and the times stay out (no promise of a visit to see a car we have not confirmed). Read by _lpSoldPivotTimesOk.
+            try {
+              var _spLeadV = _soldPivotInc ? _soldPivotInc.vehicle : _compsFull[0].text, _spLeadT = false;
+              for (var _spI = 0; _spI < _compsFull.length; _spI++) { if (_compsFull[_spI].text === _spLeadV) { _spLeadT = !!_compsFull[_spI].inTransit; break; } }
+              d._lpSoldPivotInStock = (_invFresh.fresh && !_spLeadT) ? { vehicle: _spLeadV } : null;
+              console.log('[LP SOLD PIVOT DIAG] the alternative it leads with, "' + _spLeadV + '", is ' + (d._lpSoldPivotInStock
+                ? 'in this grab\'s inventory -- an invitation that asks for the visit may name the two suggested times'
+                : (_spLeadT ? 'in transit' : 'from a snapshot not re-confirmed this grab') + ' -- no appointment times'));
+            } catch (eSpIs) {}
           }
         }
       } catch (e) { console.log('[LP SOLD PIVOT DIAG] block threw:', e && e.message); } // (v9.7.429/427) was a bare silent catch
@@ -32234,6 +32271,12 @@ function buildUserPrompt(data) {
   // When the situation calls for no appointment push, override the scenario close instruction
   // This prevents the model defaulting to two-time close when it should use pattern breaker
   var closeOverride = '';
+  // (v9.7.925) A SOLD CAR KEPT THE TIMES OUT EVEN WHEN THE MESSAGE ASKS FOR TWO. See _lpSoldPivotTimesOk: when the one we offer
+  // instead is confirmed here and this is the first reach-out or the agent's Add Appt chip, the sold SITUATION line below says the
+  // times are for that one, and the appointment chain prints the SUGGESTED APPOINTMENT TIMES (log450 wrote "Monday at 9 AM").
+  var _lpSoldTimes = null, _lpCloseOverrideSold = false;
+  try { _lpSoldTimes = (sc.vehicleSold && typeof _lpSoldPivotTimesOk === 'function') ? _lpSoldPivotTimesOk(data) : null; } catch (eSt) {}
+  if (_lpSoldTimes) { try { console.log('[LP TIMES DIAG] the car on the lead sold; the one we offer instead (' + _lpSoldTimes.vehicle + ') is in this grab\'s inventory and ' + _lpSoldTimes.why + ' asks for two times -- SUGGESTED APPOINTMENT TIMES printed'); } catch (eSt2) {} }
   // Situation flags — factual context for the model, no prescriptions
   if (sc.isPauseSignal || sc.isExitSignal) {
     closeOverride = '📋 SITUATION: Customer has signaled they are not ready or stepping back. Read the transcript and respond accordingly.';
@@ -32242,7 +32285,10 @@ function buildUserPrompt(data) {
   } else if (sc.isDistanceBuyer && /video|walkaround|photos|pictures|send.*over|virtual/i.test((data.lastOutboundMsg || '') + ' ' + (data.lastInboundMsg || ''))) {
     closeOverride = '📋 SITUATION: Agent already committed to sending video/photos to this distance buyer. Confirm it is coming and ask one clarifying question.';
   } else if (sc.vehicleSold) {
-    closeOverride = '📋 SITUATION: The vehicle they inquired about has sold. Pivot to comparable alternatives — do not offer appointment times for a vehicle that no longer exists.';
+    _lpCloseOverrideSold = true;   // (v9.7.925)
+    closeOverride = '📋 SITUATION: The vehicle they inquired about has sold. Pivot to comparable alternatives — ' + (_lpSoldTimes
+      ? 'the appointment times in this prompt are to come see the one we offer instead (' + _lpSoldTimes.vehicle + '), never the one that sold.'
+      : 'do not offer appointment times for a vehicle that no longer exists.');
   } else if (sbHungUp && sbAttemptsN >= 3) {
     // (v9.7.591) Was: sbTotal (every text + call + email) reported as a hang-up count, plus a flat
     // "Phone is not working" -- a diagnosis of the customer's equipment that nothing in the record
@@ -32942,14 +32988,15 @@ function buildUserPrompt(data) {
               // the agent has pressed the drop-appointment chip -- their choice outranks this.
               try {
                 if (!_ddSuppressAppt && _lpFirstHumanTouch(data)) {
-                  if (!((typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data))) {   // (v9.7.865) the car here and they are close by: two times instead
+                  var _fhSoldTimes = (typeof _lpSoldPivotTimesOk === 'function') ? _lpSoldPivotTimesOk(data) : null;   // (v9.7.925) the car sold and the one we offer is here
+                  if (!((typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data)) && !_fhSoldTimes) {   // (v9.7.865) the car here and they are close by: two times instead
                   try { _lpTimesWithheld = 'FIRST HUMAN TOUCH asks lightly and names no times'; } catch (eTw1) {}   // (v9.7.710) read by the appointment chain
                   ageBlock.push('🤝 FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES. Every prior outbound on this lead is from the automated assistant; YOU have not written to this customer yet, so this is your first message as a person. Ask for the visit, and ask LIGHTLY: ' + ((typeof _lpSoldLogOn === 'function' && _lpSoldLogOn(data) && !data.hasApptSet) ? 'say once, plainly, that the one they asked about has sold and name what we have instead (VEHICLE STATUS)' : 'confirm the vehicle is here') + ', say when the store is open using the hours above, and invite them to come see it in a way they can accept or decline in one line. Do NOT name a specific time, do NOT use the two-option time close, do NOT state a visit duration, and do NOT write "would X or Y work". FOR THIS TOUCH ONLY, the soonest-opening instruction above does not apply — it is written for a later message. What this touch is for is a reply and the start of a relationship, not a booked slot, so the invitation should read as an offer rather than a booking.');
                   ageBlock.push('');
                   try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] light appointment ask emitted —'
                     + ' every visible outbound on this lead is bot-authored, appointment chip suppression:'
                     + !!_ddSuppressAppt); } catch (eFh2) {}
-                  } else { try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] ' + (_lpFirstTouchNoCar(data) ? 'no specific car on the lead and the customer is not a special trip -> two times (owner, 11/14)' : 'the car is confirmed here and the customer is not a special trip -> two times (owner, 11/9)')); } catch (eFh4) {} }
+                  } else { try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] ' + (_fhSoldTimes ? 'the car on the lead sold and the one we offer instead (' + _fhSoldTimes.vehicle + ') is here; ' + _fhSoldTimes.why + ' -> two times (owner, 12/13)' : _lpFirstTouchNoCar(data) ? 'no specific car on the lead and the customer is not a special trip -> two times (owner, 11/14)' : 'the car is confirmed here and the customer is not a special trip -> two times (owner, 11/9)')); } catch (eFh4) {} }
                 }
               } catch (eFh) {}
               ageBlock.push('');
@@ -35468,7 +35515,7 @@ function buildUserPrompt(data) {
   // today" beneath the block that says not to push a visit. isRemoteBuyer is declared (var) inside the
   // distance-flag block above, so on a non-distance lead it is undefined here — falsy — as intended.
   var _lpTimesOffered = false; // (v9.7.698) M6: set where suggested times are actually handed to the model
-  if (!sc.isApptConfirmation && !sc.isExitSignal && !sc.isPauseSignal && !sc.isSoldDelivered && !sc.vehicleSold && !hasVerbalCommitment && !closeOverride && !isZeroContactStalled && (!isRemoteBuyer || _rbVisit === 'chip')) {   // (v9.7.802) Add Appt Ask brings the times back
+  if (!sc.isApptConfirmation && !sc.isExitSignal && !sc.isPauseSignal && !sc.isSoldDelivered && (!sc.vehicleSold || _lpSoldTimes) && !hasVerbalCommitment && (!closeOverride || (_lpCloseOverrideSold && _lpSoldTimes)) && !isZeroContactStalled && (!isRemoteBuyer || _rbVisit === 'chip')) {   // (v9.7.802) Add Appt Ask brings the times back
     // Suppress appointment-time injection on cross-brand AI Buying Signal leads.
     // The matrix's PLAY A (honest pivot) and PLAY C (questioning open) need the model
     // to ASK before committing — appointment times pull the model toward closing on
@@ -35480,7 +35527,7 @@ function buildUserPrompt(data) {
     // in the prompt the model made them up from the hours. When the chip is on, or a first touch gets its two times, the suggested
     // times are printed; a hold the chip does not override still takes them out (the VISIT DECISION, after this).
     var _lpChipTimes = false;
-    try { _lpChipTimes = !!((typeof _lpAddApptOn === 'function' && _lpAddApptOn(data)) || ((typeof _lpFirstHumanTouch === 'function') && _lpFirstHumanTouch(data) && (typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data))); } catch (eCt) {}
+    try { _lpChipTimes = !!((typeof _lpAddApptOn === 'function' && _lpAddApptOn(data)) || ((typeof _lpFirstHumanTouch === 'function') && _lpFirstHumanTouch(data) && (typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data)) || _lpSoldTimes); } catch (eCt) {}   // (v9.7.925) _lpSoldTimes
     var aiBSSuppressAppt = (sc.isAIBuyingSignalNew || sc.isAIBuyingSignalReturner) &&
                            (sc.aiBSIsCrossBrand || sc.isAIBuyingSignalNew) && !_lpChipTimes;
     if (aiBSSuppressAppt) {
@@ -36609,6 +36656,7 @@ async function generateAll() {
       _lpNamedModel: lastScrapedData ? (lastScrapedData._lpNamedModel || null) : null,   // (v9.7.716)
       _lpPresenceConfirmed: lastScrapedData ? lastScrapedData._lpPresenceConfirmed === true : false,   // (v9.7.918) read by _lpPresenceOk
       _lpSoldLog: lastScrapedData ? (lastScrapedData._lpSoldLog || null) : null,   // (v9.7.922) read by _lpSoldLogOn
+      _lpSoldPivotInStock: lastScrapedData ? (lastScrapedData._lpSoldPivotInStock || null) : null,   // (v9.7.925) read by _lpSoldPivotInStockOn
       store, vehicle: vehicleForPrompt, leadSource,
       // (v9.7.722) The VOI's condition. v9.7.721's IdentityMax offer guidance reads data.condition to keep the
       // new-car offer off a pre-owned vehicle, and this literal never carried it: on the panel it was always
