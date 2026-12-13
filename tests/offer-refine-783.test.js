@@ -42,8 +42,9 @@ for (const f of BUILDS) {
 
   console.log(' 1. the rewrite is told:');
   const R = rp(PASS1, EMAIL);
-  check('log306 shape: the vehicle sold -> say so FIRST, before naming another vehicle', () =>
-    /━━━ THE VEHICLE THEY ASKED ABOUT HAS SOLD ━━━\nThe email tells them it sold\. The text tells them too, FIRST and plainly, before it names any other vehicle/.test(R), true);
+  // (v9.7.923) "FIRST" became an order: name, then the warm line, then the sale, then the other vehicle.
+  check('log306 shape: the vehicle sold -> say so before naming another vehicle, the warm line ahead of the news', () =>
+    /━━━ THE VEHICLE THEY ASKED ABOUT HAS SOLD ━━━\nThe email tells them it sold\. The text tells them too, plainly, before it names any other vehicle -- never a promise about another car ahead of the news\. In this order: their first name, then the warm line if the text keeps one \(thanks for reaching out, what they did\), then that it sold, then the other one the way the first draft offers it\. Never thank them after telling them it sold\./.test(R), true);
   check('log306 shape: the offer stays a question, quoting the first draft\'s own ask', () =>
     /━━━ AN OFFER STAYS AN OFFER ━━━\nThe first draft ASKS whether they want something \(Would you like a video of that one instead\?\)\. The text asks too\. Do not turn it into "I'll send you\.\.\."/.test(R), true);
   check('control: a plain appointment question with nothing sold -> neither section', () =>

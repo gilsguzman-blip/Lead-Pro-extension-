@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.923-dev (Dev. THE SOLD PIVOT HOLDS ITS INCENTIVE ON A FIRST TOUCH, AND THE THANK-YOU COMES BEFORE THE NEWS. Owner, 12/13, on 922's result for Kia Baytown lead 3129550094 (log448): "seems to be good"; two things in it were not, and then: "Build 923 with both". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. (1) The sold pivot paired "$750 Owner Loyalty Bonus (current Kia owners)" with the alternative on a first touch, while the same log said "[LP INCENTIVE DIAG] suppressed -- first-touch, no customer-asked override matched". The pivot runs before the STORE INCENTIVE gate and checked only for an adversarial state. NEW _lpIncentiveFirstTouchHold gives the gate's answer in one call, in the gate's own order (v9.7.296 first touch, .415 the customer asked, .616 three outreaches on this lead, .658 only the automated assistant has written, .726 the customer is waiting on us). While it holds, the pivot names the alternatives with no price (PIVOT TO THESE) and logs why. A rate question in their newest message (the v9.7.794 test) counts as asking, so that path still answers with the rate. The gate's own code is unchanged. (2) The text rewrite kept the sale first and put "Thanks for reaching out on Facebook." after it: THE VEHICLE THEY ASKED ABOUT HAS SOLD said "FIRST and plainly", and the model put the news ahead of the thank-you too. It now gives the order (their first name, the warm line if the text keeps one, the sale, the alternative) and says never to thank them after the news. NEW _lpThanksAfterSold (LP_WARM_THANKS_RX: thanks for reaching out, for your interest, glad you reached out; not "thank you for understanding"): a rewrite that thanks them after the sale where the first pass did not does not ship; the first pass ships, logged "[LP SMS REFINE DIAG] kept the first pass -- the rewrite thanked them (...) after telling them it sold". Replaying the log448 dump: the pivot names the 2027 Telluride LX (Panthera Metal), then the S and the EX, with no price and no Owner Loyalty Bonus. TESTS: NEW sold-pivot-923.test.js (21 per build, 42) runs the gate's own code beside the new helper on six shapes, populateFromData with the real sold filter, _lpBuildSmsRefinePrompt and _lpRefineSms (worker stubbed); it passes in Chicago, UTC, Los Angeles and UTC+14 time. offer-refine-783.test.js reads the new order line. NON-VACUITY against v9.7.922: 14 of 21 fail; the 7 that pass are the gate-lift check and six controls (they asked about specials, a follow-up they have not answered, a rate question, the thank-you ahead of the news, "thank you for understanding", a first pass that already had it). VERIFIED: run-all 375 suites, 12194 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.922.)
 // Lead Pro -- popup.js  v9.7.922-dev (Dev. THE SOLD LOG SAYS IT SOLD: TELL THEM, AND OFFER WHAT WE HAVE. Owner, 12/13: "The LX Telluride was sold according to CarCheck, but the model says it isn't confirmed. Should have acknowledged the sold and pivoted to other LX options." Then: "Build 922". This answers v9.7.918's open question (a unit only the sold log calls sold: tell the customer?). Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Kia Baytown lead 3129550094 (12/13, Facebook, on 921): the 2027 Telluride LX on the lead was delivered 11/9 per the store's sold log; vAuto still listed it and VinSolutions showed it active (Status A). The sold filter held it back, so v9.7.918 called it "NOT confirmed available ... offer to confirm the exact unit", the customer was not told, and the draft said "I'm checking on the exact unit, since it isn't confirmed on our lot". (1) NEW _lpSoldLogHold (the decision) and _lpSoldLogOn (the reader; populateFromData keeps it on the lead as d._lpSoldLog, and the generation payload carries it): a sold-log hold on the lead's unit takes the SOLD pivot that VinSolutions' own sold flag takes -- VEHICLE STATUS: SOLD, tell them once and plainly, pivot to real in-stock units, and the scenario reads the vehicle as sold. Not at Audi Lafayette (the store never discloses a sale), in transit, when this customer bought it or it is in their Sales history, on a loyalty or lease-end lead, or on a deal-log hold (a deal in progress is not a sale; those stay "not confirmed"). With an appointment set, the sold flag's own rule: not disclosed in writing, handled at the visit. VEHICLE ON LEAD says "SOLD: the store's sold log shows it delivered; the inventory listing has not caught up"; PRESENCE LANGUAGE says it sold (not "may be in transit or at another store"); the first reach-out's invitation says "say once, plainly, that the [car] has sold, then invite them to come see what we have instead"; the first-human-touch light ask says the same instead of "confirm the vehicle is here"; the text rewrite is told "THE CAR ON THE LEAD HAS SOLD ... Keep the first draft's sentence that it sold, once and plainly, and the vehicle it offers instead" instead of "THE CAR IS NOT CONFIRMED HERE". A sold log record of a deal that later came back is not visible to Lead Pro; until the sold log changes, the car reads as sold. [LP SOLD LOG DIAG] names the record. (2) THE PIVOT RANKED WITHOUT A PRICE: the comparables rank model, then price nearest the unit they wanted, but a unit the sold filter holds back is not in the filtered list, so its price was unknown and every Telluride tied; on this lead the pivot led with a $58,960 Hybrid SX Prestige. The pivot now reads the held-back unit's price and class from the unfiltered copy (invRaw), and _lpRankComparables takes opts.cls: on this lead, 2027 Telluride LX (Panthera Metal) $41,070, then the S and the EX. TESTS: NEW sold-log-922.test.js (16 per build, 32) runs the real sold filter (_lpApplySoldFilter over _lpSoldFeeds), _lpSoldLogHold, populateFromData, buildUserPrompt and _lpBuildSmsRefinePrompt. The first-human-touch suite runs the light-ask block on its own, so the new reader is called behind a typeof guard there and in _lpFirstReachWarm. NON-VACUITY against v9.7.921: 11 of 16 fail; the 5 that pass are the existing sold filter and four controls (Audi, a deal-log hold, a unit in stock, VinSolutions' own sold flag). VERIFIED: run-all 374 suites, 12152 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.921.)
 // Lead Pro -- popup.js  v9.7.921-dev (Dev. THEY CLICKED OUR OFFER; THEY DID NOT ASK. A FULLPATH FIRST REACH-OUT OPENS ON THE WARM LINE, QUOTES THE RATE, AND SAYS THE CAR IS HERE WHEN THE FEED HAS IT. Owner, 12/13: "There is a Woodland BZ in stock and the wording of the text seems a little out of sorts. Customer clicks on presented offer. They didn't inquire on it ... I think the Great choice line should come earlier in the message and then the remaining text." Then: "Build 921". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. Toyota Baytown lead 3129444234 (12/13, on 920) converted on our "2026 Toyota bZ Woodland 0% APR for 72 months" page and wrote nothing; the text said "the 2026 Toyota bZ Woodland you asked about isn't in stock today, but we do have other options to look at. Great choice on the Woodland!" and never named the rate. Four causes. (1) THE FEED'S "BASE": the one Woodland in stock is listed as "bZ Woodland Base"; the lead's trim "Woodland" did not match "base|woodland", so the inventory answer said "NONE in stock today" and counted it among the other trims. _lpTrimNorm drops "base" when another trim word remains (this also matches "Civic Si Base", "Civic Type R Base", "Escape Plug-In Hybrid Base" and "Land Cruiser Base"); "Base" alone is still the trim. (2) A RATE IS AN OFFER: _lpFullpath took an offer only with a "$", so "0% APR for 72 months" was read as a page and the prompt never called it an offer. NEW LP_FP_APR_RX: a rate with no dollar figure is kind 'offer' with r.apr, quoted "On approved credit, it is 0% APR for 72 months"; its key ("0%APR") is not found inside "10% APR" or "2.0% APR" when deciding whether it was already put to them. (3) NOTHING WAS ASKED: NEW _lpFpOwn -- a Fullpath conversion with no message of its own and nothing from the customer since. The FIRST REACH-OUT then runs in this order: the warm line ("great choice on the 2026 Toyota bZ Woodland", right after their name), the offer, one plain sentence of what we have, the invitation, the two times; never "you asked about", "your inquiry" or "your request"; a VISIT DECISION hold still wins over the times. The INVENTORY header says "They acted on our marketing for ... (they did not ask a question)" and "say it plainly, after the opening line about the car and what they opened"; the offer line says "Put it up front in the SMS, the email and the voicemail, right after the opening line about the car" (was "Lead with it"); WHAT THEY RESPONDED TO drops "or say they asked about it"; the text rewrite's Fullpath line adds "They did not ask about it ... The warm line about the car comes first." A customer who wrote keeps the existing order (answer them first). (4) THE REWRITE WAS TOLD "NOT CONFIRMED": a lead with no stock number or VIN is never confirmed, so the rewrite was told never to say the car is in stock and would have cut the fact the text exists to carry. When _lpWhatWeHave finds the exact model and trim in stock, the rewrite is told instead "THE MODEL THEY NAMED IS IN STOCK ... Keep the first draft's sentence that we have one, with the color it names. Never say a particular one is ready for a test drive, held or set aside for them." v9.7.918's fact check is unchanged: the rewrite still cannot add a presence claim neither draft made. TESTS: NEW fullpath-offer-921.test.js (17 per build, 34) runs _lpTrimNorm, _lpFullpath, _lpFpOwn, populateFromData, buildUserPrompt, _lpBuildSmsRefinePrompt and _lpRewriteNewFacts; fullpath-803 follows the offer line's new wording. NON-VACUITY against v9.7.920: 11 of 17 fail; the 6 that pass are controls. VERIFIED: run-all 373 suites, 12120 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.920.)
 // Lead Pro -- popup.js  v9.7.920-dev (Dev. TWO FROM THE 12/12 REPORT: SHORTER CUTS, OR IT TRIES ONCE MORE; A REJECTED DRAFT IS COUNTED, AND SO IS WHAT HAPPENED TO ITS LEAD. Owner, 12/12: "Build 920 with both". Extension and reporter v1.28; proxy v7.93 unchanged, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged; either can deploy first. (1) Toyota Baytown lead 3129202478 (12/12, on 918): Shorter was pressed and the text came back 241 characters from 241 -- the same message with "go over" changed to "review"; Kia Baytown lead 3129200363 the same morning, 298 -> 285 on the second press. The chip asks for 60-70% of the previous length, and the model mostly rewords. NEW _lpShorterArm (the chip click): the text on screen when Shorter is pressed is kept. NEW _lpShorterEnsure (generateAll, after the text rewrite and before the opener check and every other guard): a text that did not lose at least 15% (LP_SHORTER_MIN_CUT) is sent back once with a hard target, 65% of the text on screen (LP_SHORTER_TARGET), and the retry ships only if _lpShorterCheck passes it: really shorter but not cut to under 35%, every time it offered still there, its question, the customer's name, and no number, color, presence or other fact the text did not already have (_lpRewriteNewFacts, against the text alone). Otherwise the draft ships as it came. The text only; the email is not retried. The retry's system prompt opens on the rewrite's own first sentence, so the proxy's short-reply rule for the rewrite (v7.88) covers a reply under 150 characters with no proxy change; it counts with the SMS rewrite in the report. [LP SHORTER DIAG], and the feedback row carries meta.shorter: cut, retried:shipped, retried:kept:<why> or skipped:<why>. Two anchors other suites read are kept: the retry's prompt does not open "Return ONLY the JSON object" (regen-variance finds the main prompt's end by it), and the chip's settle keeps v9.7.871's two resets next to each other. (2) REPORTER v1.28: 12/12's "Rejected Sessions (10)" was one agent pressing chips on five leads, every one sent within a minute of its last chip. NEW _rejectedByLead: the section now reads "10 drafts on 5 leads, all 5 sent later" over one row per lead (when, store, drafts left unsent, chips and regenerates in order, "sent 08:10 after add-appt" or "not sent", the lead link); each rejected draft still counts, and the per-draft table is kept, folded beneath. A Shorter line under Top Chips Used counts meta.shorter. TESTS: NEW shorter-920.test.js (19 per build, 38) runs _lpShorterArm, _lpShorterEnsure with the worker stubbed and _lpFeedbackCaptureMeta, and reads the proxy's own rewrite marker; NEW reporter-v128.test.js (14) runs _rejectedByLead, _feedbackMeasures, runReport's aggregation and buildReport. NON-VACUITY: v9.7.919 fails all 19 per build (none of the functions exist there); reporter v1.27 fails 13 of 14, the one that passes is a control. VERIFIED: run-all 371 suites, 12065 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.919.)
@@ -12438,8 +12439,20 @@ function populateFromData(d) {
             // negative-reply/exit; the incentive-led pivot must too (pitching an offer to a
             // departing customer is the same tone-deafness). The generic no-price pivot still runs.
             var _soldConvLow = ((d.convState || leadConvState || '') + '').toLowerCase();
+            // (v9.7.923) and the first-touch incentive hold the general STORE INCENTIVE gate applies (see _lpIncentiveFirstTouchHold).
+            // A rate question in their newest message (the v9.7.794 test below) counts as asking.
+            var _spHold = { hold: false };
+            try {
+              var _spHoldAge = d.relationshipSignals ? d.relationshipSignals.lastInboundAgeDays : null;
+              var _spHoldRate = !d.inboundPreVisit && LP_TERMS_Q_RX.test(String(d.lastInboundMsg || '')) && !(typeof _spHoldAge === 'number' && _spHoldAge >= 14);
+              if (typeof _lpIncentiveFirstTouchHold === 'function') _spHold = _lpIncentiveFirstTouchHold(d, leadConvState, { asked: _spHoldRate });
+            } catch (eSpHold) {}
             if (_soldConvLow === 'exit' || _soldConvLow === 'negative-reply') {
               console.log('[LP SOLD PIVOT DIAG] incentive pairing suppressed — adversarial state (' + _soldConvLow + '); using generic no-price pivot');
+            } else if (_spHold.hold) {
+              console.log('[LP SOLD PIVOT DIAG] incentive pairing suppressed — ' + ({ ai_only_outreach: 'every prior outbound on this lead is from the automated assistant, so this is the first human touch',
+                customer_live: 'the customer\'s latest message is waiting on us; an incentive waits for a follow-up they have not answered' }[_spHold.reason]
+                || 'first touch, and the customer has not asked about price, payment or deals') + ' (the store incentive hold); using generic no-price pivot');
             } else if (!_soldVfc || !_soldVfc.incentives || !_soldVfc.incentives.length) {
               console.log('[LP SOLD PIVOT DIAG] no incentive data cached for dealer ' + (d.dealerId || '?') + ' — cannot check comparables for a matching offer, falling back to generic no-price pivot');
             } else {
@@ -27272,6 +27285,18 @@ function _lpRwTimes(text) {
   while ((m = rx.exec(String(text || '')))) seen[(+(m[1] || m[3])) + ':' + (m[2] || '00')] = 1;
   return seen;
 }
+// (v9.7.923) A thank-you after the news that it sold: the thank-you it found, or ''. Lead 3129550094 (log448): the first draft
+// opened on the sale with no thank-you; the rewrite kept the sale first and added "Thanks for reaching out on Facebook." after it.
+// Only the warm acknowledgment counts (thanks for reaching out, for your interest, glad you reached out), not "thank you for understanding".
+var LP_WARM_THANKS_RX = /\b(?:thanks|thank you)(?: so much)?(?: again)? for (?:reaching out|your (?:interest|inquiry|message|request|note)|contacting|getting in touch|asking|checking|looking|considering|choosing|submitting|filling|sending|the (?:inquiry|message|interest)|stopping|visiting|coming)\b|\bglad you (?:reached out|asked|got in touch|wrote)\b|\bappreciate (?:you reaching out|your (?:interest|inquiry|message))\b/i;
+function _lpThanksAfterSold(t) {
+  try {
+    var s = String(t || ''), g = s.match(LP_GONE_RX);
+    if (!g) return '';
+    var m = s.slice(g.index + g[0].length).match(LP_WARM_THANKS_RX);
+    return m ? m[0] : '';
+  } catch (e) { return ''; }
+}
 function _lpRewriteNewFacts(pass1, out, email, d) {
   var why = [];
   try {
@@ -27562,8 +27587,11 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     var _rfE = String(emailText || ''), _rfP = String(pass1 || '');
     if (!_rfAudi && (LP_GONE_RX.test(_rfE) || LP_GONE_RX.test(_rfP))) {   // (v9.7.881) never at Audi
       out.push('━━━ THE VEHICLE THEY ASKED ABOUT HAS SOLD ━━━');
-      out.push('The email tells them it sold. The text tells them too, FIRST and plainly, before it names any other vehicle -- '
-        + 'never a promise about another car ahead of the news. Then offer the other one the way the first draft did.');
+      // (v9.7.923) "FIRST" read as ahead of the thanks too: lead 3129550094's rewrite put "Thanks for reaching out on Facebook" after the sale.
+      out.push('The email tells them it sold. The text tells them too, plainly, before it names any other vehicle -- '
+        + 'never a promise about another car ahead of the news. In this order: their first name, then the warm line if the text keeps one '
+        + '(thanks for reaching out, what they did), then that it sold, then the other one the way the first draft offers it. '
+        + 'Never thank them after telling them it sold.');
       out.push('');
     }
     // (v9.7.866) 11/9: on four stalled leads the agent regenerated until "I reached out about", "I'm reaching out about" and "I wanted
@@ -28531,6 +28559,15 @@ async function _lpRefineSms(pass1, emailText, d) {
         }
       }
     } catch (eRfSb) {}
+    // (v9.7.923) The rewrite thanked them after telling them it sold, and the first pass did not (see _lpThanksAfterSold).
+    try {
+      var _rfTy = (typeof _lpThanksAfterSold === 'function') ? _lpThanksAfterSold(out) : '';
+      if (_rfTy && !_lpThanksAfterSold(pass1)) {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite thanked them ("' + _rfTy + '") after telling them it sold; the thank-you goes before the news | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfTy) {}
     // (v9.7.918) Last: the rewrite stated what the first pass did not and our records do not hold (see _lpRewriteNewFacts).
     try {
       var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
@@ -29096,6 +29133,33 @@ function _lpCustomerAwaitingHuman(d) {
       if (s.ms > out.humanMs) out.humanMs = s.ms;
     }
     out.live = out.custMs > 0 && out.humanMs > 0 && out.custMs > out.humanMs;
+  } catch (e) {}
+  return out;
+}
+
+// ── (v9.7.923) THE FIRST-TOUCH INCENTIVE HOLD, AS ONE ANSWER. The STORE INCENTIVE gate in populateFromData decides it in
+// steps (v9.7.296 first touch, .415 the customer asked, .616 three outreaches on this lead, .658 the automated assistant's burst,
+// .726 the customer is waiting on us). The sold pivot runs before that gate and never asked it: Kia Baytown lead 3129550094
+// (log448) led its pivot with a $750 Owner Loyalty Bonus on a first touch while the same log said "[LP INCENTIVE DIAG]
+// suppressed -- first-touch, no customer-asked override matched". Same steps, same order, same answers; tests/sold-pivot-923
+// runs this beside the gate's own code. opts.asked: the caller has its own evidence the customer asked (a rate question).
+function _lpIncentiveFirstTouchHold(d, state, opts) {
+  var out = { hold: false, reason: null };
+  try {
+    d = d || {};
+    var msg = String(d.lastInboundMsg || '');
+    var asked = /\b(any (deals?|specials?|discounts?|rebates?|incentives?|promos?)|discount|rebate|incentive|promo|0\s*%\s*(apr|financing)|special (financing|apr|lease)|financing options?|lease special|(?:lease|leasing|finance|financing) (?:offers?|deals?|specials?|options?)|any leases?|current offers?|cash back|how much off|best price|out.?the.?door|\botd\b|what.?s the (payment|apr|rate))\b/i.test(msg)
+      || (typeof _LP_PAY_ASK_RX !== 'undefined' && _LP_PAY_ASK_RX.test(msg)) || !!(opts && opts.asked);
+    var hold = String(state || '').toLowerCase() === 'first-touch', reason = null;
+    if (hold && asked) { hold = false; reason = 'asked'; }
+    if (hold && typeof _lpOutreachOnThisLead === 'function') {
+      var o = _lpOutreachOnThisLead(d, d.totalNoteCount || 0);
+      if (o && o.src === 'lead-bounded-outbound' && o.n >= 3) { hold = false; reason = 'prior_outreach'; }
+    }
+    if (!hold && reason !== 'asked' && _lpFirstHumanTouch(d)) { hold = true; reason = 'ai_only_outreach'; }
+    if (!hold && !asked && _lpCustomerAwaitingHuman(d).live) { hold = true; reason = 'customer_live'; }
+    if (hold && !reason) reason = 'first_touch';
+    out.hold = hold; out.reason = reason;
   } catch (e) {}
   return out;
 }
