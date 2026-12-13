@@ -125,8 +125,8 @@ const efforts = r => r.calls.map(c => [c.model, c.payload.reasoning_effort || nu
   }
   {
     const r = await run({ script: [{ status: 500, error: { message: 'x' } }, { status: 500, error: { message: 'x' } }, 'ok'] });
-    check('[new] the recovery tiers keep "low" — only gpt-6-luna was measured at "none"', efforts(r),
-      [['gpt-6-luna', 'none'], ['gpt-5.6-luna', 'low'], ['gpt-4.1-mini', null]]);   // (v7.87) the emergency tier takes no effort
+    check('[new] the fallback keeps "low" — only gpt-6-luna was measured at "none"; the emergency tier is pinned to "none" (v7.94)', efforts(r),
+      [['gpt-6-luna', 'none'], ['gpt-5.6-luna', 'low'], ['gpt-5.4-mini', 'none']]);   // (v7.87-v7.93) gpt-4.1-mini took no effort
   }
   {
     const r = await run({ effort: 'low' });

@@ -117,17 +117,19 @@ const perfRow = r => { const p = r.kv.puts.find(x => /^perf:/.test(x.k)); return
   console.log('\n1. the emergency tier (primary 429, fallback 500, emergency answers):');
   {
     const r = await run([{ status: 429, error: { message: 'Rate limit reached for requests' } }, { status: 500, error: { message: 'server had an error' } }, 'ok']);
-    check('[new] the tiers are gpt-6-luna -> gpt-5.6-luna -> gpt-4.1-mini', models(r), ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-4.1-mini']);
+    // (v7.94) the emergency tier is gpt-5.4-mini, pinned to reasoning 'none' (OpenAI shuts gpt-4.1-mini down 1/14/2027).
+    // Through v7.93 this pinned gpt-4.1-mini: no reasoning_effort, no verbosity, temperature 0.3, 2500 tokens.
+    check('[new] the tiers are gpt-6-luna -> gpt-5.6-luna -> gpt-5.4-mini (v7.94)', models(r), ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.4-mini']);
     const p = r.calls[2].payload;
-    check('[new] gpt-4.1-mini is sent as a non-reasoning model: no reasoning_effort, no verbosity, temperature 0.3, 2500 tokens',
-      [p.reasoning_effort || null, p.verbosity || null, p.temperature, p.max_completion_tokens], [null, null, 0.3, 2500]);
+    check('[new] gpt-5.4-mini is sent reasoning "none" (v7.94): no thinking, so it cannot spend its budget and return nothing',
+      [p.reasoning_effort || null, p.verbosity || null, ('temperature' in p) ? p.temperature : null, p.max_completion_tokens], ['none', 'low', null, 3500]);
     check('[control] ...as JSON, with the cache retention field and a plain system string (no breakpoint blocks)',
       [p.response_format && p.response_format.type, p.prompt_cache_retention || null, typeof p.messages[0].content], ['json_object', '24h', 'string']);
     check('[control] its draft is served, not the safe fallback', [r.tier, r.fallback], ['emergency', false]);
     const row = perfRow(r);
     check('[new] the perf: row says why each tier above it failed', row && row.fails,
       [{ tier: 'primary', model: 'gpt-6-luna', ms: 120, status: 429, kind: 'rate_limit' }, { tier: 'fallback', model: 'gpt-5.6-luna', ms: 120, status: 500, kind: 'server_5xx' }]);
-    check('[control] ...and the row is still the emergency tier\'s', row && [row.tier, row.model], ['emergency', 'gpt-4.1-mini']);
+    check('[control] ...and the row is still the emergency tier\'s', row && [row.tier, row.model], ['emergency', 'gpt-5.4-mini']);
   }
 
   console.log('\n2. the reason, for a timeout and when every tier fails:');
