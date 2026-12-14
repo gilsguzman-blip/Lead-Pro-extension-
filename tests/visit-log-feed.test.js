@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.0, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.1, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -44,6 +44,7 @@ check('results ranked', ['Sold Delivered', 'Sold Pending', 'Sold Order', 'Unsold
 check('phones: last 10 digits, emails are not phones', [F.vlPhone('(281) 555-0101'), F.vlPhone('1-281-555-0101'), F.vlPhone('a@b.com')], ['2815550101', '2815550101', '']);
 check('dates in every form the report uses', [F.vlDate('12/14/2026 10:07 AM'), F.vlDate('2026-12-14'), F.vlDate('Dec 14, 2026'), F.vlDate('12/5', null, 2026)].map(x => x && x.m + '/' + x.d + '/' + x.y),
   ['12/14/2026', '12/14/2026', '12/14/2026', '12/5/2026']);
+check('only the allowed senders are searched (opening every vAuto Excel took minutes)', F.vlSearchQuery(['vinsolutions.com', 'reportscheduler@motosnap.com']), 'has:attachment newer_than:7d {from:vinsolutions.com from:reportscheduler@motosnap.com}');
 check('month tab name', F.vlTabName({ y: 2027, m: 1, d: 3 }), 'JAN27');
 check('senders', [F.vlSenderAllowed('VinSolutions <reportscheduler@motosnap.com>', ['reportscheduler@motosnap.com']), F.vlSenderAllowed('x@evil.example', ['vinsolutions.com'])], [true, false]);
 

@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.0
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.1 (only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -36,7 +36,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.0';
+var VL_VERSION = '1.1';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -268,6 +268,12 @@ function vlByTab(visits) {
   return out;
 }
 
+/** Gmail search for the last 7 days' attachments from the allowed senders only. */
+function vlSearchQuery(senders) {
+  var from = senders.map(function (s) { return 'from:' + s.trim(); }).filter(function (s) { return s.length > 5; });
+  return 'has:attachment newer_than:7d' + (from.length ? ' {' + from.join(' ') + '}' : '');
+}
+
 function vlSenderAllowed(from, allowed) {
   var m = String(from || '').match(/<([^>]+)>/), addr = (m ? m[1] : String(from || '')).trim().toLowerCase();
   var dom = addr.split('@')[1] || '';
@@ -308,7 +314,9 @@ function run() {
 
 function _vlProcess(dry) {
   var seen = _vlSeen(), senders = _vlSenders(), log = [];
-  var threads = GmailApp.search('has:attachment newer_than:7d', 0, 50);
+  // (v1.1, 12/14) Search only the allowed senders. The first dryRun searched every attachment of
+  // the week, and opening each vAuto Excel report takes Google seconds: it ran for minutes.
+  var threads = GmailApp.search(vlSearchQuery(senders), 0, 50);
   var msgs = [];
   threads.forEach(function (t) { t.getMessages().forEach(function (m) { if (!seen[m.getId()]) msgs.push({ m: m, t: t }); }); });
   msgs.sort(function (a, b) { return a.m.getDate() - b.m.getDate(); });
@@ -331,7 +339,7 @@ function _vlProcess(dry) {
     });
     // Not a visit report (vAuto, sold log, ...): left for the other scripts, and remembered so
     // its Excel file is not converted again every 30 minutes.
-    if (!visits) { if (!dry) seen[m.getId()] = 'other'; return; }
+    if (!visits) { log.push('Not a visit report, ignored: ' + m.getSubject()); if (!dry) seen[m.getId()] = 'other'; return; }
     if (!vlSenderAllowed(m.getFrom(), senders)) {
       log.push('SKIPPED (sender not allowed): ' + m.getFrom() + ' | ' + m.getSubject());
       if (!dry) {
@@ -448,4 +456,4 @@ function _vlAlert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, applyVisits: applyVisits };
+if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, applyVisits: applyVisits };

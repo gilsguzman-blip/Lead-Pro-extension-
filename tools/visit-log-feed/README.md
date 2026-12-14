@@ -89,6 +89,8 @@ it looks right, leave it to the timer.
 - `SKIPPED (sender not allowed)`: the report came from an address the script doesn't know. Add the
   address or its domain to `ALLOWED_SENDERS` (comma list; default `vinsolutions.com,
   reportscheduler@motosnap.com, motosnap.com`), then run **rereadAll**.
+- **Sending a report by hand** (forwarding it, or emailing it from your own address): the script
+  only searches emails from `ALLOWED_SENDERS`, so add that address to the list first.
 - **rereadAll** reads every report from the last 7 days again. It's safe, because only blanks are
   filled.
 
