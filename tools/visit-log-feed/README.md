@@ -11,6 +11,16 @@ JAN27, ...) for every customer who has an appointment there:
 | Sold Order | the same, with **ON ORDER** as the Sale Date |
 | Deleted, or no result | nothing |
 
+Missing appointment details on a matched row are filled too:
+
+| Column | Filled with, only when blank |
+|---|---|
+| **Appt Made** | the day before the visit |
+| **NEW/USED** | store letter + N or U: **L** Lafayette (Honda Lafayette), **H** Honda, **A** Audi, **T** Toyota, **K** Kia. "Unknown" is new. A cell with only the store letter ("T") is completed. |
+
+NEW/USED needs a New/Used (or Vehicle Type / Stock Type) column in the report. Without one it is left
+blank, and the email says so once.
+
 The appointment dashboard and LP Week read the tab, so they pick up the changes on their next
 refresh.
 

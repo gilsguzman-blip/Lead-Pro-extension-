@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.3, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.4, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -130,6 +130,30 @@ check('a missing column is named', (() => { try { F.planVisits([SH.slice(0, 15)]
   check('a two-agent tie settled by hand is no longer reported', p4.problems.some(p => /rows 8 .* and 9 /.test(p.text)), false);
   g[3] = srow('ELSA', 'Cal', 'Buyer', '281-555-0003', '12/3', { show: 'TRUE', sold: 'SOLD', count: 'TRUE', date: '12/4', stock: '#VH500' });
   check('one Stock # on two rows is reported', F.planVisits(g, visits, { tab: 'DEC26', year: 2026 }).problems.some(p => /rows 4 and 6 both have Stock #VH500/.test(p.text)), true);
+}
+
+// (v1.4, 12/14) Missing appointment details: Appt Made = the day before the visit; NEW/USED =
+// store letter (L Lafayette, H Honda, A Audi, T Toyota, K Kia) + N or U, unknown is new.
+check('store letters', ['Community Honda Lafayette', 'Community Honda', 'Audi Lafayette', 'Community Toyota', 'Community Kia', 'Other Motors'].map(F.vlStoreLetter), ['L', 'H', 'A', 'T', 'K', '']);
+check('new/used: unknown and blank are new', ['Used', 'New', 'Unknown', '', 'Certified', 'CPO'].map(F.vlNewUsed), ['U', 'N', 'N', 'N', 'U', 'U']);
+check('the day before, across a month and a year', [F.vlDayBefore({ y: 2026, m: 12, d: 1 }), F.vlDayBefore({ y: 2027, m: 1, d: 1 })], [{ y: 2026, m: 11, d: 30 }, { y: 2026, m: 12, d: 31 }]);
+{
+  const VH2 = VH.concat(['New/Used']);
+  const v2 = (customer, dealer, nu, phone, result) => { const r = vrow(customer, '12/12/2026 2:00 PM', result || 'Unsold', null, ['', '', phone]); r[1] = dealer; return r.concat([nu]); };
+  const blank = (agent, first, last, phone, nu, made) => { const r = srow(agent, first, last, phone, made === undefined ? '' : made); r[2] = nu; return r; };
+  const g = [SH, blank('ELSA', 'Uma', 'Used', '281-555-0201', ''), blank('ELSA', 'Nia', 'Unknown', '281-555-0202', ''), blank('ELSA', 'Lou', 'Laf', '281-555-0203', 'L'),
+    blank('ELSA', 'Typ', 'Ed', '281-555-0204', 'KU', '12/10'), blank('ELSA', 'Aud', 'I', '281-555-0205', '')];
+  const vs = F.parseVisits([VH2, v2('Uma Used', 'Community Toyota', 'Used', '2815550201'), v2('Nia Unknown', 'Community Kia', 'Unknown', '2815550202'),
+    v2('Lou Laf', 'Community Honda Lafayette', 'New', '2815550203'), v2('Typ Ed', 'Community Toyota', 'New', '2815550204'), v2('Aud I', 'Audi Lafayette', 'Used', '2815550205')]);
+  const p5 = F.planVisits(g, vs, { tab: 'DEC26', year: 2026 });
+  const w5 = (row) => p5.writes.filter(w => w.row === row && (w.field === 'made' || w.field === 'newUsed')).map(w => w.field + '=' + (w.value.date ? w.value.date.m + '/' + w.value.date.d : w.value));
+  check('blank Appt Made: the day before the visit; blank NEW/USED: TU', w5(2), ['made=12/11', 'newUsed=TU']);
+  check('Unknown is new (KN)', w5(3), ['made=12/11', 'newUsed=KN']);
+  check('only the store letter typed: completed (L -> LN)', w5(4), ['made=12/11', 'newUsed=LN']);
+  check('typed Appt Made and NEW/USED are kept', w5(5), []);
+  check('Audi used: AU', w5(6), ['made=12/11', 'newUsed=AU']);
+  const p6 = F.planVisits(g, F.parseVisits([VH, vrow('Uma Used', '12/12/2026 2:00 PM', 'Unsold', null, ['', '', '2815550201'])]), { tab: 'DEC26', year: 2026 });
+  check('no New/Used column in the report: NEW/USED not guessed, and you are told once', [p6.writes.some(w => w.field === 'newUsed'), p6.problems.filter(p => /no New\/Used column/.test(p.text)).length], [false, 1]);
 }
 
 // Applying the plan, then planning again: nothing left to do (a re-sent report changes nothing).

@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -18,6 +18,9 @@
  *     visit (Daytime, Evening, Cell) or by first and last name (either order).
  *   - A visit belongs to the latest appointment made on or before the visit's date. A visit
  *     dated before an appointment was made is not that appointment's visit.
+ *   - Missing appointment details are filled too (v1.4): a blank Appt Made gets the day before
+ *     the visit, and a blank NEW/USED gets the store letter (L Lafayette, H Honda, A Audi,
+ *     T Toyota, K Kia) + N or U from the report; "Unknown" is new.
  *   - Only BLANK cells are filled. Nothing already on the sheet is ever overwritten, so the
  *     on-order carry-overs at the top of a month (already SOLD / ON ORDER) keep their values,
  *     and reading the same report twice changes nothing the second time.
@@ -38,7 +41,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.3';
+var VL_VERSION = '1.4';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -96,12 +99,39 @@ function vlRank(result) {
   return 0;
 }
 
+/**
+ * (v1.4, 12/14) The store letter Gil's NEW/USED column starts with, from the report's Dealer:
+ * L Lafayette (Honda Lafayette), H Honda, A Audi, T Toyota, K Kia. '' when it is none of them.
+ */
+function vlStoreLetter(dealer) {
+  var d = _vlKey(dealer);
+  if (/audi/.test(d)) return 'A';
+  if (/honda/.test(d)) return /lafayette/.test(d) ? 'L' : 'H';
+  if (/toyota/.test(d)) return 'T';
+  if (/kia/.test(d)) return 'K';
+  return '';
+}
+// The report's new/used column, by any of the names VinSolutions uses for it.
+var VL_NU_COLS = ['new/used', 'new / used', 'new used', 'newused', 'vehicle type', 'stock type', 'inventory type', 'vehicle condition', 'condition', 'new/used/cpo'];
+/** "Used", "Certified"/"CPO" → U; "New", "Unknown" or blank → N (Gil, 12/14: unknown is new). */
+function vlNewUsed(v) {
+  var k = _vlKey(v);
+  if (/^(u|used|pre[- ]?owned|cpo|certified)\b/.test(k)) return 'U';   // "unknown" is not "u"
+  return 'N';
+}
+/** The day before {y,m,d}. */
+function vlDayBefore(x) {
+  var d = new Date(Date.UTC(x.y, x.m - 1, x.d) - 864e5);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+
 /** The report's rows as visits. Rows without a customer or a date are dropped. */
 function parseVisits(values, ymdOf) {
   var h = vlHeader(values);
   if (!h) throw new Error('Not a visit log: no Customer / Visit Result / Visit Created Date header in the first 15 rows.');
   var c = h.col, out = [];
   function cell(r, k) { return (k in c) ? r[c[k]] : ''; }
+  var nuCol = VL_NU_COLS.filter(function (k) { return k in c; })[0];
   for (var i = h.row + 1; i < values.length; i++) {
     var r = values[i] || [];
     var customer = _vlStr(cell(r, 'customer')), date = vlDate(cell(r, 'visit created date'), ymdOf);
@@ -114,6 +144,8 @@ function parseVisits(values, ymdOf) {
       result: result, rank: vlRank(result),
       dealer: _vlStr(cell(r, 'dealer')), stock: _vlStr(cell(r, 'stock number')),
       year: _vlStr(cell(r, 'year')), make: _vlStr(cell(r, 'make')), model: _vlStr(cell(r, 'model')),
+      // null when the report has no new/used column at all (then nothing is guessed).
+      nu: nuCol === undefined ? null : vlNewUsed(cell(r, nuCol)),
     });
   }
   return out;
@@ -136,6 +168,8 @@ function vlSheetCols(head) {
   });
   if (missing.length) throw new Error('The tab is missing column(s): ' + missing.join(', '));
   if ('vehicle' in idx) out.vehicle = idx.vehicle;   // optional: only used to settle a tie
+  if ('new/used' in idx) out.newUsed = idx['new/used'];   // optional: TN, KU, LN ...
+  if ('appt date' in idx) out.apptDate = idx['appt date'];
   return out;
 }
 
@@ -248,6 +282,13 @@ function planVisits(values, visits, opts) {
     function fill(field, value) {
       var cur = r[C[field]];
       if (field === 'show' || field === 'count') { if (_vlBlank(cur) || _vlKey(cur) === 'false') { writes.push({ row: n, col: C[field] + 1, field: field, value: true }); ch.push(field === 'show' ? 'Show' : 'Sold Count'); } return; }
+      if (field === 'made') { if (_vlBlank(cur)) { writes.push({ row: n, col: C.made + 1, field: 'made', value: value }); ch.push('Appt Made ' + vlMD(value.date)); } return; }
+      if (field === 'newUsed') {
+        // Blank, or only the store letter typed ("T"): completed. Anything else is kept.
+        var k = _vlStr(cur).toUpperCase();
+        if (!k || (k.length === 1 && k === value.charAt(0))) { writes.push({ row: n, col: C.newUsed + 1, field: 'newUsed', value: value }); ch.push('New/Used ' + value); }
+        return;
+      }
       if (value === '' || value == null) return;
       if (_vlBlank(cur)) { writes.push({ row: n, col: C[field] + 1, field: field, value: value }); ch.push(field === 'saleDate' ? 'Sale Date ' + (value.date ? vlMD(value.date) : value) : (field === 'sold' ? 'SOLD' : String(value))); return; }
       // Filled already: kept. Report only differences that matter (stock, make, sale date);
@@ -261,6 +302,14 @@ function planVisits(values, visits, opts) {
       }
     }
     fill('show');
+    // (v1.4, 12/14) Missing appointment details. Appt Made: the day before the visit. NEW/USED:
+    // store letter + N or U (unknown is new); not guessed when the report has no new/used column.
+    if (C.made !== undefined) fill('made', { date: vlDayBefore(v.date) });
+    if (C.newUsed !== undefined) {
+      var letter = vlStoreLetter(v.dealer);
+      if (letter && v.nu) fill('newUsed', letter + v.nu);
+      else if (letter && v.nu === null && _vlBlank(r[C.newUsed])) stats.noNewUsedColumn = true;
+    }
     var onRows = v.rank >= 2 ? (stockAt[_vlNorm(v.stock)] || []) : [];
     if (onRows.length && onRows.indexOf(n) < 0) {
       stats.elsewhere = (stats.elsewhere || 0) + 1;   // this car is already on another row: leave it there
@@ -280,6 +329,7 @@ function planVisits(values, visits, opts) {
     }
     if (ch.length) updated.push(tab + ' row ' + n + ' ' + b.row.label.trim() + ': ' + ch.join(', ') + '  (' + v.result + ', ' + vlMD(v.date) + ')');
   });
+  if (stats.noNewUsedColumn) problems.push({ key: 'nonu|' + tab, text: 'The visit report has no New/Used column, so NEW/USED was left blank where it was missing. Add a New/Used (or Vehicle Type) column to the scheduled report and it will be filled.' });
   stats.rowsUpdated = updated.length; stats.cells = writes.length;
   return { writes: writes, problems: problems, notes: notes, updated: updated, stats: stats };
 }
@@ -485,4 +535,4 @@ function _vlAlert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, applyVisits: applyVisits };
+if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, vlStoreLetter: vlStoreLetter, vlNewUsed: vlNewUsed, vlDayBefore: vlDayBefore, applyVisits: applyVisits };
