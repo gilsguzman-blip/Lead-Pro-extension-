@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.2, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.3, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -170,11 +170,12 @@ check('the same report read twice changes nothing the second time', F.planVisits
   vm.runInContext(gs, ctx);
   ctx.dryRun();
   check('dryRun writes nothing and emails nothing', [sets.length, mails.length], [0, 0]);
+  check('...but remembers the non-visit email, so the next run does not open it again', JSON.parse(props.VL_SEEN), { o1: 'other' });
   ctx.run();
   check('run fills the tab', sets.map(s => s[0] + ':' + s[1]), ['3:9', '4:9', '4:15', '4:16', '4:17', '4:18', '4:19', '4:20', '4:21']);
   check('the sale date is written at noon (a time zone cannot move it a day)', sets.filter(s => s[1] === 17).map(s => s[2].getHours()), [12]);
   check('one summary email', mails.map(m => m.sub), ['Visit log: 2 rows updated']);
-  check('the vAuto email is left alone but remembered', JSON.parse(props.VL_SEEN), { v1: 'done', o1: 'other' });
+  check('the vAuto email is left alone but remembered', [JSON.parse(props.VL_SEEN).v1, JSON.parse(props.VL_SEEN).o1], ['done', 'other']);
   ctx.run();
   check('nothing read twice', [sets.length, mails.length], [9, 1]);
   ctx.rereadAll(); ctx.run();

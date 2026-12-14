@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.2 (a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -38,7 +38,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.2';
+var VL_VERSION = '1.3';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -224,7 +224,8 @@ function planVisits(values, visits, opts) {
     // A tie already settled by hand: the car is on one of the tied rows.
     if (at.length > 1 && v.rank >= 2 && stockAt[_vlNorm(v.stock)]) {
       var settled = at.filter(function (x) { return stockAt[_vlNorm(v.stock)].indexOf(x.row.n) >= 0; });
-      if (settled.length === 1) at = settled;
+      // On both rows: the "same Stock # on two rows" message already covers it.
+      if (settled.length >= 1) at = [settled[0]];
     }
     if (at.length > 1) {
       stats.ambiguous++;
@@ -364,7 +365,9 @@ function _vlProcess(dry) {
     });
     // Not a visit report (vAuto, sold log, ...): left for the other scripts, and remembered so
     // its Excel file is not converted again every 30 minutes.
-    if (!visits) { log.push('Not a visit report, ignored: ' + m.getSubject()); if (!dry) seen[m.getId()] = 'other'; return; }
+    // (v1.3) Remembered by dryRun too (it writes nothing to the sheet): the sold logs come from
+    // the same sender, and opening each one again on every dryRun took minutes.
+    if (!visits) { log.push('Not a visit report, ignored: ' + m.getSubject()); seen[m.getId()] = 'other'; return; }
     if (!vlSenderAllowed(m.getFrom(), senders)) {
       log.push('SKIPPED (sender not allowed): ' + m.getFrom() + ' | ' + m.getSubject());
       if (!dry) {
@@ -383,7 +386,8 @@ function _vlProcess(dry) {
       _vlReport(name, res);
     }
   });
-  if (!dry) _vlSaveSeen(seen);
+  if (dry) { var keep = _vlSeen(); Object.keys(seen).forEach(function (id) { if (seen[id] === 'other') keep[id] = 'other'; }); _vlSaveSeen(keep); }
+  else _vlSaveSeen(seen);
   if (!log.length) log.push('No new visit reports.');
   log.forEach(function (l) { Logger.log(l); });
   return log;
