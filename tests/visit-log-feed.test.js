@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.1, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.2, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -116,6 +116,21 @@ check('...Stock # mismatch reported', p2.problems.some(p => /row 5 .*Stock # on 
 check('CHEVY and CHEVROLET are the same make', F.planVisits([SH, srow('A', 'Jo', 'Chev', '281-555-0099', '12/1', { show: 'TRUE', sold: 'SOLD', count: 'TRUE', date: '12/2', make: 'CHEVY', stock: '#C1' })],
   F.parseVisits([VH, vrow('Jo Chev', '12/02/2026', 'Sold Delivered', ['C1', '2020', 'Chevrolet', 'Tahoe'], ['', '', '2815550099'])]), { tab: 'DEC26', year: 2026 }).problems, []);
 check('a missing column is named', (() => { try { F.planVisits([SH.slice(0, 15)], [], {}); return 'no error'; } catch (e) { return /SALE DATE/.test(e.message); } })(), true);
+
+// (v1.2) A sale moved by hand to another row stays there: Gil put Salcedo's Civic on his 12/5 row.
+{
+  const g = tab();
+  g[5] = srow('KIMBERLY', 'Sam', 'Twice', '281-555-0005', '12/5', { show: 'TRUE', sold: 'SOLD', count: 'TRUE', date: '12/12', year: '2027', make: 'HONDA', model: 'CIVIC SEDAN', stock: '#VH500' });
+  const p3 = F.planVisits(g, visits, { tab: 'DEC26', year: 2026 });
+  const at3 = (row) => p3.writes.filter(w => w.row === row).map(w => w.field);
+  check('a sale already on another row is not written again', at3(7), ['show']);
+  check('...and its own row is not flagged for its earlier unsold visit', p3.problems.some(p => /row 6 .*marked SOLD/.test(p.text)), false);
+  g[9] = srow('TANIA', 'Pat/Chris', 'pair', '281-555-0008', '12/11', { show: 'TRUE', vehicle: 'crv', sold: 'SOLD', count: 'TRUE', date: 'ON ORDER', stock: '#VL300' });
+  const p4 = F.planVisits(g, visits, { tab: 'DEC26', year: 2026 });
+  check('a two-agent tie settled by hand is no longer reported', p4.problems.some(p => /rows 8 .* and 9 /.test(p.text)), false);
+  g[3] = srow('ELSA', 'Cal', 'Buyer', '281-555-0003', '12/3', { show: 'TRUE', sold: 'SOLD', count: 'TRUE', date: '12/4', stock: '#VH500' });
+  check('one Stock # on two rows is reported', F.planVisits(g, visits, { tab: 'DEC26', year: 2026 }).problems.some(p => /rows 4 and 6 both have Stock #VH500/.test(p.text)), true);
+}
 
 // Applying the plan, then planning again: nothing left to do (a re-sent report changes nothing).
 const grid = tab();

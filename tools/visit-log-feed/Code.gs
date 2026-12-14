@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.1 (only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.2 (a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -26,6 +26,8 @@
  *     whose Stock #, Make or Sale Date disagrees with the log. A sheet row marked SOLD whose
  *     only visit says Unsold is reported too. Sales matched by name only (no phone in common)
  *     are written and listed in the summary so you can check them.
+ *   - A sale whose Stock # is already on another row of the tab is left where it is (moved by
+ *     hand), and two rows with the same Stock # are reported: the sale may be counted twice.
  *   - Each problem is emailed once, not every day the month-to-date report repeats it.
  *
  * Script properties (Project Settings -> Script properties), all optional:
@@ -36,7 +38,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.1';
+var VL_VERSION = '1.2';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -179,6 +181,20 @@ function planVisits(values, visits, opts) {
   }
 
   var problems = [], notes = [], best = {}, stats = { visits: visits.length, matched: 0, ambiguous: 0 };
+
+  // (v1.2, 12/14) Where each Stock # already is on the tab (every row, APPT or not). A sale already
+  // recorded on one row is never written to another: Gil moved Salcedo's Civic to his 12/5 row by
+  // hand, and the 12/12 row must not get it back (the sale would count twice).
+  var stockAt = {};
+  for (var s = 1; s < values.length; s++) {
+    var sk = _vlNorm((values[s] || [])[C.stock]);
+    if (sk.length > 1) (stockAt[sk] = stockAt[sk] || []).push(s + 1);
+  }
+  var soldStocks = {};
+  visits.forEach(function (v) { if (v.rank >= 2 && _vlNorm(v.stock).length > 1) soldStocks[_vlNorm(v.stock)] = true; });
+  Object.keys(stockAt).forEach(function (k) {
+    if (stockAt[k].length > 1) problems.push({ key: 'dup|' + tab + '|' + k + '|' + stockAt[k].join(','), text: tab + ' rows ' + stockAt[k].join(' and ') + ' both have Stock #' + k.toUpperCase() + ': the sale may be counted twice.' });
+  });
   visits.forEach(function (v) {
     if (!v.rank) return;   // Deleted / no result: nothing to write
     var vd = vlDayNum(v.date), cands = [];
@@ -204,6 +220,11 @@ function planVisits(values, visits, opts) {
       var key = _vlNorm(String(v.model).replace(/\b(sedan|hatchback|coupe|hybrid|[24a-z]wd)\b/gi, ''));
       var byCar = key.length < 2 ? [] : at.filter(function (x) { return _vlNorm(x.row.vehicle).indexOf(key) >= 0; });
       if (byCar.length === 1) at = byCar;
+    }
+    // A tie already settled by hand: the car is on one of the tied rows.
+    if (at.length > 1 && v.rank >= 2 && stockAt[_vlNorm(v.stock)]) {
+      var settled = at.filter(function (x) { return stockAt[_vlNorm(v.stock)].indexOf(x.row.n) >= 0; });
+      if (settled.length === 1) at = settled;
     }
     if (at.length > 1) {
       stats.ambiguous++;
@@ -239,7 +260,10 @@ function planVisits(values, visits, opts) {
       }
     }
     fill('show');
-    if (v.rank >= 2) {
+    var onRows = v.rank >= 2 ? (stockAt[_vlNorm(v.stock)] || []) : [];
+    if (onRows.length && onRows.indexOf(n) < 0) {
+      stats.elsewhere = (stats.elsewhere || 0) + 1;   // this car is already on another row: leave it there
+    } else if (v.rank >= 2) {
       fill('sold', 'SOLD');
       if (_vlKey(r[C.count]) !== '1') fill('count');
       fill('saleDate', v.rank === 2 ? 'ON ORDER' : { date: v.date });
@@ -249,7 +273,8 @@ function planVisits(values, visits, opts) {
       fill('model', v.model.toUpperCase());
       fill('stock', v.stock ? '#' + v.stock.replace(/^#/, '') : '');
       if (!b.byPhone && ch.length) notes.push({ key: 'name|' + tab + '|' + n + '|' + v.stock, text: tab + ' row ' + n + ' (' + b.row.label.trim() + ') was matched by NAME only to ' + v.customer + ' (' + v.dealer + ', ' + vlMD(v.date) + '). Please check it.' });
-    } else if (_vlKey(r[C.sold]) === 'sold') {
+    } else if (_vlKey(r[C.sold]) === 'sold' && !soldStocks[_vlNorm(r[C.stock])]) {
+      // (A row whose car is sold in this report, on a later visit, is not a problem.)
       problems.push({ key: 'unsold|' + tab + '|' + n + '|' + vlDayNum(v.date), text: tab + ' row ' + n + ' (' + b.row.label.trim() + ') is marked SOLD, but the log has the visit as ' + v.result + ' (' + v.dealer + ', ' + vlMD(v.date) + '). Sheet kept.' });
     }
     if (ch.length) updated.push(tab + ' row ' + n + ' ' + b.row.label.trim() + ': ' + ch.join(', ') + '  (' + v.result + ', ' + vlMD(v.date) + ')');

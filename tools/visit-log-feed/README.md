@@ -26,6 +26,9 @@ refresh.
   carry-overs at the top of a month keep their SOLD and ON ORDER; when the car is delivered, its
   year, make, model and stock # are filled in. Reading the same report twice changes nothing the
   second time.
+- **A car already on the tab stays where it is.** If you move a sale to another row by hand, the
+  script will not write it back on the first row. Two rows with the same Stock # are reported, because
+  the sale may be counted twice.
 - **The tab is chosen by the visit's date.** A 12/31 visit in a report that arrives on 1/1 still
   goes to DEC26.
 
