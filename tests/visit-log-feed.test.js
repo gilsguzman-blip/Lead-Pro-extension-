@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.4, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.5, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -222,7 +222,21 @@ check('the same report read twice changes nothing the second time', F.planVisits
   thread.msgs.push(mk('c1', 'reportscheduler@motosnap.com', [csvAtt('Table_2589.csv', csv)]));
   ctx.run();
   check('a renamed column: nothing written, the email names it', [sets.length, /missing column\(s\): SALE DATE/.test(mails[mails.length - 1].body)], [0, true]);
-}
+
+  // (v1.5) Locked columns: the rest is written, one email, and the report is tried again next run.
+  grid2 = tab(); sets = []; let locked = true;
+  const realGetRange = sheet.getRange;
+  sheet.getRange = (r, c) => { const g = realGetRange(r, c); return { setValue: (v) => { if (locked && c >= 15) throw new Error('You are trying to edit a protected cell or object.'); g.setValue(v); }, setNumberFormat() {} }; };
+  thread.msgs.push(mk('L1', 'reportscheduler@motosnap.com', [csvAtt('Table_2589.csv', csv)]));
+  const m0 = mails.length; ctx.run();
+  check('locked columns: no crash, the unlocked Show boxes are written', sets.map(s => s[0] + ':' + s[1]), ['3:9', '4:9']);
+  check('...one email naming the locked columns', mails.slice(m0).filter(m => /locked for .*SOLD, Sold Count/.test(m.body)).length, 1);
+  check('...and the report is not marked done', JSON.parse(props.VL_SEEN).L1, undefined);
+  ctx.run();
+  check('...the next run tries again without a second email', mails.length - m0, 1);
+  locked = false; ctx.run();
+  check('...and goes through once the lock is lifted', [sets.filter(s => s[1] >= 15).length, JSON.parse(props.VL_SEEN).L1], [7, 'done']);
+  sheet.getRange = realGetRange;}
 
 // ---- American spelling in what Gil reads ----
 check('no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled|apologis)/i.test(gs), false);

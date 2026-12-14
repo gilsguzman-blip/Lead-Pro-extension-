@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -41,7 +41,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.4';
+var VL_VERSION = '1.5';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -431,8 +431,9 @@ function _vlProcess(dry) {
     var res = applyVisits(ss, visits, ymdOf, dry);
     log = log.concat(res.log);
     if (!dry) {
-      seen[m.getId()] = 'done';
-      x.t.addLabel(_vlGmailLabel());
+      // A tab that could not be written (locked columns) is tried again on every run, without a
+      // new email each time, until the lock is lifted: the report is not marked done.
+      if (!res.blocked) { seen[m.getId()] = 'done'; x.t.addLabel(_vlGmailLabel()); }
       _vlReport(name, res);
     }
   });
@@ -459,15 +460,32 @@ function applyVisits(ss, visits, ymdOf, dry) {
     plan.updated.forEach(function (u) { out.log.push('  ' + u); });
     plan.problems.forEach(function (p) { out.log.push('  CHECK ' + p.text); });
     if (!dry) {
+      // (v1.5, 12/14) A locked range (Data > Protect sheets and ranges) this account cannot edit
+      // stopped the whole run with an exception. Now each locked column is reported once and the
+      // rest of the row is still written.
+      var lockedCols = {}, failed = 0;
       plan.writes.forEach(function (w) {
+        if (lockedCols[w.col]) { failed++; return; }
         var cell = sh.getRange(w.row, w.col);
-        if (w.value && w.value.date) {
-          // Noon, so no time-zone difference can move it to the day before.
-          cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
-          cell.setNumberFormat('m/d');
-        } else cell.setValue(w.value);
+        try {
+          if (w.value && w.value.date) {
+            // Noon, so no time-zone difference can move it to the day before.
+            cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
+            cell.setNumberFormat('m/d');
+          } else cell.setValue(w.value);
+        } catch (eW) {
+          if (!/protect/i.test(String(eW && eW.message))) throw eW;
+          lockedCols[w.col] = String(values[0][w.col - 1] || ('column ' + w.col)); failed++;
+        }
       });
       SpreadsheetApp.flush();
+      if (failed) {
+        out.blocked = true;
+        var names = Object.keys(lockedCols).map(function (c) { return lockedCols[c]; });
+        out.log.push(tab + ': ' + failed + ' cell(s) NOT written, locked: ' + names.join(', '));
+        out.problems.push({ key: 'locked|' + tab + '|' + names.join(','), text: tab + ': ' + failed + ' cell(s) were not written because these columns are locked for ' +
+          _vlWho() + ': ' + names.join(', ') + '. In the sheet: Data > Protect sheets and ranges > open each range > add this account as an editor. The report is read again on every run until it goes through.' });
+      }
     }
     out.updated = out.updated.concat(plan.updated);
     out.problems = out.problems.concat(plan.problems);
@@ -481,7 +499,8 @@ function _vlReport(name, res) {
   var told = _vlTold(), fresh = res.problems.concat(res.notes).filter(function (p) { return !told[p.key]; });
   fresh.forEach(function (p) { told[p.key] = Date.now(); });
   _vlSaveTold(told);
-  var wantSummary = _vlKey(_vlProp('SUMMARY')) !== 'off' && res.updated.length;
+  // No summary while a locked column holds the report back: it would come every 30 minutes.
+  var wantSummary = _vlKey(_vlProp('SUMMARY')) !== 'off' && res.updated.length && !res.blocked;
   if (!fresh.length && !res.missingTabs.length && !wantSummary) return;
   var body = [];
   if (res.missingTabs.length) body.push('NO TAB FOR: ' + res.missingTabs.join(', ') + '. Create the month\'s tab, then run rereadAll() once.\n');
@@ -505,6 +524,7 @@ function _vlValuesFromExcel(att, tz) {
     try { Drive.Files.remove(file.id); } catch (e) { DriveApp.getFileById(file.id).setTrashed(true); }
   }
 }
+function _vlWho() { try { return Session.getEffectiveUser().getEmail() || 'this account'; } catch (e) { return 'this account'; } }
 function _vlFolder() { var it = DriveApp.getFoldersByName(VL_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(VL_FOLDER); }
 function _vlGmailLabel() { return GmailApp.getUserLabelByName(VL_LABEL) || GmailApp.createLabel(VL_LABEL); }
 function _vlProp(k) { return PropertiesService.getScriptProperties().getProperty(k); }
