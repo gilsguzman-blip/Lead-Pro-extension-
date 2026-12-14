@@ -1,0 +1,451 @@
+/**
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.0
+ *
+ * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
+ * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
+ * matches every visit to an appointment on the month's tab of the GROUP BDC sheet (DEC26, JAN27,
+ * ...) and fills in what the visit says:
+ *
+ *   Unsold visit                    -> SHOW checked
+ *   Sold Delivered / Sold Pending   -> SHOW, SOLD, Sold Count, Sale Date, Year, Make, Model, Stock #
+ *   Sold Order                      -> the same, with "ON ORDER" as the Sale Date
+ *   Deleted / no result             -> nothing
+ *
+ * Setup: tools/visit-log-feed/README.md.
+ *
+ * Rules, the same ones used by hand on 12/14:
+ *   - Only rows with APPT checked are matched. A customer matches by any phone number on the
+ *     visit (Daytime, Evening, Cell) or by first and last name (either order).
+ *   - A visit belongs to the latest appointment made on or before the visit's date. A visit
+ *     dated before an appointment was made is not that appointment's visit.
+ *   - Only BLANK cells are filled. Nothing already on the sheet is ever overwritten, so the
+ *     on-order carry-overs at the top of a month (already SOLD / ON ORDER) keep their values,
+ *     and reading the same report twice changes nothing the second time.
+ *   - What it should not decide on its own is emailed to you and NOT written: one visit that
+ *     fits two appointments made the same day (one sale entered under two agents), and a sheet
+ *     whose Stock #, Make or Sale Date disagrees with the log. A sheet row marked SOLD whose
+ *     only visit says Unsold is reported too. Sales matched by name only (no phone in common)
+ *     are written and listed in the summary so you can check them.
+ *   - Each problem is emailed once, not every day the month-to-date report repeats it.
+ *
+ * Script properties (Project Settings -> Script properties), all optional:
+ *   SHEET_ID         the GROUP BDC sheet. Default: the one below.
+ *   ALLOWED_SENDERS  comma list of addresses or domains. Default: vinsolutions.com,
+ *                    reportscheduler@motosnap.com, motosnap.com.
+ *   ALERT_EMAIL      where the summary and problems go. Default: this account.
+ *   SUMMARY          "off" to email only problems, not the list of updates.
+ */
+
+var VL_VERSION = '1.0';
+var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
+var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
+var VL_LABEL = 'LP visit log';
+var VL_FOLDER = 'Lead Pro visit log feed';
+
+/* ======================= report → visits ======================= */
+
+// The visit report is known by its columns, not its file name.
+var VL_REQUIRED = ['customer', 'visit result', 'visit created date'];
+var VL_PHONES = ['daytime phone', 'evening phone', 'cell phone'];
+
+function _vlKey(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function _vlStr(v) { if (v == null) return ''; return String(v).trim(); }
+
+/** Finds the header row (first 15 rows) and returns { row, col: {name: index} } or null. */
+function vlHeader(values) {
+  for (var i = 0; i < Math.min(values.length, 15); i++) {
+    var col = {};
+    (values[i] || []).forEach(function (c, j) { var k = _vlKey(c); if (k && !(k in col)) col[k] = j; });
+    if (VL_REQUIRED.every(function (k) { return k in col; })) return { row: i, col: col };
+  }
+  return null;
+}
+function isVisitLog(values) { return !!(values && values.length && vlHeader(values)); }
+
+/** Phone → last 10 digits, or '' when it is not a phone number. */
+function vlPhone(s) { var d = String(s == null ? '' : s).replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; }
+/** Name → lowercase words, punctuation as a break ("Sandy/Scott" → sandy, scott). */
+function vlWords(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean); }
+
+var _VL_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+/**
+ * A date as {y, m, d}. Accepts a Date (read with ymdOf, so the sheet's time zone decides the day),
+ * "12/14/2026 10:07 AM", "2026-12-14", "Dec 14, 2026", or "12/14" (year from defaultYear).
+ */
+function vlDate(v, ymdOf, defaultYear) {
+  if (v == null || v === '') return null;
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? null : (ymdOf ? ymdOf(v) : { y: v.getFullYear(), m: v.getMonth() + 1, d: v.getDate() });
+  var s = String(v).trim(), m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return { y: +m[1], m: +m[2], d: +m[3] };
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) return { y: m[3].length === 2 ? 2000 + +m[3] : +m[3], m: +m[1], d: +m[2] };
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})(?!\/)/))) return defaultYear ? { y: defaultYear, m: +m[1], d: +m[2] } : null;
+  if ((m = s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/)) && _VL_MON[m[1].toLowerCase()]) return { y: +m[3], m: _VL_MON[m[1].toLowerCase()], d: +m[2] };
+  return null;
+}
+function vlDayNum(x) { return x ? x.y * 10000 + x.m * 100 + x.d : 0; }
+function vlMD(x) { return x ? x.m + '/' + x.d : ''; }
+
+/** "Sold Delivered" → 3, "Sold Pending" → 3, "Sold Order" → 2, "Unsold" → 1, anything else → 0. */
+function vlRank(result) {
+  var r = _vlKey(result);
+  if (!r) return 0;
+  if (/^unsold/.test(r)) return 1;
+  if (/^sold/.test(r)) return /order/.test(r) ? 2 : 3;
+  return 0;
+}
+
+/** The report's rows as visits. Rows without a customer or a date are dropped. */
+function parseVisits(values, ymdOf) {
+  var h = vlHeader(values);
+  if (!h) throw new Error('Not a visit log: no Customer / Visit Result / Visit Created Date header in the first 15 rows.');
+  var c = h.col, out = [];
+  function cell(r, k) { return (k in c) ? r[c[k]] : ''; }
+  for (var i = h.row + 1; i < values.length; i++) {
+    var r = values[i] || [];
+    var customer = _vlStr(cell(r, 'customer')), date = vlDate(cell(r, 'visit created date'), ymdOf);
+    if (!customer || !date) continue;
+    var phones = [];
+    VL_PHONES.forEach(function (k) { var p = vlPhone(cell(r, k)); if (p && phones.indexOf(p) < 0) phones.push(p); });
+    var result = _vlStr(cell(r, 'visit result'));
+    out.push({
+      customer: customer, words: vlWords(customer), phones: phones, date: date,
+      result: result, rank: vlRank(result),
+      dealer: _vlStr(cell(r, 'dealer')), stock: _vlStr(cell(r, 'stock number')),
+      year: _vlStr(cell(r, 'year')), make: _vlStr(cell(r, 'make')), model: _vlStr(cell(r, 'model')),
+    });
+  }
+  return out;
+}
+
+/* ======================= visits → sheet changes ======================= */
+
+// Sheet columns, found by header text (so an inserted column does not break anything).
+var VL_COLS = {
+  agent: ['agent'], first: ['first name', 'first'], last: ['last name', 'last'], contact: ['cell or email'],
+  made: ['appt made'], appt: ['appt'], show: ['show'], sold: ['sold'], count: ['sold count'],
+  saleDate: ['sale date'], year: ['year'], make: ['make'], model: ['model'], stock: ['stock #'],
+};
+function vlSheetCols(head) {
+  var idx = {}, out = {}, missing = [];
+  (head || []).forEach(function (c, j) { var k = _vlKey(c); if (k && !(k in idx)) idx[k] = j; });
+  Object.keys(VL_COLS).forEach(function (f) {
+    var hit = VL_COLS[f].filter(function (k) { return k in idx; })[0];
+    if (hit === undefined) missing.push(VL_COLS[f][0].toUpperCase()); else out[f] = idx[hit];
+  });
+  if (missing.length) throw new Error('The tab is missing column(s): ' + missing.join(', '));
+  if ('vehicle' in idx) out.vehicle = idx.vehicle;   // optional: only used to settle a tie
+  return out;
+}
+
+function _vlTrue(v) { return v === true || _vlKey(v) === 'true'; }
+function _vlBlank(v) { return v == null || (typeof v === 'string' && v.trim() === ''); }
+function _vlNorm(v) { return _vlKey(v).replace(/^#/, '').replace(/[^a-z0-9]/g, ''); }
+var VL_MAKE_ALIAS = { chevy: 'chevrolet', vw: 'volkswagen', mercedes: 'mercedesbenz', benz: 'mercedesbenz', landrover: 'landrover', range: 'landrover' };
+function _vlMakeNorm(v) { var n = _vlNorm(v); return VL_MAKE_ALIAS[n] || n; }
+
+/**
+ * Plans the changes for one month tab. Pure: reads `values` (the whole tab, header first) and
+ * returns what to write and what to report. Writes nothing.
+ *
+ * opts.year     the tab's year (for "12/5" written as text)
+ * opts.ymdOf    Date → {y,m,d} in the sheet's time zone
+ * opts.tab      the tab's name, for messages
+ *
+ * Returns { writes: [{row, col, field, value}], problems: [{key, text}], notes: [{key, text}],
+ *           updated: [text], stats }
+ * A write's value is true, a string, a number, or {date: {y,m,d}}. Rows and columns are 1-based.
+ */
+function planVisits(values, visits, opts) {
+  opts = opts || {};
+  var C = vlSheetCols(values[0]), tab = opts.tab || 'tab';
+  var rows = [];
+  for (var i = 1; i < values.length; i++) {
+    var r = values[i] || [];
+    if (_vlBlank(r[C.agent]) || !_vlTrue(r[C.appt])) continue;
+    var first = vlWords(r[C.first]), last = vlWords(r[C.last]);
+    rows.push({
+      n: i + 1, r: r, phone: vlPhone(r[C.contact]),
+      ends: first.length && last.length ? [first[0], last[last.length - 1]] : null,
+      made: vlDayNum(vlDate(r[C.made], opts.ymdOf, opts.year)),
+      label: _vlStr(r[C.agent]) + ' ' + _vlStr(r[C.first]) + ' ' + _vlStr(r[C.last]),
+      vehicle: C.vehicle === undefined ? '' : _vlStr(r[C.vehicle]),
+    });
+  }
+
+  function byName(row, v) {
+    if (!row.ends || v.words.length < 2) return false;
+    var a = [row.ends[0], row.ends[1]].sort().join('|'), b = [v.words[0], v.words[v.words.length - 1]].sort().join('|');
+    return a === b;
+  }
+
+  var problems = [], notes = [], best = {}, stats = { visits: visits.length, matched: 0, ambiguous: 0 };
+  visits.forEach(function (v) {
+    if (!v.rank) return;   // Deleted / no result: nothing to write
+    var vd = vlDayNum(v.date), cands = [];
+    rows.forEach(function (row) {
+      var p = !!(row.phone && v.phones.indexOf(row.phone) >= 0), n = byName(row, v);
+      if (!p && !n) return;
+      if (row.made && row.made > vd) return;   // appointment made after this visit
+      cands.push({ row: row, byPhone: p });
+    });
+    if (!cands.length) return;
+    stats.matched++;
+    var top = Math.max.apply(null, cands.map(function (x) { return x.row.made; }));
+    var at = cands.filter(function (x) { return x.row.made === top; });
+    // Two appointments made the same day for one phone (12/7: Kisha and Lakisha Celestain, one
+    // phone, two sales). The row whose name fits wins; else the row whose Vehicle names the model.
+    if (at.length > 1) {
+      var named = at.filter(function (x) { return byName(x.row, v); });
+      if (named.length === 1) at = named;
+    }
+    if (at.length > 1 && v.model) {
+      // Spelling-blind: "CR-V", "Cr-v" and "crv" are the same car, so two rows that both say CR-V
+      // stay a tie (12/11: Himel under Veronica and Tania) instead of the hyphen deciding.
+      var key = _vlNorm(String(v.model).replace(/\b(sedan|hatchback|coupe|hybrid|[24a-z]wd)\b/gi, ''));
+      var byCar = key.length < 2 ? [] : at.filter(function (x) { return _vlNorm(x.row.vehicle).indexOf(key) >= 0; });
+      if (byCar.length === 1) at = byCar;
+    }
+    if (at.length > 1) {
+      stats.ambiguous++;
+      problems.push({
+        key: 'two|' + tab + '|' + at.map(function (x) { return x.row.n; }).join(',') + '|' + vd + '|' + v.stock,
+        text: tab + ' rows ' + at.map(function (x) { return x.row.n + ' (' + x.row.label.trim() + ')'; }).join(' and ') +
+          ': one visit fits both appointments: ' + v.customer + ', ' + vlMD(v.date) + ', ' + (v.result || 'no result') +
+          (v.stock ? ', ' + [v.year, v.make, v.model].filter(Boolean).join(' ') + ' #' + v.stock : '') +
+          '. Nothing written; mark the right row by hand.',
+      });
+      return;
+    }
+    var pick = at[0], cur = best[pick.row.n];
+    if (!cur || v.rank > cur.v.rank || (v.rank === cur.v.rank && vd > vlDayNum(cur.v.date))) best[pick.row.n] = { v: v, byPhone: pick.byPhone, row: pick.row };
+  });
+
+  var writes = [], updated = [];
+  Object.keys(best).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+    var b = best[n], v = b.v, r = b.row.r, ch = [];
+    function fill(field, value) {
+      var cur = r[C[field]];
+      if (field === 'show' || field === 'count') { if (_vlBlank(cur) || _vlKey(cur) === 'false') { writes.push({ row: n, col: C[field] + 1, field: field, value: true }); ch.push(field === 'show' ? 'Show' : 'Sold Count'); } return; }
+      if (value === '' || value == null) return;
+      if (_vlBlank(cur)) { writes.push({ row: n, col: C[field] + 1, field: field, value: value }); ch.push(field === 'saleDate' ? 'Sale Date ' + (value.date ? vlMD(value.date) : value) : (field === 'sold' ? 'SOLD' : String(value))); return; }
+      // Filled already: kept. Report only differences that matter (stock, make, sale date);
+      // model spellings (CRV / CR-V, ACCORD / ACCORD SEDAN) are not worth an email.
+      var have = field === 'saleDate' ? (vlDate(cur, opts.ymdOf, opts.year) ? vlMD(vlDate(cur, opts.ymdOf, opts.year)) : _vlStr(cur)) : _vlStr(cur);
+      var want = value.date ? vlMD(value.date) : String(value);
+      if ((field === 'stock' || field === 'make' || field === 'saleDate') && _vlMakeNorm(have) !== _vlMakeNorm(want)) {
+        // On order on one side and a date on the other: the sale counts either way.
+        if (field === 'saleDate' && (_vlKey(have) === 'on order' || want === 'ON ORDER')) return;
+        problems.push({ key: 'diff|' + tab + '|' + n + '|' + field + '|' + _vlNorm(want), text: tab + ' row ' + n + ' (' + b.row.label.trim() + '): ' + ({ stock: 'Stock #', make: 'Make', saleDate: 'Sale Date' })[field] + ' on the sheet is ' + have + ', the log says ' + want + '. Sheet kept.' });
+      }
+    }
+    fill('show');
+    if (v.rank >= 2) {
+      fill('sold', 'SOLD');
+      if (_vlKey(r[C.count]) !== '1') fill('count');
+      fill('saleDate', v.rank === 2 ? 'ON ORDER' : { date: v.date });
+      var yr = parseInt(v.year, 10);
+      fill('year', isNaN(yr) ? '' : yr);
+      fill('make', v.make.toUpperCase());
+      fill('model', v.model.toUpperCase());
+      fill('stock', v.stock ? '#' + v.stock.replace(/^#/, '') : '');
+      if (!b.byPhone && ch.length) notes.push({ key: 'name|' + tab + '|' + n + '|' + v.stock, text: tab + ' row ' + n + ' (' + b.row.label.trim() + ') was matched by NAME only to ' + v.customer + ' (' + v.dealer + ', ' + vlMD(v.date) + '). Please check it.' });
+    } else if (_vlKey(r[C.sold]) === 'sold') {
+      problems.push({ key: 'unsold|' + tab + '|' + n + '|' + vlDayNum(v.date), text: tab + ' row ' + n + ' (' + b.row.label.trim() + ') is marked SOLD, but the log has the visit as ' + v.result + ' (' + v.dealer + ', ' + vlMD(v.date) + '). Sheet kept.' });
+    }
+    if (ch.length) updated.push(tab + ' row ' + n + ' ' + b.row.label.trim() + ': ' + ch.join(', ') + '  (' + v.result + ', ' + vlMD(v.date) + ')');
+  });
+  stats.rowsUpdated = updated.length; stats.cells = writes.length;
+  return { writes: writes, problems: problems, notes: notes, updated: updated, stats: stats };
+}
+
+/** The month tab a date belongs to: {y:2026, m:12} → "DEC26". */
+function vlTabName(x) { return ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][x.m - 1] + String(x.y).slice(-2); }
+
+/** Visits grouped by month tab. */
+function vlByTab(visits) {
+  var out = {};
+  visits.forEach(function (v) { var t = vlTabName(v.date); (out[t] = out[t] || []).push(v); });
+  return out;
+}
+
+function vlSenderAllowed(from, allowed) {
+  var m = String(from || '').match(/<([^>]+)>/), addr = (m ? m[1] : String(from || '')).trim().toLowerCase();
+  var dom = addr.split('@')[1] || '';
+  return allowed.some(function (a) {
+    a = a.trim().toLowerCase(); if (!a) return false;
+    if (a.indexOf('@') >= 0) return addr === a;
+    return dom === a || dom.slice(-(a.length + 1)) === '.' + a;
+  });
+}
+
+/* ======================= Apps Script entry points ======================= */
+
+/** Run once by hand: creates the label and the 30-minute timer, and checks the sheet. */
+function setup() {
+  _vlGmailLabel();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'run') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('run').timeBased().everyMinutes(30).create();
+  var ss = SpreadsheetApp.openById(_vlProp('SHEET_ID') || DEFAULT_SHEET_ID);
+  Logger.log('Timer set: run() every 30 minutes. Sheet: ' + ss.getName() + ' (' + ss.getSpreadsheetTimeZone() + ').');
+  Logger.log('Allowed senders: ' + _vlSenders().join(', '));
+}
+
+/** Reads the new reports and logs what it WOULD write. Writes nothing, emails nothing. */
+function dryRun() { return _vlProcess(true); }
+
+/** Forget the emails already read in the last 7 days, so the next run reads them again (safe: only blanks are filled). */
+function rereadAll() {
+  PropertiesService.getScriptProperties().setProperty('VL_SEEN', '{}');
+  Logger.log('Every visit report from the last 7 days will be read again on the next run (or by dryRun now).');
+}
+
+/** The timer calls this. */
+function run() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try { _vlProcess(false); } finally { lock.releaseLock(); }
+}
+
+function _vlProcess(dry) {
+  var seen = _vlSeen(), senders = _vlSenders(), log = [];
+  var threads = GmailApp.search('has:attachment newer_than:7d', 0, 50);
+  var msgs = [];
+  threads.forEach(function (t) { t.getMessages().forEach(function (m) { if (!seen[m.getId()]) msgs.push({ m: m, t: t }); }); });
+  msgs.sort(function (a, b) { return a.m.getDate() - b.m.getDate(); });
+
+  var ss = SpreadsheetApp.openById(_vlProp('SHEET_ID') || DEFAULT_SHEET_ID);
+  var tz = ss.getSpreadsheetTimeZone();
+  var ymdOf = function (d) { var s = Utilities.formatDate(d, tz, 'yyyy-M-d').split('-'); return { y: +s[0], m: +s[1], d: +s[2] }; };
+
+  msgs.forEach(function (x) {
+    var m = x.m;
+    var files = m.getAttachments().filter(function (a) { return /\.(csv|xlsx?)$/i.test(a.getName()); });
+    if (!files.length) return;
+    var visits = null, name = '';
+    files.some(function (a) {
+      try {
+        var values = /\.csv$/i.test(a.getName()) ? Utilities.parseCsv(a.copyBlob().getDataAsString()) : _vlValuesFromExcel(a, tz);
+        if (!isVisitLog(values)) return false;
+        visits = parseVisits(values, ymdOf); name = a.getName(); return true;
+      } catch (e) { log.push('ERROR reading ' + a.getName() + ': ' + e.message); return false; }
+    });
+    // Not a visit report (vAuto, sold log, ...): left for the other scripts, and remembered so
+    // its Excel file is not converted again every 30 minutes.
+    if (!visits) { if (!dry) seen[m.getId()] = 'other'; return; }
+    if (!vlSenderAllowed(m.getFrom(), senders)) {
+      log.push('SKIPPED (sender not allowed): ' + m.getFrom() + ' | ' + m.getSubject());
+      if (!dry) {
+        seen[m.getId()] = 'skipped';
+        _vlAlert('Visit log: report from an unrecognized sender', 'A visit report arrived from:\n\n  ' + m.getFrom() + '\n  Subject: ' + m.getSubject() +
+          '\n\nIt was NOT read. If this is VinSolutions, add the address (or its domain) to ALLOWED_SENDERS in the script\'s Project Settings, then run rereadAll() once.');
+      }
+      return;
+    }
+    log.push(name + ': ' + visits.length + ' visits, ' + Utilities.formatDate(m.getDate(), tz, 'M/d h:mm a'));
+    var res = applyVisits(ss, visits, ymdOf, dry);
+    log = log.concat(res.log);
+    if (!dry) {
+      seen[m.getId()] = 'done';
+      x.t.addLabel(_vlGmailLabel());
+      _vlReport(name, res);
+    }
+  });
+  if (!dry) _vlSaveSeen(seen);
+  if (!log.length) log.push('No new visit reports.');
+  log.forEach(function (l) { Logger.log(l); });
+  return log;
+}
+
+/** Plans and (unless dry) writes one report's visits into each month tab they belong to. */
+function applyVisits(ss, visits, ymdOf, dry) {
+  var groups = vlByTab(visits), out = { log: [], updated: [], problems: [], notes: [], missingTabs: [] };
+  Object.keys(groups).forEach(function (tab) {
+    var sh = ss.getSheetByName(tab);
+    if (!sh) { out.missingTabs.push(tab + ' (' + groups[tab].length + ' visits)'); out.log.push('No tab ' + tab + ': ' + groups[tab].length + ' visits not read'); return; }
+    var values = sh.getDataRange().getValues(), plan;
+    try { plan = planVisits(values, groups[tab], { tab: tab, ymdOf: ymdOf, year: 2000 + +tab.slice(-2) }); }
+    catch (e) {   // a renamed column: say which, write nothing
+      out.problems.push({ key: 'cols|' + tab + '|' + e.message, text: tab + ': ' + e.message + '. Nothing was written to ' + tab + '; rename the column back, then run rereadAll() once.' });
+      out.log.push(tab + ': ' + e.message); return;
+    }
+    out.log.push(tab + ': ' + plan.stats.matched + ' visits matched, ' + plan.stats.rowsUpdated + ' rows / ' + plan.stats.cells + ' cells to fill, ' + plan.problems.length + ' to check');
+    plan.updated.forEach(function (u) { out.log.push('  ' + u); });
+    plan.problems.forEach(function (p) { out.log.push('  CHECK ' + p.text); });
+    if (!dry) {
+      plan.writes.forEach(function (w) {
+        var cell = sh.getRange(w.row, w.col);
+        if (w.value && w.value.date) {
+          // Noon, so no time-zone difference can move it to the day before.
+          cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
+          cell.setNumberFormat('m/d');
+        } else cell.setValue(w.value);
+      });
+      SpreadsheetApp.flush();
+    }
+    out.updated = out.updated.concat(plan.updated);
+    out.problems = out.problems.concat(plan.problems);
+    out.notes = out.notes.concat(plan.notes);
+  });
+  return out;
+}
+
+/** One email per report: problems not reported before, then (unless SUMMARY=off) what was filled. */
+function _vlReport(name, res) {
+  var told = _vlTold(), fresh = res.problems.concat(res.notes).filter(function (p) { return !told[p.key]; });
+  fresh.forEach(function (p) { told[p.key] = Date.now(); });
+  _vlSaveTold(told);
+  var wantSummary = _vlKey(_vlProp('SUMMARY')) !== 'off' && res.updated.length;
+  if (!fresh.length && !res.missingTabs.length && !wantSummary) return;
+  var body = [];
+  if (res.missingTabs.length) body.push('NO TAB FOR: ' + res.missingTabs.join(', ') + '. Create the month\'s tab, then run rereadAll() once.\n');
+  var probs = res.problems.filter(function (p) { return fresh.indexOf(p) >= 0; }), names = res.notes.filter(function (p) { return fresh.indexOf(p) >= 0; });
+  if (probs.length) body.push('TO CHECK (nothing written for these):\n' + probs.map(function (p) { return '  - ' + p.text; }).join('\n') + '\n');
+  if (names.length) body.push('MATCHED BY NAME ONLY (written):\n' + names.map(function (p) { return '  - ' + p.text; }).join('\n') + '\n');
+  if (wantSummary) body.push('UPDATED (' + res.updated.length + ' rows; only blank cells are filled):\n' + res.updated.map(function (u) { return '  - ' + u; }).join('\n'));
+  _vlAlert('Visit log: ' + res.updated.length + ' rows updated' + (probs.length ? ', ' + probs.length + ' to check' : ''), name + '\n\n' + body.join('\n'));
+}
+
+/* ======================= Google services ======================= */
+
+// Excel → a temporary Google Sheet (Drive API advanced service) → values → deleted.
+function _vlValuesFromExcel(att, tz) {
+  var file = Drive.Files.create({ name: 'lp-visit-tmp-' + Date.now(), mimeType: MimeType.GOOGLE_SHEETS, parents: [_vlFolder().getId()] }, att.copyBlob());
+  try {
+    var tmp = SpreadsheetApp.openById(file.id);
+    try { tmp.setSpreadsheetTimeZone(tz); } catch (eTz) {}
+    return tmp.getSheets()[0].getDataRange().getValues();
+  } finally {
+    try { Drive.Files.remove(file.id); } catch (e) { DriveApp.getFileById(file.id).setTrashed(true); }
+  }
+}
+function _vlFolder() { var it = DriveApp.getFoldersByName(VL_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(VL_FOLDER); }
+function _vlGmailLabel() { return GmailApp.getUserLabelByName(VL_LABEL) || GmailApp.createLabel(VL_LABEL); }
+function _vlProp(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+function _vlSenders() { return String(_vlProp('ALLOWED_SENDERS') || VL_DEFAULT_SENDERS).split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+
+// Emails already read (newest 300) and problems already reported (kept 60 days, in Drive: a month
+// of problems is more than a script property holds).
+function _vlSeen() { try { return JSON.parse(_vlProp('VL_SEEN') || '{}'); } catch (e) { return {}; } }
+function _vlSaveSeen(seen) {
+  var ids = Object.keys(seen); if (ids.length > 300) ids = ids.slice(ids.length - 300);
+  var out = {}; ids.forEach(function (i) { out[i] = seen[i]; });
+  PropertiesService.getScriptProperties().setProperty('VL_SEEN', JSON.stringify(out));
+}
+function _vlTold() {
+  var it = _vlFolder().getFilesByName('reported.json');
+  if (!it.hasNext()) return {};
+  try { return JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) { return {}; }
+}
+function _vlSaveTold(told) {
+  var cutoff = Date.now() - 60 * 864e5, out = {};
+  Object.keys(told).forEach(function (k) { if (told[k] > cutoff) out[k] = told[k]; });
+  var body = JSON.stringify(out), f = _vlFolder(), it = f.getFilesByName('reported.json');
+  if (it.hasNext()) it.next().setContent(body); else f.createFile('reported.json', body, MimeType.PLAIN_TEXT);
+}
+function _vlAlert(subject, body) {
+  var to = _vlProp('ALERT_EMAIL') || Session.getEffectiveUser().getEmail();
+  try { MailApp.sendEmail(to, subject, body); } catch (e) { Logger.log('Email not sent: ' + e.message); }
+}
+
+// For node tests only; Apps Script ignores this.
+if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, applyVisits: applyVisits };

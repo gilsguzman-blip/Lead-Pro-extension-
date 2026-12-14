@@ -127,6 +127,7 @@ run lotage-core.test.js
 run lotage-core.test.js carcheck/src/lot-core.js
 run app-separation.test.js
 run vauto-gmail-feed.test.js
+run visit-log-feed.test.js
 
 echo
 echo "───────────────────────────────────────────────────────────"
