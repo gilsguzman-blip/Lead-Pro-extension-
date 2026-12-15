@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.928-dev (Dev. A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE FEEDBACK ROW. Owner, 12/15: "Build it". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left unsent, the next lead grabbed, and the row v9.7.919 sends at that moment carried the customer's first name in its text and its email, while the prior drafts in the same row (masked when captured, v9.7.683) read "[NAME]". clearFields saved the drafts it was clearing unmasked, after lastScrapedData was cleared, and _lpScrubPII masked the row when it was sent -- against the lead loaded by then, the next one -- so the last customer's name went through. The voicemail read at send time had the same hole. (1) The grab masks the drafts it saves before it clears lastScrapedData, while their own lead is still loaded. (2) The row says whose name to mask: _lpFeedback.scrubFor ({ name, email } of the row's lead, set with its identity and its meta, never sent), and _lpScrubPII(text, who) masks that lead and the lead loaded now; one-argument calls are unchanged. The send masks final, prior and the voicemail with it. (3) Addresses are masked before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part. [LP FEEDBACK SCRUB DIAG] counts what was masked, by lead number, never the name. Rows already stored keep what they were sent with. TESTS: NEW feedback-scrub-928.test.js (13 per build, 26) replays the 12/14 shape through clearFields, populateFromData and the real send, the voicemail, the Clear button with nothing loaded after it, and five controls. scrub-diacritics now finds the scrubber without its closing parenthesis (the signature gained who). NON-VACUITY against v9.7.927: 6 of 13 fail per build; the 7 that pass are the row being sent with its drafts, the address and phone (the next lead's name does not match them), and five controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 381 suites, 12379 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.927.)
 // Lead Pro -- popup.js  v9.7.927-dev (Dev. A CAR ON THE LEAD THAT IS NOT CONFIRMED ON THE LOT GETS THE TWO TIMES, TO GO OVER THEIR OPTIONS. Owner, 12/13: "Give unconfirmed cars the two times too as long as it's prefaced with going over options of some sort." Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a first reach-out where only the automated assistant had written and the unit on the lead was confirmed by neither the feed nor VinSolutions, the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES" while the first-human-touch light ask withheld them ("APPOINTMENT TIMES WITHHELD ON THIS LEAD (FIRST HUMAN TOUCH asks lightly and names no times)"), so none were printed -- the gap 925 closed for a sold car. NEW _lpFirstReachUnconfirmed (a stock number or VIN on the lead that neither source confirms; not in transit, sold, a pending sale or Audi Lafayette, which presents the car as available) and _lpUnconfirmedReachTimes (and the first reach-out with its two times: a customer inside the visit radius, not the Add Appt chip, not an AI Buying Signals lead). With it the SUGGESTED APPOINTMENT TIMES print (a time the automated assistant already named does not withhold them, as on a first touch with the car here), the light ask stands down, and the preface is held in three places: the invitation (step 3, as before: "come in and go over their options -- do not say the car is here"), the time step ("They follow the invitation to go over their options and are for that: never to see or drive the [car], whose place on the lot is not confirmed.") and the VISIT DECISION ("the car on it is not confirmed on the lot ... say what you will go over with them: the times are to come in and go over their options, never to see or drive the car on the lead", in place of "say what will be ready for them"). The pricing stage's invitation said "they can drive it while you go over them together" on such a car; it now reads "you will have the numbers ready to go over with them, along with their options". The VEHICLE NOTE (not confirmed; offer to confirm the exact unit) and PRESENCE LANGUAGE are unchanged. [LP TIMES DIAG], [LP FIRST-HUMAN-TOUCH DIAG] and [LP FIRST REACH-OUT DIAG] say why. TESTS: NEW unconfirmed-times-927.test.js (16 per build, 32) builds the prompt with the real feed check, populateFromData and buildUserPrompt on a Sunday and a Monday morning; it passes in Chicago, UTC, Los Angeles and UTC+14 time. chip-color-firsttouch-865 and times-trims-hours-873 pinned "a unit not confirmed keeps the light ask"; they now check the new rule (873 still shows the chip owns the decision line when pressed). NON-VACUITY against v9.7.926: 7 of 16 fail; the 9 that pass are the invitation and the VEHICLE NOTE (both unchanged) and seven controls (the car confirmed, in transit, a pending sale, an AI Buying Signals lead, Audi, a customer past the radius, the Add Appt chip). Twelve mutations of the change each fail at least one check. VERIFIED: run-all 379 suites, 12292 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.926.)
 // Lead Pro -- popup.js  v9.7.926-dev (Dev. THE NEXT-DAY TIMING LINE CAME BACK AS THE EMAIL'S OWN SENTENCE. Owner, 12/13, on 925's result for Kia Baytown lead 3129550094 (log451): "Build 926 with the email fix". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. 925 worked on this lead (the two Monday times, 9:15 AM or 10:30 AM, in the text, the email and the voicemail; the thank-you before the sale; no incentive), but the email read "I can plan ahead to make your visit smooth." -- the TIMING -- NEXT-DAY block's own "- Email: Frame as planning ahead to make their visit smooth." turned into a sentence, where the voicemail, with no such line, said what would be ready ("I can have it ready for you to see at 9:15 or 10:30 tomorrow"). v9.7.869 removed this block's example sentence for the same reason. The line now reads: "- Email: the same two times as the text. No sentence about our own planning or preparation ("plan ahead", "make your visit smooth"): what they are coming to see, or what will be ready for them, says it better." It prints on every lead whose times fall on the next open day. Replaying the log451 dump, that line is the only change in the prompt. TESTS: NEW next-day-email-926.test.js (5 per build, 10) builds the prompt with the real sold filter, populateFromData and buildUserPrompt on a Sunday (the sold pivot's alternative, and a car in stock) and a Monday morning; it passes in Chicago, UTC, Los Angeles and UTC+14 time. NON-VACUITY against v9.7.925: 3 of 5 fail; the 2 that pass are the block's times line and the same-day control. VERIFIED: run-all 378 suites, 12260 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.925.)
 // Lead Pro -- popup.js  v9.7.925-dev (Dev. THE CAR SOLD AND THE ONE WE OFFER IS HERE: THE INVITATION NAMES TWO REAL TIMES. Owner, 12/13, on 924's result for Kia Baytown lead 3129550094 (log450): "Build 925 with the two Monday times". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a Sunday (the store closed) the first reach-out told them the Telluride LX sold and offered another in Panthera Metal, and the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES". None were printed: the appointment chain skipped every sold vehicle, the sold SITUATION line said "do not offer appointment times for a vehicle that no longer exists", and the first-human-touch light ask said "no times". The draft wrote "We're open Monday at 9 AM", the opening hour. (1) The SOLD pivot keeps the alternative it leads with on the lead (d._lpSoldPivotInStock: the paired one, or the first of the ranked list) only when this grab's inventory shows it and it is not in transit; each populate clears it first, the generation payload carries it, and [LP SOLD PIVOT DIAG] says which. (2) NEW _lpSoldPivotInStockOn and _lpSoldPivotTimesOk: with it, the first reach-out (v9.7.904; a customer inside the visit radius) and the agent's Add Appt chip get the SUGGESTED APPOINTMENT TIMES and the timing line; the sold SITUATION line says the times are to come see the one we offer instead, never the one that sold; the light ask stands down (the VISIT DECISION already set it aside); and times the automated assistant already named do not withhold them, as on a first touch with the car here. [LP TIMES DIAG] names the alternative. A stale snapshot, an alternative in transit, a follow-up without the chip, an appointment set, a customer past the radius, Audi Lafayette: no times, as before. Replaying the log450 dump: "Option: 9:15 AM Monday, December 14", "Option: 10:30 AM Monday, December 14" and "The times, said once with their day: 9:15 AM or 10:30 AM tomorrow (Monday, December 14)"; the light ask is gone, the SITUATION line names the alternative, the time-format line is in, and nothing else moved. TESTS: NEW sold-times-925.test.js (18 per build, 36) runs the real sold filter, populateFromData and buildUserPrompt; it passes in Chicago, UTC, Los Angeles and UTC+14 time. sold-log-922's light-ask check now runs on a snapshot that predates the grab (where the light ask still speaks); step2-697 reads the new close-override term. NON-VACUITY against v9.7.924: 10 of 18 fail; the 8 that pass are the sold pivot itself, the two times on a car in stock, and six controls (a follow-up without the chip, a stale snapshot, in transit, an appointment set, a customer past the radius, Audi). Ten mutations of the change each fail at least one check. VERIFIED: run-all 377 suites, 12250 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.924.)
@@ -14105,19 +14106,26 @@ function clearFields() {
   window._leadProResolvedContext = null;
   window._lastPopulatedLeadId = '';
   chrome.storage.local.remove(['leadpro_data'], function() {});
+  // (v9.7.919) The drafts this grab is about to clear, kept for the row they belong to (_lpFeedbackCloseForLead sends it with them).
+  // (v9.7.928) Masked here, before lastScrapedData is cleared: this is the last moment the lead they were written for is loaded.
+  try {
+    if (_lpFeedback.generationId) {
+      var _cfS = document.getElementById('output-sms'), _cfE = document.getElementById('output-email');
+      var _cfs = _cfS ? String(_cfS.value || '') : '', _cfe = _cfE ? String(_cfE.value || '') : '';
+      if (_cfs || _cfe) {
+        _lpFeedback.clearedDrafts = { sms: _lpScrubPII(_cfs, _lpFeedback.scrubFor), email: _lpScrubPII(_cfe, _lpFeedback.scrubFor) };
+        var _cfN = function (t) { return (String(t || '').match(/\[NAME\]/g) || []).length; };   // counts only, never the name
+        var _cfM = _cfN(_lpFeedback.clearedDrafts.sms) + _cfN(_lpFeedback.clearedDrafts.email) - _cfN(_cfs) - _cfN(_cfe);
+        if (_cfM > 0) console.log('[LP FEEDBACK SCRUB DIAG] the drafts this grab saved for lead ' + ((_lpFeedback.meta && _lpFeedback.meta.autoLeadId) || '?')
+          + ': the customer name masked in ' + _cfM + ' place(s) before the lead was cleared');
+      }
+    }
+  } catch (eCfd) {}
   lastScrapedData = null;
   ['custName','agentName','vehicle','leadSource'].forEach(function(id) {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.classList.remove('populated'); }
   });
-  // (v9.7.919) The drafts this grab is about to clear, kept for the row they belong to (_lpFeedbackCloseForLead sends it with them).
-  try {
-    if (_lpFeedback.generationId) {
-      var _cfS = document.getElementById('output-sms'), _cfE = document.getElementById('output-email');
-      var _cfs = _cfS ? String(_cfS.value || '') : '', _cfe = _cfE ? String(_cfE.value || '') : '';
-      if (_cfs || _cfe) _lpFeedback.clearedDrafts = { sms: _cfs, email: _cfe };
-    }
-  } catch (eCfd) {}
   ['sms','email'].forEach(function(k) {
     const f = document.getElementById('output-' + k);
     if (f) f.value = '';
@@ -40012,6 +40020,7 @@ var _lpFeedback = {
   copiedAfterChip: false, // copy happened after a chip click
   copiedAfterRegen: false,// copy happened after a regen
   explicitRating: null,   // 'up' or 'down' from thumbs
+  scrubFor:       null,   // (v9.7.928) { name, email } of the row's own lead, for masking only -- never sent
   // Metadata captured at generate time
   meta: {}
 };
@@ -40158,8 +40167,10 @@ function _lpFeedbackReset(_lpfInit) {
   // filled this generation's meta, and the daily report showed an "unknown" store at 0%. Who and which lead is known when Generate
   // is pressed: it is kept beside the meta (an empty meta still means "no draft was produced") and sent when the meta is empty.
   _lpFeedback.identity = null;
+  _lpFeedback.scrubFor = null;   // (v9.7.928)
   try {
     if (!_lpfInit && typeof lastScrapedData !== 'undefined' && lastScrapedData) {
+      _lpFeedback.scrubFor = { name: lastScrapedData.name || '', email: lastScrapedData.email || '' };   // (v9.7.928) whose name this row masks
       var _fbSel = document.getElementById('store-select');
       _lpFeedback.identity = { autoLeadId: lastScrapedData.autoLeadId || '', customerId: lastScrapedData.customerId || '', stockNum: lastScrapedData.stockNum || '', vin: lastScrapedData.vin || '',
         dealerId: lastScrapedData.dealerId || '', store: (_fbSel && _fbSel.value && _fbSel.value !== 'default') ? _fbSel.value : (lastScrapedData.store || ''), agent: lastScrapedData.agent || '',
@@ -40186,6 +40197,7 @@ function _lpPromptDirectives(prompt) {
 }
 function _lpFeedbackCaptureMeta() {
   if (!lastScrapedData) return;
+  _lpFeedback.scrubFor = { name: lastScrapedData.name || '', email: lastScrapedData.email || '' };   // (v9.7.928) the lead meta.autoLeadId names
   var sc = window._leadProLastScenario || {};
   // (v9.7.656) A MONTH OF CONSTANT DATA AND NOTHING SAID SO. The read below fails soft by design
   // -- an absent global becomes {} and every label test becomes undefined -- which is correct
@@ -40364,7 +40376,8 @@ function _lpFeedbackDeriveSignalType() {
 // common format — this also catches the store/agent number in the signature, which is fine). Tone,
 // structure, and what the model actually said all survive — enough to diagnose a rejected draft
 // without storing a customer's identity. Used only on NEGATIVE feedback (see _lpFeedbackSend).
-function _lpScrubPII(text) {
+// (v9.7.928) who: the lead a feedback row is about ({ name, email }), when the lead loaded now may be another one. Both are masked.
+function _lpScrubPII(text, who) {
   if (!text) return '';
   var out = String(text);
   try {
@@ -40395,8 +40408,17 @@ function _lpScrubPII(text) {
         catch (eN) { return ch; }
       });
     };
-    var nm = (d.name || '').trim();
-    if (nm) {
+    // (v9.7.928) A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE ROW. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left
+    // unsent, the next lead grabbed, and the row v9.7.919 sends then carried the first name in its text and its email. The grab had
+    // loaded the next lead by the time the row was masked, so this read the NEXT customer's name and passed the last one's through.
+    // The row now says whose name to mask (who), and the lead loaded now is masked too: masking a name that is not there costs nothing.
+    var nms = [], ems = [];
+    [who && who.name, d.name].forEach(function (n) { n = String(n || '').trim(); if (n && nms.indexOf(n) < 0) nms.push(n); });
+    [who && who.email, d.email].forEach(function (e) { e = String(e || '').trim(); if (e && ems.indexOf(e) < 0) ems.push(e); });
+    // (v9.7.928) Addresses before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part.
+    ems.forEach(function (em) { out = out.replace(new RegExp(esc(em), 'gi'), '[EMAIL]'); });
+    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+    nms.forEach(function (nm) {
       fold(nm).split(/\s+/).forEach(function(p){
         if (p.length < 2) return;
         var hits = [];
@@ -40412,10 +40434,7 @@ function _lpScrubPII(text) {
           out = out.slice(0, hits[h][0]) + '[NAME]' + out.slice(hits[h][1]);
         }
       });
-    }
-    var em = (d.email || '').trim();
-    if (em) out = out.replace(new RegExp(esc(em), 'gi'), '[EMAIL]');
-    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+    });
     out = out.replace(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, '[PHONE]');
   } catch(e) {}
   return out;
@@ -40481,7 +40500,8 @@ function _lpFeedbackSend(triggerReason, isFlush) {
   if (_lpFeedback.regenCount > 0 || _lpFeedback.chipCount > 0 || rating === 'down') {
     try {
       var _g = function(id){ var el = document.getElementById(id); return el ? String(el.value || '') : ''; };
-      var _scrub3 = function(o){ return o ? { sms:_lpScrubPII(o.sms), email:_lpScrubPII(o.email), voicemail:_lpScrubPII(o.voicemail) } : null; };
+      var _who = (typeof _lpFeedback !== 'undefined' && _lpFeedback && _lpFeedback.scrubFor) || null;   // (v9.7.928) the row's own lead
+      var _scrub3 = function(o){ return o ? { sms:_lpScrubPII(o.sms, _who), email:_lpScrubPII(o.email, _who), voicemail:_lpScrubPII(o.voicemail, _who) } : null; };
       // (v9.7.648) ASK ABOUT THE ROW'S OWN LEAD, NOT THE PANEL'S. _lpFeedbackCaptureMeta stamps
       // meta.autoLeadId at GENERATION time; this flush runs later, at the instant the next
       // generate begins, and clearFields() has nulled lastScrapedData in between on every grab.
@@ -40521,8 +40541,8 @@ function _lpFeedbackSend(triggerReason, isFlush) {
       // belongs with the drafts on the merits as well as by necessity.
       var _cdr = (!_g('output-sms') && !_g('output-email') && _lpFeedback.clearedDrafts) || null;   // (v9.7.919) what the grab cleared
       payload.drafts = {
-        final: { sms:_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms')), email:_lpScrubPII(_cdr ? _cdr.email : _g('output-email')),
-                 voicemail:_lpScrubPII(_lpVmForLead(_vmWant)) },
+        final: { sms:_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms'), _who), email:_lpScrubPII(_cdr ? _cdr.email : _g('output-email'), _who),
+                 voicemail:_lpScrubPII(_lpVmForLead(_vmWant), _who) },
         prior: _scrub3(window._leadProPriorDraft || null),
         onScreen: {
           sms:     _g('output-sms').length,
@@ -40532,6 +40552,14 @@ function _lpFeedbackSend(triggerReason, isFlush) {
         }
       };
       if (_cdr) payload.drafts.onScreen.clearedByGrab = true;   // (v9.7.919) the lengths above are 0 because a grab cleared them; final is what it cleared
+      // (v9.7.928) Counts only, never the name: how many places only the row's own lead's name masked (the 12/14 leak, caught).
+      try {
+        var _nmN = function (t) { return (String(t || '').match(/\[NAME\]/g) || []).length; };
+        var _nmOwn = _nmN(payload.drafts.final.sms) + _nmN(payload.drafts.final.email) + _nmN(payload.drafts.final.voicemail)
+          - _nmN(_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms'))) - _nmN(_lpScrubPII(_cdr ? _cdr.email : _g('output-email'))) - _nmN(_lpScrubPII(_lpVmForLead(_vmWant)));
+        if (_nmOwn > 0) console.log('[LP FEEDBACK SCRUB DIAG] lead ' + (_vmWant || '?') + ': its own customer name masked ' + _nmOwn
+          + ' place(s) in the drafts that the lead loaded now (' + ((lastScrapedData && lastScrapedData.autoLeadId) || 'none') + ') would have let through');
+      } catch (eNmD) {}
     } catch(e) { /* never block feedback on a capture error */ }
   }
   fetch(endpoint + 'feedback', {
