@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.930-dev (Dev. A CLICK & GO SHOPPER WAS THANKED FOR A CREDIT APPLICATION THAT WAS NEVER FILLED OUT. Owner, 12/16: "Build 930 and v7.95". Extension and proxy: DEPLOY proxy v7.95 with or before this build (one new read-only route; no auth or key change); reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3130511313: the lead type named the credit application, and since v9.7.649 that alone counted as a submitted one, so the drafts treated the application as in. The Click & Go lead page the note links to (no login) has no deal notes at all: no application, no payment, no trade. (1) The scraper carries that link; at generate time the extension asks proxy v7.95 to read the page, which answers with step flags only (no names, contacts, figures or vehicles), and the page answer replaces the note. Four-second budget, ten-minute cache; when the page is not read the note decides, as before. (2) The lead type alone no longer counts as a submitted application; whether it was filled out is unknown. A note that says Started or In Progress means started, not submitted. (3) When no step is recorded, the message makes one of four moves in place of a step acknowledgment: narrow it down (the default), what they drive now, know their numbers first through the credit application (offered only when the page was read and shows it was not filled out), or see a few in person. A regenerate makes a different move than the drafts already written, and there is no reassurance opener. (4) The brand line names Click & Go as where they found us, never as a step they took. TESTS: NEW clickgo-page-930.test.js (24 per build, 48): the scraper in Chromium (link carried, lead type only, started, a submitted control, a link elsewhere not carried), the loader and its diag, applying the page answer, and the prompt for nothing done, lead type only, first contact, started and two controls. NEW worker-v795.test.js (12) on the proxy route: both real page layouts with the customer data replaced, nothing leaks, nothing logged, refused links never fetched, redirects not followed. dr-session gives its follow-up arm the new inputs. NON-VACUITY against v9.7.929: 21 of 24 fail per build; the 3 that pass are the two controls and one negative check whose positive half the moves checks hold. worker-v795: 0 of 12 on v7.94. Ten mutations of the change each fail at least one check. VERIFIED: run-all 384 suites, 12479 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.929.)
 // Lead Pro -- popup.js  v9.7.929-dev (Dev. THE UNASKED-POWERTRAIN GUARD READ A TRIM'S NAME AS AN ENGINE FACT, DELETED A SUBJECT LINE, AND LEFT AN "ALSO" WITH NOTHING BEFORE IT. Owner, 12/16: "All three". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. 12/15, on 928: Kia Baytown lead 3124226367 (thumbed down) -- the K4 LXS had sold, and the sentence offering the 2026 K4 GT-Line Turbo in Snow White Pearl went out of both drafts because the guard (v9.7.908) read "Turbo" as an engine claim, leaving "Would you be open to that trim instead of the LXS?" and, in the email, "I can confirm it's ready", about the car that sold. Honda Lafayette lead 3122510158 (Civic Type R, not sent) -- the email reached the agent with an empty subject line (the subject named the 6-speed manual and the whole line went) and a body opening on "If you'd like, I can also confirm any specific detail". (1) A capitalized Turbo after a model or trim word ("GT-Line Turbo", "SX Turbo", "N Line Turbo") is part of the car's name, as the lead's own vehicle name already was; "turbo", "turbocharged", "a Turbo", "The Turbo ..." and "the 1.6L turbo" are still claims. The word is blanked to spaces of the same length, so a match's position still points into the draft as written. (2) A subject line is never cut. (3) The sentence after one the guard took out whole loses an "also" in its first eight words ("Also, the second row ..." -> "The second row ..."; "I can also confirm" -> "I can confirm"), across a paragraph break too; the diag names it. A sentence that kept part of itself leaves the next "also" alone. (4) Found on the way, there since v9.7.916: the car a cut engine clause named carried its verb into the clause after it -- "the Camry here has a 2.5L, and it's in Celestial Silver" went out as "the Camry here has a is in Celestial Silver"; the verb and its article now stay behind. TESTS: NEW trim-turbo-929.test.js (20 per build, 40) runs both 12/15 drafts through the guard and the K4 email through the whole house guard, other trim names, turbo facts that still go, the subject, "also" in the same paragraph, the next one and after a leftover name, the verb carry and its 916 drive control, and four more controls. NON-VACUITY against v9.7.928: 12 of 20 fail per build; the 8 that pass are the turbo facts that still go, the 916 drive carry and the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 382 suites, 12419 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.928.)
 // Lead Pro -- popup.js  v9.7.928-dev (Dev. A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE FEEDBACK ROW. Owner, 12/15: "Build it". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left unsent, the next lead grabbed, and the row v9.7.919 sends at that moment carried the customer's first name in its text and its email, while the prior drafts in the same row (masked when captured, v9.7.683) read "[NAME]". clearFields saved the drafts it was clearing unmasked, after lastScrapedData was cleared, and _lpScrubPII masked the row when it was sent -- against the lead loaded by then, the next one -- so the last customer's name went through. The voicemail read at send time had the same hole. (1) The grab masks the drafts it saves before it clears lastScrapedData, while their own lead is still loaded. (2) The row says whose name to mask: _lpFeedback.scrubFor ({ name, email } of the row's lead, set with its identity and its meta, never sent), and _lpScrubPII(text, who) masks that lead and the lead loaded now; one-argument calls are unchanged. The send masks final, prior and the voicemail with it. (3) Addresses are masked before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part. [LP FEEDBACK SCRUB DIAG] counts what was masked, by lead number, never the name. Rows already stored keep what they were sent with. TESTS: NEW feedback-scrub-928.test.js (13 per build, 26) replays the 12/14 shape through clearFields, populateFromData and the real send, the voicemail, the Clear button with nothing loaded after it, and five controls. scrub-diacritics now finds the scrubber without its closing parenthesis (the signature gained who). NON-VACUITY against v9.7.927: 6 of 13 fail per build; the 7 that pass are the row being sent with its drafts, the address and phone (the next lead's name does not match them), and five controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 381 suites, 12379 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.927.)
 // Lead Pro -- popup.js  v9.7.927-dev (Dev. A CAR ON THE LEAD THAT IS NOT CONFIRMED ON THE LOT GETS THE TWO TIMES, TO GO OVER THEIR OPTIONS. Owner, 12/13: "Give unconfirmed cars the two times too as long as it's prefaced with going over options of some sort." Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a first reach-out where only the automated assistant had written and the unit on the lead was confirmed by neither the feed nor VinSolutions, the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES" while the first-human-touch light ask withheld them ("APPOINTMENT TIMES WITHHELD ON THIS LEAD (FIRST HUMAN TOUCH asks lightly and names no times)"), so none were printed -- the gap 925 closed for a sold car. NEW _lpFirstReachUnconfirmed (a stock number or VIN on the lead that neither source confirms; not in transit, sold, a pending sale or Audi Lafayette, which presents the car as available) and _lpUnconfirmedReachTimes (and the first reach-out with its two times: a customer inside the visit radius, not the Add Appt chip, not an AI Buying Signals lead). With it the SUGGESTED APPOINTMENT TIMES print (a time the automated assistant already named does not withhold them, as on a first touch with the car here), the light ask stands down, and the preface is held in three places: the invitation (step 3, as before: "come in and go over their options -- do not say the car is here"), the time step ("They follow the invitation to go over their options and are for that: never to see or drive the [car], whose place on the lot is not confirmed.") and the VISIT DECISION ("the car on it is not confirmed on the lot ... say what you will go over with them: the times are to come in and go over their options, never to see or drive the car on the lead", in place of "say what will be ready for them"). The pricing stage's invitation said "they can drive it while you go over them together" on such a car; it now reads "you will have the numbers ready to go over with them, along with their options". The VEHICLE NOTE (not confirmed; offer to confirm the exact unit) and PRESENCE LANGUAGE are unchanged. [LP TIMES DIAG], [LP FIRST-HUMAN-TOUCH DIAG] and [LP FIRST REACH-OUT DIAG] say why. TESTS: NEW unconfirmed-times-927.test.js (16 per build, 32) builds the prompt with the real feed check, populateFromData and buildUserPrompt on a Sunday and a Monday morning; it passes in Chicago, UTC, Los Angeles and UTC+14 time. chip-color-firsttouch-865 and times-trims-hours-873 pinned "a unit not confirmed keeps the light ask"; they now check the new rule (873 still shows the chip owns the decision line when pressed). NON-VACUITY against v9.7.926: 7 of 16 fail; the 9 that pass are the invitation and the VEHICLE NOTE (both unchanged) and seven controls (the car confirmed, in transit, a pending sale, an AI Buying Signals lead, Audi, a customer past the radius, the Add Appt chip). Twelve mutations of the change each fail at least one check. VERIFIED: run-all 379 suites, 12292 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.926.)
@@ -4055,6 +4056,49 @@ function _lpLoadClickPath(d) {
     }).catch(function () { return null; });
     return Promise.race([req, new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
   } catch (e) { return Promise.resolve(null); }
+}
+// (v9.7.930) THE CLICK & GO LEAD PAGE. Owner, 12/16: "can it follow the link and check what was done? There is no login needed for
+// that link." The lead-received note of a Click & Go lead carries "Click for Lead Info" (https://dealer.gubagoo.com/l/<token>); the
+// proxy (v7.95 /gubagoo) reads that page and answers what the shopper did there -- flags only, never the page: whether it has a Deal
+// notes block, the credit application's state, payment built, trade entered, deal completed, stopped early. Fetched at generate time
+// beside the click path; memoized per link for 10 minutes; a failure or a 4 s timeout resolves null and the note alone decides.
+var _lpGubagooCache = {};
+function _lpLoadGubagoo(d) {
+  try {
+    var u = String((d && d.gubagooUrl) || '');
+    if (!/^https:\/\/dealer\.gubagoo\.com\/l\/[A-Za-z0-9+\/=_-]{16,300}$/.test(u)) return Promise.resolve(null);
+    var hit = _lpGubagooCache[u];
+    if (hit && Date.now() - hit.at < 600000) return Promise.resolve(hit.v);
+    var base = (typeof window !== 'undefined' && window._leadProWorkerBase) ? window._leadProWorkerBase : '';
+    if (!base && typeof LEADPRO_PROXY_URL !== 'undefined' && LEADPRO_PROXY_URL) base = LEADPRO_PROXY_URL.replace(/\/generate$/, '').replace(/\/$/, '');
+    if (!base || typeof fetch !== 'function') return Promise.resolve(null);
+    var t0 = Date.now();
+    var req = fetch(base + '/gubagoo?u=' + encodeURIComponent(u)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = (j && j.ok === true && typeof j.dealNotes === 'boolean') ? j : null;
+      if (v) _lpGubagooCache[u] = { at: Date.now(), v: v };
+      try { console.log('[LP CLICK&GO PAGE DIAG] ' + (v ? 'read | deal notes:' + (v.dealNotes ? 'yes' : 'none') + ' | credit app:' + (v.creditApp || '(no line)')
+        + ' | payment:' + !!v.payment + ' trade:' + !!v.trade + ' completed:' + !!v.completed + ' stopped early:' + !!v.droppedOff
+        : 'not read' + (j && (j.error || j.status) ? ' (' + (j.error || j.status) + ')' : '')) + ' | ' + (Date.now() - t0) + 'ms'); } catch (e) {}
+      return v;
+    }).catch(function () { return null; });
+    return Promise.race([req, new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
+  } catch (e) { return Promise.resolve(null); }
+}
+// What the page says replaces what the note suggested. Returns true when it was applied. vrNoSteps: the page was read and records no
+// step at all -- the four moves in buildUserPrompt's Click & Go block take over from the step acknowledgment.
+function _lpApplyGubagoo(d, g) {
+  if (!d || !g || g.ok !== true || typeof g.dealNotes !== 'boolean') return false;
+  var ca = g.creditApp;
+  d.gbgRead = true;
+  d.vrCreditApp = ca === 'submitted';
+  d.vrCreditAppStarted = ca === 'started';
+  d.vrCreditAppNotStarted = ca === 'not_started';
+  d.vrCreditAppTypeOnly = false;
+  d.vrPaymentSelected = !!g.payment; d.vrTradeIn = !!g.trade; d.vrCompleted = !!g.completed; d.vrDroppedOff = !!g.droppedOff;
+  if (!d.vrDroppedOff) d.vrDroppedOffPage = '';
+  d.vrNoSteps = !d.vrCreditApp && !d.vrCreditAppStarted && !d.vrPaymentSelected && !d.vrTradeIn && !d.vrCompleted && !d.vrDroppedOff;
+  if (!g.dealNotes) { d.vrMonthlyPayment = ''; d.vrDownPayment = ''; d.vrCreditScore = ''; d.vrAPR = ''; d.vrTerm = ''; d.vrLender = ''; d.vrPayType = ''; }
+  return true;
 }
 // The current lead's session (the one marked current), its vehicles, and the sessions after it. null when none names a vehicle.
 function _lpClickPath(d) {
@@ -15436,6 +15480,7 @@ function _lpScraperBotAuthor(msg) {
     // trade and payment numbers, not a new one.
     var _lpToolFieldData='';
     var _lpClickPathUrl='';   // (v9.7.835) the current lead's Dealer eProcess "Click Path" link (read by the proxy's /clickpath)
+    var _lpGubagooUrl='';     // (v9.7.930) the current lead's Click & Go "Click for Lead Info" link (read by the proxy's /gubagoo)
     var _lpFullpathNote='';   // (v9.7.803) the current lead's received note when it is a Fullpath conversion ("CONVERTED ON: ...")
     // SHAPE, NOT FIELD NAME. A "TradeInVehicleComment" blocklist is enumeration, and this file has
     // been bitten by enumerating the shapes it happened to have seen more times than by anything
@@ -17604,6 +17649,7 @@ function _lpScraperBotAuthor(msg) {
         if(isCurrentLeadStart) {
           firstLeadReceivedSeen = true;
           try { var _cpA = _contentEl && _contentEl.querySelector('a[href*="/resrc/leadinfo/clickpath/"]'); if (_cpA && /^https:\/\/[^\/]+\/resrc\/leadinfo\/clickpath\/\d{5,12}\/?$/.test(_cpA.href || '')) _lpClickPathUrl = _cpA.href; } catch (eCpA) {}   // (v9.7.835)
+          try { var _gbA = _contentEl && _contentEl.querySelector('a[href*="dealer.gubagoo.com/l/"]'); if (_gbA && /^https:\/\/dealer\.gubagoo\.com\/l\/[A-Za-z0-9+\/=_-]{16,300}$/.test(_gbA.href || '')) _lpGubagooUrl = _gbA.href; } catch (eGbA) {}   // (v9.7.930)
           if (/\bCONVERTED ON\s*:/i.test(content || '')) _lpFullpathNote = String(content).replace(/\s+/g, ' ').trim().slice(0, 4000);   // (v9.7.803; 900 -> 4000 in v9.7.832, a longer text conversation)
           _lpMarkerMs = noteMs > 0 ? noteMs : 0; _lpMarkerDate = date || '';   // (v9.7.695) see declaration
           // If this lead note is significantly newer than the original created date,
@@ -21687,6 +21733,7 @@ function _lpScraperBotAuthor(msg) {
     var vrMonthlyPayment = '', vrDownPayment = '', vrCreditScore = '';
     var vrAPR = '', vrTerm = '', vrLender = '';
     var vrCreditAppNotStarted = false, vrPayType = '';   // (v9.7.839)
+    var vrCreditAppStarted = false, vrCreditAppTypeOnly = false;   // (v9.7.930)
     noteEls.forEach(function(n) {
       var t = ((n.querySelector('.legacy-notes-and-history-title')||{}).innerText||'').toLowerCase();
       var c = ((n.querySelector('.notes-and-history-item-content')||{}).innerText||'');
@@ -21709,10 +21756,20 @@ function _lpScraperBotAuthor(msg) {
                    || /verified credit score/i.test(c);
       if (/lead received/i.test(t) && _isDrNote) {
         _drNoteSeen = true;
-        // Detect credit app from both structured note content AND lead type / URL patterns
-        var creditAppFromContent = /Credit App.*?(Started|Submitted|Complete)/i.test(c) && !/Credit App.*?Not Started/i.test(c);
+        // (v9.7.930) A LEAD TYPE IS WHERE THEY CAME IN, NOT WHAT THEY DID. Since v9.7.649 "Lead Type: Gubagoo Dynamic Credit App"
+        // counted as a submitted credit application, and "Credit App: Started" did too. Honda Lafayette lead 3130511313 (12/15): the
+        // note is that lead type and visitor counts, both drafts said "your Click & Go application" and "with your application already
+        // in", and the owner opened Click & Go's own page for the lead -- nothing had been filled out. Only the note's own "Credit App:"
+        // line says what happened to the application: Submitted / Completed / Yes is submitted, Started / In Progress is started and not
+        // submitted. The lead type alone is recorded as vrCreditAppTypeOnly (came in through it; whether they filled it out is unknown),
+        // and the Click & Go lead page, read at generate time (proxy v7.95 /gubagoo, _lpApplyGubagoo), answers it when it can.
+        var _caLine = c.match(/Credit App(?:lication)?\s*:\s*(Submitted|Completed?|Yes|Started|In Progress|Not Started|No)\b/i);
+        var _caVal = _caLine ? _caLine[1].toLowerCase() : '';
+        var creditAppFromContent = /^(?:submitted|completed?|yes)$/.test(_caVal);
         var creditAppFromType    = /Dynamic Credit App|finance.application|finance-app/i.test(c);
-        vrCreditApp = creditAppFromContent || creditAppFromType;
+        vrCreditApp = creditAppFromContent;
+        vrCreditAppStarted = /^(?:started|in progress)$/.test(_caVal);
+        vrCreditAppTypeOnly = creditAppFromType && !_caVal;
         // (v9.7.839) "Credit App: Not Started" is the next step they can take before coming in; "(Finance)" says it applies.
         vrCreditAppNotStarted = /Credit App[:\s]*Not Started/i.test(c);
         var vrPayTypeMatch = c.match(/Payment[:\s]*\$[\d,\.]+\/month\s*\((Finance|Lease|Cash)\)/i);
@@ -21747,7 +21804,7 @@ function _lpScraperBotAuthor(msg) {
     // recognised, so every branch below is running on nothing.
     try {
       _lpD('[LP DR SESSION DIAG] note:' + (_drNoteSeen ? 'yes' : 'no')
-        + ' | creditApp:' + vrCreditApp
+        + ' | creditApp:' + (vrCreditApp ? 'submitted' : vrCreditAppStarted ? 'started, not submitted' : vrCreditAppTypeOnly ? 'lead type only -- not known whether filled out' : 'false')   // (v9.7.930)
         + ' | payment:' + vrPaymentSelected
         + ' | trade:' + vrTradeIn
         + ' | completed:' + vrCompleted
@@ -23064,7 +23121,7 @@ function _lpScraperBotAuthor(msg) {
       
       history, totalNoteCount, hasOutbound, isContacted, contactedAgeDays, lastOutboundMsg, lastSubstantiveOutboundMsg, noReplySinceLastOutbound, newestCustomerSignalType, newestCustomerSignalDesc, hasFreshCustomerSignal, hasCustomerReply: hasRealCustomerReply /* (v9.7.301) canonical ground truth — replaces divergent inline recomputations */, lastInboundMsg: lastInboundMsg||leadReceivedCustomerQuestion, lastInboundMs: _lastInboundMs, /* (v9.7.359) date of customer's last inbound — used to age their day-words */
       hasPauseSignal, hasExitSignal, _internalExitDiag, hasRecentReactivation, isSmsOptOutOnly, smsOptOutEvidence, _smsOptOutDiag, hasTextOrEmailSent, convState,
-      vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, vrCreditAppNotStarted, vrPayType, conversationBrief, customerSaidNotToday, customerScheduleConstraint, schedCustomerNotes, outboundSends, isLiveConversation, isRecentOutbound, recentOutboundContent,
+      vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, vrCreditAppNotStarted, vrCreditAppStarted, vrCreditAppTypeOnly, vrPayType, conversationBrief, customerSaidNotToday, customerScheduleConstraint, schedCustomerNotes, outboundSends, isLiveConversation, isRecentOutbound, recentOutboundContent,
       customerDeclinedAlternative, customerDeclinedAlternativeText, customerChannelPref, customerSaidNotTodayExplicit, emailBounce,
       email: (isMaskedEmail ? '' : buyerEmail),
       emailRaw: buyerEmail, // (v9.7.459 fix) unmasked email preserved for consumers (Appointment Invite tab) that need the actual on-record address even when it's a marketplace relay — AI generation paths still read the masked `email` field above so the "ask for direct email" directive is unaffected.
@@ -23113,6 +23170,7 @@ function _lpScraperBotAuthor(msg) {
       // (v9.7.803) the Fullpath conversion note on this lead -- what they acted on (see _lpFullpath)
       fullpathConversion: (typeof _lpFullpathNote === 'string') ? _lpFullpathNote : '',
       clickPathUrl: (typeof _lpClickPathUrl === 'string') ? _lpClickPathUrl : '',   // (v9.7.835)
+      gubagooUrl: (typeof _lpGubagooUrl === 'string') ? _lpGubagooUrl : '',   // (v9.7.930)
       scrapedAt:Date.now(),
       // (v9.7.51) Frame freshness signals -- used to identify which iframe was
       // most recently loaded. When VinSolutions SPA shell holds multiple
@@ -29951,6 +30009,16 @@ function buildUserPrompt(data) {
     ].join('\n');
 
   } else if (sc.isClickAndGo) {
+    // (v9.7.930) NOTHING DONE, OR NOTHING KNOWN: FOUR MOVES IN PLACE OF A STEP. Honda Lafayette lead 3130511313 (12/15): a Click & Go
+    // lead whose shopper filled out nothing; the drafts thanked them for an application. Owner, 12/16, on the first wording offered:
+    // "no rush at all doesn't really do it for me ... It needs some variances". A lead with no step to name gets four moves -- the
+    // v9.7.688 shape: more than one way to be itself, said plainly to be alternatives, and a regenerate makes a different one.
+    // _cgNoSteps: Click & Go's own page for the lead was read and records no step. _cgTypeOnly: the page was not read, and the note
+    // has only the "Dynamic Credit App" lead type -- where they came in, not what they did, so nothing is claimed either way.
+    var _cgNoSteps = !!data.vrNoSteps;
+    var _cgTypeOnly = !_cgNoSteps && !!data.vrCreditAppTypeOnly && !data.vrCreditApp && !data.vrCreditAppStarted && !data.vrPaymentSelected
+      && !data.vrTradeIn && !data.vrCompleted && !data.vrDroppedOff;
+    var _cgMoves = _cgNoSteps || _cgTypeOnly;
     // Build opening based on what customer actually completed in the VR tool
     // ACCURACY: Only reference what the notes confirm — never claim a credit app was submitted if notes say "Not Started"
     var vrOpening;
@@ -30014,6 +30082,7 @@ function buildUserPrompt(data) {
     var drSteps = [];
     if (data.vrCompleted)       drSteps.push('completed their deal online end to end');
     if (data.vrCreditApp)       drSteps.push('SUBMITTED A CREDIT APPLICATION');
+    if (data.vrCreditAppStarted && !data.vrCreditApp) drSteps.push('started a credit application and has NOT submitted it');   // (v9.7.930)
     if (data.vrPaymentSelected) drSteps.push('built a payment');
     if (data.vrTradeIn)         drSteps.push('entered a trade-in');
     if (data.vrDroppedOff) drSteps.push('stopped before finishing');   // (v9.7.848) never the page
@@ -30054,7 +30123,7 @@ function buildUserPrompt(data) {
       : '';
     // (v9.7.839) THE CREDIT APPLICATION IS THE NEXT STEP. Toyota Baytown lead 2107371352: built a payment (Finance), stopped on the
     // Financing page, "Credit App: Not Started". Gil: add the credit app step. Offered once; never for a cash deal or a quiet lead.
-    var _vrAppNext = !!data.vrCreditAppNotStarted && !data.vrCreditApp && !data.vrCompleted && !/cash/i.test(data.vrPayType || '') && !_drQuiet;
+    var _vrAppNext = !!data.vrCreditAppNotStarted && !data.vrCreditApp && !data.vrCompleted && !/cash/i.test(data.vrPayType || '') && !_drQuiet && !_cgMoves;   // (v9.7.930) the moves carry it
     var _vrAppLine = '- THE NEXT STEP THEY CAN TAKE BEFORE COMING IN: their Click & Go session shows the credit application was NOT started. Offer once, in BOTH the text and the email, to send them the secure credit application so their financing is ready when they come in -- e.g. "I can send you the secure credit application so your financing is ready when you get here." It is an offer, not a requirement, and it does not replace the visit. Never mention a credit score, a tier, an approval or a rate.';
     try { if (data.vrCreditAppNotStarted) console.log('[LP CREDIT APP STEP DIAG] credit app not started | pay type:' + (data.vrPayType || '(none)') + ' | offered:' + _vrAppNext); } catch (eVa) {}
     // (v9.7.840) THE BRAND IN A FORMAT THAT HAS NOT NAMED IT. Our earlier texts and emails on this lead are read: a format that
@@ -30065,16 +30134,43 @@ function buildUserPrompt(data) {
         ? '- BRAND: our ' + _cgNamed.text + ' text and ' + _cgNamed.email + ' email already named Click & Go, so neither format has to say it again; if it fits, once, in passing. Never as the opener or as news.'
         : '- BRAND: name Click & Go once in the ' + (_cgNamed.text ? 'EMAIL' : 'SMS') + ', in passing -- "the deal you started on Click & Go", "since you started on Click & Go". Our ' + (_cgNamed.text || _cgNamed.email)
           + ' ' + (_cgNamed.text ? 'text' : 'email') + ' already named it, so the ' + (_cgNamed.text ? 'text' : 'email') + ' does not have to say it again. Not as the opener and not as news.';
+    // (v9.7.930) THE MOVES. Each says what the message does, never a sentence to say: the model copies the wording it is given.
+    var _cgMovesBlock = '', _cgMovesRules = [], _cgBrandMoves = _cgBrandLine;
+    if (_cgMoves) {
+      var _cgC = _cgNoSteps;   // the credit application is offered only when Click & Go's page shows it was not filled out
+      _cgMovesBlock = '\n\nWHAT THEY DID IN CLICK & GO: ' + (_cgNoSteps
+          ? 'NOTHING. Click & Go\'s own record of this lead was read: they did not fill out the credit application, build a payment or enter a trade.'
+          : 'NOT RECORDED. The lead came in through the Click & Go credit application, and nothing on this lead says whether they filled it out.')
+        + ' Do not say or suggest that they applied, submitted, started or built anything -- no "your application", no "the information you submitted",'
+        + ' no "the deal you started", no "you have taken the first step", no paperwork or financing being ready.'
+        + (_cgTypeOnly ? ' Do not say they did not fill it out either: that is not known.' : '');
+      _cgMovesRules = [
+        '- THIS MESSAGE MAKES ONE OF THESE MOVES. They are different messages, not different wordings of one message:',
+        '  (A) NARROW IT DOWN -- the default. One question that helps them shop (the kind of vehicle, or what matters most in the next one), and an offer to pull a short list from our inventory that fits, to compare.',
+        '  (B) WHAT THEY DRIVE NOW -- ask what they are driving now, and offer to find out what it is worth toward the next one, so they have a real number while they look.',
+        _cgC ? '  (C) KNOW THEIR NUMBERS FIRST -- offer to walk them through the credit application on Click & Go, so they can see where they stand before they compare.' : '',
+        '  (D) SEE A FEW IN PERSON -- invite them to look at a few side by side at the store. This is the move that carries a visit time, as this lead\'s timing rules allow.',
+        '- Pick the move that fits what they last said: a car they have now or a trade -> (B); payments, credit or approval -> ' + (_cgC ? '(C)' : '(A)')
+          + '; ready to come look -> (D); anything else -> (A). If one of the drafts you already wrote for this lead (listed further down, under their own heading) made one of these moves, make a DIFFERENT one.'
+          + ' The text and the email make the same move.',
+        '- Open on the move itself. No reassurance opener: no "no rush", "no pressure", "take your time" or "no worries".'
+      ].filter(Boolean);
+      _cgBrandMoves = (_cgNamed.text && _cgNamed.email) ? _cgBrandLine
+        : '- BRAND: name Click & Go once in ' + ((!_cgNamed.text && !_cgNamed.email) ? 'BOTH the SMS and the email' : ('the ' + (_cgNamed.text ? 'EMAIL' : 'SMS')))
+          + ', in passing, as where they found us or looked around -- never as a step they took (no "your Click & Go application", no "the deal you started on Click & Go"). Not as the opener and not as news.';
+    }
     var clickGoHasOutreach = data.hasOutbound || data.isContacted;
     scenarioDirective = (clickGoHasOutreach
       ? 'TASK: Click & Go lead with PRIOR OUTREACH already made. This is a follow-up — NOT a first introduction. Do NOT re-introduce yourself as if this is first contact. React to where the conversation actually stands.'
+      : _cgMoves
+        ? 'TASK: Click & Go lead — first contact. They came to us through Click & Go; what they did there is below. Make one of the moves below.'
       : data.vrCreditApp
         ? 'TASK: Gubagoo Dynamic Credit App — customer submitted a credit application online. This is HIGH INTENT. They are ready to move. Your job is to confirm the vehicle, acknowledge the application, and get them in to finalize.'
         : 'TASK: Click & Go lead — first contact. Customer took an online action. Acknowledge EXACTLY what they completed.')
       // (v9.7.649) STEPS FIRST, THEN THE FIGURES. The steps block is the acknowledgment instruction
       // and the figure block below refers back to it ("see the steps block above"), so the order is
       // load-bearing rather than cosmetic. Both are empty strings when the session recorded nothing.
-      + drSessionBlock + vrDealContext;
+      + drSessionBlock + vrDealContext + _cgMovesBlock;
     scenarioRules = clickGoHasOutreach
       // (v9.7.649) THIS ARM CARRIED TWO RULES WHERE ITS SIBLINGS CARRY SIX AND EIGHT, and it is
       // the arm production actually takes on every AI-touched lead. Patricia Galvan regenerated
@@ -30094,9 +30190,16 @@ function buildUserPrompt(data) {
         // it miss on a lead earlier." The two first-contact arms require it; this arm -- the one nearly every Click & Go lead
         // takes, because the store's assistant answers within minutes -- did not, and the generic source block forbade naming
         // it again once a message had. Named once, in passing, in both formats; not as the opener or as news (v9.7.650).
-        .concat([_cgBrandLine])
+        .concat(_cgMovesRules)   // (v9.7.930) empty unless there is no step to name
+        .concat([_cgBrandMoves])
         .concat(['- Never say Gubagoo, virtual retailing platform, digital retailing, or "dynamic credit app".'])
         .concat(_vrAppNext ? [_vrAppLine] : [])
+        .join('\n')
+      : _cgMoves
+      ? ['- What happened: they came to us through Click & Go (see WHAT THEY DID IN CLICK & GO above).']
+        .concat(_cgMovesRules)
+        .concat(['- SMS quality bar is the same as email — the same move, the same confidence. Written at text length, a complete message rather than a summary of the email.',
+          _cgBrandMoves, '- Never say Gubagoo, virtual retailing platform, digital retailing, or "dynamic credit app".'])
         .join('\n')
       : data.vrCreditApp
       ? [
@@ -37126,6 +37229,7 @@ async function generateAll() {
     // generation that already takes 4-8s, and the timeout guarantees it is bounded. It never
     // rejects: any failure resolves to "fall back to regex", which is today's behaviour exactly.
     var _lpCpWait = (typeof _lpLoadClickPath === 'function') ? _lpLoadClickPath(lastScrapedData) : Promise.resolve(null);   // (v9.7.835)
+    var _lpGbWait = (typeof _lpLoadGubagoo === 'function') ? _lpLoadGubagoo(lastScrapedData) : Promise.resolve(null);   // (v9.7.930)
     // (v9.7.851) AUDIT B-2 STEP 1: NOT AWAITED. The probes start here and run beside the main generation; the regex verdict
     // decides (the *_AUTHORITATIVE flags are false). The promise is kept for this generation's telemetry flush and timing
     // line, which wait for it after the drafts render. A memoized verdict (same lead, same inputs) is still set synchronously.
@@ -37163,6 +37267,18 @@ async function generateAll() {
         if (leadContext.length !== _lpCpBefore) console.log('[LP CLICK PATH DIAG] the "no vehicle of interest" line comes out -- the click path shows what they were looking at');
       }
     } catch (eCpW) {}
+    // (v9.7.930) What they did in Click & Go, from its own page for this lead (read beside the click path; see _lpLoadGubagoo).
+    try {
+      var _lpGbT0 = Date.now();
+      var _lpGbR = await _lpGbWait;
+      try { if (window._lpGenTiming) window._lpGenTiming.leadPage = Date.now() - _lpGbT0; } catch (eT) {}
+      if (_lpApplyGubagoo(lastScrapedData, _lpGbR)) {
+        var _lpGbD = lastScrapedData;
+        console.log('[LP DR SESSION DIAG] from the Click & Go lead page: ' + (_lpGbD.vrNoSteps ? 'NO STEPS -- the four moves replace the step acknowledgment'
+          : 'creditApp:' + (_lpGbD.vrCreditApp ? 'submitted' : _lpGbD.vrCreditAppStarted ? 'started, not submitted' : _lpGbD.vrCreditAppNotStarted ? 'not started' : 'no line')
+            + ' | payment:' + _lpGbD.vrPaymentSelected + ' | trade:' + _lpGbD.vrTradeIn + ' | completed:' + _lpGbD.vrCompleted + ' | stopped early:' + _lpGbD.vrDroppedOff));
+      }
+    } catch (eGbW) {}
     // Apply the two scrape-time verdicts and strip the fences. Runs even when every flag is off,
     // because the fences must come out either way.
     try {
@@ -37276,6 +37392,9 @@ async function generateAll() {
       vrTerm:                    lastScrapedData ? (lastScrapedData.vrTerm || '') : '',
       vrLender:                  lastScrapedData ? (lastScrapedData.vrLender || '') : '',
       vrCreditAppNotStarted:     lastScrapedData ? !!lastScrapedData.vrCreditAppNotStarted : false,   // (v9.7.839)
+      vrCreditAppStarted:        lastScrapedData ? !!lastScrapedData.vrCreditAppStarted : false,      // (v9.7.930)
+      vrCreditAppTypeOnly:       lastScrapedData ? !!lastScrapedData.vrCreditAppTypeOnly : false,     // (v9.7.930)
+      vrNoSteps:                 lastScrapedData ? !!lastScrapedData.vrNoSteps : false,               // (v9.7.930)
       vrPayType:                 lastScrapedData ? (lastScrapedData.vrPayType || '') : '',
       noVehicleAtAll:            lastScrapedData ? !!lastScrapedData.noVehicleAtAll : false,
       agentLPCommands:           lastScrapedData ? (lastScrapedData.agentLPCommands || []) : [],
@@ -40362,6 +40481,7 @@ function _lpFeedbackCaptureMeta() {
       // drCreditApp stays and is genuinely new: sc.isCreditApp reads the lead SOURCE, this reads
       // what the customer actually did in the session, and they answer different questions.
       if (lastScrapedData && lastScrapedData.vrCreditApp) s.push('drCreditApp');
+      if (lastScrapedData && (lastScrapedData.vrNoSteps || (lastScrapedData.vrCreditAppTypeOnly && !lastScrapedData.vrCreditApp))) s.push('clickGoNoSteps');   // (v9.7.930)
       if (sc.isCapitalOne)     s.push('capitalOne');
       if (sc.isLoyalty)        s.push('loyalty');
       if (sc.isLeaseMature)    s.push('leaseMature');
