@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.933-dev (Dev. A GRAND HIGHLANDER WAS CALLED A HIGHLANDER. Owner, 12/17: ask whether they are open to pre-owned, give an example, then pivot to the new Grand Highlander options. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132360389, 12/17 (on 932): a Facebook lead with no vehicle on file, and a connected call whose note said they want 2026 Highlanders and that we only have 2027 Limiteds. Nothing read a model named on a call when the lead has no vehicle, so the prompt told the model to ask what they want and carried no stock; the text said we have 2027 Highlander Limited models. The 2027 Limiteds on the lot are Grand Highlander Limiteds, and there is no new Highlander. (1) On a lead with no vehicle, a model that a connected call on this lead says they want is the named model, read like one the customer wrote: plurals count, a model we said we have is not their want, a want word wins, and a car they own or trade is not it. The customer's own words now read plurals too, and the Corolla Cross is read whole. (2) A Highlander is not a Grand Highlander and a Corolla is not a Corolla Cross in every stock count: the named-model count and the call-wants units. (3) When the lot holds both, the prompt says they are two different models, gives the stock of each, new and pre-owned, and says which model years are only the longer one. With no new one of what they asked for, it gives the order: say so plainly, ask whether they are open to pre-owned with one example, then offer the new Grand Highlanders by their full name. The Facebook model-only line points at that order instead of saying we carry the model. (4) At render, a draft that never names the Grand Highlander but writes a model year of Highlander that only Grand Highlanders on our lot have gets the full name; a sentence saying we do not have one is left alone. TESTS: NEW nameplate-933.test.js (16 per build, 32): the nameplate check, the call reader and its controls, the 12/17 lead through populateFromData and the prompt, a lot with no pre-owned Highlander, a lot with a new one, the customer's own words, the call-wants units on a Camry lead, and the render backstop with controls. NON-VACUITY against v9.7.932: 15 of 16 fail per build; the one that passes is the render control that expects no change. Fifteen mutations of the change each fail at least one check. VERIFIED: run-all 387 suites, 12,569 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.932.)
 // Lead Pro -- popup.js  v9.7.932-dev (Dev. A DRAFT QUOTED A BUDGET THE CUSTOMER NEVER GAVE US. Owner, 12/17: "Build 932". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132356770, 12/17 (on 931): a first-contact Click & Go lead with no steps taken (the page read worked and the draft made the narrow-it-down move), and the Key Information panel's Buying Signals row, the CRM's own estimate dated 10/07, listed a price band of 40K to 60K among the interests. The customer never mentioned money, and both drafts offered options in their forty-to-sixty-thousand-dollar range, under rules that said never to quote the row or reveal it. (1) The price band comes out of the Buying Signals text before the model sees it: from the panel row wherever it is read, from the field when the panel is filled, from the panel payload (a later frame can merge the field back), and from the scenario classifier. New or used, a make, a body style and a model still arrive; a band alone leaves only the shopping stage. Model names with numbers are not bands. (2) On AI Buying Signal leads without the CDP summary the matrix had been reading the band as the model they wanted; it now reads the interests that are left. A budget the customer wrote themselves is untouched. TESTS: NEW buying-band-932.test.js (14 per build, 28): the band remover on the 12/17 row and six other shapes, the 12/17 lead's prompt through the panel, the fill-in from the row, the payload on a field merged back late, the AI Buying Signal matrix, the scenario classifier, and controls. NON-VACUITY against v9.7.931: 11 of 14 fail per build; the 3 that pass are the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 386 suites, 12537 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.931.)
 // Lead Pro -- popup.js  v9.7.931-dev (Dev. A COLOR CODE AND OUR WORD FOR THE DATA REACHED A CUSTOMER. Owner, 12/17: "Build 931 make those fixes". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3120806764, 12/16 (on 929): the text and the email offered a 2026 Pilot Touring AWD in Radiant Red Metallic II "and one in Gv" -- the code the store's inventory carries for the second unit's paint -- and after the Expand chip the email opened that sentence by naming the inventory feed as its source. (1) A color of one or two characters is a code, as a short one with a digit already was; three-letter names such as Red and Tan stay. (2) Codes come off once, where a store's inventory arrives, so every reader sees a unit with no color rather than the code; before, most readers took the color as it came and only a few cleaned it. The diag names the count and the codes. (3) The lead's own color is cleaned the same way. (4) Every text, email and voicemail is cleared of our word for the data: a sentence where the feed shows two in stock now says we have two, an according-to-the-feed clause goes, and our inventory feed becomes our inventory. Their Facebook feed, a news feed and feedback are left alone. TESTS: NEW feed-color-931.test.js (15 per build, 30): the cleaner, the real inventory load with fetch stubbed, the prompt for the 12/16 lead's shape, the lead's own color, the 12/16 email through the spelling pass, the other rewrites and the controls. NON-VACUITY against v9.7.930: 9 of 15 fail per build; the 6 that pass are the controls and the digit codes 930 already dropped. Eight mutations of the change each fail at least one check. VERIFIED: run-all 385 suites, 12509 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.930.)
 // Lead Pro -- popup.js  v9.7.930-dev (Dev. A CLICK & GO SHOPPER WAS THANKED FOR A CREDIT APPLICATION THAT WAS NEVER FILLED OUT. Owner, 12/16: "Build 930 and v7.95". Extension and proxy: DEPLOY proxy v7.95 with or before this build (one new read-only route; no auth or key change); reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3130511313: the lead type named the credit application, and since v9.7.649 that alone counted as a submitted one, so the drafts treated the application as in. The Click & Go lead page the note links to (no login) has no deal notes at all: no application, no payment, no trade. (1) The scraper carries that link; at generate time the extension asks proxy v7.95 to read the page, which answers with step flags only (no names, contacts, figures or vehicles), and the page answer replaces the note. Four-second budget, ten-minute cache; when the page is not read the note decides, as before. (2) The lead type alone no longer counts as a submitted application; whether it was filled out is unknown. A note that says Started or In Progress means started, not submitted. (3) When no step is recorded, the message makes one of four moves in place of a step acknowledgment: narrow it down (the default), what they drive now, know their numbers first through the credit application (offered only when the page was read and shows it was not filled out), or see a few in person. A regenerate makes a different move than the drafts already written, and there is no reassurance opener. (4) The brand line names Click & Go as where they found us, never as a step they took. TESTS: NEW clickgo-page-930.test.js (24 per build, 48): the scraper in Chromium (link carried, lead type only, started, a submitted control, a link elsewhere not carried), the loader and its diag, applying the page answer, and the prompt for nothing done, lead type only, first contact, started and two controls. NEW worker-v795.test.js (12) on the proxy route: both real page layouts with the customer data replaced, nothing leaks, nothing logged, refused links never fetched, redirects not followed. dr-session gives its follow-up arm the new inputs. NON-VACUITY against v9.7.929: 21 of 24 fail per build; the 3 that pass are the two controls and one negative check whose positive half the moves checks hold. worker-v795: 0 of 12 on v7.94. Ten mutations of the change each fail at least one check. VERIFIED: run-all 384 suites, 12479 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.929.)
@@ -1778,7 +1779,7 @@ function _lpCallWantsUnits(d, w) {
       var id = ids[s] || (s === g.store ? String(d.dealerId || '') : ''), c = id && _lpValueFactCache[id], units = (c && c.inv && c.inv.units) || [];
       units.forEach(function (u) {
         var desc = String(u.vehicle || [u.year, u.make, u.model].join(' ')).trim();
-        if (!rx.test(desc)) return;
+        if (!rx.test(desc) || (LP_NAMEPLATE_SIBLINGS[w.model] && !_lpIsNameplate(w.model, desc))) return;   // (v9.7.933) a Grand Highlander is not a Highlander
         var used = /used|pre|cert|cpo/i.test(String(u.condition || '')) || !!u.certified;
         if (w.condition === 'used' && !used) return;
         if (w.condition === 'new' && used) return;
@@ -1793,6 +1794,142 @@ function _lpCallWantsUnits(d, w) {
     out.sort(function (a, b) { return (b.own - a.own) || (b.year - a.year); });
   } catch (e) {}
   return out.slice(0, 3);
+}
+// (v9.7.933) A HIGHLANDER IS NOT A GRAND HIGHLANDER. Toyota Baytown lead 3132360389 (log456, 12/17): a Facebook lead with no
+// vehicle on file. The connected call's note read "wants 26 highlanders, we only have 27 limited, wanted to see what rebates we
+// have". Lead Pro had no reader for a model named on a call when the lead has no vehicle, so the prompt said "NO VEHICLE IS
+// ATTACHED ... ask what they are looking for" and carried no stock for it. The model had only the note's shorthand, and the text
+// read "We have 2027 Highlander Limited models available". The 2027 Limiteds on the lot are Grand Highlander Limiteds; there is no
+// new Highlander. Every stock count that matched "Highlander" also counted the Grand Highlanders (the 725 named-model count and
+// the 804 call-wants units), so the same mix-up waited on the next lead from another direction.
+// Gil, 12/17: "We don't have Highlanders but we do have two Grand Highlander Limiteds available", and then: ask whether they are
+// open to pre-owned, give an example, then pivot to the new Grand Highlander options.
+// A nameplate here is the shorter name; its sibling is a different model whose name contains it.
+var LP_NAMEPLATE_SIBLINGS = { highlander: 'grand highlander', corolla: 'corolla cross' };
+function _lpNameplateEsc(m) { return String(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?'); }
+// Does this text name the nameplate m itself, and not only the longer sibling that contains it?
+function _lpIsNameplate(m, text) {
+  var k = String(m || '').toLowerCase().trim(), t = String(text || ''), sib = LP_NAMEPLATE_SIBLINGS[k];
+  if (!k) return false;
+  if (sib) t = t.replace(new RegExp(_lpNameplateEsc(sib), 'ig'), ' ');
+  return new RegExp('(?:^|[^a-z0-9])' + _lpNameplateEsc(k) + '(?![a-z0-9])', 'i').test(t);
+}
+// A model of the store's own brand that a connected call on THIS lead says they want. Plurals count ("26 highlanders"); a model
+// inside a longer one is that longer one; a model we said we have ("we only have ..."), one they own or trade, or one they do not
+// want is not their want. A mention after a want word ("wants", "looking for") wins over any other. Returns
+// { model, date, quote, year, condition } or null. Needs the current-lead marker, like _lpOwnWordsModel.
+var LP_CALL_WANT_CUE_RX = /\b(?:wants?|wanted|wanting|looking\s+(?:for|at)|interested\s+in|needs?|asked\s+(?:about|for)|asking\s+(?:about|for)|shopping(?:\s+for)?|prefers?|after)\b[^.;!?]*$/i;
+var LP_CALL_OUR_STOCK_RX = /\b(?:we|i)\s+(?:only\s+|just\s+|still\s+|do\s+|currently\s+)?(?:have|has|got|carry|had)\b[^.;!?]*$/i;
+function _lpCallNamedModel(d) {
+  try {
+    var brand = _LP_STORE_BRAND[String((d && d.dealerId) || '')] || '', models = _LP_BRAND_MODELS[brand];
+    var src = String((d && (d.history || d.context)) || '');
+    if (!models || src.indexOf('=== CURRENT LEAD SUBMITTED HERE ===') < 0) return null;
+    var calls = _lpThreadEntries(src).filter(function (x) {
+      return /^AGENT$/i.test(String(x.tag || '').trim()) && /\(Contacted\)|^Inbound phone call/i.test(x.title) && x.body;
+    }).sort(function (a, b) { return b.t - a.t; });
+    for (var i = 0; i < calls.length; i++) {
+      var body = calls[i].body, spans = [], hits = [];
+      models.slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (m) {
+        var rx = _LP_MODEL_PLAIN_WORDS[m]
+          ? new RegExp('\\b(?:' + brand + '|(?:19|20)?\\d{2})\\s+' + _lpNameplateEsc(m) + '(?:e?s)?(?![a-z0-9])', 'ig')
+          : new RegExp('(?:^|[^a-z0-9])' + _lpNameplateEsc(m) + '(?:e?s)?(?![a-z0-9])', 'ig');
+        var mm;
+        while ((mm = rx.exec(body))) {
+          var at = mm.index + mm[0].search(new RegExp(_lpNameplateEsc(m), 'i')), end = mm.index + mm[0].length;
+          if (rx.lastIndex === mm.index) rx.lastIndex++;
+          if (spans.some(function (s) { return at < s[1] && end > s[0]; })) continue;   // inside a longer model's name
+          spans.push([at, end]);
+          var pre = body.slice(0, at);
+          if (LP_WANT_NEG_RX.test(pre) || LP_WANT_OWNED_RX.test(pre)) continue;
+          var cue = LP_CALL_WANT_CUE_RX.test(pre);
+          if (!cue && LP_CALL_OUR_STOCK_RX.test(pre)) continue;
+          var ym = pre.match(/(?:^|[^\w$])'?((?:19|20)?\d{2})\s*$/), yr = 0;
+          if (ym) { yr = +ym[1]; if (yr < 100) yr = (yr >= 15 && yr <= 40) ? 2000 + yr : 0; }
+          hits.push({ m: m, at: at, cue: cue, year: yr });
+        }
+      });
+      if (!hits.length) continue;
+      hits.sort(function (a, b) { return (b.cue - a.cue) || (a.at - b.at); });
+      return { model: hits[0].m, date: calls[i].date, quote: body.slice(0, 200), year: hits[0].year,
+        condition: /\b(?:used|pre-?owned|certified|cpo)\b/i.test(body) ? 'used' : /\bnew\b/i.test(body) ? 'new' : '' };
+    }
+  } catch (e) {}
+  return null;
+}
+// What the lot holds for a nameplate and its sibling, split new and pre-owned. null when the nameplate has no sibling, or the
+// sibling is not on the lot (then there is nothing to mix up).
+function _lpNameplateStock(model, units) {
+  var k = String(model || '').toLowerCase().trim(), sib = LP_NAMEPLATE_SIBLINGS[k];
+  if (!sib || !units || !units.length) return null;
+  var used = function (u) { return /used|pre|cert|cpo/i.test(String(u.condition || '')) || !!u.certified; };
+  var desc = function (u) { return String(u.model || '') + ' ' + String(u.vehicle || ''); };
+  var own = units.filter(function (u) { return _lpIsNameplate(k, desc(u)); }), sb = units.filter(function (u) { return _lpIsNameplate(sib, desc(u)); });
+  if (!sb.length) return null;
+  return { model: k, sibling: sib, ownNew: own.filter(function (u) { return !used(u); }), ownUsed: own.filter(used),
+    sibNew: sb.filter(function (u) { return !used(u); }), sibUsed: sb.filter(used) };
+}
+function _lpNpUnitName(u) {
+  var m = String(u.model || '').trim() || String(u.vehicle || '').replace(/^\s*(?:19|20)\d{2}\s+\S+\s+/, '').trim();
+  return ((u.year ? u.year + ' ' : '') + m).trim();
+}
+function _lpNpIsCert(u) { return !!u.certified || /cert|cpo/i.test(String(u.condition || '')); }
+// "2027 Grand Highlander Limited (2), 2027 Grand Highlander Hybrid MAX Platinum" -- newest first, largest group first.
+function _lpNpGroups(units) {
+  var g = {}, order = [];
+  units.forEach(function (u) { var n = _lpNpUnitName(u); if (!g[n]) { g[n] = { name: n, year: +u.year || 0, n: 0 }; order.push(n); } g[n].n++; });
+  return order.map(function (n) { return g[n]; }).sort(function (a, b) { return (b.year - a.year) || (b.n - a.n); });
+}
+var LP_NP_COUNT = ['', 'a', 'two', 'three', 'four', 'five', 'six'];
+// The block the prompt carries for a model they asked about. ask: { year, condition, text }. Returns { lines, flow } or null.
+function _lpNameplateLines(np, ask) {
+  if (!np) return null;
+  ask = ask || {};
+  var X = _lpModelName(np.model), Y = _lpModelName(np.sibling), XU = X.toUpperCase(), YU = Y.toUpperCase();
+  var list = function (units) { return _lpNpGroups(units).map(function (g) { return g.name + (g.n > 1 ? ' (' + g.n + ')' : ''); }).join(', '); };
+  var usedList = function (units) {
+    return units.slice().sort(function (a, b) { return ((+b.year || 0) - (+a.year || 0)) || (_lpNpIsCert(b) - _lpNpIsCert(a)); })
+      .map(function (u) { return _lpNpUnitName(u) + (_lpNpIsCert(u) ? ' (certified)' : ''); }).join(', ');
+  };
+  var lines = [];
+  lines.push('\ud83d\ude99 ' + XU + ' AND ' + YU + ' ARE TWO DIFFERENT MODELS: the ' + Y + ' is its own model, not a ' + X + ' trim. Never call a '
+    + Y + ' a "' + X + '" or a "' + X + ' <trim>", never shorten its name, and never count one as a ' + X + '.');
+  lines.push('On our lot right now -- ' + X + ': ' + (np.ownNew.length ? 'new: ' + list(np.ownNew) : 'no new ones')
+    + '; ' + (np.ownUsed.length ? 'pre-owned: ' + usedList(np.ownUsed) : 'no pre-owned ones') + '. '
+    + Y + ': ' + (np.sibNew.length ? 'new: ' + list(np.sibNew) : 'no new ones') + '; ' + (np.sibUsed.length ? 'pre-owned: ' + usedList(np.sibUsed) : 'no pre-owned ones') + '.');
+  var ownYears = {}; np.ownNew.concat(np.ownUsed).forEach(function (u) { ownYears[+u.year || 0] = 1; });
+  var sibOnly = []; np.sibNew.forEach(function (u) { var y = +u.year || 0; if (y && !ownYears[y] && sibOnly.indexOf(y) < 0) sibOnly.push(y); });
+  sibOnly.sort(function (a, b) { return b - a; });
+  if (sibOnly.length) lines.push('Every ' + sibOnly.join(' and ') + ' in this family on our lot is a ' + Y + ' -- we have no ' + sibOnly.join(' or ') + ' ' + X
+    + ' -- so a ' + sibOnly.map(function (y) { return '"' + String(y).slice(2) + '" or a ' + y; }).join(', ') + ' in our notes means a ' + Y + '.');
+  var flow = '';
+  if (!np.ownNew.length && ask.condition !== 'used' && (np.ownUsed.length || np.sibNew.length)) {
+    var steps = [], ex = [];
+    var asked = (ask.year ? ask.year + ' ' : '') + X + 's';
+    if (np.ownUsed.length) {
+      var pick = np.ownUsed.slice().sort(function (a, b) { return (_lpNpIsCert(b) - _lpNpIsCert(a)) || ((+b.year || 0) - (+a.year || 0)); })[0];
+      var pickName = (_lpNpIsCert(pick) ? 'certified ' : '') + _lpNpUnitName(pick);
+      steps.push('say plainly that we do not have a new ' + X + ' right now');
+      steps.push('ask whether they would be open to a pre-owned one, naming one as an example (the ' + pickName + ')');
+      ex.push('We don\u2019t have any new ' + X + 's right now. Would you be open to a pre-owned one? We have a ' + pickName + '.');
+    } else {
+      steps.push('say plainly that we do not have a ' + X + ' right now');
+    }
+    if (np.sibNew.length) {
+      var groups = _lpNpGroups(np.sibNew), text = String(ask.text || '').toLowerCase();
+      var trimOf = function (g) { return g.name.replace(/^\s*(?:19|20)\d{2}\s+/, '').toLowerCase().replace(new RegExp(_lpNameplateEsc(np.sibling), 'i'), '').trim(); };
+      var hit = groups.filter(function (g) { var t = trimOf(g); return t && t.split(/\s+/).every(function (w) { return new RegExp('\\b' + _lpNameplateEsc(w) + '\\b', 'i').test(text); }); })[0];
+      var best = hit || groups.slice().sort(function (a, b) { return (b.n - a.n) || (b.year - a.year); })[0];
+      var say = (LP_NP_COUNT[best.n] || String(best.n)) + ' ' + best.name + (best.n > 1 ? 's' : '');
+      steps.push('then offer the new ' + Y + ' as the other way to go, by its full name');
+      if (np.ownUsed.length) ex.push('If you\u2019d rather go new, we do have ' + say + ' available.');
+      else ex[0] = 'We don\u2019t have any ' + X + 's right now, but we do have ' + say + ' available.';
+    }
+    if (!ex.length) ex.push('We don\u2019t have any ' + X + 's right now.');
+    flow = ex.join(' ');
+    lines.push('They asked for ' + asked + ' and we have no new one. In this order: ' + steps.join('; ') + '. For example: "' + flow + '"');
+  }
+  return { lines: lines, flow: flow, title: XU + ' AND ' + YU + ' ARE TWO DIFFERENT MODELS' };
 }
 function _lpDropProgramNotice(brief) {
   return String(brief || '')
@@ -7295,6 +7432,39 @@ function _lpAmericanSpelling(text) {
   if (n) { try { console.log('[LP US SPELLING DIAG] ' + n + ' British spelling(s) changed to American in a draft'); } catch (e) {} }
   if (typeof _lpScrubMetaLeak === 'function') s = _lpScrubMetaLeak(s);   // (v9.7.823) every SMS, email and voicemail passes here
   if (typeof _lpNoFeedWord === 'function') s = _lpNoFeedWord(s);   // (v9.7.931) and every one is cleared of "feed"
+  if (typeof _lpNameplateFix === 'function') s = _lpNameplateFix(s);   // (v9.7.933) and a Grand Highlander keeps its full name
+  return s;
+}
+// (v9.7.933) The backstop to _lpNameplateLines. A draft that never says "Grand Highlander" but writes "2027 Highlander" when the lot
+// holds no Highlander of that year and does hold a Grand Highlander of that year: that is our Grand Highlander, and it gets its full
+// name. A sentence that says we do not have one, or that it sold, is left alone.
+function _lpNameplateFix(text) {
+  var s = String(text == null ? '' : text), fixed = [];
+  try {
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null, id = d ? String(d.dealerId || '') : '';
+    var c = id && _lpValueFactCache[id], units = (c && c.inv && c.inv.units) || [];
+    if (!units.length) return s;
+    var desc = function (u) { return String(u.model || '') + ' ' + String(u.vehicle || ''); };
+    Object.keys(LP_NAMEPLATE_SIBLINGS).forEach(function (k) {
+      var sib = LP_NAMEPLATE_SIBLINGS[k], mk = LP_MODEL_BRAND[sib] || LP_MODEL_BRAND[k] || '';
+      if (new RegExp(_lpNameplateEsc(sib), 'i').test(s)) return;   // the draft already tells them apart
+      var rx = new RegExp('\\b((?:19|20)\\d{2})(\\s+' + (mk ? '(?:' + mk + '\\s+)?' : '') + ')(' + _lpNameplateEsc(k) + ')(?![a-z0-9])', 'ig');
+      var src = s;
+      s = src.replace(rx, function (m, yr, mid, name, off) {
+        var y = +yr;
+        if (units.some(function (u) { return +u.year === y && _lpIsNameplate(k, desc(u)); })) return m;
+        if (!units.some(function (u) { return +u.year === y && _lpIsNameplate(sib, desc(u)); })) return m;
+        var from = Math.max(src.lastIndexOf('.', off), src.lastIndexOf('!', off), src.lastIndexOf('?', off), src.lastIndexOf('\n', off)) + 1;
+        var before = src.slice(from, off), after = src.slice(off + m.length, off + m.length + 40);
+        if (/\b(?:no|not|don['\u2019]?t|do\s+not|doesn['\u2019]?t|out\s+of|sold|without)\b/i.test(before)
+          || /^[^.!?\n]{0,30}\b(?:isn['\u2019]?t|is\s+not|aren['\u2019]?t|are\s+not|sold|gone)\b/i.test(after)) return m;
+        fixed.push(yr + ' ' + name);
+        return yr + mid + _lpModelName(sib);
+      });
+    });
+    if (fixed.length) console.log('[LP NAMEPLATE DIAG] the draft gave a Grand Highlander or Corolla Cross on our lot the shorter name: '
+      + fixed.map(function (x) { return '"' + x + '"'; }).join(', ') + ' -- no unit of that name and year is on our lot; the full name is used');
+  } catch (e) {}
   return s;
 }
 // (v9.7.823) THE DRAFT TALKING ABOUT ITS OWN INSTRUCTIONS. Honda Baytown, 10/24, Civic LX after the Add Appt Ask chip: the text
@@ -9593,7 +9763,7 @@ function _lpNormMake(m){
 // Returns the model as written in the lexicon, or ''. Never promotes a unit.
 var _LP_BRAND_MODELS = {
   honda:  ['accord', 'civic', 'cr-v', 'hr-v', 'pilot', 'odyssey', 'ridgeline', 'passport', 'insight', 'prologue'],
-  toyota: ['camry', 'corolla', 'rav4', 'tacoma', 'tundra', 'highlander', 'grand highlander', 'sequoia', 'sienna', 'venza', 'prius', '4runner', 'crown', 'gr86', 'supra', 'land cruiser', 'bz4x', 'c-hr'],
+  toyota: ['camry', 'corolla', 'corolla cross', 'rav4', 'tacoma', 'tundra', 'highlander', 'grand highlander', 'sequoia', 'sienna', 'venza', 'prius', '4runner', 'crown', 'gr86', 'supra', 'land cruiser', 'bz4x', 'c-hr'],   // (v9.7.933) corolla cross
   kia:    ['telluride', 'sorento', 'sportage', 'carnival', 'k5', 'k4', 'ev6', 'ev9', 'niro', 'soul', 'forte', 'seltos', 'stinger'],
   audi:   ['a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'e-tron', 's4', 's5', 'sq5', 'rs5', 'rs q8']
 };
@@ -9629,9 +9799,10 @@ function _lpOwnWordsModel(brief, dealerId) {
     };
     models.forEach(function (m) {
       var esc = m.replace(/[-]/g, '[- ]?').replace(/ /g, '\\s+');
+      // (v9.7.933) a plural is the same model ("any highlanders?")
       var rx = _LP_MODEL_PLAIN_WORDS[m]
-        ? new RegExp('\\b(?:' + brand + '|(?:19|20)\\d{2})\\s+' + esc + '\\b', 'ig')
-        : new RegExp('(?:^|[^a-z0-9])' + esc + '(?![a-z0-9])', 'ig');
+        ? new RegExp('\\b(?:' + brand + '|(?:19|20)\\d{2})\\s+' + esc + '(?:e?s)?\\b', 'ig')
+        : new RegExp('(?:^|[^a-z0-9])' + esc + '(?:e?s)?(?![a-z0-9])', 'ig');
       var hit = -1, mm;
       while ((mm = rx.exec(s))) {
         var hs = mm.index + (/^[^a-z0-9]/i.test(mm[0]) ? 1 : 0);
@@ -11267,22 +11438,37 @@ function populateFromData(d) {
   }
 
   // (v9.7.725) Any source: a model the customer named on THIS lead in their own words (see _lpOwnWordsModel).
+  // (v9.7.933) Else a model a connected call on THIS lead says they want (see _lpCallNamedModel).
   if (!d._lpNamedModel && (!d.vehicle || !String(d.vehicle).trim())) {
     try {
       var _owM = _lpOwnWordsModel(d.conversationBrief, d.dealerId);
+      var _owCall = _owM ? null : _lpCallNamedModel(d);   // (v9.7.933)
+      if (_owCall) _owM = _owCall.model;
       if (_owM) {
         var _owUnits = (_lpValueFactCache[d.dealerId] && _lpValueFactCache[d.dealerId].inv && _lpValueFactCache[d.dealerId].inv.units) || null;
         var _owRx = new RegExp('(?:^|[^a-z0-9])' + _owM.replace(/[-]/g, '[- ]?').replace(/ /g, '\\s+') + '(?![a-z0-9])', 'i');
-        var _owHits = _owUnits ? _owUnits.filter(function (u) { return _owRx.test(String(u.model || '') + ' ' + String(u.vehicle || '')); }) : [];
+        var _owHits = _owUnits ? _owUnits.filter(function (u) { var _t = String(u.model || '') + ' ' + String(u.vehicle || ''); return _owRx.test(_t) && (!LP_NAMEPLATE_SIBLINGS[_owM] || _lpIsNameplate(_owM, _t)); }) : [];   // (v9.7.933) a Grand Highlander is not a Highlander
         var _owSeen = {}, _owSample = [];
         _owHits.forEach(function (u) {
           var s = (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim()) + (u.condition ? ' (' + String(u.condition).toLowerCase() + ')' : '');
           if (!_owSeen[s] && _owSample.length < 4) { _owSeen[s] = 1; _owSample.push(s); }
         });
         d._lpNamedModel = { phrase: _owM.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }).replace(/^(Cr|Hr)-(v)$/i, function (x, a) { return a.toUpperCase() + '-V'; }),
-          count: _owHits.length, sample: _owSample, stockKnown: !!_owUnits, ownWords: true };
-        console.log('[LP NAMED-MODEL DIAG] the customer named "' + _owM + '" on this lead (source "' + (d.leadSource || '') + '"); '
+          count: _owHits.length, sample: _owSample, stockKnown: !!_owUnits, ownWords: !_owCall,
+          call: _owCall ? { date: _owCall.date, quote: _owCall.quote } : null };   // (v9.7.933)
+        console.log((_owCall ? '[LP NAMED-MODEL DIAG] the ' + _owCall.date + ' call says they want "' + _owM + '" (source "' + (d.leadSource || '') + '"); '
+                             : '[LP NAMED-MODEL DIAG] the customer named "' + _owM + '" on this lead (source "' + (d.leadSource || '') + '"); ')
           + (_owUnits ? _owHits.length + ' unit(s) in stock match' : 'inventory not loaded -- stock not stated') + '; no unit promoted');
+        // (v9.7.933) A model with a sibling nameplate on the lot (Highlander / Grand Highlander): the two are told apart, with the
+        // stock of each, and when there is no new one of what they asked for, the order Gil set: open to pre-owned? then the new sibling.
+        var _owNp = _owUnits ? _lpNameplateStock(_owM, _owUnits) : null;
+        if (_owNp) {
+          d._lpNamedModel.nameplate = _lpNameplateLines(_owNp, { year: _owCall ? _owCall.year : 0, text: _owCall ? _owCall.quote : '',
+            condition: _owCall ? _owCall.condition : (/used|pre-?owned|certified|cpo/i.test(String(d.condition || '')) ? 'used' : '') });
+          console.log('[LP NAMEPLATE DIAG] asked for ' + _lpModelName(_owNp.model) + ' | ' + _lpModelName(_owNp.model) + ' new:' + _owNp.ownNew.length + ' pre-owned:' + _owNp.ownUsed.length
+            + ' | ' + _lpModelName(_owNp.sibling) + ' new:' + _owNp.sibNew.length + ' pre-owned:' + _owNp.sibUsed.length
+            + ' | ' + (d._lpNamedModel.nameplate.flow ? 'order: "' + d._lpNamedModel.nameplate.flow + '"' : 'told apart, no pivot needed'));
+        }
       }
     } catch (eOw) {}
   }
@@ -11920,15 +12106,19 @@ function populateFromData(d) {
     // (v9.7.725) From the customer's own words on any source: stock is stated only when the feed shows it, and
     // "new or pre-owned" is not asked when the lead already says pre-owned.
     var _nmHave = d._lpNamedModel.count > 0, _nmUsed = /used|pre-?owned|certified|cpo/i.test(String(d.condition || '')) && !_imxNewNoVeh;   // (v9.7.733)
-    vehicleExtras.push('🚗 THE CUSTOMER NAMED A MODEL, NOT A UNIT: in their own words they want "' + d._lpNamedModel.phrase + '". No vehicle is on file, and '
+    var _nmNp = d._lpNamedModel.nameplate || null, _nmFlow = !!(_nmNp && _nmNp.flow);   // (v9.7.933)
+    vehicleExtras.push('🚗 THE CUSTOMER NAMED A MODEL, NOT A UNIT: '
+      + (d._lpNamedModel.call ? 'on the ' + d._lpNamedModel.call.date + ' call they told us they want "' : 'in their own words they want "')   // (v9.7.933)
+      + d._lpNamedModel.phrase + '". No vehicle is on file, and '
       + (_nmHave ? d._lpNamedModel.count + ' units in stock match that model (for example: ' + d._lpNamedModel.sample.join('; ') + '). None of them is one THEY chose. '
                  : (d._lpNamedModel.stockKnown === false ? 'stock for that model is not shown in this prompt, so do NOT say we have one here. ' : 'no unit of that model shows in the stock feed right now, so do NOT say we have one here. '))
       + 'Do NOT write "the one you asked about" and do NOT give a trim, powertrain, color or single unit as theirs. They have already told you what they are '
-      + 'shopping for, so do not ask that again: build on it' + (_nmHave ? ' — we have them in stock —' : '') + ' and ask the one thing that narrows it ('
+      + 'shopping for, so do not ask that again: ' + (_nmFlow ? 'answer it with what is on our lot, in the order given just below.' : 'build on it' + (_nmHave ? ' — we have them in stock —' : '') + ' and ask the one thing that narrows it ('
       + (_nmUsed ? 'this lead is for a PRE-OWNED vehicle, so do not ask new or pre-owned: a year range, a trim, what matters most'
          : _imxNewNoVeh ? 'they claimed the new-car offer, so treat it as a new one: a trim, what matters most'
          : 'new or pre-owned, a trim, what matters most')
-      + '), or offer to send a few options.');
+      + '), or offer to send a few options.'));
+    if (_nmNp) vehicleExtras.push(_nmNp.lines.join('\n'));   // (v9.7.933) see _lpNameplateLines
   }
   if (!d.vehicle && !d._lpNamedModel && !stageActive && d.pdPresent && !d.pdHasLeadVehicle && (d.pdVoiCount || 0) === 0
       && !((typeof _lpFpCar === 'function') && _lpFpCar(d))) {   // (v9.7.832) the car in our text is the subject
@@ -30828,6 +31018,8 @@ function buildUserPrompt(data) {
         '- REQUIRED OPENING in both SMS and email: Start with a Facebook acknowledgment. Use exactly this kind of opener: "Thanks for reaching out on Facebook" or "Saw your message on Facebook" or "Got your Facebook message." This is not optional — it must be the first or second sentence in both formats.',
         (_fbConfirmedPresent
           ? '- Give them what they want: yes it is here, it is a real vehicle at a real price, come check it out. Do NOT volunteer or offer an out-the-door number, ballpark, or payment figure as an opener \u2014 the number is the reason to connect, not something you hand over unprompted. If they ask for the number, tell them honestly how to get it (a quick call or a visit); do not push it on them first.'
+          : (data._lpNamedModel && data._lpNamedModel.nameplate && data._lpNamedModel.nameplate.flow)   // (v9.7.933)
+          ? '- They asked for a model we do not have new right now: follow the order in ' + data._lpNamedModel.nameplate.title + ' above. Do NOT say we have a new one of what they asked for, or that a specific vehicle is here waiting for them; keep it casual and direct. Do NOT volunteer an out-the-door number, ballpark, or payment figure as an opener.'
           : '- No specific unit is confirmed in stock for this VOI (model-only interest, not a reply to a posted listing) \u2014 do NOT say "it is here" or that a specific vehicle is available to view (see PRESENCE LANGUAGE). Instead: confirm you carry this model, keep it real and direct (\"we\'ve got Tundras in right now\" / \"let me find the right match\"), and invite them in to see what fits. Do NOT volunteer an out-the-door number, ballpark, or payment figure as an opener \u2014 the number is the reason to connect, not something handed over unprompted.'),
         '- Tone applies to BOTH SMS and email: casual, direct, no dealership formality. Contractions. The email should feel like a real person replied on Facebook Messenger, not a formal dealership email.'
       ].join('\n');
@@ -35768,7 +35960,9 @@ function buildUserPrompt(data) {
         : data.vehicle
         ? 'Vehicle:    ' + data.vehicle + '  ← THIS IS THE VEHICLE FOR THIS LEAD. Do not substitute or reference other vehicles from the conversation history.'
         : (data._lpNamedModel && data._lpNamedModel.phrase)
-        ? 'Vehicle:    (none on file) ← The customer has named a MODEL in their own words — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from what they said (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
+        ? data._lpNamedModel.call   // (v9.7.933)
+          ? 'Vehicle:    (none on file) ← On the ' + data._lpNamedModel.call.date + ' call the customer told us the MODEL they want — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from that (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
+          : 'Vehicle:    (none on file) ← The customer has named a MODEL in their own words — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from what they said (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
         : ((typeof _lpClickCar === 'function') && _lpClickCar(data))   // (v9.7.835)
         ? 'Vehicle:    (none on file) ← what they were looking at when they sent this: ' + _lpClickCar(data).name + ' (see WHAT THEY WERE LOOKING AT ON OUR WEBSITE). Work from it; do not ask what they are looking for.'
         : ((typeof _lpFpCar === 'function') && _lpFpCar(data))   // (v9.7.832)
