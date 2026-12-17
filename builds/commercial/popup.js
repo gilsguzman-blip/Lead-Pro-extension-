@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.931 (Commercial. A COLOR CODE AND OUR WORD FOR THE DATA REACHED A CUSTOMER. Owner, 12/17: "Build 931 make those fixes". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3120806764, 12/16 (on 929): the text and the email offered a 2026 Pilot Touring AWD in Radiant Red Metallic II "and one in Gv" -- the code the store's inventory carries for the second unit's paint -- and after the Expand chip the email opened that sentence by naming the inventory feed as its source. (1) A color of one or two characters is a code, as a short one with a digit already was; three-letter names such as Red and Tan stay. (2) Codes come off once, where a store's inventory arrives, so every reader sees a unit with no color rather than the code; before, most readers took the color as it came and only a few cleaned it. The diag names the count and the codes. (3) The lead's own color is cleaned the same way. (4) Every text, email and voicemail is cleared of our word for the data: a sentence where the feed shows two in stock now says we have two, an according-to-the-feed clause goes, and our inventory feed becomes our inventory. Their Facebook feed, a news feed and feedback are left alone. TESTS: NEW feed-color-931.test.js (15 per build, 30): the cleaner, the real inventory load with fetch stubbed, the prompt for the 12/16 lead's shape, the lead's own color, the 12/16 email through the spelling pass, the other rewrites and the controls. NON-VACUITY against v9.7.930: 9 of 15 fail per build; the 6 that pass are the controls and the digit codes 930 already dropped. Eight mutations of the change each fail at least one check. VERIFIED: run-all 385 suites, 12509 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.930.)
 // Lead Pro -- popup.js  v9.7.930 (Commercial. A CLICK & GO SHOPPER WAS THANKED FOR A CREDIT APPLICATION THAT WAS NEVER FILLED OUT. Owner, 12/16: "Build 930 and v7.95". Extension and proxy: DEPLOY proxy v7.95 with or before this build (one new read-only route; no auth or key change); reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3130511313: the lead type named the credit application, and since v9.7.649 that alone counted as a submitted one, so the drafts treated the application as in. The Click & Go lead page the note links to (no login) has no deal notes at all: no application, no payment, no trade. (1) The scraper carries that link; at generate time the extension asks proxy v7.95 to read the page, which answers with step flags only (no names, contacts, figures or vehicles), and the page answer replaces the note. Four-second budget, ten-minute cache; when the page is not read the note decides, as before. (2) The lead type alone no longer counts as a submitted application; whether it was filled out is unknown. A note that says Started or In Progress means started, not submitted. (3) When no step is recorded, the message makes one of four moves in place of a step acknowledgment: narrow it down (the default), what they drive now, know their numbers first through the credit application (offered only when the page was read and shows it was not filled out), or see a few in person. A regenerate makes a different move than the drafts already written, and there is no reassurance opener. (4) The brand line names Click & Go as where they found us, never as a step they took. TESTS: NEW clickgo-page-930.test.js (24 per build, 48): the scraper in Chromium (link carried, lead type only, started, a submitted control, a link elsewhere not carried), the loader and its diag, applying the page answer, and the prompt for nothing done, lead type only, first contact, started and two controls. NEW worker-v795.test.js (12) on the proxy route: both real page layouts with the customer data replaced, nothing leaks, nothing logged, refused links never fetched, redirects not followed. dr-session gives its follow-up arm the new inputs. NON-VACUITY against v9.7.929: 21 of 24 fail per build; the 3 that pass are the two controls and one negative check whose positive half the moves checks hold. worker-v795: 0 of 12 on v7.94. Ten mutations of the change each fail at least one check. VERIFIED: run-all 384 suites, 12479 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.929.)
 // Lead Pro -- popup.js  v9.7.929 (Commercial. THE UNASKED-POWERTRAIN GUARD READ A TRIM'S NAME AS AN ENGINE FACT, DELETED A SUBJECT LINE, AND LEFT AN "ALSO" WITH NOTHING BEFORE IT. Owner, 12/16: "All three". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. 12/15, on 928: Kia Baytown lead 3124226367 (thumbed down) -- the K4 LXS had sold, and the sentence offering the 2026 K4 GT-Line Turbo in Snow White Pearl went out of both drafts because the guard (v9.7.908) read "Turbo" as an engine claim, leaving "Would you be open to that trim instead of the LXS?" and, in the email, "I can confirm it's ready", about the car that sold. Honda Lafayette lead 3122510158 (Civic Type R, not sent) -- the email reached the agent with an empty subject line (the subject named the 6-speed manual and the whole line went) and a body opening on "If you'd like, I can also confirm any specific detail". (1) A capitalized Turbo after a model or trim word ("GT-Line Turbo", "SX Turbo", "N Line Turbo") is part of the car's name, as the lead's own vehicle name already was; "turbo", "turbocharged", "a Turbo", "The Turbo ..." and "the 1.6L turbo" are still claims. The word is blanked to spaces of the same length, so a match's position still points into the draft as written. (2) A subject line is never cut. (3) The sentence after one the guard took out whole loses an "also" in its first eight words ("Also, the second row ..." -> "The second row ..."; "I can also confirm" -> "I can confirm"), across a paragraph break too; the diag names it. A sentence that kept part of itself leaves the next "also" alone. (4) Found on the way, there since v9.7.916: the car a cut engine clause named carried its verb into the clause after it -- "the Camry here has a 2.5L, and it's in Celestial Silver" went out as "the Camry here has a is in Celestial Silver"; the verb and its article now stay behind. TESTS: NEW trim-turbo-929.test.js (20 per build, 40) runs both 12/15 drafts through the guard and the K4 email through the whole house guard, other trim names, turbo facts that still go, the subject, "also" in the same paragraph, the next one and after a leftover name, the verb carry and its 916 drive control, and four more controls. NON-VACUITY against v9.7.928: 12 of 20 fail per build; the 8 that pass are the turbo facts that still go, the 916 drive carry and the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 382 suites, 12419 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.928.)
 // Lead Pro -- popup.js  v9.7.928 (Commercial. A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE FEEDBACK ROW. Owner, 12/15: "Build it". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left unsent, the next lead grabbed, and the row v9.7.919 sends at that moment carried the customer's first name in its text and its email, while the prior drafts in the same row (masked when captured, v9.7.683) read "[NAME]". clearFields saved the drafts it was clearing unmasked, after lastScrapedData was cleared, and _lpScrubPII masked the row when it was sent -- against the lead loaded by then, the next one -- so the last customer's name went through. The voicemail read at send time had the same hole. (1) The grab masks the drafts it saves before it clears lastScrapedData, while their own lead is still loaded. (2) The row says whose name to mask: _lpFeedback.scrubFor ({ name, email } of the row's lead, set with its identity and its meta, never sent), and _lpScrubPII(text, who) masks that lead and the lead loaded now; one-argument calls are unchanged. The send masks final, prior and the voicemail with it. (3) Addresses are masked before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part. [LP FEEDBACK SCRUB DIAG] counts what was masked, by lead number, never the name. Rows already stored keep what they were sent with. TESTS: NEW feedback-scrub-928.test.js (13 per build, 26) replays the 12/14 shape through clearFields, populateFromData and the real send, the voicemail, the Clear button with nothing loaded after it, and five controls. scrub-diacritics now finds the scrubber without its closing parenthesis (the signature gained who). NON-VACUITY against v9.7.927: 6 of 13 fail per build; the 7 that pass are the row being sent with its drafts, the address and phone (the next lead's name does not match them), and five controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 381 suites, 12379 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.927.)
@@ -7315,6 +7316,7 @@ function _lpAmericanSpelling(text) {
   LP_US_SPELLING.forEach(function (r) { s = s.replace(r[0], function (w) { var o = _lpCaseLike(w, r[1](w).toLowerCase()); if (o !== w) n++; return o; }); });
   if (n) { try { console.log('[LP US SPELLING DIAG] ' + n + ' British spelling(s) changed to American in a draft'); } catch (e) {} }
   if (typeof _lpScrubMetaLeak === 'function') s = _lpScrubMetaLeak(s);   // (v9.7.823) every SMS, email and voicemail passes here
+  if (typeof _lpNoFeedWord === 'function') s = _lpNoFeedWord(s);   // (v9.7.931) and every one is cleared of "feed"
   return s;
 }
 // (v9.7.823) THE DRAFT TALKING ABOUT ITS OWN INSTRUCTIONS. Honda Baytown, 10/24, Civic LX after the Add Appt Ask chip: the text
@@ -7332,6 +7334,36 @@ function _lpScrubMetaLeak(text) {
   }).filter(function (l) { return l !== null; }).join('\n');
   try { console.log('[LP META LEAK DIAG] cut ' + cut.length + ' sentence(s) about the drafting itself: ' + cut.map(function (x) { return '"' + x.slice(0, 80) + '"'; }).join(' | ')); } catch (e) {}
   return out;
+}
+// (v9.7.931) "FEED" IS OUR WORD, NOT THE CUSTOMER'S. Honda Baytown lead 3120806764, 12/16: after the Expand chip the email read "The
+// inventory feed shows two in stock: one in Radiant Red Metallic II and one in Gv". The prompt calls the data this store's inventory
+// feed in many places, and the model copies the wording of its instructions. In every text, email and voicemail: "the inventory feed
+// shows two ..." becomes "we have two ...", "according to our inventory feed," goes, and "our inventory feed" becomes "our inventory".
+// A feed the customer has (their Facebook feed, a news feed) is theirs and is left alone; so is "feedback".
+var LP_FEED_DET = "(?:the|our|today['\\u2019]s|this\\s+store['\\u2019]s)";
+var LP_FEED_SRC = "(?:(?:live|current|latest)\\s+)?(?:inventory|stock|vauto|dealer|data)\\s+feeds?";
+var LP_FEED_RULES = [
+  // "According to our inventory feed, we have two" -> "We have two"
+  [new RegExp("(^|[.!?]\\s+|\\n\\s*)(?:according\\s+to|per|based\\s+on)\\s+(?:" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "\\s*,\\s*([a-z])", 'gim'),
+    function (m, pre, c) { return pre + c.toUpperCase(); }],
+  // "We have two in stock, according to our inventory feed." -> "We have two in stock."
+  [new RegExp(",\\s*(?:according\\s+to|per|based\\s+on)\\s+(?:" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "(?=\\s*[.!?;]|\\s*$)", 'gim'),
+    function () { return ''; }],
+  // "The inventory feed shows two in stock" -> "We have two in stock"
+  [new RegExp("\\b" + LP_FEED_DET + "\\s+" + LP_FEED_SRC + "\\s+(?:currently\\s+)?(?:shows?|lists?|has|have)\\s+(?=(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+|several|some|both|the)\\b)", 'gi'),
+    function (m) { return _lpCaseLike(m, 'we have '); }],
+  // "our inventory feed" / "today's live inventory feed" -> "our inventory"; a bare "inventory feed" -> "inventory"
+  [new RegExp("\\b(" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "\\b", 'gi'),
+    function (m, det) { return _lpCaseLike(m, det ? 'our inventory' : 'inventory'); }],
+  // "The feed shows three" -> "Our inventory shows three"
+  [/\b(?:the|our)\s+feed\s+(?=(?:shows?|lists?|has|says?)\b)/gi, function (m) { return _lpCaseLike(m, 'our inventory '); }]
+];
+function _lpNoFeedWord(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/feed/i.test(s)) return s;
+  LP_FEED_RULES.forEach(function (r) { s = s.replace(r[0], function () { var o = r[1].apply(null, arguments); if (o !== arguments[0]) n++; return o; }); });
+  if (n) { try { console.log('[LP FEED WORD DIAG] ' + n + ' "feed" phrase(s) reworded in a draft -- the customer never hears our word for the data'); } catch (e) {} }
+  return s;
 }
 // (v9.7.871) THE GAP BETWEEN PAYOFF AND VALUE, IN DOLLARS. Kia Baytown lead 2112768568 (11/11): both drafts opened with "there's about
 // a $6,000 gap between your Sorento's payoff and assessed value", the agent threw both away and sent nothing. The patterns below
@@ -8791,6 +8823,16 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
       // undefined since those blocks shipped. Normalize BOTH directions once here so every consumer
       // works regardless of feed shape, forever — instead of hedging at each read site.
       try { if (_c.inv && _c.inv.units && _c.inv.units.length) _c.inv.units.forEach(function(u){ if (u) { if (!u.stockNum && u.stock) u.stockNum = u.stock; else if (!u.stock && u.stockNum) u.stock = u.stockNum; } }); } catch(_ne){}
+      // (v9.7.931) COLOR CODES COME OFF HERE TOO, ONCE, FOR EVERY READER. Most readers took u.color as it came (the sold pivot, what we
+      // have, the color match, the sister stores), and only a few went through _lpCleanColor, so "Gv" reached the prompt as a color.
+      // A unit whose color is a code has no color: each reader already handles a unit with none.
+      try {
+        var _ccN = 0, _ccEx = [];
+        if (_c.inv && _c.inv.units && _c.inv.units.length) _c.inv.units.forEach(function (u) {
+          if (u && u.color != null && String(u.color).trim() && !_lpCleanColor(u.color)) { if (_ccEx.length < 5) _ccEx.push(String(u.color).trim()); u.color = ''; _ccN++; }
+        });
+        if (_ccN) console.log('[LP COLOR CODE DIAG] dealer ' + dealerId + ': ' + _ccN + ' unit color(s) were codes, not names, and are left blank (' + _ccEx.join(', ') + ')');
+      } catch (eCc) {}
       if (j !== null) _lpApplySoldFilter(dealerId);   // (v9.7.900) hold back units the sold log / deal log mark sold
       // (v9.7.606) STAMP WHEN THE DATA ACTUALLY ARRIVED. `fetchedAt` above is set when the REQUEST
       // is issued, so it says nothing about whether this cycle's units are in hand yet. Consumers
@@ -9299,10 +9341,14 @@ function _lpUnitCondition(u){
 // gibberish one step from a customer-facing message. Drop code-shaped values, keep real names.
 // Guard requires BOTH short-alphanumeric shape AND a digit, so "Black"/"Pearl"/"Overcast"/
 // "Midnight Black Metallic" (all 881 real names on the export) are never touched.
+// (v9.7.931) A code can be letters only. Honda Baytown's feed listed a 2026 Pilot Touring AWD's color as "Gv" (lead 3120806764,
+// 12/16), and the text and the email both offered it "in Gv". No color name is one or two characters long, so a value that
+// short is a code too. Three letters stay: "Red" and "Tan" are names.
 function _lpCleanColor(c){
   var t = String(c == null ? '' : c).trim();
   if (!t) return '';
   if (/^[0-9a-z]{2,6}$/i.test(t) && /\d/.test(t)) return '';
+  if (/^[0-9a-z]{1,2}$/i.test(t)) return '';   // (v9.7.931)
   return t;
 }
 
@@ -10577,6 +10623,8 @@ function _lpTimestampedTurns(s) {
 }
 function populateFromData(d) {
   // (v9.7.914) the lead's vehicle with a repeated run said once ("Civic Type R TYPE R" -> "Civic Type R")
+  // (v9.7.931) The lead's own color, when it is a code and not a name (see _lpCleanColor), is no color at all.
+  try { var _dcC = String(d.color || '').trim(); if (_dcC && !_lpCleanColor(_dcC)) { d.color = ''; console.log('[LP COLOR CODE DIAG] the lead\'s color "' + _dcC + '" is a code, not a name -- left out'); } } catch (eDc) {}
   try { var _dvV = String(d.vehicle || ''), _dvV2 = _lpDedupeRuns(_dvV, false); if (_dvV2 !== _dvV) { d.vehicle = _dvV2; console.log('[LP DUP NAME DIAG] vehicle: "' + _dvV + '" -> "' + _dvV2 + '"'); } } catch (eDv) {}
   // (v9.7.912) the customer's own turns of a timestamped text log, before anything reads their words (see _lpTimestampedTurns)
   try {
