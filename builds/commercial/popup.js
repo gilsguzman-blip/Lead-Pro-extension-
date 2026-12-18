@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.935 (Commercial. FIVE FROM THE 12/17 REPORT: HOURS, BUDGET, THE WARM LINE FIRST, EXPAND, STALLED STOCK. Owner, 12/17: "3129362229 there's only one car in inventory in budget. 3132185580 hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat. That should be in the rules. Fix the other issues accordingly", then "If the inventory is thin on budget then we should offer to come in and look at our options without naming budget." Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) HOURS. Audi Lafayette lead 3132185580: the rules already carried 9 to 7 weekdays and 9 to 6 Saturday, and the email said so ("open weekdays from 9:00 AM to 7:00 PM"); the closing-hour check read 7 PM as a time offered and wrote the day's two slots over the hours ("from 10:15 AM or 11:00 AM"), taking the period with it, and the hours check missed "is open weekdays from". Now a sentence that states the hours (open, hours, closes at, until, or two clocks joined by to or a dash) is never treated as an offer by the closing-hour or past-time checks; the hours check reads "is open weekdays"; hours nobody asked about still go, and when they share a sentence with a time offered only the hours clause goes; a replaced clock keeps its period. (2) BUDGET. Audi Lafayette lead 3129362229: a top price in the customer's own words (a text, an email, a relayed call, the inquiry; never a payment, a down payment, a trade value, mileage or a figure we quoted) is read, and the store's units priced inside it are counted. Two or fewer: the prompt says never to repeat the budget or any figure and to invite them in to look at our options; more: it may say we have options in their range, never a price. The text rewrite is told the same, and a rewrite that names a dollar figure the first pass did not, does not ship. (3) THE WARM LINE OPENS EVERY FIRST REACH-OUT. Honda Baytown TrueCar lead 3132454935: the regenerated text put its thank-you third. The first reach-out order with two times is now the warm line first, right after their name, then the answer to anything they asked, the invitation and the two times; the TrueCar rules put TrueCar or the partner right after the warm line; the text rewrite is told so, and a rewrite that moves the warm line out of the opening, when the first pass had it there, does not ship. (4) EXPAND. Honda Baytown lead 2104815319 (150 to 149 characters) and Audi Lafayette lead 3125958829 (its question in the middle): the text on screen at the press is kept, and a new text that did not grow 20% or left its question before other sentences is sent back once with the email and a character floor; the retry ships only if it grew, kept every time, its question last, the name, and adds no number or fact found in neither the text nor the email. The Expand rule asks for the question last. The outcome is on the feedback row. (5) STALLED FOLLOW-UPS GIVE WHAT IS ON THE LOT. Toyota Baytown leads 3130236308 and 3130208636: a stalled follow-up on a model now gets the inventory answer (what is on the lot, by trim and color) so GIVE BEFORE YOU ASK has units to give. TESTS: NEW five-fixes-935.test.js (37 per build, 74). Updated by design: what-we-have-789 and owed-asks-861 (their controls were stalled leads; one now has a recent reply, the other expects the inventory answer) and warm-not-here-934 (the trim-in-stock control now has the warm line first). NON-VACUITY against v9.7.934: 29 of 37 fail per build; the eight that pass are controls. Thirty-six mutations of the change each fail at least one check. VERIFIED: run-all 389 suites, 12,677 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.934.)
 // Lead Pro -- popup.js  v9.7.934 (Commercial. THE WARM LINE OPENS, THEN THE NEWS THAT THE CAR IS NOT IN STOCK. Owner, 12/17: the great-choice line should open the message, then move to the car not being available. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3132455325, 12/17 (on 933): a TrueCar partner lead on a 2027 Seltos Hybrid S FWD, our first reach-out, with none of that trim on the lot and ten Seltos in other trims. The first reach-out order began with answering anything they asked, so the draft opened on the news, the email put its warm line in the second paragraph, and the text rewrite added its own great-choice line after the news. (1) When the inventory answer says the car they asked about is NONE in stock, the first reach-out gets its own order: the warm line first, right after their name; then, once and plainly, that the exact one is not in stock and what we have instead (a question in their inquiry is answered here); an invitation to come see the other options, never the car that is not here; then the two times. The marketing order (12/13) and the order for a car that is here are unchanged. (2) The TrueCar rule that put the partner or TrueCar in the opening now puts it right after the warm line on that message. (3) The text rewrite is told the same order, and a rewrite that puts its warm line (a great choice or a thank-you) after the news that the car is not in stock, when the first pass did not, does not ship: the first pass does, logged. TESTS: NEW warm-not-here-934.test.js (17 per build, 34): the inventory flag, the new order and its invitation, the TrueCar partner and plain rules, controls for a trim in stock, a marketing lead and a follow-up, the rewrite instruction and its control, the order check on the 12/17 text and other wordings, and the rewrite guard with two controls. NON-VACUITY against v9.7.933: 13 of 17 fail per build; the four that pass are controls. Nineteen mutations of the change each fail at least one check. VERIFIED: run-all 388 suites, 12,603 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.933.)
 // Lead Pro -- popup.js  v9.7.933 (Commercial. A GRAND HIGHLANDER WAS CALLED A HIGHLANDER. Owner, 12/17: ask whether they are open to pre-owned, give an example, then pivot to the new Grand Highlander options. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132360389, 12/17 (on 932): a Facebook lead with no vehicle on file, and a connected call whose note said they want 2026 Highlanders and that we only have 2027 Limiteds. Nothing read a model named on a call when the lead has no vehicle, so the prompt told the model to ask what they want and carried no stock; the text said we have 2027 Highlander Limited models. The 2027 Limiteds on the lot are Grand Highlander Limiteds, and there is no new Highlander. (1) On a lead with no vehicle, a model that a connected call on this lead says they want is the named model, read like one the customer wrote: plurals count, a model we said we have is not their want, a want word wins, and a car they own or trade is not it. The customer's own words now read plurals too, and the Corolla Cross is read whole. (2) A Highlander is not a Grand Highlander and a Corolla is not a Corolla Cross in every stock count: the named-model count and the call-wants units. (3) When the lot holds both, the prompt says they are two different models, gives the stock of each, new and pre-owned, and says which model years are only the longer one. With no new one of what they asked for, it gives the order: say so plainly, ask whether they are open to pre-owned with one example, then offer the new Grand Highlanders by their full name. The Facebook model-only line points at that order instead of saying we carry the model. (4) At render, a draft that never names the Grand Highlander but writes a model year of Highlander that only Grand Highlanders on our lot have gets the full name; a sentence saying we do not have one is left alone. TESTS: NEW nameplate-933.test.js (16 per build, 32): the nameplate check, the call reader and its controls, the 12/17 lead through populateFromData and the prompt, a lot with no pre-owned Highlander, a lot with a new one, the customer's own words, the call-wants units on a Camry lead, and the render backstop with controls. NON-VACUITY against v9.7.932: 15 of 16 fail per build; the one that passes is the render control that expects no change. Fifteen mutations of the change each fail at least one check. VERIFIED: run-all 387 suites, 12,569 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.932.)
 // Lead Pro -- popup.js  v9.7.932 (Commercial. A DRAFT QUOTED A BUDGET THE CUSTOMER NEVER GAVE US. Owner, 12/17: "Build 932". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132356770, 12/17 (on 931): a first-contact Click & Go lead with no steps taken (the page read worked and the draft made the narrow-it-down move), and the Key Information panel's Buying Signals row, the CRM's own estimate dated 10/07, listed a price band of 40K to 60K among the interests. The customer never mentioned money, and both drafts offered options in their forty-to-sixty-thousand-dollar range, under rules that said never to quote the row or reveal it. (1) The price band comes out of the Buying Signals text before the model sees it: from the panel row wherever it is read, from the field when the panel is filled, from the panel payload (a later frame can merge the field back), and from the scenario classifier. New or used, a make, a body style and a model still arrive; a band alone leaves only the shopping stage. Model names with numbers are not bands. (2) On AI Buying Signal leads without the CDP summary the matrix had been reading the band as the model they wanted; it now reads the interests that are left. A budget the customer wrote themselves is untouched. TESTS: NEW buying-band-932.test.js (14 per build, 28): the band remover on the 12/17 row and six other shapes, the 12/17 lead's prompt through the panel, the fill-in from the row, the payload on a field merged back late, the AI Buying Signal matrix, the scenario classifier, and controls. NON-VACUITY against v9.7.931: 11 of 14 fail per build; the 3 that pass are the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 386 suites, 12537 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.931.)
@@ -6138,10 +6139,11 @@ function _lpFirstReachOutBlock(d) {
           + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
       }
       return 'FIRST REACH-OUT — WARM INVITE WITH TWO TIMES: this is the first message a person on our team sends on this lead. Write it the way a real person who is glad to hear from them would -- warm, personable and natural, never a script or a flyer. Build it in this order:\n'
-        + '1. Answer anything they asked first: a question in their inquiry is why they wrote.\n'
-        + '2. One warm line that shows you read their lead: ' + w.ack + '.\n'
+        + '1. One warm line that shows you read their lead: ' + w.ack + '. It opens the message, right after their name.\n'   // (v9.7.935) owner, 12/17: the warm line opens
+        + '2. Then answer anything they asked: a question in their inquiry is why they wrote, and it is answered here.\n'
         + '3. A warm invitation that follows from it: ' + w.invite + '.\n'
         + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
+        + '- Never put the warm line after an answer, a fact about the car or a line about how they reached us: it opens the message.\n'
         + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
         + '- At most one exclamation point in the whole message.\n'
         + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 4: keep steps 1 to 3 and close as that line allows.\n'
@@ -6665,6 +6667,82 @@ function _lpCustTrimFromWords(units, fam, text) {
     return best;
   } catch (e) { return ''; }
 }
+// (v9.7.935) A STALLED FOLLOW-UP GIVES WHAT IS ON THE LOT. On 12/17 every Expand was pressed on a stalled follow-up, and what it added
+// was offers, not facts ("I can narrow down the new RAV4 trims", lead 3130236308; "I can check the exact 2026 4Runner SR5
+// configuration", lead 3130208636): on a lead that names a model and no unit, the inventory answer came only on the first touch or
+// when they asked. Now a stalled follow-up (the STALLED LEAD rule's own test: two days or more, worked, no reply in three days, no
+// appointment, no live conversation) gets it too, so GIVE BEFORE YOU ASK has real units to give. Owner, 12/17: "Fix the other
+// issues accordingly."
+function _lpStalledGive(d) {
+  try {
+    if (!d) return false;
+    if (d._isStalled) return true;
+    var sig = d.relationshipSignals || {}, ago = (typeof sig.lastInboundAgeDays === 'number') ? sig.lastInboundAgeDays : null;
+    return !d.hasApptSet && !d.isShowroomFollowUp && !d.isLiveConversation && !(ago !== null && ago < 3)
+      && (d.leadAgeDays || 0) >= 2 && !!d.hasOutbound && String(d.convState || '').toLowerCase() !== 'first-touch';
+  } catch (e) { return false; }
+}
+// (v9.7.935) THEIR BUDGET, AND WHAT IS ON THE LOT INSIDE IT. Audi Lafayette lead 3129362229 (12/17, on 931): the customer told us
+// the most they want to spend, and one car on the lot was priced inside it. The draft wrote "your under-$14,000 goal is the starting
+// point" and asked "Would you prefer to finance or pay cash?"; the regenerated draft was left unsent. Owner, 12/17: "If the inventory
+// is thin on budget then we should offer to come in and look at our options without naming budget." _lpPriceCeiling reads a top
+// price from the customer's own words on this lead (a text, an email, a relayed call, the inquiry): a figure from $3,000 to $150,000
+// written with a dollar sign, a comma, "k" or "thousand", in a sentence that caps it ("under", "no more than", "max", "budget",
+// "afford"...) -- never a monthly payment, a down payment, a trade value, mileage or a figure someone quoted. Newest wins.
+// _lpBudgetStock counts this store's units priced at or under it; LP_BUDGET_THIN or fewer is thin.
+var LP_BUDGET_AMT_RX = /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,6})(?:\.\d{2})?(?![\d,])|\$?\b(\d{1,3}(?:\.\d)?)\s?k\b|\b(\d{1,3}(?:,\d{3})+)\b|\b(\d{1,3})\s+thousand\b/gi;
+var LP_BUDGET_CAP_RX = /\b(?:under|below|less than|no more than|not more than|nothing (?:over|above|more than)|max(?:imum)?|at most|up to|tops|budget|afford|spend|(?:can(?:no|['\u2019])?t|cannot|won['\u2019]?t|don['\u2019]?t want to) (?:go|spend|pay)|stay (?:under|below|within|around|at)|or less|or under|price range|between)\b/i;
+var LP_BUDGET_NOT_RX = /\ba month\b|\bper month\b|\bmonthly\b|\/\s?mo\b|\bpayments?\b|\bdown payment\b|\bput\b[^.!?]{0,20}\bdown\b|\d\s?k?\s+down\b|\btrade|\bworth\b|\bpay\s?off\b|\bpaying off\b|\bowe\b|\boffered\b|\bquoted\b|\bapprais|\bkbb\b|\bblue book\b|\bmiles?\b|\bmileage\b/i;
+var LP_BUDGET_THIN = 2;
+var _lpLastBudget = null;   // set by buildUserPrompt, read by the text rewrite (like _lpLastVisitDecision)
+function _lpBudgetAmounts(s) {
+  var out = [], m; LP_BUDGET_AMT_RX.lastIndex = 0;
+  while ((m = LP_BUDGET_AMT_RX.exec(String(s || '')))) {
+    var n = m[1] ? +m[1].replace(/,/g, '') : m[2] ? Math.round(parseFloat(m[2]) * 1000) : m[3] ? +m[3].replace(/,/g, '') : m[4] ? +m[4] * 1000 : 0;
+    out.push({ n: n, text: m[0] });
+  }
+  return out;
+}
+function _lpPriceCeiling(d) {
+  try {
+    if (!d) return null;
+    var ents = ((typeof _lpCustSignals === 'function') ? _lpCustSignals(d) : []).slice();
+    try { _lpThreadEntries(d.history || d.context || '').forEach(function (x) { if (x.body && /REQUEST FROM INQUIRY/i.test(x.tag)) ents.push(x); }); } catch (eI) {}
+    ents.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    if (!ents.length && d.lastInboundMsg) ents = [{ body: String(d.lastInboundMsg), date: '', t: 0 }];
+    for (var i = 0; i < ents.length; i++) {
+      var sents = String(ents[i].body || '').split(/[.!?;\n]+/);
+      for (var j = 0; j < sents.length; j++) {
+        var s = sents[j];
+        if (!LP_BUDGET_CAP_RX.test(s) || LP_BUDGET_NOT_RX.test(s)) continue;
+        var top = 0;
+        _lpBudgetAmounts(s).forEach(function (a) { if (a.n >= 3000 && a.n <= 150000 && a.n > top) top = a.n; });
+        if (top) return { max: top, date: ents[i].date || '', viaCall: !!ents[i].viaCall };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function _lpBudgetStock(d) {
+  try {
+    if (!d || d.isSoldDelivered || d.hasExitSignal || d.hasPauseSignal) return null;
+    var cap = _lpPriceCeiling(d);
+    if (!cap) return null;
+    var c = _lpValueFactCache[d.dealerId], units = c && c.inv && c.inv.units;
+    if (!units || !units.length) return null;
+    var fr = (typeof _lpInvFreshness === 'function') ? _lpInvFreshness(d.dealerId) : null;
+    if (!fr || !fr.settled) return null;
+    var n = units.filter(function (u) { var p = Number(u && u.price); return p > 0 && p <= cap.max; }).length;
+    return { max: cap.max, date: cap.date, viaCall: cap.viaCall, inBudget: n, thin: n <= LP_BUDGET_THIN };
+  } catch (e) { return null; }
+}
+// A dollar figure in a draft ("$14,000", "14k", "14,000"), or ''.
+function _lpDollarFigure(t) {
+  try {
+    var hit = _lpBudgetAmounts(t).filter(function (a) { return a.n >= 1000; })[0];
+    return hit ? hit.text.trim() : '';
+  } catch (e) { return ''; }
+}
 function _lpWhatWeHave(d) {
   try {
     if (!d || !d.vehicle || d.stockNum || d.vin || /not provided/i.test(d.vehicle) || d.isSoldDelivered) return null;
@@ -6707,7 +6785,8 @@ function _lpWhatWeHave(d) {
     if (!_wwTrim.norm) { var _wwCt = _lpCustTrimFromWords(units, fam, cust); if (_wwCt) _wwTrim = _lpTrimObj(_wwCt); }   // (v9.7.805)
     var firstTouch = _wwConv === 'first-touch' && !!_wwTrim.norm && !_lpLeadHasContact(d);
     // (v9.7.912) the interior they want is what they asked about too (lead 3127580071: "a 2026 black leather seats for Toyota RAV4 hybrid")
-    if (!colors.length && !asked && !firstTouch && !_wwInt) return null;
+    var _wwStall = !firstTouch && !asked && _lpStalledGive(d);   // (v9.7.935) a stalled follow-up gives what is on the lot
+    if (!colors.length && !asked && !firstTouch && !_wwInt && !_wwStall) return null;
     var lane = _lpCompLane(d.condition), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];
     // (v9.7.799) THE MODEL YEAR CHANGES OVER. A new unit from the year next to theirs (2027 for a 2026, or the other way) is kept
     // aside: the same trim in that year is an answer of its own (Audi Lafayette lead 2099714300: seven 2027 Q7 Premiums in stock,
@@ -6902,7 +6981,7 @@ function _lpWhatWeHave(d) {
       + (_dvWant ? '; never call a unit ' + _dvWant + ' unless ' + _dvWant + ' is printed beside it' : '') + '.'
       + (_pwWant ? ' Hybrid or gas: a unit is a hybrid only where its name or label above says so, and gas only where labeled gas; otherwise do not say which it is.' : '')
       + (_spWant ? ' Engine and transmission: state them only as printed beside a unit. A unit is turbocharged only where "turbo" is printed; never say a unit is NOT turbocharged -- the record does not say.' : ''));
-    return { text: L.join('\n'), none: _wwNone, exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
+    return { text: L.join('\n'), stalled: _wwStall, none: _wwNone, exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
   } catch (e) { return null; }
 }
 
@@ -7647,7 +7726,7 @@ var LP_VIEWED_SITE_RX = /\s+(?:that |which )?you (?:viewed|looked at|browsed|che
 // Monday through Saturday, 9 AM to 7 PM." (lead 2108459212): a sentence with a day range and a clock range lists our hours.
 var LP_VIEWED_ANY_RX = /(?<!\b(?:saw|see|seen|noticed?|know|knew))\s+(?:that |which )?you(?:'ve|’ve| have)? (?:viewed|browsed|were (?:viewing|browsing))\b(?!\s+(?:it |them )?(?:in person|at the (?:store|dealership|showroom)|here|when you|on your visit|during your visit))/gi;
 var LP_REMOTE_SAY_RX = /\b(?:since|because|as|given that)\s+you(?:'re|’re| are)\s+(?:(?:handling|doing|buying|shopping|working on|coordinating)\s+(?:this|it|things|everything|the (?:purchase|deal))\s+(?:remotely|from (?:a distance|afar|out of (?:town|state)|where you are))|out of (?:town|state)|not local|not in the area|(?:so )?far away)\s*,\s*([A-Za-z])/gi;
-var LP_IS_OPEN_RX = /\b(?:is|are) open (?:until|till|from|today|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
+var LP_IS_OPEN_RX = /\b(?:is|are) open (?:(?:on\s+)?(?:weekdays|weekends|daily|every\s+day|(?:six|seven)\s+days(?:\s+a\s+week)?),?\s+)?(?:until|till|from|today|tonight|weekdays|weekends|daily|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b/i;   // (v9.7.935) + "is open weekdays from" (lead 3132185580)
 var LP_WEEKDAY_SPAN_RX = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*(?:-|–|through|thru|to)\s*(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
 var LP_CLOCK_SPAN_RX = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:-|–|to|until)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i;
 // (v9.7.848) (7) Where in the online tool they were: "Since you reached the Review page after building your payment, the next step
@@ -8238,7 +8317,9 @@ function _lpHouseGuard(text, channel) {
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
     if (!line.trim()) { out.push(line); continue; }
-    var parts = line.split(/(?<=[.!?])\s+/), kept = parts.filter(function (p) {
+    var parts = line.split(/(?<=[.!?])\s+/);
+    if (!asked) parts = parts.map(function (p) { return _lpHoursClauseCut(p, hits); });   // (v9.7.935) the hours clause beside an offer goes; the offer stays
+    var kept = parts.filter(function (p) {
       if (!asked && LP_WE_UNTIL_RX.test(p) && !p.replace(LP_WE_UNTIL_RX, '').replace(/[^A-Za-z]+/g, '')) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }   // (v9.7.873)
       if (!asked && LP_HOURS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p) && !/\?\s*$/.test(p)) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }
       if (!asked && !/\?\s*$/.test(p) && ((LP_IS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_WEEKDAY_SPAN_RX.test(p) && LP_CLOCK_SPAN_RX.test(p)))) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }   // (v9.7.847)
@@ -8308,6 +8389,46 @@ function _lpSameDayOnce(text, channel) {
 // opening and closing hours; the engine's last same-day time is an hour before close. A same-day pair (no other day named in the
 // sentence) that offers today's closing time becomes the engine's own pair.
 var LP_PAIR_CLOCK_RX = /\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?![a-z])/gi;
+// (v9.7.935) THE STORE'S HOURS ARE NOT AN APPOINTMENT OFFER. Audi Lafayette lead 3132185580 (12/17, 9:28 AM, on 931): the email said
+// "Audi Lafayette is open weekdays from 9:00 AM to 7:00 PM." -- the right hours -- and the guard below read the closing hour as an
+// offer and wrote the day's two slots over the range: "is open weekdays from 10:15 AM or 11:00 AM", with the period gone (the clock
+// pattern takes the dot after "PM"). Owner, 12/17: "hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat." (STORE_HOURS
+// has exactly that.) A sentence that states hours -- two clocks joined as a range, "is open", "open from/until/weekdays", "hours",
+// "closes at", "until 7" -- is left to the hours check (_lpHouseGuard), never rewritten as an offer. "I have 2:15 and 3:30 open today"
+// is still an offer.
+var LP_HOURS_STATED_RX = /\b(?:is|are|we['\u2019]re|we are)\s+open\b|\bopen\s+(?:from|until|till|weekdays|weekends|daily|every|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|\bhours\b|\bclos(?:e|es|ed|ing)\s+at\b|\b(?:until|till)\s+\d/i;
+// (v9.7.935) A sentence that states the store's hours (the tests _lpHouseGuard uses to drop one).
+function _lpIsHoursSent(p) {
+  return (LP_HOURS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_IS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_WEEKDAY_SPAN_RX.test(p) && LP_CLOCK_SPAN_RX.test(p));
+}
+// ...and when the hours are one clause of it and another clause offers a time (", and I have 10:15 AM or 11:00 AM open this morning"),
+// only the hours clause goes, so the offer stays. Otherwise the sentence is left whole for the checks after it, which drop it as before.
+function _lpHoursClauseCut(p, hits) {
+  try {
+    if (/\?\s*$/.test(p) || !_lpIsHoursSent(p)) return p;
+    var cl = p.split(/,\s+(?:and|but|so)\s+|;\s+/);
+    if (cl.length < 2) return p;
+    var keep = cl.filter(function (c) { return !_lpIsHoursSent(c) && !(LP_IS_OPEN_RX.test(c) || LP_HOURS_OPEN_RX.test(c)); });
+    if (!keep.length || keep.length === cl.length) return p;
+    LP_PAIR_CLOCK_RX.lastIndex = 0;
+    if (!keep.some(function (c) { LP_PAIR_CLOCK_RX.lastIndex = 0; return LP_PAIR_CLOCK_RX.test(c); })) return p;   // only to keep a time offered; otherwise the sentence goes, as before
+    var end = (p.match(/[.!?]\s*$/) || ['.'])[0].trim();
+    var r = keep.map(function (c) { return c.trim().replace(/[.!?]+$/, ''); }).join(', and ');
+    r = r.charAt(0).toUpperCase() + r.slice(1) + end;
+    if (hits) hits.push('hours clause: "' + p.trim().slice(0, 70) + '"');
+    return r;
+  } catch (e) { return p; }
+}
+function _lpHoursStated(sent, t) {
+  try {
+    if (LP_HOURS_STATED_RX.test(sent)) return true;
+    return !!(t && t.length === 2 && /^\s*(?:-|\u2013|\u2014|to|until|till|through|thru)\s*$/i.test(sent.slice(t[0].end, t[1].i)));
+  } catch (e) { return false; }
+}
+// The period a clock match took with it ("7:00 PM." at the end of a sentence), to put back after the time that replaces it.
+function _lpClockStop(matchText, tail, repl) {
+  return (/[ap]m\.$/i.test(String(matchText || '')) && !/\.m\.$/i.test(String(matchText || '')) && !/\S/.test(String(tail || '')) && !/\.$/.test(String(repl || ''))) ? '.' : '';
+}
 function _lpClosingHourGuard(text, channel) {
   var s = String(text || '');
   if (!s) return text;
@@ -8322,9 +8443,10 @@ function _lpClosingHourGuard(text, channel) {
       var t = [], m; LP_PAIR_CLOCK_RX.lastIndex = 0;
       while ((m = LP_PAIR_CLOCK_RX.exec(sent))) t.push({ i: m.index, end: m.index + m[0].length, text: m[0], mins: (parseInt(m[1], 10) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (m[2] ? parseInt(m[2], 10) : 0) });
       if (t.length < 1 || t.length > 2 || !t.some(function (x) { return x.mins === closeMins; })) return sent;
+      if (_lpHoursStated(sent, t)) return sent;   // (v9.7.935) the store's hours, said: not a time offered
       var pair = appt.dayLabel === 'today' ? String(appt.time1).replace(/\s*today$/, '') + (t.length > 1 ? ' or ' + String(appt.time2).replace(/\s*today$/, '') : '') : (t.length > 1 ? String(appt.pairText || (appt.time1 + ' or ' + appt.time2)) : String(appt.time1));
       hits.push('"' + sent.slice(t[0].i, t[t.length - 1].end) + '" -> "' + pair + '"');
-      return sent.slice(0, t[0].i) + pair + sent.slice(t[t.length - 1].end);
+      return sent.slice(0, t[0].i) + pair + _lpClockStop(t[t.length - 1].text, sent.slice(t[t.length - 1].end), pair) + sent.slice(t[t.length - 1].end);   // (v9.7.935) the period it took
     }).join(' ');
   }).join('\n');
   if (!hits.length) return text;
@@ -8361,6 +8483,7 @@ function _lpPastTimeGuard(text, channel) {
   var out = s.split('\n').map(function (line) {
     return line.split(/(?<=[.!?])\s+/).map(function (sent) {
       if (!LP_TODAY_WORD_RX.test(sent)) return sent;
+      if (typeof _lpHoursStated === 'function' && _lpHoursStated(sent, null)) return sent;   // (v9.7.935) the store's hours, not an offer
       var mixed = (_ptOther.lastIndex = 0, _ptOther.test(sent));
       var times = [], m; LP_CLOCK_RX.lastIndex = 0;
       while ((m = LP_CLOCK_RX.exec(sent))) { var h = parseInt(m[1], 10) % 12 + (/p/i.test(m[3]) ? 12 : 0); times.push({ text: m[0], at: m.index, end: m.index + m[0].length, mins: h * 60 + (m[2] ? parseInt(m[2], 10) : 0), day: mixed ? _ptDayOf(sent, m.index, m.index + m[0].length) : 'today' }); }
@@ -8371,8 +8494,8 @@ function _lpPastTimeGuard(text, channel) {
       var todaySlots = (appt && appt.dayLabel === 'today') ? [appt.time1, appt.time2].filter(function (x) { return x && !/\b(?:tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(String(x)); }).map(function (x) { return String(x).replace(/\s*today$/, ''); }) : [];
       if (!todaySlots.length) { hits.push('"' + past.map(function (t) { return t.text; }).join(' / ') + '" has passed; no slot left today -- left for the agent'); return sent; }
       var fixed;
-      if (past.length > todaySlots.length) fixed = sent.slice(0, past[0].at) + todaySlots.join(' or ') + sent.slice(past[past.length - 1].end);   // two past times, one slot left: that slot
-      else { fixed = sent; for (var k = past.length - 1; k >= 0; k--) fixed = fixed.slice(0, past[k].at) + todaySlots[k] + fixed.slice(past[k].end); }
+      if (past.length > todaySlots.length) fixed = sent.slice(0, past[0].at) + todaySlots.join(' or ') + _lpClockStop(past[past.length - 1].text, sent.slice(past[past.length - 1].end), todaySlots.join(' or ')) + sent.slice(past[past.length - 1].end);   // two past times, one slot left: that slot
+      else { fixed = sent; for (var k = past.length - 1; k >= 0; k--) fixed = fixed.slice(0, past[k].at) + todaySlots[k] + _lpClockStop(past[k].text, fixed.slice(past[k].end), todaySlots[k]) + fixed.slice(past[k].end); }   // (v9.7.935) the period it took
       hits.push('"' + past.map(function (t) { return t.text; }).join(' / ') + '" -> "' + todaySlots.slice(0, past.length).join(' / ') + '"');
       return fixed;
     }).join(' ');
@@ -27340,6 +27463,18 @@ function _lpWarmAfterNotHere(t) {
     return m ? m[0] : '';
   } catch (e) { return ''; }
 }
+// (v9.7.935) Where a text's warm line sits: 'open' (in its first sentence), 'late' (after it) or '' (none). Honda Baytown lead
+// 3132454935 (12/17, TrueCar, on 931): the regenerated text opened "I can get you pricing and an offer on the 2026 Civic Hatchback Sport
+// ... It's in stock ... Thanks for reaching out through TrueCar!" -- the warm line third. Owner, 12/17: the warm line opens.
+function _lpWarmPlace(t) {
+  try {
+    var s = String(t || '').split('\n')[0], at = -1;
+    [LP_WARM_PICK_RX, LP_WARM_THANKS_RX].forEach(function (rx) { var m = s.match(rx); if (m && (at < 0 || m.index < at)) at = m.index; });
+    if (at < 0) return '';
+    var stop = s.search(/[.!?](?=\s|$)/);
+    return (stop < 0 || at < stop) ? 'open' : 'late';
+  } catch (e) { return ''; }
+}
 function _lpRewriteNewFacts(pass1, out, email, d) {
   var why = [];
   try {
@@ -27536,7 +27671,7 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
       out.push('\u2501\u2501\u2501 THE AGENT ASKED FOR THIS ON THIS VERSION \u2014 THE FIRST DRAFT ALREADY DOES IT, AND YOUR TEXT MUST TOO \u2501\u2501\u2501');
       _rfChips.forEach(function (k) {
         var dir = (typeof _regenDirectives !== 'undefined' && _regenDirectives[k]) || '';
-        out.push('- ' + (dir ? dir + ' ' : '') + (LP_CHIP_KEEP[k] || ''));
+        out.push('- ' + (dir ? dir + ' ' : '') + (LP_CHIP_KEEP[k] || '') + (k === 'expand' ? ' If it asks a question, the question stays its last sentence.' : ''));   // (v9.7.935)
       });
       out.push('');
     }
@@ -28012,8 +28147,10 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     + 'defers the reason to come in has sent them nothing.');
   // (v9.7.889) the first reach-out: its point is the one engaging question, so the text ends on it
   if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.'
-    + (_lpLastFrNotHere ? ' The warm line opens the text, right after their name, and the news that the exact one they asked about is not in stock comes after it -- never the other way around.' : ''));   // (v9.7.904) (v9.7.934)
+    + (_lpLastFrNotHere ? ' The warm line opens the text, right after their name, and the news that the exact one they asked about is not in stock comes after it -- never the other way around.' : ' The warm line opens the text, right after their name; the answer to anything they asked comes after it.'));   // (v9.7.904) (v9.7.934) (v9.7.935)
   else if (_rfVd && _rfVd.level >= 2 && /FIRST REACH-OUT/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s useful line (what is on our lot, what we will do for them, the offer), and end on the same light invitation the email makes -- to come see the car or go over their options -- with no time, no day and no other question.');   // (v9.7.893; v9.7.897 the light invite)
+  // (v9.7.935) their budget, with little on the lot inside it (see _lpBudgetStock)
+  if (typeof _lpLastBudget !== 'undefined' && _lpLastBudget && _lpLastBudget.thin) out.push('They told us their budget and very little on our lot is inside it: never repeat their budget or any dollar figure. The text offers for them to come in and look at our options.');
   // (v9.7.896) whatever it asks, the question names the thing it asks about
   out.push('If the text asks a question, it is concrete: it names the one thing it asks about (whether they have a trade, cash or financing, when they want it, what they drive now, which of two trims), so they can answer in a word or two. Never an open-ended question about the process ("what is the main thing left to settle", "what part of the deal", "what would be most helpful", "what would help you decide", "what detail can I clarify").');
   if (_rfStepBack && !_rfPoW) out.push(_rfStepBackLine);   // (v9.7.902)
@@ -28111,12 +28248,12 @@ function _lpShorterNote(code, line) {
 function _lpShorterArm(key) {
   try {
     window._lpShorterFrom = null;
-    if (key !== 'shorter') return;
+    if (key !== 'shorter' && key !== 'expand') return;   // (v9.7.935) and Expand (see _lpExpandEnsure)
     var el = document.getElementById('output-sms');
     var body = _lpSmsBody(el && el.value);
     if (body.length < 40) return;
     var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null;
-    window._lpShorterFrom = { lead: String((d && d.autoLeadId) || window._activeLeadId || ''), body: body, at: Date.now() };
+    window._lpShorterFrom = { lead: String((d && d.autoLeadId) || window._activeLeadId || ''), body: body, at: Date.now(), key: key };
   } catch (e) {}
 }
 function _lpShorterSystem() {
@@ -28164,7 +28301,7 @@ async function _lpShorterEnsure(rawSms, d) {
   var key = '', from = null;
   try { key = String(window._lpRegenChipKey || ''); from = window._lpShorterFrom || null; } catch (e0) {}
   if (key !== 'shorter') return rawSms;
-  if (!from || !from.body) { _lpShorterNote('skipped:no-before', 'skipped — the text on screen when Shorter was pressed was not kept'); return rawSms; }
+  if (!from || !from.body || (from.key && from.key !== 'shorter')) { _lpShorterNote('skipped:no-before', 'skipped — the text on screen when Shorter was pressed was not kept'); return rawSms; }
   var lead = String((d && d.autoLeadId) || '');
   if (from.lead && lead && from.lead !== lead) { _lpShorterNote('skipped:other-lead', 'skipped — the text kept at the press belongs to another lead'); return rawSms; }
   var s = String(rawSms || ''), body = _lpSmsBody(s);
@@ -28210,6 +28347,122 @@ async function _lpShorterEnsure(rawSms, d) {
     return rawSms;
   }
   _lpShorterNote('retried:shipped', 'retried: ' + a + ' -> ' + b + ' -> ' + nb.length + ' chars (' + pct(nb.length) + '% shorter than the text on screen; target ' + target + ') | ' + (Date.now() - t0) + 'ms');
+  return nb + s.slice(s.split('\n')[0].length);
+}
+// (v9.7.935) EXPAND THAT DID NOT EXPAND. Honda Baytown lead 2104815319 (12/17, on 930): Expand was pressed and the text came back 149
+// characters from 150 -- "glad" became "happy" -- and the email lost its line about a comparable one confirmed on the lot. Owner, 12/17:
+// "Fix the other issues accordingly." Like Shorter (v9.7.920): the text on screen at the press is kept (_lpShorterArm), and once the new
+// draft is through the rewrite, a text that did not grow by LP_EXPAND_MIN_GROW -- or that left its question in the middle (Audi
+// Lafayette lead 3125958829: "...or the 2025 Hyundai Sonata SEL? Your Audi Brand Specialist ... can help") -- is sent back once with
+// the email beside it and a character floor. The retry may only carry over what the email or the text already says, and it ships
+// only if it really is longer, kept every time it offered, its question (last) and the customer's name, and added no number, fact or
+// color found in neither; otherwise the draft ships as it came. The text only: the email is not retried. [LP EXPAND DIAG]; the
+// feedback row carries one code (meta.expand): grew | retried:shipped | retried:kept:<why> | skipped:<why>.
+var LP_EXPAND_MIN_GROW = 0.2;   // the text must grow by at least this share of its length
+var LP_EXPAND_TARGET = 1.5;     // the retry's floor, as a share of the text on screen
+function _lpExpandNote(code, line) {
+  try { window._lpExpandOutcome = String(code || ''); } catch (e) {}
+  try { console.log('[LP EXPAND DIAG] ' + line); } catch (e2) {}
+}
+function _lpExpandSystem() {
+  return 'An email to this customer has ALREADY been written and is going out. '
+    + 'You are expanding the text message that goes with it, for a car dealership, with what that email already says. You add substance from the email and nothing else.\n'
+    + 'Answer with ONLY the JSON object {"sms":"..."}: the expanded text on one line, with no signature.';
+}
+function _lpExpandPrompt(body, email, target) {
+  return [
+    'THE TEXT (' + body.length + ' characters):',
+    body,
+    '',
+    'THE EMAIL THAT IS GOING OUT:',
+    String(email || '').trim(),
+    '',
+    'Rewrite the text in at least ' + target + ' characters. Count them: a shorter text cannot be used.',
+    '- Add the detail from the email that helps them decide: what we have for them, what will be ready, the offer, the next step.',
+    '- Add nothing that is in neither the text nor the email: no fact, price, number, color, time, feature, promise or question.',
+    '- Keep the customer\'s name where it opens, the vehicle as it is named, every day and time it offers, and its question. If it asks a question, the question is its last sentence.',
+    '- Warm and natural, in plain American English, with no emoji.'
+  ].join('\n');
+}
+function _lpExpandQLast(t) { t = String(t || '').trim(); return !/\?/.test(t) || /\?\s*$/.test(t); }
+// Why the retry may not ship, or ''. Measured against the draft it was given and the email; its growth, against the text on screen
+// when Expand was pressed (before), so a draft that grew but left its question in the middle can be put right.
+function _lpExpandCheck(body, nb, email, d, before) {
+  body = String(body || ''); nb = String(nb || ''); email = String(email || '');
+  var a = body.length, a0 = before > 0 ? before : a;
+  if (!nb) return 'empty';
+  if (nb.length < a0 * (1 + LP_EXPAND_MIN_GROW)) return 'not-longer';
+  if (nb.length > Math.max(a * 3, 480)) return 'over-long';
+  var t0 = _lpRwTimes(body), t1 = _lpRwTimes(nb);
+  for (var k in t0) if (!t1[k]) return 'dropped-time';
+  if (/\?/.test(body) && !/\?/.test(nb)) return 'dropped-question';
+  if (!_lpExpandQLast(nb)) return 'question-not-last';
+  var first = String((d && d.name) || '').trim().split(/\s+/)[0] || '';
+  if (first.length > 1) {
+    var nrx = new RegExp('(?:^|[^A-Za-z\u00c0-\u024f])' + first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z\u00c0-\u024f])', 'i');
+    if (nrx.test(body) && !nrx.test(nb)) return 'dropped-name';
+  }
+  var nums = {};
+  ((body + ' ' + email).match(/\d+/g) || []).forEach(function (m) { nums[+m] = 1; });
+  if ((nb.match(/\d+/g) || []).some(function (m) { return !nums[+m]; })) return 'new-number';
+  if (typeof _lpRewriteNewFacts === 'function' && _lpRewriteNewFacts(body, nb, email, d || {}).length) return 'new-fact';
+  if (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(nb) && !_lpLooksSpanish(body)) return 'spanish';
+  if (typeof LP_META_LEAK_RX !== 'undefined' && LP_META_LEAK_RX.test(nb) && !LP_META_LEAK_RX.test(body)) return 'meta';
+  return '';
+}
+// Returns the text to ship: rawSms as it came, or the retry's body with rawSms's own lines after it.
+async function _lpExpandEnsure(rawSms, email, d) {
+  var key = '', from = null;
+  try { key = String(window._lpRegenChipKey || ''); from = window._lpShorterFrom || null; } catch (e0) {}
+  if (key !== 'expand') return rawSms;
+  if (!from || !from.body || (from.key && from.key !== 'expand')) { _lpExpandNote('skipped:no-before', 'skipped — the text on screen when Expand was pressed was not kept'); return rawSms; }
+  var lead = String((d && d.autoLeadId) || '');
+  if (from.lead && lead && from.lead !== lead) { _lpExpandNote('skipped:other-lead', 'skipped — the text kept at the press belongs to another lead'); return rawSms; }
+  var s = String(rawSms || ''), body = _lpSmsBody(s);
+  if (!body) { _lpExpandNote('skipped:no-sms', 'skipped — this draft has no text'); return rawSms; }
+  if (!email || String(email).trim().length < 80) { _lpExpandNote('skipped:no-email', 'skipped — no email to take substance from'); return rawSms; }
+  var a = from.body.length, b = body.length, qLast = _lpExpandQLast(body);
+  var pct = function (x) { return Math.round(100 * (x / a - 1)); };
+  if (b >= a * (1 + LP_EXPAND_MIN_GROW) && qLast) { _lpExpandNote('grew', 'grew ' + a + ' -> ' + b + ' chars (' + pct(b) + '% longer), no retry'); return rawSms; }
+  var target = Math.max(a + 60, Math.round(a * LP_EXPAND_TARGET), b);
+  var t0 = Date.now(), nb = '', why = '';
+  try {
+    var endpoint = getEndpoint();
+    if (!endpoint || !endpoint.url) why = 'no-endpoint';
+    else {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      var resp = await fetch(endpoint.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(_lpAttachLicense({
+          system_instruction: { parts: [{ text: _lpExpandSystem() }] },
+          contents: [{ role: 'user', parts: [{ text: _lpExpandPrompt(body, email, target) }] }],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 600, topP: 0.9, responseMimeType: 'application/json' }
+        })),
+        signal: ctrl.signal
+      }).finally(function () { clearTimeout(timer); });
+      var data = await resp.json();
+      if (data && data.error) why = 'worker-error';
+      else if (data && data.candidates && data.candidates[0] && data.candidates[0]._fallback) why = 'fallback';
+      else {
+        var txt = '';
+        try { txt = data.candidates[0].content.parts[0].text || ''; } catch (eP) { txt = ''; }
+        var obj = null;
+        try { obj = JSON.parse(txt); } catch (eJ) { var m = String(txt).match(/\{[^]*\}/); if (m) { try { obj = JSON.parse(m[0]); } catch (eJ2) { obj = null; } } }
+        nb = (obj && typeof obj.sms === 'string') ? _lpSmsBody(obj.sms) : '';
+        why = _lpExpandCheck(body, nb, email, d, a);
+        if (!why && nb.length < b) why = 'not-longer';
+      }
+    }
+  } catch (eF) { why = (eF && eF.name === 'AbortError') ? 'timeout' : 'error'; }
+  try { if (window._lpGenTiming) window._lpGenTiming.expand = Date.now() - t0; } catch (eT) {}
+  var was = a + ' -> ' + b + ' chars (' + pct(b) + '% longer' + (qLast ? '' : ', its question not last') + '; floor ' + target + ')';
+  if (why) {
+    _lpExpandNote('retried:kept:' + why, 'retried (' + was + ') and kept the draft — ' + why + (nb ? ' (the retry: ' + nb.length + ' chars)' : '') + ' | ' + (Date.now() - t0) + 'ms');
+    return rawSms;
+  }
+  _lpExpandNote('retried:shipped', 'retried: ' + was + ' -> ' + nb.length + ' chars (' + pct(nb.length) + '% longer than the text on screen) | ' + (Date.now() - t0) + 'ms');
   return nb + s.slice(s.split('\n')[0].length);
 }
 async function _lpRefineSms(pass1, emailText, d) {
@@ -28621,6 +28874,23 @@ async function _lpRefineSms(pass1, emailText, d) {
         return null;
       }
     } catch (eRfWn) {}
+    // (v9.7.935) On a first reach-out the warm line opens: a rewrite that moved it out of the opening, when the first pass had it there, does not ship.
+    try {
+      var _rfWv = (typeof _lpLastVisitDecision !== 'undefined' && _lpLastVisitDecision) || null;
+      if (_rfWv && !_rfWv.level && /FIRST REACH-OUT \(two times/.test(String(_rfWv.owner || '')) && _lpWarmPlace(pass1) === 'open' && _lpWarmPlace(out) === 'late') {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite moved its warm line out of the opening; on a first reach-out the warm line opens | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfWp) {}
+    // (v9.7.935) Their budget, with little on the lot inside it: a rewrite that names a dollar figure the first pass did not, does not ship.
+    try {
+      if (_lpLastBudget && _lpLastBudget.thin && _lpDollarFigure(out) && !_lpDollarFigure(pass1)) {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named a dollar figure ("' + _lpDollarFigure(out) + '"); their budget is never repeated when little is inside it | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfBg) {}
     // (v9.7.918) Last: the rewrite stated what the first pass did not and our records do not hold (see _lpRewriteNewFacts).
     try {
       var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
@@ -31639,7 +31909,7 @@ function buildUserPrompt(data) {
       // (v9.7.789) The feed answers what they asked (see _lpWhatWeHave); the "not verified" note would contradict it.
       inventoryNote = _lpWwh.text;
       try { console.log('[LP WHAT WE HAVE DIAG] asked:' + (_lpWwh.want || '(model)') + (_lpWwh.colors.length ? ' in ' + _lpWwh.colors.join('/') : '') + (_lpWwh.asked ? ' (availability ask)' : '')
-        + (_lpWwh.firstTouch && !_lpWwh.asked && !_lpWwh.colors.length ? ' (first touch: the lead is the question)' : '') + ' | exact:' + _lpWwh.exact + ' sameTrimOtherColor:' + _lpWwh.sameTrim + ' lowerTrimTheirColor:' + _lpWwh.lower + ' higherTrimTheirColor(unnamed):' + _lpWwh.higher); } catch (eWd) {}
+        + (_lpWwh.firstTouch && !_lpWwh.asked && !_lpWwh.colors.length ? ' (first touch: the lead is the question)' : '') + (_lpWwh.stalled && !_lpWwh.colors.length ? ' (stalled: give what is on the lot)' : '') + ' | exact:' + _lpWwh.exact + ' sameTrimOtherColor:' + _lpWwh.sameTrim + ' lowerTrimTheirColor:' + _lpWwh.lower + ' higherTrimTheirColor(unnamed):' + _lpWwh.higher); } catch (eWd) {}
     } else {
       // Vehicle of interest only — no specific unit confirmed
       inventoryNote = 'VEHICLE NOTE: No specific unit confirmed (no stock number or VIN). The customer asked about ' + (data.vehicle || 'a vehicle') + ', but we have not verified we have THIS specific trim/configuration on the lot. RULES: (1) You MAY reference the BASE MODEL by name (e.g. "the Prius", "the CR-V") because we carry that line. (2) Do NOT confirm availability of the specific TRIM, COLOR, or CONFIGURATION the customer mentioned (e.g. "Nightshade", "Touring", "Hybrid AWD") — we have not verified those. (3) Do NOT say "we have the [Nightshade/specific trim] available" or "we can get you set up with the [specific trim]" — these claim availability we cannot confirm. (4) Better phrasing: "I can check availability on the Nightshade trim specifically" or "We have the Prius — let me confirm the exact trim and color you are looking for." (5) Best phrasing for first-touch: ask a qualifying question — "What trim and color are you set on?" — instead of claiming availability.';
@@ -36321,8 +36591,9 @@ function buildUserPrompt(data) {
   try { var _froB = _lpFirstReachOutBlock(data); if (_froB) lines.push('', '\ud83e\udd1d ' + _froB); } catch (eFro) {}
   // (v9.7.934) On a first reach-out about a car that is not in stock the warm line opens the message (owner, 12/17), so a source rule
   // that says to open with the source (TrueCar: "OPEN with the Lifecare connection") now puts the source right after the warm line.
+  // (v9.7.935) On every first reach-out with two times: the warm line opens them all now.
   try {
-    if (_froB && _lpLastFrNotHere) {
+    if (_froB && /^FIRST REACH-OUT \u2014 WARM INVITE WITH TWO TIMES/.test(_froB)) {
       for (var _frI = 0; _frI < lines.length; _frI++) {
         if (typeof lines[_frI] !== 'string') continue;
         lines[_frI] = lines[_frI].replace(/^- OPEN with the (.+?) connection\.$/m, '- Mention the $1 connection right after the warm line that opens the message (see FIRST REACH-OUT below), never before it.')
@@ -36330,6 +36601,19 @@ function buildUserPrompt(data) {
       }
     }
   } catch (eFrO) {}
+  // (v9.7.935) THEIR BUDGET (see _lpBudgetStock). Owner, 12/17: "If the inventory is thin on budget then we should offer to come in and
+  // look at our options without naming budget."
+  _lpLastBudget = null;
+  try {
+    var _bgS = (typeof _lpBudgetStock === 'function') ? _lpBudgetStock(data) : null;
+    if (_bgS) {
+      _lpLastBudget = _bgS;
+      try { console.log('[LP BUDGET DIAG] they gave a top price' + (_bgS.viaCall ? ' (on a call)' : '') + '; ' + _bgS.inBudget + ' unit(s) on the lot inside it -- ' + (_bgS.thin ? 'thin: invite them to look at our options, no figure' : 'options in their range')); } catch (eBgL) {}
+      lines.push('', '\ud83d\udcb5 THEIR BUDGET: they told us the most they want to spend' + (_bgS.viaCall ? ' (on a call)' : '') + (_bgS.thin
+        ? ', and very little on our lot is priced inside it today. Do NOT repeat their budget or any dollar figure, do not say how much or how little we have in that range, and never say a car is over it. Offer for them to come in and look at our options together -- that is the reason for the visit.'
+        : ', and we have ' + _bgS.inBudget + ' units on our lot priced inside it today. You may say we have options in their range. Never quote a price.'));
+    }
+  } catch (eBg) {}
   // (v9.7.892) FOLLOW-UPS GIVE BEFORE THEY ASK. Owner, 11/24: "fold the stalled length and follow ups in general ... and actually look into
   // expanding the first touch also". On 11/23 the Expand chip was pressed 11 times, every one on a stalled follow-up, every result sent.
   // No length target (owner, 9/16: no sentence constraint): the Expand chip's job -- substance before the question -- becomes the default.
@@ -36885,6 +37169,7 @@ async function generateAll() {
   try { window._lpActiveProhibitions = []; } catch (eAPc) {}
   try { window._lpRefineOutcome = ''; } catch (eRo) {}   // (v9.7.919) this generation's rewrite outcome, set by _lpRefineNote
   try { window._lpShorterOutcome = ''; } catch (eSo) {}   // (v9.7.920) and the Shorter check's, set by _lpShorterNote
+  try { window._lpExpandOutcome = ''; } catch (eEo) {}   // (v9.7.935) and the Expand check's, set by _lpExpandNote
 
   // Track if this is a regen (output already exists) for feedback signal
   var _isRegenSession = (function() {
@@ -38345,6 +38630,8 @@ async function generateAll() {
 
     // (v9.7.920) Shorter: a text that did not get shorter is sent back once with a hard target (see _lpShorterEnsure).
     try { rawSms = await _lpShorterEnsure(rawSms, lastScrapedData); } catch (eSh) {}
+    // (v9.7.935) Expand: a text that did not grow is sent back once with the email beside it (see _lpExpandEnsure).
+    try { rawSms = await _lpExpandEnsure(rawSms, rawEmail, lastScrapedData); } catch (eEx) {}
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
     (function() {
@@ -39845,7 +40132,7 @@ var _regenDirectives = {
   'shorter':       'Shorten the message to roughly 60-70% of its previous length while preserving the core ask. Cut filler, not substance. The goal is concision, not omission of important context.',
   // (v9.7.896) owner, 11/26: "add the expand tweak and warmth". Cargurus lead 2105888147 (11/25): Expand bolted "the Accord is Honda Certified" onto
   // "I can keep your file open and stop sending messages".
-  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
+  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. If it asks a question, that question is its last sentence: nothing comes after it (v9.7.935). Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
   'warmer':        'Warm the tone. Lead with relationship language, acknowledge the human, and soften any hard-edged phrasing. Sound like a person who is glad to hear from them, not a system processing their inquiry.',
   'direct':        'Make the tone more direct. Cut hedge words ("just wanted to", "I was thinking"), get to the point in the first sentence, name the actual ask plainly. The customer should feel respected, not dodged around.',
   'lead-trade':    'Restructure the message so the trade-in conversation is the leading element, not a secondary note. The visit becomes about getting a real number on their trade — that\'s the highest-value reason for them to come in.',
@@ -40255,6 +40542,7 @@ function _lpFeedbackCaptureMeta() {
     directives:      (window._lpPromptFacts && window._lpPromptFacts.directives) || [],
     promptChars:     (window._lpPromptFacts && window._lpPromptFacts.chars) || null,
     keyInfoRows:     (lastScrapedData.keyInfo && lastScrapedData.keyInfo.length) || 0,
+    expand:          String(window._lpExpandOutcome || '').slice(0, 40),   // (v9.7.935) grew | retried:shipped | retried:kept:<why> | skipped:<why>; '' = Expand not pressed
     shorter:         String(window._lpShorterOutcome || '').slice(0, 40),   // (v9.7.920) cut | retried:shipped | retried:kept:<why> | skipped:<why>; '' = Shorter not pressed
     smsRewrite:      String(window._lpRefineOutcome || '').slice(0, 48),   // (v9.7.919) shipped | held:<why> | skipped:<why>; '' = the rewrite step never ran
     // (v9.7.311) Routing trace — PII-free decisions that shape the draft (exit/pause, fresh-lead,

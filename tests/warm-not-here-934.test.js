@@ -79,8 +79,9 @@ for (const f of BUILDS) {
   console.log(' 2. controls:');
   feed(WITH_TRIM);
   const p2 = prompt(LEAD()), b2 = block(p2);
-  check('their trim is here: the order is unchanged (answer first, then the warm line), and Lifecare still opens', () =>
-    [/\n1\. Answer anything they asked first/.test(b2), /not in stock today \(see the INVENTORY line\)/.test(b2), /- OPEN with the Lifecare connection\./.test(p2), run('_lpLastFrNotHere')], [true, false, true, '']);
+  // (v9.7.935) the general order now opens on the warm line too, and the TrueCar partner follows it there as well (warm-first-935)
+  check('their trim is here: not this order, but the general one (warm line first since 935), and Lifecare follows the warm line', () =>
+    [/\n1\. One warm line that shows you read their lead: great choice on the 2027 Kia Seltos Hybrid S FWD\. It opens the message/.test(b2), /not in stock today \(see the INVENTORY line\)/.test(b2), /- OPEN with the Lifecare connection\./.test(p2), run('_lpLastFrNotHere')], [true, false, false, '']);
   feed(OTHER_TRIMS);
   const pF = prompt(LEAD({ leadSource: 'FullPath', fullpathConversion: 'By: System CONVERTED ON: Nurture Landing Page 2027 Kia Seltos Hybrid S FWD Lead Details: Click here to view complete lead information ( dashboard.example.com%2fleads... )' }));
   check('they acted on our marketing (FullPath): the 12/13 marketing order stands, not this one', () =>
