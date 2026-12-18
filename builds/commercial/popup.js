@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.934 (Commercial. THE WARM LINE OPENS, THEN THE NEWS THAT THE CAR IS NOT IN STOCK. Owner, 12/17: the great-choice line should open the message, then move to the car not being available. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3132455325, 12/17 (on 933): a TrueCar partner lead on a 2027 Seltos Hybrid S FWD, our first reach-out, with none of that trim on the lot and ten Seltos in other trims. The first reach-out order began with answering anything they asked, so the draft opened on the news, the email put its warm line in the second paragraph, and the text rewrite added its own great-choice line after the news. (1) When the inventory answer says the car they asked about is NONE in stock, the first reach-out gets its own order: the warm line first, right after their name; then, once and plainly, that the exact one is not in stock and what we have instead (a question in their inquiry is answered here); an invitation to come see the other options, never the car that is not here; then the two times. The marketing order (12/13) and the order for a car that is here are unchanged. (2) The TrueCar rule that put the partner or TrueCar in the opening now puts it right after the warm line on that message. (3) The text rewrite is told the same order, and a rewrite that puts its warm line (a great choice or a thank-you) after the news that the car is not in stock, when the first pass did not, does not ship: the first pass does, logged. TESTS: NEW warm-not-here-934.test.js (17 per build, 34): the inventory flag, the new order and its invitation, the TrueCar partner and plain rules, controls for a trim in stock, a marketing lead and a follow-up, the rewrite instruction and its control, the order check on the 12/17 text and other wordings, and the rewrite guard with two controls. NON-VACUITY against v9.7.933: 13 of 17 fail per build; the four that pass are controls. Nineteen mutations of the change each fail at least one check. VERIFIED: run-all 388 suites, 12,603 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.933.)
 // Lead Pro -- popup.js  v9.7.933 (Commercial. A GRAND HIGHLANDER WAS CALLED A HIGHLANDER. Owner, 12/17: ask whether they are open to pre-owned, give an example, then pivot to the new Grand Highlander options. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132360389, 12/17 (on 932): a Facebook lead with no vehicle on file, and a connected call whose note said they want 2026 Highlanders and that we only have 2027 Limiteds. Nothing read a model named on a call when the lead has no vehicle, so the prompt told the model to ask what they want and carried no stock; the text said we have 2027 Highlander Limited models. The 2027 Limiteds on the lot are Grand Highlander Limiteds, and there is no new Highlander. (1) On a lead with no vehicle, a model that a connected call on this lead says they want is the named model, read like one the customer wrote: plurals count, a model we said we have is not their want, a want word wins, and a car they own or trade is not it. The customer's own words now read plurals too, and the Corolla Cross is read whole. (2) A Highlander is not a Grand Highlander and a Corolla is not a Corolla Cross in every stock count: the named-model count and the call-wants units. (3) When the lot holds both, the prompt says they are two different models, gives the stock of each, new and pre-owned, and says which model years are only the longer one. With no new one of what they asked for, it gives the order: say so plainly, ask whether they are open to pre-owned with one example, then offer the new Grand Highlanders by their full name. The Facebook model-only line points at that order instead of saying we carry the model. (4) At render, a draft that never names the Grand Highlander but writes a model year of Highlander that only Grand Highlanders on our lot have gets the full name; a sentence saying we do not have one is left alone. TESTS: NEW nameplate-933.test.js (16 per build, 32): the nameplate check, the call reader and its controls, the 12/17 lead through populateFromData and the prompt, a lot with no pre-owned Highlander, a lot with a new one, the customer's own words, the call-wants units on a Camry lead, and the render backstop with controls. NON-VACUITY against v9.7.932: 15 of 16 fail per build; the one that passes is the render control that expects no change. Fifteen mutations of the change each fail at least one check. VERIFIED: run-all 387 suites, 12,569 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.932.)
 // Lead Pro -- popup.js  v9.7.932 (Commercial. A DRAFT QUOTED A BUDGET THE CUSTOMER NEVER GAVE US. Owner, 12/17: "Build 932". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132356770, 12/17 (on 931): a first-contact Click & Go lead with no steps taken (the page read worked and the draft made the narrow-it-down move), and the Key Information panel's Buying Signals row, the CRM's own estimate dated 10/07, listed a price band of 40K to 60K among the interests. The customer never mentioned money, and both drafts offered options in their forty-to-sixty-thousand-dollar range, under rules that said never to quote the row or reveal it. (1) The price band comes out of the Buying Signals text before the model sees it: from the panel row wherever it is read, from the field when the panel is filled, from the panel payload (a later frame can merge the field back), and from the scenario classifier. New or used, a make, a body style and a model still arrive; a band alone leaves only the shopping stage. Model names with numbers are not bands. (2) On AI Buying Signal leads without the CDP summary the matrix had been reading the band as the model they wanted; it now reads the interests that are left. A budget the customer wrote themselves is untouched. TESTS: NEW buying-band-932.test.js (14 per build, 28): the band remover on the 12/17 row and six other shapes, the 12/17 lead's prompt through the panel, the fill-in from the row, the payload on a field merged back late, the AI Buying Signal matrix, the scenario classifier, and controls. NON-VACUITY against v9.7.931: 11 of 14 fail per build; the 3 that pass are the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 386 suites, 12537 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.931.)
 // Lead Pro -- popup.js  v9.7.931 (Commercial. A COLOR CODE AND OUR WORD FOR THE DATA REACHED A CUSTOMER. Owner, 12/17: "Build 931 make those fixes". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3120806764, 12/16 (on 929): the text and the email offered a 2026 Pilot Touring AWD in Radiant Red Metallic II "and one in Gv" -- the code the store's inventory carries for the second unit's paint -- and after the Expand chip the email opened that sentence by naming the inventory feed as its source. (1) A color of one or two characters is a code, as a short one with a digit already was; three-letter names such as Red and Tan stay. (2) Codes come off once, where a store's inventory arrives, so every reader sees a unit with no color rather than the code; before, most readers took the color as it came and only a few cleaned it. The diag names the count and the codes. (3) The lead's own color is cleaned the same way. (4) Every text, email and voicemail is cleared of our word for the data: a sentence where the feed shows two in stock now says we have two, an according-to-the-feed clause goes, and our inventory feed becomes our inventory. Their Facebook feed, a news feed and feedback are left alone. TESTS: NEW feed-color-931.test.js (15 per build, 30): the cleaner, the real inventory load with fetch stubbed, the prompt for the 12/16 lead's shape, the lead's own color, the 12/16 email through the spelling pass, the other rewrites and the controls. NON-VACUITY against v9.7.930: 9 of 15 fail per build; the 6 that pass are the controls and the digit codes 930 already dropped. Eight mutations of the change each fail at least one check. VERIFIED: run-all 385 suites, 12509 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.930.)
@@ -6083,7 +6084,11 @@ function _lpUnconfirmedReachTimes(d) {
     return !!(_lpFirstReachOut(d) && _lpFirstReachTimesOk(d) && _lpFirstReachUnconfirmed(d));
   } catch (e) { return false; }
 }
+// (v9.7.934) The car on the lead when the first reach-out opened on the warm line because it is not in stock (read by the text
+// rewrite, like _lpLastVisitDecision); '' otherwise.
+var _lpLastFrNotHere = '';
 function _lpFirstReachOutBlock(d) {
+  _lpLastFrNotHere = '';
   try {
     if (!_lpFirstReachOut(d) || (typeof _lpAddApptOn === 'function' && _lpAddApptOn(d))) return '';
     if (_lpFirstReachTimesOk(d)) {
@@ -6109,6 +6114,27 @@ function _lpFirstReachOutBlock(d) {
           + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
           + '- At most one exclamation point in the whole message.\n'
           + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 5: keep steps 1 to 4 and close as that line allows.\n'
+          + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
+      }
+      // (v9.7.934) THE CAR THEY ASKED ABOUT IS NOT IN STOCK. Kia Baytown lead 3132455325 (log457, 12/17): a TrueCar lead on a 2027 Seltos
+      // Hybrid S FWD with none of that trim on the lot and ten in other trims. Step 1 below (answer anything they asked first) put the
+      // news first, and the text read "...isn't in stock today, but we have other Seltos options to look at. Great choice on the Seltos!"
+      // Owner, 12/17: "Great choice on the Seltos should open the message then transition to not being available." The warm line opens,
+      // the news follows it once and plainly with what we have instead, and the invitation is to come see those, never the car that is
+      // not here. The same ruling as 12/13 on the marketing path above.
+      var _frWw = (typeof _lpWhatWeHave === 'function') ? _lpWhatWeHave(d) : null;
+      if (_frWw && _frWw.none) {
+        _lpLastFrNotHere = String(d.vehicle || '').trim() || 'the car on the lead';
+        try { console.log('[LP FIRST REACH-OUT DIAG] the car they asked about is not in stock -- the warm line opens, then the news, then what we have (owner, 12/17)'); } catch (eL4) {}
+        return 'FIRST REACH-OUT — WARM INVITE WITH TWO TIMES: this is the first message a person on our team sends on this lead. Write it the way a real person who is glad to hear from them would -- warm, personable and natural, never a script or a flyer. The exact one they asked about is not in stock today (see the INVENTORY line). Build it in this order:\n'
+          + '1. Open with one warm line that shows you read their lead: ' + w.ack + '. It comes first, right after their name, before any news about stock; a line about where they came from can follow it.\n'
+          + '2. Then, once and plainly, what the INVENTORY line says: that exact one is not in stock today, and what we do have instead. A question in their inquiry is answered here too.\n'
+          + '3. A warm invitation that follows from it: come take a look at the other options. Never invite them to see or drive the exact one they asked about: it is not here.\n'
+          + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.\n'
+          + '- Never put the warm line after the news that it is not in stock.\n'
+          + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
+          + '- At most one exclamation point in the whole message.\n'
+          + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 4: keep steps 1 to 3 and close as that line allows.\n'
           + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
       }
       return 'FIRST REACH-OUT — WARM INVITE WITH TWO TIMES: this is the first message a person on our team sends on this lead. Write it the way a real person who is glad to hear from them would -- warm, personable and natural, never a script or a flyer. Build it in this order:\n'
@@ -6800,7 +6826,7 @@ function _lpWhatWeHave(d) {
     var L = ['📦 WHAT WE HAVE IN THE ' + base.toUpperCase() + ' RIGHT NOW (this store\'s inventory feed, checked for this grab -- real units; never give a stock number or a price). ' + (_wwFp ? 'They acted on our marketing for ' + wantDesc + ' (they did not ask a question).' : 'They asked about ' + wantDesc + '.')];
     // (v9.7.799) Their trim in the other model year, when their year is not here: said as Gil words it -- "We have the 2027 Q7
     // Premium available" -- with no sentence about the year they asked for not being in stock.
-    var _adjLine = '', _adjName = '';
+    var _adjLine = '', _adjName = '', _wwNone = false;   // (v9.7.934) _wwNone: the NONE line went in
     if (!exact.length && adjSame.length) {
       var _ay = String(adjSame[0].year || (String(adjSame[0].vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]);
       var _ayUnits = adjSame.filter(function (u) { return String(u.year || (String(u.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]) === _ay; });
@@ -6820,7 +6846,7 @@ function _lpWhatWeHave(d) {
       L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': the inventory record does not show whether ' + (exactUnk.length === 1 ? 'this one is ' : 'these are ') + _unkW + ' -- ' + grp(exactUnk) + '. '
         + 'NEVER say one is or is not ' + _unkW + '; say we have the ' + base + (want.disp ? ' ' + want.disp : '') + (colors.length ? ' in ' + colors.join(' or ') : '') + ' and you will confirm that for them.');
     }
-    else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
+    else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) { L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.')); _wwNone = !exact.length; }
     else L.push('- In stock: ' + grp(pool.slice(0, 8)) + '.');
     if (newAlt.length) {
       L.push('- Brand NEW (they asked for pre-owned): ' + grp(newAlt) + '. No pre-owned one matches and this does -- the feed confirms it is here. Name it as a NEW one (never call it pre-owned, used or certified), and ask which they would rather: the new one, or for you to keep watching for a pre-owned '
@@ -6876,7 +6902,7 @@ function _lpWhatWeHave(d) {
       + (_dvWant ? '; never call a unit ' + _dvWant + ' unless ' + _dvWant + ' is printed beside it' : '') + '.'
       + (_pwWant ? ' Hybrid or gas: a unit is a hybrid only where its name or label above says so, and gas only where labeled gas; otherwise do not say which it is.' : '')
       + (_spWant ? ' Engine and transmission: state them only as printed beside a unit. A unit is turbocharged only where "turbo" is printed; never say a unit is NOT turbocharged -- the record does not say.' : ''));
-    return { text: L.join('\n'), exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
+    return { text: L.join('\n'), none: _wwNone, exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
   } catch (e) { return null; }
 }
 
@@ -27301,6 +27327,19 @@ function _lpThanksAfterSold(t) {
     return m ? m[0] : '';
   } catch (e) { return ''; }
 }
+// (v9.7.934) A warm line after the news that the car is not in stock: the warm line it found, or ''. Lead 3132455325 (log457): the
+// rewrite read "the 2027 Seltos Hybrid S FWD isn't in stock today, but we have other Seltos options to look at. Great choice on the
+// Seltos!" The warm line is "great choice" (or a pick) or a thank-you (LP_WARM_THANKS_RX).
+var LP_NOT_HERE_RX = /\b(?:isn['\u2019]?t|is\s+not|aren['\u2019]?t|are\s+not)\s+(?:in\s+stock|on\s+(?:the|our)\s+lot|here)\b|\bnot\s+in\s+stock\b|\bout\s+of\s+stock\b|\b(?:don['\u2019]?t|do\s+not)\s+have\s+(?:that\s+one|one|any)\b|\b(?:don['\u2019]?t|do\s+not)\s+have\s+[^.!?\n]{0,60}?\bin\s+stock\b/i;
+var LP_WARM_PICK_RX = /\b(?:great|excellent|good|nice|solid)\s+(?:choice|pick)\b/i;
+function _lpWarmAfterNotHere(t) {
+  try {
+    var s = String(t || ''), g = s.match(LP_NOT_HERE_RX);
+    if (!g) return '';
+    var rest = s.slice(g.index + g[0].length), m = rest.match(LP_WARM_PICK_RX) || rest.match(LP_WARM_THANKS_RX);
+    return m ? m[0] : '';
+  } catch (e) { return ''; }
+}
 function _lpRewriteNewFacts(pass1, out, email, d) {
   var why = [];
   try {
@@ -27972,7 +28011,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     + 'EMAIL TO CARRY: plenty of customers read the text and never open the email, so a text that '
     + 'defers the reason to come in has sent them nothing.');
   // (v9.7.889) the first reach-out: its point is the one engaging question, so the text ends on it
-  if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.');   // (v9.7.904)
+  if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.'
+    + (_lpLastFrNotHere ? ' The warm line opens the text, right after their name, and the news that the exact one they asked about is not in stock comes after it -- never the other way around.' : ''));   // (v9.7.904) (v9.7.934)
   else if (_rfVd && _rfVd.level >= 2 && /FIRST REACH-OUT/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s useful line (what is on our lot, what we will do for them, the offer), and end on the same light invitation the email makes -- to come see the car or go over their options -- with no time, no day and no other question.');   // (v9.7.893; v9.7.897 the light invite)
   // (v9.7.896) whatever it asks, the question names the thing it asks about
   out.push('If the text asks a question, it is concrete: it names the one thing it asks about (whether they have a trade, cash or financing, when they want it, what they drive now, which of two trims), so they can answer in a word or two. Never an open-ended question about the process ("what is the main thing left to settle", "what part of the deal", "what would be most helpful", "what would help you decide", "what detail can I clarify").');
@@ -28572,6 +28612,15 @@ async function _lpRefineSms(pass1, emailText, d) {
         return null;
       }
     } catch (eRfTy) {}
+    // (v9.7.934) The rewrite put its warm line after the news that the car is not in stock, and the first pass did not (see _lpWarmAfterNotHere).
+    try {
+      var _rfWn = (typeof _lpWarmAfterNotHere === 'function') ? _lpWarmAfterNotHere(out) : '';
+      if (_rfWn && !_lpWarmAfterNotHere(pass1)) {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite put its warm line ("' + _rfWn + '") after the news that the car is not in stock; the warm line opens | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfWn) {}
     // (v9.7.918) Last: the rewrite stated what the first pass did not and our records do not hold (see _lpRewriteNewFacts).
     try {
       var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
@@ -36270,6 +36319,17 @@ function buildUserPrompt(data) {
 
   // (v9.7.889) the first reach-out builds engagement -- see _lpFirstReachOutBlock
   try { var _froB = _lpFirstReachOutBlock(data); if (_froB) lines.push('', '\ud83e\udd1d ' + _froB); } catch (eFro) {}
+  // (v9.7.934) On a first reach-out about a car that is not in stock the warm line opens the message (owner, 12/17), so a source rule
+  // that says to open with the source (TrueCar: "OPEN with the Lifecare connection") now puts the source right after the warm line.
+  try {
+    if (_froB && _lpLastFrNotHere) {
+      for (var _frI = 0; _frI < lines.length; _frI++) {
+        if (typeof lines[_frI] !== 'string') continue;
+        lines[_frI] = lines[_frI].replace(/^- OPEN with the (.+?) connection\.$/m, '- Mention the $1 connection right after the warm line that opens the message (see FIRST REACH-OUT below), never before it.')
+          .replace(/^- MUST mention TrueCar in the opening\.$/m, '- MUST mention TrueCar early: right after the warm line that opens the message (see FIRST REACH-OUT below), never before it.');
+      }
+    }
+  } catch (eFrO) {}
   // (v9.7.892) FOLLOW-UPS GIVE BEFORE THEY ASK. Owner, 11/24: "fold the stalled length and follow ups in general ... and actually look into
   // expanding the first touch also". On 11/23 the Expand chip was pressed 11 times, every one on a stalled follow-up, every result sent.
   // No length target (owner, 9/16: no sentence constraint): the Expand chip's job -- substance before the question -- becomes the default.
