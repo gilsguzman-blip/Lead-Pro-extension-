@@ -70,18 +70,19 @@ for (const f of BUILDS) {
   check('...one block only, the INVENTORY line still says NONE, and the decision is logged', () =>
     [(p1.match(/FIRST REACH-OUT — /g) || []).length, /- The 2027 Seltos Hybrid S: NONE in stock today\./.test(p1),
      lg1.some(l => /\[LP FIRST REACH-OUT DIAG\] the car they asked about is not in stock -- the warm line opens, then the news, then what we have \(owner, 12\/17\)/.test(l))], [1, true, true]);
+  // (v9.7.936) worded as a thank-you inside the warm line, never a reason (lead-words-936)
   check('the TrueCar partner rule no longer says to OPEN with Lifecare: it follows the warm line', () =>
-    [/\n- Mention the Lifecare connection right after the warm line that opens the message \(see FIRST REACH-OUT below\), never before it\./.test(p1), /- OPEN with the Lifecare connection\./.test(p1)], [true, false]);
+    [/\n- Thank them for coming through the Lifecare connection inside the warm line that opens the message \(see FIRST REACH-OUT below\), never before it\. Never give it as the reason for anything else \(no "since you came through Lifecare"\)\./.test(p1), /- OPEN by thanking them for coming through the Lifecare connection\./.test(p1)], [true, false]);
   check('...and on a plain TrueCar lead, TrueCar is mentioned early, right after the warm line', () => {
     const p = prompt(LEAD({ leadSource: 'Truecar' }));
-    return [/\n- MUST mention TrueCar early: right after the warm line that opens the message \(see FIRST REACH-OUT below\), never before it\./.test(p), /- MUST mention TrueCar in the opening\./.test(p)]; }, [true, false]);
+    return [/\n- MUST thank them for reaching out through TrueCar inside the warm line that opens the message \("thanks for reaching out through TrueCar, and great choice on \.\.\."; see FIRST REACH-OUT below\), never before it\. Never give it as the reason for anything else \(no "since you came through TrueCar"\)\./.test(p), /- MUST thank them for reaching out through TrueCar in the opening\./.test(p)]; }, [true, false]);
 
   console.log(' 2. controls:');
   feed(WITH_TRIM);
   const p2 = prompt(LEAD()), b2 = block(p2);
   // (v9.7.935) the general order now opens on the warm line too, and the TrueCar partner follows it there as well (warm-first-935)
   check('their trim is here: not this order, but the general one (warm line first since 935), and Lifecare follows the warm line', () =>
-    [/\n1\. One warm line that shows you read their lead: great choice on the 2027 Kia Seltos Hybrid S FWD\. It opens the message/.test(b2), /not in stock today \(see the INVENTORY line\)/.test(b2), /- OPEN with the Lifecare connection\./.test(p2), run('_lpLastFrNotHere')], [true, false, false, '']);
+    [/\n1\. One warm line that shows you read their lead: great choice on the 2027 Kia Seltos Hybrid S FWD\. It opens the message/.test(b2), /not in stock today \(see the INVENTORY line\)/.test(b2), /- OPEN by thanking them for coming through the Lifecare connection\./.test(p2), run('_lpLastFrNotHere')], [true, false, false, '']);
   feed(OTHER_TRIMS);
   const pF = prompt(LEAD({ leadSource: 'FullPath', fullpathConversion: 'By: System CONVERTED ON: Nurture Landing Page 2027 Kia Seltos Hybrid S FWD Lead Details: Click here to view complete lead information ( dashboard.example.com%2fleads... )' }));
   check('they acted on our marketing (FullPath): the 12/13 marketing order stands, not this one', () =>

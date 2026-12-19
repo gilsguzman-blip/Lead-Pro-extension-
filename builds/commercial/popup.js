@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.936 (Commercial. THREE FROM THE 12/18 REVIEW: NO "THIS LEAD" TO A CUSTOMER, TRUECAR IS A THANK-YOU, THE REWRITE'S COLOR CHECK READS THE LOT. Owner, 12/19: "Build it". Extension plus reporter v1.29 (an Expand line); proxy v7.95, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer "The vehicle on this lead is ready for you to see", the prompt's own words for a car whose name had not come through. Every text, email and voicemail now says "the vehicle you asked about" (or the car, SUV, truck or one), and "this lead", "your lead" or "the lead you sent" is their inquiry; "lead time", the verb, "leads" and "mislead" are left alone. Why that lead's car had no name, with a stock number on it, needs its dump. (2) Kia Baytown TrueCar lead 3132734505 (12/18, on 935): "Since you came through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came through TrueCar, would 1:00 PM or 1:45 PM today work better?". The TrueCar rule now says to thank them for reaching out through TrueCar in the opening and never give it as the reason for anything else; on a first reach-out with two times the thank-you sits inside the warm line; a TrueCar partner the same, by its name. The text rewrite is told to keep how they reached us as a thank-you, never a reason. A sentence that opens "Since (Because, As) you came (reached out, found us...) through TrueCar," becomes "Thanks for reaching out through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, loses the clause. Facebook and a "since" in mid-sentence are left alone. (3) The rewrite kept its first draft for a color on 26 drafts on 12/18 (10 on 12/17): an email that names colors only inside a question ("Would you prefer the Gray XLE or the White LE?") did not count them as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot. On a lead with no unit of its own, a color on this grab's inventory for the lead's model, in its condition, is backed, matched as a whole word ("Ruby Flare" is not red). A lead with its own unit is still held to that unit's paint. REPORTER v1.29: an Expand line beside the Shorter line counts extension 9.7.935's meta.expand (grew, retried and shipped, retried and kept with why, skipped, sent). TESTS: NEW lead-words-936.test.js (23 per build, 46) and reporter-v129.test.js (8; v1.28 fails 6, the two that pass are controls). Updated by design: warm-not-here-934 and five-fixes-935 (the TrueCar rule wording). NON-VACUITY against v9.7.935: 14 of 23 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 391 suites, 12,731 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.935.)
 // Lead Pro -- popup.js  v9.7.935 (Commercial. FIVE FROM THE 12/17 REPORT: HOURS, BUDGET, THE WARM LINE FIRST, EXPAND, STALLED STOCK. Owner, 12/17: "3129362229 there's only one car in inventory in budget. 3132185580 hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat. That should be in the rules. Fix the other issues accordingly", then "If the inventory is thin on budget then we should offer to come in and look at our options without naming budget." Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) HOURS. Audi Lafayette lead 3132185580: the rules already carried 9 to 7 weekdays and 9 to 6 Saturday, and the email said so ("open weekdays from 9:00 AM to 7:00 PM"); the closing-hour check read 7 PM as a time offered and wrote the day's two slots over the hours ("from 10:15 AM or 11:00 AM"), taking the period with it, and the hours check missed "is open weekdays from". Now a sentence that states the hours (open, hours, closes at, until, or two clocks joined by to or a dash) is never treated as an offer by the closing-hour or past-time checks; the hours check reads "is open weekdays"; hours nobody asked about still go, and when they share a sentence with a time offered only the hours clause goes; a replaced clock keeps its period. (2) BUDGET. Audi Lafayette lead 3129362229: a top price in the customer's own words (a text, an email, a relayed call, the inquiry; never a payment, a down payment, a trade value, mileage or a figure we quoted) is read, and the store's units priced inside it are counted. Two or fewer: the prompt says never to repeat the budget or any figure and to invite them in to look at our options; more: it may say we have options in their range, never a price. The text rewrite is told the same, and a rewrite that names a dollar figure the first pass did not, does not ship. (3) THE WARM LINE OPENS EVERY FIRST REACH-OUT. Honda Baytown TrueCar lead 3132454935: the regenerated text put its thank-you third. The first reach-out order with two times is now the warm line first, right after their name, then the answer to anything they asked, the invitation and the two times; the TrueCar rules put TrueCar or the partner right after the warm line; the text rewrite is told so, and a rewrite that moves the warm line out of the opening, when the first pass had it there, does not ship. (4) EXPAND. Honda Baytown lead 2104815319 (150 to 149 characters) and Audi Lafayette lead 3125958829 (its question in the middle): the text on screen at the press is kept, and a new text that did not grow 20% or left its question before other sentences is sent back once with the email and a character floor; the retry ships only if it grew, kept every time, its question last, the name, and adds no number or fact found in neither the text nor the email. The Expand rule asks for the question last. The outcome is on the feedback row. (5) STALLED FOLLOW-UPS GIVE WHAT IS ON THE LOT. Toyota Baytown leads 3130236308 and 3130208636: a stalled follow-up on a model now gets the inventory answer (what is on the lot, by trim and color) so GIVE BEFORE YOU ASK has units to give. TESTS: NEW five-fixes-935.test.js (37 per build, 74). Updated by design: what-we-have-789 and owed-asks-861 (their controls were stalled leads; one now has a recent reply, the other expects the inventory answer) and warm-not-here-934 (the trim-in-stock control now has the warm line first). NON-VACUITY against v9.7.934: 29 of 37 fail per build; the eight that pass are controls. Thirty-six mutations of the change each fail at least one check. VERIFIED: run-all 389 suites, 12,677 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.934.)
 // Lead Pro -- popup.js  v9.7.934 (Commercial. THE WARM LINE OPENS, THEN THE NEWS THAT THE CAR IS NOT IN STOCK. Owner, 12/17: the great-choice line should open the message, then move to the car not being available. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3132455325, 12/17 (on 933): a TrueCar partner lead on a 2027 Seltos Hybrid S FWD, our first reach-out, with none of that trim on the lot and ten Seltos in other trims. The first reach-out order began with answering anything they asked, so the draft opened on the news, the email put its warm line in the second paragraph, and the text rewrite added its own great-choice line after the news. (1) When the inventory answer says the car they asked about is NONE in stock, the first reach-out gets its own order: the warm line first, right after their name; then, once and plainly, that the exact one is not in stock and what we have instead (a question in their inquiry is answered here); an invitation to come see the other options, never the car that is not here; then the two times. The marketing order (12/13) and the order for a car that is here are unchanged. (2) The TrueCar rule that put the partner or TrueCar in the opening now puts it right after the warm line on that message. (3) The text rewrite is told the same order, and a rewrite that puts its warm line (a great choice or a thank-you) after the news that the car is not in stock, when the first pass did not, does not ship: the first pass does, logged. TESTS: NEW warm-not-here-934.test.js (17 per build, 34): the inventory flag, the new order and its invitation, the TrueCar partner and plain rules, controls for a trim in stock, a marketing lead and a follow-up, the rewrite instruction and its control, the order check on the 12/17 text and other wordings, and the rewrite guard with two controls. NON-VACUITY against v9.7.933: 13 of 17 fail per build; the four that pass are controls. Nineteen mutations of the change each fail at least one check. VERIFIED: run-all 388 suites, 12,603 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.933.)
 // Lead Pro -- popup.js  v9.7.933 (Commercial. A GRAND HIGHLANDER WAS CALLED A HIGHLANDER. Owner, 12/17: ask whether they are open to pre-owned, give an example, then pivot to the new Grand Highlander options. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132360389, 12/17 (on 932): a Facebook lead with no vehicle on file, and a connected call whose note said they want 2026 Highlanders and that we only have 2027 Limiteds. Nothing read a model named on a call when the lead has no vehicle, so the prompt told the model to ask what they want and carried no stock; the text said we have 2027 Highlander Limited models. The 2027 Limiteds on the lot are Grand Highlander Limiteds, and there is no new Highlander. (1) On a lead with no vehicle, a model that a connected call on this lead says they want is the named model, read like one the customer wrote: plurals count, a model we said we have is not their want, a want word wins, and a car they own or trade is not it. The customer's own words now read plurals too, and the Corolla Cross is read whole. (2) A Highlander is not a Grand Highlander and a Corolla is not a Corolla Cross in every stock count: the named-model count and the call-wants units. (3) When the lot holds both, the prompt says they are two different models, gives the stock of each, new and pre-owned, and says which model years are only the longer one. With no new one of what they asked for, it gives the order: say so plainly, ask whether they are open to pre-owned with one example, then offer the new Grand Highlanders by their full name. The Facebook model-only line points at that order instead of saying we carry the model. (4) At render, a draft that never names the Grand Highlander but writes a model year of Highlander that only Grand Highlanders on our lot have gets the full name; a sentence saying we do not have one is left alone. TESTS: NEW nameplate-933.test.js (16 per build, 32): the nameplate check, the call reader and its controls, the 12/17 lead through populateFromData and the prompt, a lot with no pre-owned Highlander, a lot with a new one, the customer's own words, the call-wants units on a Camry lead, and the render backstop with controls. NON-VACUITY against v9.7.932: 15 of 16 fail per build; the one that passes is the render control that expects no change. Fifteen mutations of the change each fail at least one check. VERIFIED: run-all 387 suites, 12,569 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.932.)
@@ -7581,6 +7582,8 @@ function _lpAmericanSpelling(text) {
   if (typeof _lpScrubMetaLeak === 'function') s = _lpScrubMetaLeak(s);   // (v9.7.823) every SMS, email and voicemail passes here
   if (typeof _lpNoFeedWord === 'function') s = _lpNoFeedWord(s);   // (v9.7.931) and every one is cleared of "feed"
   if (typeof _lpNameplateFix === 'function') s = _lpNameplateFix(s);   // (v9.7.933) and a Grand Highlander keeps its full name
+  if (typeof _lpNoLeadWord === 'function') s = _lpNoLeadWord(s);   // (v9.7.936) and never says "this lead"
+  if (typeof _lpSourceReasonFix === 'function') s = _lpSourceReasonFix(s);   // (v9.7.936) and TrueCar is a thank-you, never a reason
   return s;
 }
 // (v9.7.933) The backstop to _lpNameplateLines. A draft that never says "Grand Highlander" but writes "2027 Highlander" when the lot
@@ -7659,6 +7662,46 @@ function _lpNoFeedWord(text) {
   if (!/feed/i.test(s)) return s;
   LP_FEED_RULES.forEach(function (r) { s = s.replace(r[0], function () { var o = r[1].apply(null, arguments); if (o !== arguments[0]) n++; return o; }); });
   if (n) { try { console.log('[LP FEED WORD DIAG] ' + n + ' "feed" phrase(s) reworded in a draft -- the customer never hears our word for the data'); } catch (e) {} }
+  return s;
+}
+// (v9.7.936) "THIS LEAD" IS OUR WORD, NOT THE CUSTOMER'S. Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer
+// "The vehicle on this lead is ready for you to see" -- the prompt's own words for a car whose name had not come through. A customer
+// never hears "lead": the vehicle on this lead is the vehicle they asked about, and this lead or your lead is their inquiry.
+var LP_LEAD_WORD_RULES = [
+  // "the vehicle on this lead" / "the car on the lead" / "the unit from your lead" -> "the vehicle you asked about"
+  [/\bthe\s+(vehicle|car|truck|suv|unit|one)\s+(?:on|from|in|for|attached\s+to|listed\s+on)\s+(?:this|your|the)\s+lead\b/gi,
+    function (m, noun) { var n = noun.toLowerCase(); return (/^T/.test(m) ? 'The ' : 'the ') + (n === 'unit' ? 'vehicle' : n === 'suv' ? 'SUV' : n) + ' you asked about'; }],
+  // "the lead you sent" -> "the inquiry you sent"
+  [/\bthe\s+lead\s+(?=you\s+(?:sent|submitted|filled\s+out|put\s+in)\b)/gi, function (m) { return /^T/.test(m) ? 'The inquiry ' : 'the inquiry '; }],
+  // "this lead" / "your lead" -> "your inquiry" (never "lead time")
+  [/\b(?:this|your)\s+lead\b(?!\s+(?:time|times|foot|role|singer|story))/gi, function (m) { return /^[TY]/.test(m) ? 'Your inquiry' : 'your inquiry'; }]
+];
+function _lpNoLeadWord(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/\blead\b/i.test(s)) return s;
+  LP_LEAD_WORD_RULES.forEach(function (r) { s = s.replace(r[0], function () { var o = r[1].apply(null, arguments); if (o !== arguments[0]) n++; return o; }); });
+  if (n) { try { console.log('[LP LEAD WORD DIAG] ' + n + ' "lead" phrase(s) reworded in a draft -- the customer never hears our word for their inquiry'); } catch (e) {} }
+  return s;
+}
+// (v9.7.936) HOW THEY REACHED US IS A THANK-YOU, NEVER A REASON. Kia Baytown lead 3132734505 (12/18, TrueCar, on 935): "Since you came
+// through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came
+// through TrueCar, would 1:00 PM or 1:45 PM today work better?" -- the rule to mention TrueCar early, put in as a cause. A sentence that
+// opens "Since (Because, As) you came (reached out, found us...) through TrueCar," loses that clause: it becomes "Thanks for reaching out
+// through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, the clause just goes.
+var LP_SOURCE_REASON_RX = /(^(?:(?:Hi|Hello|Hey)\s+)?[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,2},\s+|^|[.!?]["'\u201d\u2019)]?[ \t]+|\n[ \t]*)(?:[Ss]ince|[Bb]ecause|[Aa]s)\s+you(?:['\u2019]ve|\s+have)?\s+(?:came|come|reached\s+out|reached\s+us|found\s+us|contacted\s+us|connected\s+with\s+us|came\s+to\s+us|came\s+in|started\s+this)\s+(?:through|via|on|from|using|with)\s+(?:TrueCar|Truecar|TRUECAR|truecar)\s*,\s*([a-z])?/g;   // case-sensitive: a name is capitalized words
+var LP_TRUECAR_THANKS_RX = /\bthank(?:s|\s+you)\b[^.!?\n]{0,60}\bTrueCar\b/i;
+function _lpSourceReasonFix(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/truecar/i.test(s) || !/\b(?:since|because|as)\s+you\b/i.test(s)) return s;
+  var thanked = LP_TRUECAR_THANKS_RX.test(s);
+  s = s.replace(LP_SOURCE_REASON_RX, function (m, pre, ch) {
+    n++;
+    var afterName = /,\s+$/.test(pre) && !/[.!?\n]/.test(pre), rest = ch ? ch.toUpperCase() : '';
+    if (thanked) return pre + (afterName && ch ? ch : rest);
+    thanked = true;
+    return pre + (afterName ? 'thanks' : 'Thanks') + ' for reaching out through TrueCar. ' + rest;
+  });
+  if (n) { try { console.log('[LP SOURCE REASON DIAG] ' + n + ' "since you came through TrueCar" clause(s) made a thank-you -- how they reached us is never a reason'); } catch (e) {} }
   return s;
 }
 // (v9.7.871) THE GAP BETWEEN PAYOFF AND VALUE, IN DOLLARS. Kia Baytown lead 2112768568 (11/11): both drafts opened with "there's about
@@ -27493,7 +27536,21 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
     CRX.lastIndex = 0;
     var cIn = function (t) { var a = _lpRwStated(t, CRX); if (pRx) a = a.concat(_lpRwStated(t, pRx)); return a; };
     var c1 = cIn(base), unitPaint = String((unit && unit.color) || '').toLowerCase();
-    cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
+    // (v9.7.936) ...and, on a lead with no unit of its own, a color on today's lot for its model. 12/18: 26 rewrites kept back for a color
+    // (10 on 12/17). An email that asks "Would you prefer the Gray XLE or the White LE?" names those colors inside a question, which the
+    // check does not count as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot.
+    var lotPaint = function () { return false; };
+    try {
+      var _lpFam = !unit && !(d.stockNum || d.vin) && _lpModelFamilyKey(String(d.vehicle || d.vehicleRaw || ''));
+      var _lpC = _lpFam && _lpValueFactCache[d.dealerId], _lpU = (_lpC && _lpC.inv && _lpC.inv.units) || [], _lpFr = _lpFam ? _lpInvFreshness(d.dealerId) : null;
+      if (_lpFam && _lpU.length && _lpFr && _lpFr.fresh) {
+        var _lpLane = _lpCompLane(d.condition);
+        var _lpPaints = _lpU.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === _lpFam && (!_lpLane || (String(u.condition || '').toLowerCase() === 'new' ? 'new' : 'pre') === _lpLane); })
+          .map(function (u) { return String(u.color || ''); }).join(' | ');
+        lotPaint = function (c) { return new RegExp('\\b' + c + '\\b', 'i').test(_lpPaints); };
+      }
+    } catch (eLot) {}
+    cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0) && !lotPaint(c)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
     // a drivetrain
     var rec = String(d.voiDrivetrain || (typeof _lpUnitDrive === 'function' ? _lpUnitDrive(unit) : '') || '').toUpperCase();
     var d1 = _lpRwStated(base, LP_DRIVE_WORD_RX).map(_lpDriveCode);
@@ -28042,7 +28099,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     var _rsIn = (_rsP && _rsP.rx && _rsP.rx.test(String(pass1 || ''))) || (!!_rsN && String(pass1 || '').toLowerCase().indexOf(_rsN) !== -1);
     if (_rsP && (_rsP.shape === 'brand' || _rsP.shape === 'place') && _rsIn && !(d && d.isShowroomFollowUp)) {   // (v9.7.843) not after a visit
       out.push('\u2501\u2501\u2501 KEEP WHERE THEY CAME FROM \u2501\u2501\u2501');
-      out.push('The first draft names ' + _rsP.name + ' \u2014 how this customer reached us. Keep that mention in your version, once; it tells them we read what they sent.');
+      out.push('The first draft names ' + _rsP.name + ' \u2014 how this customer reached us. Keep that mention in your version, once; it tells them we read what they sent.'
+        + ' Say it as a thank-you, never as the reason for anything else (no "since you came through ' + _rsP.name + '").');   // (v9.7.936) lead 3132734505
       out.push('');
     }
   } catch (eRsP) {}
@@ -30642,9 +30700,10 @@ function buildUserPrompt(data) {
         '- Follow-up: read the transcript and continue naturally from where things left off.'
       ].join('\n')
       : [
+      // (v9.7.936) a thank-you, never a reason: lead 3132734505's "Since you came through TrueCar, would 1:00 PM or 1:45 PM work?"
       isTcPartner
-        ? '- OPEN with the ' + tcPartner + ' connection.'
-        : '- MUST mention TrueCar in the opening.',
+        ? '- OPEN by thanking them for coming through the ' + tcPartner + ' connection. Never give it as the reason for anything else (no "since you came through ' + tcPartner + '").'
+        : '- MUST thank them for reaching out through TrueCar in the opening. Never give it as the reason for anything else (no "since you came through TrueCar").',
       '- Do NOT re-pitch the vehicle from scratch.',
       '- Do NOT use high-pressure language.',
       '- If the vehicle is in stock: confirm it is here and offer to have it ready for them to see (skip the "pulled up" phrasing).',
@@ -36592,12 +36651,15 @@ function buildUserPrompt(data) {
   // (v9.7.934) On a first reach-out about a car that is not in stock the warm line opens the message (owner, 12/17), so a source rule
   // that says to open with the source (TrueCar: "OPEN with the Lifecare connection") now puts the source right after the warm line.
   // (v9.7.935) On every first reach-out with two times: the warm line opens them all now.
+  // (v9.7.936) The thank-you for TrueCar or the partner is part of that warm line, never a reason (lead 3132734505, 12/18).
   try {
     if (_froB && /^FIRST REACH-OUT \u2014 WARM INVITE WITH TWO TIMES/.test(_froB)) {
       for (var _frI = 0; _frI < lines.length; _frI++) {
         if (typeof lines[_frI] !== 'string') continue;
-        lines[_frI] = lines[_frI].replace(/^- OPEN with the (.+?) connection\.$/m, '- Mention the $1 connection right after the warm line that opens the message (see FIRST REACH-OUT below), never before it.')
-          .replace(/^- MUST mention TrueCar in the opening\.$/m, '- MUST mention TrueCar early: right after the warm line that opens the message (see FIRST REACH-OUT below), never before it.');
+        lines[_frI] = lines[_frI].replace(/^- OPEN by thanking them for coming through the (.+?) connection\. Never give it as the reason for anything else \(no "since you came through .+?"\)\.$/m,
+            '- Thank them for coming through the $1 connection inside the warm line that opens the message (see FIRST REACH-OUT below), never before it. Never give it as the reason for anything else (no "since you came through $1").')
+          .replace(/^- MUST thank them for reaching out through TrueCar in the opening\. Never give it as the reason for anything else \(no "since you came through TrueCar"\)\.$/m,
+            '- MUST thank them for reaching out through TrueCar inside the warm line that opens the message ("thanks for reaching out through TrueCar, and great choice on ..."; see FIRST REACH-OUT below), never before it. Never give it as the reason for anything else (no "since you came through TrueCar").');
       }
     }
   } catch (eFrO) {}

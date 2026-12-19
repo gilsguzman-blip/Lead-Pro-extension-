@@ -135,8 +135,9 @@ for (const f of BUILDS) {
   check('the order: the warm line first, right after their name, then their question, then the invitation and the two times', () =>
     [/\n1\. One warm line that shows you read their lead: [^\n]*\. It opens the message, right after their name\./.test(bT), /\n2\. Then answer anything they asked: a question in their inquiry is why they wrote, and it is answered here\./.test(bT),
      /\n- Never put the warm line after an answer, a fact about the car or a line about how they reached us: it opens the message\./.test(bT), /Answer anything they asked first/.test(bT)], [true, true, true, false]);
+  // (v9.7.936) worded as a thank-you inside the warm line, never a reason (lead-words-936)
   check('the TrueCar rule follows the warm line instead of opening the message', () =>
-    [/\n- MUST mention TrueCar early: right after the warm line that opens the message \(see FIRST REACH-OUT below\), never before it\./.test(pT), /- MUST mention TrueCar in the opening\./.test(pT)], [true, false]);
+    [/\n- MUST thank them for reaching out through TrueCar inside the warm line that opens the message \("thanks for reaching out through TrueCar, and great choice on \.\.\."; see FIRST REACH-OUT below\), never before it\. Never give it as the reason for anything else \(no "since you came through TrueCar"\)\./.test(pT), /- MUST thank them for reaching out through TrueCar in the opening\./.test(pT)], [true, false]);
   const vd = () => run('_lpLastVisitDecision = { level: 0, owner: "the FIRST REACH-OUT (two times, a warm invite; soft holds set aside)" };');
   check('the text rewrite: the warm line opens the text and the answer comes after it', () => { const r = quiet(() => { sb.__L = TC_LEAD(); run('lastScrapedData = globalThis.__L;'); vd(); return String(call('_lpBuildSmsRefinePrompt', TC_RIGHT, TC_EMAIL, TC_LEAD())); });
     return /No other question, and at most one exclamation point\. The warm line opens the text, right after their name; the answer to anything they asked comes after it\./.test(r); }, true);
