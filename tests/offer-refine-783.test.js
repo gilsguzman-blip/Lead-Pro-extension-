@@ -29,7 +29,7 @@ const PASS1 = 'Test, I’m glad a video would help. The Accord EX-L 2.0T has sol
 const EMAIL = 'Subject: A comparable Accord to consider\n\nHi Test,\n\nI’m glad a video would be helpful. I need to let you know the Accord EX-L 2.0T you asked about has sold. A comparable option we have in stock is a Certified Pre-Owned 2024 Honda Accord LX in Platinum White Pearl.\n\nWould you like me to send you a video of that Accord?\n\nAgent Name\nTest Store';
 const PROMISED = 'Test, I’ll send you a video of the Certified Pre-Owned 2024 Accord LX in Platinum White Pearl. The EX-L 2.0T you asked about has sold, but this is a comparable option we have in stock.\n' + SIG;
 const KEPT = 'Test, the EX-L 2.0T you asked about has sold, I’m sorry. We do have a Certified Pre-Owned 2024 Accord LX in Platinum White Pearl. Want a video of that one?' + SIG;
-const PROMISE_ASK = 'Test, the EX-L 2.0T has sold. I’ll send a video of the 2024 Accord LX CPO if that helps -- or would the 2025 SE suit you better?' + SIG;
+const PROMISE_ASK = 'Test, the EX-L 2.0T has sold. I’ll send a video of the 2024 Accord LX CPO if that helps -- or would a different trim suit you better?' + SIG;   // (v9.7.937) was "the 2025 SE": a year in neither the first pass nor the email is a new fact now
 const PLAIN1 = 'Test, the Accord is here and ready. Does Saturday at 10 AM work for a look?' + SIG;
 const PLAIN_EMAIL = 'Subject: Saturday\n\nHi Test,\n\nThe Accord is here. Does Saturday at 10 AM work?\n\nAgent Name\nTest Store';
 

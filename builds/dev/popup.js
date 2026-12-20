@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.937-dev (Dev. ONE FROM THE 12/19 REVIEW: A COUNT OF THE LOT, LABELED WITH THE LEAD'S YEAR. Owner, 12/20: "Build 937". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): after Expand the text read "I'd be happy to check our 28 pre-owned 2016 Honda Pilots". Neither the first draft nor the email has a 28 or a 2016. Since 935 a stalled follow-up gets the lot's inventory; the lead named a 2016 Pilot with no condition, so every Pilot counted, new and pre-owned, of every year, and the text rewrite was told "Our live inventory has 28 of the 2016 Honda Pilot in stock". (1) A lead that names a model year two or more years old and gives no condition shops pre-owned; the lead's own condition always wins. The 936 lot-color check reads the same lane. (2) The inventory answer's heading carries a year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026 PILOT" over pre-owned 2019-2023 Pilots), and a line says which units are that year and to name each by its own. (3) The rewrite's in-stock line says what the units are: "3 pre-owned Honda Pilots (model years 2019 to 2023) in stock, and none of them is a 2016", new and pre-owned said apart; when every unit is their year the line is as it was. (4) The rewrite keeps its first draft when it states a number in neither the first draft nor the email (new-fact:number in the report's rewrite table). Backed: digits or a number word there, "36k" for 36,000 and the other way round, the vehicle's name, a phone number; an appointment time keeps its own check. Shorter and Expand already refused a new number and are unchanged. TESTS: NEW count-year-937.test.js (25 per build, 50). Updated by design: offer-refine-783 (a control's rewrite offered "the 2025 SE", a year in neither the first draft nor the email, which the number check now keeps back) and appt-noveh-913 (its clock is pinned to a Monday; on a Saturday evening the real clock moved "Friday at 2 PM" to Saturday, on 936 as well). NON-VACUITY against v9.7.936: 16 of 25 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 392 suites, 12,781 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.936.)
 // Lead Pro -- popup.js  v9.7.936-dev (Dev. THREE FROM THE 12/18 REVIEW: NO "THIS LEAD" TO A CUSTOMER, TRUECAR IS A THANK-YOU, THE REWRITE'S COLOR CHECK READS THE LOT. Owner, 12/19: "Build it". Extension plus reporter v1.29 (an Expand line); proxy v7.95, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer "The vehicle on this lead is ready for you to see", the prompt's own words for a car whose name had not come through. Every text, email and voicemail now says "the vehicle you asked about" (or the car, SUV, truck or one), and "this lead", "your lead" or "the lead you sent" is their inquiry; "lead time", the verb, "leads" and "mislead" are left alone. Why that lead's car had no name, with a stock number on it, needs its dump. (2) Kia Baytown TrueCar lead 3132734505 (12/18, on 935): "Since you came through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came through TrueCar, would 1:00 PM or 1:45 PM today work better?". The TrueCar rule now says to thank them for reaching out through TrueCar in the opening and never give it as the reason for anything else; on a first reach-out with two times the thank-you sits inside the warm line; a TrueCar partner the same, by its name. The text rewrite is told to keep how they reached us as a thank-you, never a reason. A sentence that opens "Since (Because, As) you came (reached out, found us...) through TrueCar," becomes "Thanks for reaching out through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, loses the clause. Facebook and a "since" in mid-sentence are left alone. (3) The rewrite kept its first draft for a color on 26 drafts on 12/18 (10 on 12/17): an email that names colors only inside a question ("Would you prefer the Gray XLE or the White LE?") did not count them as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot. On a lead with no unit of its own, a color on this grab's inventory for the lead's model, in its condition, is backed, matched as a whole word ("Ruby Flare" is not red). A lead with its own unit is still held to that unit's paint. REPORTER v1.29: an Expand line beside the Shorter line counts extension 9.7.935's meta.expand (grew, retried and shipped, retried and kept with why, skipped, sent). TESTS: NEW lead-words-936.test.js (23 per build, 46) and reporter-v129.test.js (8; v1.28 fails 6, the two that pass are controls). Updated by design: warm-not-here-934 and five-fixes-935 (the TrueCar rule wording). NON-VACUITY against v9.7.935: 14 of 23 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 391 suites, 12,731 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.935.)
 // Lead Pro -- popup.js  v9.7.935-dev (Dev. FIVE FROM THE 12/17 REPORT: HOURS, BUDGET, THE WARM LINE FIRST, EXPAND, STALLED STOCK. Owner, 12/17: "3129362229 there's only one car in inventory in budget. 3132185580 hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat. That should be in the rules. Fix the other issues accordingly", then "If the inventory is thin on budget then we should offer to come in and look at our options without naming budget." Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) HOURS. Audi Lafayette lead 3132185580: the rules already carried 9 to 7 weekdays and 9 to 6 Saturday, and the email said so ("open weekdays from 9:00 AM to 7:00 PM"); the closing-hour check read 7 PM as a time offered and wrote the day's two slots over the hours ("from 10:15 AM or 11:00 AM"), taking the period with it, and the hours check missed "is open weekdays from". Now a sentence that states the hours (open, hours, closes at, until, or two clocks joined by to or a dash) is never treated as an offer by the closing-hour or past-time checks; the hours check reads "is open weekdays"; hours nobody asked about still go, and when they share a sentence with a time offered only the hours clause goes; a replaced clock keeps its period. (2) BUDGET. Audi Lafayette lead 3129362229: a top price in the customer's own words (a text, an email, a relayed call, the inquiry; never a payment, a down payment, a trade value, mileage or a figure we quoted) is read, and the store's units priced inside it are counted. Two or fewer: the prompt says never to repeat the budget or any figure and to invite them in to look at our options; more: it may say we have options in their range, never a price. The text rewrite is told the same, and a rewrite that names a dollar figure the first pass did not, does not ship. (3) THE WARM LINE OPENS EVERY FIRST REACH-OUT. Honda Baytown TrueCar lead 3132454935: the regenerated text put its thank-you third. The first reach-out order with two times is now the warm line first, right after their name, then the answer to anything they asked, the invitation and the two times; the TrueCar rules put TrueCar or the partner right after the warm line; the text rewrite is told so, and a rewrite that moves the warm line out of the opening, when the first pass had it there, does not ship. (4) EXPAND. Honda Baytown lead 2104815319 (150 to 149 characters) and Audi Lafayette lead 3125958829 (its question in the middle): the text on screen at the press is kept, and a new text that did not grow 20% or left its question before other sentences is sent back once with the email and a character floor; the retry ships only if it grew, kept every time, its question last, the name, and adds no number or fact found in neither the text nor the email. The Expand rule asks for the question last. The outcome is on the feedback row. (5) STALLED FOLLOW-UPS GIVE WHAT IS ON THE LOT. Toyota Baytown leads 3130236308 and 3130208636: a stalled follow-up on a model now gets the inventory answer (what is on the lot, by trim and color) so GIVE BEFORE YOU ASK has units to give. TESTS: NEW five-fixes-935.test.js (37 per build, 74). Updated by design: what-we-have-789 and owed-asks-861 (their controls were stalled leads; one now has a recent reply, the other expects the inventory answer) and warm-not-here-934 (the trim-in-stock control now has the warm line first). NON-VACUITY against v9.7.934: 29 of 37 fail per build; the eight that pass are controls. Thirty-six mutations of the change each fail at least one check. VERIFIED: run-all 389 suites, 12,677 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.934.)
 // Lead Pro -- popup.js  v9.7.934-dev (Dev. THE WARM LINE OPENS, THEN THE NEWS THAT THE CAR IS NOT IN STOCK. Owner, 12/17: the great-choice line should open the message, then move to the car not being available. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3132455325, 12/17 (on 933): a TrueCar partner lead on a 2027 Seltos Hybrid S FWD, our first reach-out, with none of that trim on the lot and ten Seltos in other trims. The first reach-out order began with answering anything they asked, so the draft opened on the news, the email put its warm line in the second paragraph, and the text rewrite added its own great-choice line after the news. (1) When the inventory answer says the car they asked about is NONE in stock, the first reach-out gets its own order: the warm line first, right after their name; then, once and plainly, that the exact one is not in stock and what we have instead (a question in their inquiry is answered here); an invitation to come see the other options, never the car that is not here; then the two times. The marketing order (12/13) and the order for a car that is here are unchanged. (2) The TrueCar rule that put the partner or TrueCar in the opening now puts it right after the warm line on that message. (3) The text rewrite is told the same order, and a rewrite that puts its warm line (a great choice or a thank-you) after the news that the car is not in stock, when the first pass did not, does not ship: the first pass does, logged. TESTS: NEW warm-not-here-934.test.js (17 per build, 34): the inventory flag, the new order and its invitation, the TrueCar partner and plain rules, controls for a trim in stock, a marketing lead and a follow-up, the rewrite instruction and its control, the order check on the 12/17 text and other wordings, and the rewrite guard with two controls. NON-VACUITY against v9.7.933: 13 of 17 fail per build; the four that pass are controls. Nineteen mutations of the change each fail at least one check. VERIFIED: run-all 388 suites, 12,603 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.933.)
@@ -6720,7 +6721,7 @@ function _lpWhatWeHave(d) {
     // (v9.7.912) the interior they want is what they asked about too (lead 3127580071: "a 2026 black leather seats for Toyota RAV4 hybrid")
     var _wwStall = !firstTouch && !asked && _lpStalledGive(d);   // (v9.7.935) a stalled follow-up gives what is on the lot
     if (!colors.length && !asked && !firstTouch && !_wwInt && !_wwStall) return null;
-    var lane = _lpCompLane(d.condition), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];
+    var lane = _lpLeadLane(d), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];   // (v9.7.937) an old year with no condition shops pre-owned
     // (v9.7.799) THE MODEL YEAR CHANGES OVER. A new unit from the year next to theirs (2027 for a 2026, or the other way) is kept
     // aside: the same trim in that year is an answer of its own (Audi Lafayette lead 2099714300: seven 2027 Q7 Premiums in stock,
     // and the prompt said the 2026 Q7 Premium was "NONE in stock today"). Gil, 10/14: "as we approach the new model years we need
@@ -6800,7 +6801,10 @@ function _lpWhatWeHave(d) {
         if (!m[k]) { m[k] = 0; order.push(k); } m[k]++; });
       return order.map(function (k) { return k + (m[k] > 1 ? ' x' + m[k] : ''); }).join('; '); };
     // (v9.7.805) a pre-owned ask spans model years (the pool is not filtered by year), and on a chat lead the year is the bot's placeholder
-    var base = ((vy && lane !== 'pre') ? vy + ' ' : '') + (String(((pool[0] || adjSame[0] || newAlt[0] || {}).model) || '').split(/\s+/)[0] || 'model');
+    // (v9.7.937) ...and the year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026
+    // PILOT" over pre-owned 2019-2023 Pilots; an older year gets the prior-model-year note instead, but the text rewrite reads this answer)
+    var _uYr = function (u) { return String(u.year || (String(u.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]); };
+    var base = ((vy && lane !== 'pre' && pool.every(function (u) { return _uYr(u) === vy; })) ? vy + ' ' : '') + (String(((pool[0] || adjSame[0] || newAlt[0] || {}).model) || '').split(/\s+/)[0] || 'model');
     var exact = pool.filter(function (u) { return (!want.norm || trimOk(u)) && (!colors.length || colorOk(u)); });
     // (v9.7.905) their trim and color with another drivetrain or power (exactOff), or none on record (exactUnk), is not "in stock"
     var exactOff = exact.filter(function (u) { return _fit(u) === 'no'; }), exactUnk = exact.filter(function (u) { return _fit(u) === 'unk'; });
@@ -6860,6 +6864,10 @@ function _lpWhatWeHave(d) {
     }
     else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) { L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.')); _wwNone = !exact.length; }
     else L.push('- In stock: ' + grp(pool.slice(0, 8)) + '.');
+    // (v9.7.937) the year they named, when units here are other years: each is named by its own year
+    if (vy && lane !== 'new' && pool.some(function (u) { return _uYr(u) !== vy; }))
+      L.push('- Model years: they named a ' + vy + '; ' + (pool.some(function (u) { return _uYr(u) === vy; }) ? 'only a unit listed as a ' + vy + ' is one' : 'none of these is a ' + vy)
+        + '. Name each one by its own model year, and never call one a ' + vy + ' unless it is listed as one.');
     if (newAlt.length) {
       L.push('- Brand NEW (they asked for pre-owned): ' + grp(newAlt) + '. No pre-owned one matches and this does -- the feed confirms it is here. Name it as a NEW one (never call it pre-owned, used or certified), and ask which they would rather: the new one, or for you to keep watching for a pre-owned '
         + (want.disp || 'one') + (colors.length ? ' in ' + colors.join(' or ') : '') + '. Never give its price.');
@@ -6914,7 +6922,7 @@ function _lpWhatWeHave(d) {
       + (_dvWant ? '; never call a unit ' + _dvWant + ' unless ' + _dvWant + ' is printed beside it' : '') + '.'
       + (_pwWant ? ' Hybrid or gas: a unit is a hybrid only where its name or label above says so, and gas only where labeled gas; otherwise do not say which it is.' : '')
       + (_spWant ? ' Engine and transmission: state them only as printed beside a unit. A unit is turbocharged only where "turbo" is printed; never say a unit is NOT turbocharged -- the record does not say.' : ''));
-    return { text: L.join('\n'), stalled: _wwStall, none: _wwNone, exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
+    return { text: L.join('\n'), stalled: _wwStall, none: _wwNone, exact: exact.length, label: exact.length ? _lpUnitsLabel(exact, vy, want.disp) : null, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
   } catch (e) { return null; }
 }
 
@@ -9788,6 +9796,33 @@ function _lpCustomerFacingThread(ctx) {
 //   4 TIEBREAKS   nearest model year, then lower miles, then fewest days on the lot.
 // The year floor (never an older model year than theirs) and "never the sold unit" stay as they were.
 function _lpCompLane(c) { var t = String(c || '').toLowerCase(); return /pre-?owned|used|cpo|certified/.test(t) ? 'pre' : (/\bnew\b/.test(t) ? 'new' : ''); }
+// (v9.7.937) THE LANE A LEAD SHOPS IN. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): the lead named a 2016 Pilot and
+// gave no condition, so every Pilot on the lot counted, new and pre-owned, of every year, and the text rewrite was told "Our live
+// inventory has 28 of the 2016 Honda Pilot in stock". The text read "our 28 pre-owned 2016 Honda Pilots". A model year two or more years
+// behind this one is not sold new: with no condition on the lead, it shops pre-owned. The lead's own condition always wins.
+function _lpLeadLane(d) {
+  var l = _lpCompLane(d && d.condition);
+  if (l) return l;
+  var y = +((String((d && (d.vehicle || d.vehicleRaw)) || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0]);
+  return (y && y <= new Date().getFullYear() - 2) ? 'pre' : '';
+}
+// (v9.7.937) What a set of units is, said truthfully, for a prompt line: "3 pre-owned Honda Pilots (model years 2019 to 2023)", "one new
+// Honda Pilot EX-L (model year 2026)", "5 Honda Pilots: 3 pre-owned (model years 2019 to 2023) and 2 new (model year 2026)". same: every
+// unit is the year the lead named, or the lead named none; vyN: how many are that year.
+function _lpUnitsLabel(units, vy, trim) {
+  units = units || [];
+  var yr = function (u) { return String(u.year || (String(u.vehicle || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0]); };
+  var isNew = function (u) { return String(u.condition || '').toLowerCase() === 'new'; };
+  var span = function (list) { var ys = list.map(yr).filter(Boolean).sort(); if (!ys.length) return '';
+    return ys[0] === ys[ys.length - 1] ? ' (model year ' + ys[0] + ')' : ' (model years ' + ys[0] + ' to ' + ys[ys.length - 1] + ')'; };
+  var u0 = units[0] || {}, name = ((u0.make ? u0.make + ' ' : '') + (String(u0.model || '').split(/\s+/)[0] || 'model') + (trim ? ' ' + trim : '')).trim();
+  var n = units.length, news = units.filter(isNew), pres = units.filter(function (u) { return !isNew(u); });
+  var vyN = vy ? units.filter(function (u) { return yr(u) === String(vy); }).length : n;
+  var text = (news.length && pres.length)
+    ? n + ' ' + name + 's: ' + pres.length + ' pre-owned' + span(pres) + ' and ' + news.length + ' new' + span(news)
+    : (n === 1 ? 'one ' : n + ' ') + (news.length ? 'new ' : 'pre-owned ') + name + (n === 1 ? '' : 's') + span(units);
+  return { text: text, same: !vy || vyN === n, vy: vy ? String(vy) : '', vyN: vyN, n: n };
+}
 var LP_COMP_PRICE_BAND = 2000;
 function _lpRankComparables(leadVeh, units, soldStock, soldVin, opts) {
   var lane = _lpCompLane(opts && opts.cond), price = Number(opts && opts.price) || 0;
@@ -27907,6 +27942,22 @@ function _lpRwStated(text, rx) {
   _lpRwClauses(text).forEach(function (c) { if (/\?\s*$/.test(c)) return; var m; rx.lastIndex = 0; while ((m = rx.exec(c))) seen[m[0].toLowerCase()] = 1; });
   return Object.keys(seen);
 }
+// (v9.7.937) The numbers a text states, as a set. A phone number is not one, and an appointment time has its own check. When backing,
+// a number written as a word (one to twelve, "a couple", "both") counts, and so do "36k" for 36,000 and 36,000 for "36k".
+var LP_RW_NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, first: 1, second: 2, third: 3, dozen: 12, couple: 2, single: 1, both: 2 };
+function _lpRwNums(text, backing) {
+  var s = String(text || '')
+    .replace(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, ' ')
+    .replace(/\b(?:1[0-2]|0?[1-9]):[0-5]\d\b|\b(?:1[0-2]|0?[1-9])\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])/gi, ' ');
+  var seen = {}, m, rx = /(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(\s?k\b)?/gi;
+  while ((m = rx.exec(s))) {
+    var n = +m[1].replace(/,/g, '');
+    seen[n] = 1;
+    if (backing) { if (m[2]) seen[n * 1000] = 1; if (n >= 1000 && n % 1000 === 0) seen[n / 1000] = 1; }
+  }
+  if (backing) { var w, wx = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|dozen|couple|single|both)\b/gi; while ((w = wx.exec(s))) seen[LP_RW_NUM_WORDS[w[1].toLowerCase()]] = 1; }
+  return seen;
+}
 function _lpRwTimes(text) {
   var seen = {}, m, rx = /\b(1[0-2]|0?[1-9]):([0-5]\d)\b|\b(1[0-2]|0?[1-9])\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])/gi;
   while ((m = rx.exec(String(text || '')))) seen[(+(m[1] || m[3])) + ':' + (m[2] || '00')] = 1;
@@ -27975,7 +28026,7 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
       var _lpFam = !unit && !(d.stockNum || d.vin) && _lpModelFamilyKey(String(d.vehicle || d.vehicleRaw || ''));
       var _lpC = _lpFam && _lpValueFactCache[d.dealerId], _lpU = (_lpC && _lpC.inv && _lpC.inv.units) || [], _lpFr = _lpFam ? _lpInvFreshness(d.dealerId) : null;
       if (_lpFam && _lpU.length && _lpFr && _lpFr.fresh) {
-        var _lpLane = _lpCompLane(d.condition);
+        var _lpLane = _lpLeadLane(d);   // (v9.7.937) an old year with no condition shops pre-owned
         var _lpPaints = _lpU.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === _lpFam && (!_lpLane || (String(u.condition || '').toLowerCase() === 'new' ? 'new' : 'pre') === _lpLane); })
           .map(function (u) { return String(u.color || ''); }).join(' | ');
         lotPaint = function (c) { return new RegExp('\\b' + c + '\\b', 'i').test(_lpPaints); };
@@ -27989,6 +28040,11 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
     // appointment times
     var tOld = _lpRwTimes(base), tNew = Object.keys(_lpRwTimes(out)).filter(function (t) { return !tOld[t]; });
     if (tNew.length) why.push('offered ' + tNew.join(' / '));
+    // (v9.7.937) a number: lead 3121800301's rewrite wrote "our 28 pre-owned 2016 Honda Pilots", and neither the first pass nor the email
+    // has a 28 (see _lpRwNums for what backs one)
+    var nOld = _lpRwNums(base + '\n' + String(d.vehicle || '') + '\n' + String(d.vehicleRaw || ''), true);
+    var nNew = Object.keys(_lpRwNums(out)).filter(function (n) { return !nOld[n]; });
+    if (nNew.length) why.push('stated the number ' + nNew.map(function (n) { return '"' + n + '"'; }).join(', '));
   } catch (e) {}
   return why;
 }
@@ -28013,7 +28069,12 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   try { if (!_lpPresenceOk(d) && typeof _lpWhatWeHave === 'function') { var _rfW = _lpWhatWeHave(d); if (_rfW && _rfW.exact > 0) _rfHave = _rfW; } } catch (eH) {}
   if (String(d.vehicle || d.vehicleRaw || '').trim() && !_lpPresenceOk(d) && _rfHave) {
     out.push('\u2501\u2501\u2501 THE MODEL THEY NAMED IS IN STOCK \u2501\u2501\u2501');
-    out.push('Our live inventory has ' + (_rfHave.exact === 1 ? 'one ' : _rfHave.exact + ' of the ') + String(d.vehicle || d.vehicleRaw).trim() + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names. Never say a particular one is ready for a test drive, held or set aside for them.');
+    // (v9.7.937) the units as they are when they are not all the year the lead named (lead 3121800301: "28 of the 2016 Honda Pilot")
+    var _rfLb = _rfHave.label || null;
+    out.push((_rfLb && !_rfLb.same
+        ? 'Our live inventory has ' + _rfLb.text + ' in stock, and ' + (_rfLb.vyN ? 'only ' + _rfLb.vyN + ' of them ' + (_rfLb.vyN === 1 ? 'is a ' + _rfLb.vy : 'are ' + _rfLb.vy + 's') : 'none of them is a ' + _rfLb.vy) + '. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names, and never call ' + (_rfLb.vyN ? 'any other' : 'one') + ' a ' + _rfLb.vy + '.'
+        : 'Our live inventory has ' + (_rfHave.exact === 1 ? 'one ' : _rfHave.exact + ' of the ') + String(d.vehicle || d.vehicleRaw).trim() + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names.')
+      + ' Never say a particular one is ready for a test drive, held or set aside for them.');
     out.push('');
   } else if (String(d.vehicle || d.vehicleRaw || '').trim() && _lpSoldLogOn(d) && !d.hasApptSet) {
     // (v9.7.922) the sold log says it sold (see _lpSoldLogHold): the sale and what we have instead are the message. With an
@@ -28706,6 +28767,7 @@ function _lpRefineOutcomeCode(line) {
     if (/stated the color/.test(m)) k.push('color');
     if (/\bstated (?!the color)[A-Z0-9]{3}\b/.test(m)) k.push('drive');
     if (/\boffered \d/.test(m)) k.push('time');
+    if (/stated the number/.test(m)) k.push('number');   // (v9.7.937)
     return 'held:new-fact' + (k.length ? ':' + k.join('+') : '');
   }
   var bare = m.replace(/\("[^\n]*?"\)/g, '()');   // quoted draft text never decides the code
