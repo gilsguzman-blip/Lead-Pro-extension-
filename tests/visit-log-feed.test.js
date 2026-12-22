@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.5, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.6, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -226,7 +226,10 @@ check('the same report read twice changes nothing the second time', F.planVisits
   // (v1.5) Locked columns: the rest is written, one email, and the report is tried again next run.
   grid2 = tab(); sets = []; let locked = true;
   const realGetRange = sheet.getRange;
-  sheet.getRange = (r, c) => { const g = realGetRange(r, c); return { setValue: (v) => { if (locked && c >= 15) throw new Error('You are trying to edit a protected cell or object.'); g.setValue(v); }, setNumberFormat() {} }; };
+  // Like Google: the write is accepted, and the lock is reported when writes are sent (flush).
+  let pendingLocked = false;
+  ctx.SpreadsheetApp.flush = () => { if (pendingLocked) { pendingLocked = false; throw new Error('You are trying to edit a protected cell or object.'); } };
+  sheet.getRange = (r, c) => { const g = realGetRange(r, c); return { setValue: (v) => { if (locked && c >= 15) { pendingLocked = true; return; } g.setValue(v); }, setNumberFormat() {} }; };
   thread.msgs.push(mk('L1', 'reportscheduler@motosnap.com', [csvAtt('Table_2589.csv', csv)]));
   const m0 = mails.length; ctx.run();
   check('locked columns: no crash, the unlocked Show boxes are written', sets.map(s => s[0] + ':' + s[1]), ['3:9', '4:9']);

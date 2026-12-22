@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -41,7 +41,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.5';
+var VL_VERSION = '1.6';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -473,6 +473,10 @@ function applyVisits(ss, visits, ymdOf, dry) {
             cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
             cell.setNumberFormat('m/d');
           } else cell.setValue(w.value);
+          // (v1.6, 12/22) Google holds writes back and reports a locked cell only when they are
+          // sent, at flush. Sending each cell here makes the error land on that cell, so the
+          // email can name its column (v1.5 crashed at the final flush instead).
+          SpreadsheetApp.flush();
         } catch (eW) {
           if (!/protect/i.test(String(eW && eW.message))) throw eW;
           lockedCols[w.col] = String(values[0][w.col - 1] || ('column ' + w.col)); failed++;
