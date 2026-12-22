@@ -65,7 +65,8 @@ for (const f of BUILDS) {
   console.log(' 3. when it stays out:');
   setInv(UNITS);
   check('control: no colour named and no availability ask -> the old note', () => {
-    const q = up(LEAD({ lastInboundMsg: 'Thanks, talk soon.', context: CTX('Thanks, talk soon.') })); return [/WHAT WE HAVE/.test(q), /we have not verified we have THIS specific trim/.test(q)]; }, [false, true]);
+    // (v9.7.935) a reply yesterday: not a stalled follow-up, which now gives what is on the lot (warm-first-935)
+    const q = up(LEAD({ lastInboundMsg: 'Thanks, talk soon.', context: CTX('Thanks, talk soon.'), relationshipSignals: { unansweredQuestions: [], lastInboundAgeDays: 1 } })); return [/WHAT WE HAVE/.test(q), /we have not verified we have THIS specific trim/.test(q)]; }, [false, true]);
   check('control: a stock number on the lead -> no block (the unit itself is the answer)', () => /WHAT WE HAVE/.test(up(LEAD({ stockNum: 'T005' }))), false);
   setInv(UNITS, false);
   check('control: inventory that predates this grab -> no block', () => { vm.runInContext('window._lpGrabStartedAt = Date.now() - 2000;', sb); const q = /WHAT WE HAVE/.test(up(LEAD())); vm.runInContext('window._lpGrabStartedAt = 0;', sb); return q; }, false);

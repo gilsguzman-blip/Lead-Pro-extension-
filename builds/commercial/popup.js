@@ -1,3 +1,13 @@
+// Lead Pro -- popup.js  v9.7.937 (Commercial. ONE FROM THE 12/19 REVIEW: A COUNT OF THE LOT, LABELED WITH THE LEAD'S YEAR. Owner, 12/20: "Build 937". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): after Expand the text read "I'd be happy to check our 28 pre-owned 2016 Honda Pilots". Neither the first draft nor the email has a 28 or a 2016. Since 935 a stalled follow-up gets the lot's inventory; the lead named a 2016 Pilot with no condition, so every Pilot counted, new and pre-owned, of every year, and the text rewrite was told "Our live inventory has 28 of the 2016 Honda Pilot in stock". (1) A lead that names a model year two or more years old and gives no condition shops pre-owned; the lead's own condition always wins. The 936 lot-color check reads the same lane. (2) The inventory answer's heading carries a year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026 PILOT" over pre-owned 2019-2023 Pilots), and a line says which units are that year and to name each by its own. (3) The rewrite's in-stock line says what the units are: "3 pre-owned Honda Pilots (model years 2019 to 2023) in stock, and none of them is a 2016", new and pre-owned said apart; when every unit is their year the line is as it was. (4) The rewrite keeps its first draft when it states a number in neither the first draft nor the email (new-fact:number in the report's rewrite table). Backed: digits or a number word there, "36k" for 36,000 and the other way round, the vehicle's name, a phone number; an appointment time keeps its own check. Shorter and Expand already refused a new number and are unchanged. TESTS: NEW count-year-937.test.js (25 per build, 50). Updated by design: offer-refine-783 (a control's rewrite offered "the 2025 SE", a year in neither the first draft nor the email, which the number check now keeps back) and appt-noveh-913 (its clock is pinned to a Monday; on a Saturday evening the real clock moved "Friday at 2 PM" to Saturday, on 936 as well). NON-VACUITY against v9.7.936: 16 of 25 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 392 suites, 12,781 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.936.)
+// Lead Pro -- popup.js  v9.7.936 (Commercial. THREE FROM THE 12/18 REVIEW: NO "THIS LEAD" TO A CUSTOMER, TRUECAR IS A THANK-YOU, THE REWRITE'S COLOR CHECK READS THE LOT. Owner, 12/19: "Build it". Extension plus reporter v1.29 (an Expand line); proxy v7.95, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer "The vehicle on this lead is ready for you to see", the prompt's own words for a car whose name had not come through. Every text, email and voicemail now says "the vehicle you asked about" (or the car, SUV, truck or one), and "this lead", "your lead" or "the lead you sent" is their inquiry; "lead time", the verb, "leads" and "mislead" are left alone. Why that lead's car had no name, with a stock number on it, needs its dump. (2) Kia Baytown TrueCar lead 3132734505 (12/18, on 935): "Since you came through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came through TrueCar, would 1:00 PM or 1:45 PM today work better?". The TrueCar rule now says to thank them for reaching out through TrueCar in the opening and never give it as the reason for anything else; on a first reach-out with two times the thank-you sits inside the warm line; a TrueCar partner the same, by its name. The text rewrite is told to keep how they reached us as a thank-you, never a reason. A sentence that opens "Since (Because, As) you came (reached out, found us...) through TrueCar," becomes "Thanks for reaching out through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, loses the clause. Facebook and a "since" in mid-sentence are left alone. (3) The rewrite kept its first draft for a color on 26 drafts on 12/18 (10 on 12/17): an email that names colors only inside a question ("Would you prefer the Gray XLE or the White LE?") did not count them as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot. On a lead with no unit of its own, a color on this grab's inventory for the lead's model, in its condition, is backed, matched as a whole word ("Ruby Flare" is not red). A lead with its own unit is still held to that unit's paint. REPORTER v1.29: an Expand line beside the Shorter line counts extension 9.7.935's meta.expand (grew, retried and shipped, retried and kept with why, skipped, sent). TESTS: NEW lead-words-936.test.js (23 per build, 46) and reporter-v129.test.js (8; v1.28 fails 6, the two that pass are controls). Updated by design: warm-not-here-934 and five-fixes-935 (the TrueCar rule wording). NON-VACUITY against v9.7.935: 14 of 23 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 391 suites, 12,731 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.935.)
+// Lead Pro -- popup.js  v9.7.935 (Commercial. FIVE FROM THE 12/17 REPORT: HOURS, BUDGET, THE WARM LINE FIRST, EXPAND, STALLED STOCK. Owner, 12/17: "3129362229 there's only one car in inventory in budget. 3132185580 hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat. That should be in the rules. Fix the other issues accordingly", then "If the inventory is thin on budget then we should offer to come in and look at our options without naming budget." Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) HOURS. Audi Lafayette lead 3132185580: the rules already carried 9 to 7 weekdays and 9 to 6 Saturday, and the email said so ("open weekdays from 9:00 AM to 7:00 PM"); the closing-hour check read 7 PM as a time offered and wrote the day's two slots over the hours ("from 10:15 AM or 11:00 AM"), taking the period with it, and the hours check missed "is open weekdays from". Now a sentence that states the hours (open, hours, closes at, until, or two clocks joined by to or a dash) is never treated as an offer by the closing-hour or past-time checks; the hours check reads "is open weekdays"; hours nobody asked about still go, and when they share a sentence with a time offered only the hours clause goes; a replaced clock keeps its period. (2) BUDGET. Audi Lafayette lead 3129362229: a top price in the customer's own words (a text, an email, a relayed call, the inquiry; never a payment, a down payment, a trade value, mileage or a figure we quoted) is read, and the store's units priced inside it are counted. Two or fewer: the prompt says never to repeat the budget or any figure and to invite them in to look at our options; more: it may say we have options in their range, never a price. The text rewrite is told the same, and a rewrite that names a dollar figure the first pass did not, does not ship. (3) THE WARM LINE OPENS EVERY FIRST REACH-OUT. Honda Baytown TrueCar lead 3132454935: the regenerated text put its thank-you third. The first reach-out order with two times is now the warm line first, right after their name, then the answer to anything they asked, the invitation and the two times; the TrueCar rules put TrueCar or the partner right after the warm line; the text rewrite is told so, and a rewrite that moves the warm line out of the opening, when the first pass had it there, does not ship. (4) EXPAND. Honda Baytown lead 2104815319 (150 to 149 characters) and Audi Lafayette lead 3125958829 (its question in the middle): the text on screen at the press is kept, and a new text that did not grow 20% or left its question before other sentences is sent back once with the email and a character floor; the retry ships only if it grew, kept every time, its question last, the name, and adds no number or fact found in neither the text nor the email. The Expand rule asks for the question last. The outcome is on the feedback row. (5) STALLED FOLLOW-UPS GIVE WHAT IS ON THE LOT. Toyota Baytown leads 3130236308 and 3130208636: a stalled follow-up on a model now gets the inventory answer (what is on the lot, by trim and color) so GIVE BEFORE YOU ASK has units to give. TESTS: NEW five-fixes-935.test.js (37 per build, 74). Updated by design: what-we-have-789 and owed-asks-861 (their controls were stalled leads; one now has a recent reply, the other expects the inventory answer) and warm-not-here-934 (the trim-in-stock control now has the warm line first). NON-VACUITY against v9.7.934: 29 of 37 fail per build; the eight that pass are controls. Thirty-six mutations of the change each fail at least one check. VERIFIED: run-all 389 suites, 12,677 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.934.)
+// Lead Pro -- popup.js  v9.7.934 (Commercial. THE WARM LINE OPENS, THEN THE NEWS THAT THE CAR IS NOT IN STOCK. Owner, 12/17: the great-choice line should open the message, then move to the car not being available. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3132455325, 12/17 (on 933): a TrueCar partner lead on a 2027 Seltos Hybrid S FWD, our first reach-out, with none of that trim on the lot and ten Seltos in other trims. The first reach-out order began with answering anything they asked, so the draft opened on the news, the email put its warm line in the second paragraph, and the text rewrite added its own great-choice line after the news. (1) When the inventory answer says the car they asked about is NONE in stock, the first reach-out gets its own order: the warm line first, right after their name; then, once and plainly, that the exact one is not in stock and what we have instead (a question in their inquiry is answered here); an invitation to come see the other options, never the car that is not here; then the two times. The marketing order (12/13) and the order for a car that is here are unchanged. (2) The TrueCar rule that put the partner or TrueCar in the opening now puts it right after the warm line on that message. (3) The text rewrite is told the same order, and a rewrite that puts its warm line (a great choice or a thank-you) after the news that the car is not in stock, when the first pass did not, does not ship: the first pass does, logged. TESTS: NEW warm-not-here-934.test.js (17 per build, 34): the inventory flag, the new order and its invitation, the TrueCar partner and plain rules, controls for a trim in stock, a marketing lead and a follow-up, the rewrite instruction and its control, the order check on the 12/17 text and other wordings, and the rewrite guard with two controls. NON-VACUITY against v9.7.933: 13 of 17 fail per build; the four that pass are controls. Nineteen mutations of the change each fail at least one check. VERIFIED: run-all 388 suites, 12,603 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.933.)
+// Lead Pro -- popup.js  v9.7.933 (Commercial. A GRAND HIGHLANDER WAS CALLED A HIGHLANDER. Owner, 12/17: ask whether they are open to pre-owned, give an example, then pivot to the new Grand Highlander options. Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132360389, 12/17 (on 932): a Facebook lead with no vehicle on file, and a connected call whose note said they want 2026 Highlanders and that we only have 2027 Limiteds. Nothing read a model named on a call when the lead has no vehicle, so the prompt told the model to ask what they want and carried no stock; the text said we have 2027 Highlander Limited models. The 2027 Limiteds on the lot are Grand Highlander Limiteds, and there is no new Highlander. (1) On a lead with no vehicle, a model that a connected call on this lead says they want is the named model, read like one the customer wrote: plurals count, a model we said we have is not their want, a want word wins, and a car they own or trade is not it. The customer's own words now read plurals too, and the Corolla Cross is read whole. (2) A Highlander is not a Grand Highlander and a Corolla is not a Corolla Cross in every stock count: the named-model count and the call-wants units. (3) When the lot holds both, the prompt says they are two different models, gives the stock of each, new and pre-owned, and says which model years are only the longer one. With no new one of what they asked for, it gives the order: say so plainly, ask whether they are open to pre-owned with one example, then offer the new Grand Highlanders by their full name. The Facebook model-only line points at that order instead of saying we carry the model. (4) At render, a draft that never names the Grand Highlander but writes a model year of Highlander that only Grand Highlanders on our lot have gets the full name; a sentence saying we do not have one is left alone. TESTS: NEW nameplate-933.test.js (16 per build, 32): the nameplate check, the call reader and its controls, the 12/17 lead through populateFromData and the prompt, a lot with no pre-owned Highlander, a lot with a new one, the customer's own words, the call-wants units on a Camry lead, and the render backstop with controls. NON-VACUITY against v9.7.932: 15 of 16 fail per build; the one that passes is the render control that expects no change. Fifteen mutations of the change each fail at least one check. VERIFIED: run-all 387 suites, 12,569 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.932.)
+// Lead Pro -- popup.js  v9.7.932 (Commercial. A DRAFT QUOTED A BUDGET THE CUSTOMER NEVER GAVE US. Owner, 12/17: "Build 932". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Toyota Baytown lead 3132356770, 12/17 (on 931): a first-contact Click & Go lead with no steps taken (the page read worked and the draft made the narrow-it-down move), and the Key Information panel's Buying Signals row, the CRM's own estimate dated 10/07, listed a price band of 40K to 60K among the interests. The customer never mentioned money, and both drafts offered options in their forty-to-sixty-thousand-dollar range, under rules that said never to quote the row or reveal it. (1) The price band comes out of the Buying Signals text before the model sees it: from the panel row wherever it is read, from the field when the panel is filled, from the panel payload (a later frame can merge the field back), and from the scenario classifier. New or used, a make, a body style and a model still arrive; a band alone leaves only the shopping stage. Model names with numbers are not bands. (2) On AI Buying Signal leads without the CDP summary the matrix had been reading the band as the model they wanted; it now reads the interests that are left. A budget the customer wrote themselves is untouched. TESTS: NEW buying-band-932.test.js (14 per build, 28): the band remover on the 12/17 row and six other shapes, the 12/17 lead's prompt through the panel, the fill-in from the row, the payload on a field merged back late, the AI Buying Signal matrix, the scenario classifier, and controls. NON-VACUITY against v9.7.931: 11 of 14 fail per build; the 3 that pass are the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 386 suites, 12537 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.931.)
+// Lead Pro -- popup.js  v9.7.931 (Commercial. A COLOR CODE AND OUR WORD FOR THE DATA REACHED A CUSTOMER. Owner, 12/17: "Build 931 make those fixes". Extension only; proxy v7.95, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3120806764, 12/16 (on 929): the text and the email offered a 2026 Pilot Touring AWD in Radiant Red Metallic II "and one in Gv" -- the code the store's inventory carries for the second unit's paint -- and after the Expand chip the email opened that sentence by naming the inventory feed as its source. (1) A color of one or two characters is a code, as a short one with a digit already was; three-letter names such as Red and Tan stay. (2) Codes come off once, where a store's inventory arrives, so every reader sees a unit with no color rather than the code; before, most readers took the color as it came and only a few cleaned it. The diag names the count and the codes. (3) The lead's own color is cleaned the same way. (4) Every text, email and voicemail is cleared of our word for the data: a sentence where the feed shows two in stock now says we have two, an according-to-the-feed clause goes, and our inventory feed becomes our inventory. Their Facebook feed, a news feed and feedback are left alone. TESTS: NEW feed-color-931.test.js (15 per build, 30): the cleaner, the real inventory load with fetch stubbed, the prompt for the 12/16 lead's shape, the lead's own color, the 12/16 email through the spelling pass, the other rewrites and the controls. NON-VACUITY against v9.7.930: 9 of 15 fail per build; the 6 that pass are the controls and the digit codes 930 already dropped. Eight mutations of the change each fail at least one check. VERIFIED: run-all 385 suites, 12509 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.930.)
+// Lead Pro -- popup.js  v9.7.930 (Commercial. A CLICK & GO SHOPPER WAS THANKED FOR A CREDIT APPLICATION THAT WAS NEVER FILLED OUT. Owner, 12/16: "Build 930 and v7.95". Extension and proxy: DEPLOY proxy v7.95 with or before this build (one new read-only route; no auth or key change); reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3130511313: the lead type named the credit application, and since v9.7.649 that alone counted as a submitted one, so the drafts treated the application as in. The Click & Go lead page the note links to (no login) has no deal notes at all: no application, no payment, no trade. (1) The scraper carries that link; at generate time the extension asks proxy v7.95 to read the page, which answers with step flags only (no names, contacts, figures or vehicles), and the page answer replaces the note. Four-second budget, ten-minute cache; when the page is not read the note decides, as before. (2) The lead type alone no longer counts as a submitted application; whether it was filled out is unknown. A note that says Started or In Progress means started, not submitted. (3) When no step is recorded, the message makes one of four moves in place of a step acknowledgment: narrow it down (the default), what they drive now, know their numbers first through the credit application (offered only when the page was read and shows it was not filled out), or see a few in person. A regenerate makes a different move than the drafts already written, and there is no reassurance opener. (4) The brand line names Click & Go as where they found us, never as a step they took. TESTS: NEW clickgo-page-930.test.js (24 per build, 48): the scraper in Chromium (link carried, lead type only, started, a submitted control, a link elsewhere not carried), the loader and its diag, applying the page answer, and the prompt for nothing done, lead type only, first contact, started and two controls. NEW worker-v795.test.js (12) on the proxy route: both real page layouts with the customer data replaced, nothing leaks, nothing logged, refused links never fetched, redirects not followed. dr-session gives its follow-up arm the new inputs. NON-VACUITY against v9.7.929: 21 of 24 fail per build; the 3 that pass are the two controls and one negative check whose positive half the moves checks hold. worker-v795: 0 of 12 on v7.94. Ten mutations of the change each fail at least one check. VERIFIED: run-all 384 suites, 12479 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.929.)
+// Lead Pro -- popup.js  v9.7.929 (Commercial. THE UNASKED-POWERTRAIN GUARD READ A TRIM'S NAME AS AN ENGINE FACT, DELETED A SUBJECT LINE, AND LEFT AN "ALSO" WITH NOTHING BEFORE IT. Owner, 12/16: "All three". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. 12/15, on 928: Kia Baytown lead 3124226367 (thumbed down) -- the K4 LXS had sold, and the sentence offering the 2026 K4 GT-Line Turbo in Snow White Pearl went out of both drafts because the guard (v9.7.908) read "Turbo" as an engine claim, leaving "Would you be open to that trim instead of the LXS?" and, in the email, "I can confirm it's ready", about the car that sold. Honda Lafayette lead 3122510158 (Civic Type R, not sent) -- the email reached the agent with an empty subject line (the subject named the 6-speed manual and the whole line went) and a body opening on "If you'd like, I can also confirm any specific detail". (1) A capitalized Turbo after a model or trim word ("GT-Line Turbo", "SX Turbo", "N Line Turbo") is part of the car's name, as the lead's own vehicle name already was; "turbo", "turbocharged", "a Turbo", "The Turbo ..." and "the 1.6L turbo" are still claims. The word is blanked to spaces of the same length, so a match's position still points into the draft as written. (2) A subject line is never cut. (3) The sentence after one the guard took out whole loses an "also" in its first eight words ("Also, the second row ..." -> "The second row ..."; "I can also confirm" -> "I can confirm"), across a paragraph break too; the diag names it. A sentence that kept part of itself leaves the next "also" alone. (4) Found on the way, there since v9.7.916: the car a cut engine clause named carried its verb into the clause after it -- "the Camry here has a 2.5L, and it's in Celestial Silver" went out as "the Camry here has a is in Celestial Silver"; the verb and its article now stay behind. TESTS: NEW trim-turbo-929.test.js (20 per build, 40) runs both 12/15 drafts through the guard and the K4 email through the whole house guard, other trim names, turbo facts that still go, the subject, "also" in the same paragraph, the next one and after a leftover name, the verb carry and its 916 drive control, and four more controls. NON-VACUITY against v9.7.928: 12 of 20 fail per build; the 8 that pass are the turbo facts that still go, the 916 drive carry and the controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 382 suites, 12419 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.928.)
+// Lead Pro -- popup.js  v9.7.928 (Commercial. A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE FEEDBACK ROW. Owner, 12/15: "Build it". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left unsent, the next lead grabbed, and the row v9.7.919 sends at that moment carried the customer's first name in its text and its email, while the prior drafts in the same row (masked when captured, v9.7.683) read "[NAME]". clearFields saved the drafts it was clearing unmasked, after lastScrapedData was cleared, and _lpScrubPII masked the row when it was sent -- against the lead loaded by then, the next one -- so the last customer's name went through. The voicemail read at send time had the same hole. (1) The grab masks the drafts it saves before it clears lastScrapedData, while their own lead is still loaded. (2) The row says whose name to mask: _lpFeedback.scrubFor ({ name, email } of the row's lead, set with its identity and its meta, never sent), and _lpScrubPII(text, who) masks that lead and the lead loaded now; one-argument calls are unchanged. The send masks final, prior and the voicemail with it. (3) Addresses are masked before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part. [LP FEEDBACK SCRUB DIAG] counts what was masked, by lead number, never the name. Rows already stored keep what they were sent with. TESTS: NEW feedback-scrub-928.test.js (13 per build, 26) replays the 12/14 shape through clearFields, populateFromData and the real send, the voicemail, the Clear button with nothing loaded after it, and five controls. scrub-diacritics now finds the scrubber without its closing parenthesis (the signature gained who). NON-VACUITY against v9.7.927: 6 of 13 fail per build; the 7 that pass are the row being sent with its drafts, the address and phone (the next lead's name does not match them), and five controls. Eight mutations of the change each fail at least one check. VERIFIED: run-all 381 suites, 12379 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.927.)
 // Lead Pro -- popup.js  v9.7.927 (Commercial. A CAR ON THE LEAD THAT IS NOT CONFIRMED ON THE LOT GETS THE TWO TIMES, TO GO OVER THEIR OPTIONS. Owner, 12/13: "Give unconfirmed cars the two times too as long as it's prefaced with going over options of some sort." Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a first reach-out where only the automated assistant had written and the unit on the lead was confirmed by neither the feed nor VinSolutions, the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES" while the first-human-touch light ask withheld them ("APPOINTMENT TIMES WITHHELD ON THIS LEAD (FIRST HUMAN TOUCH asks lightly and names no times)"), so none were printed -- the gap 925 closed for a sold car. NEW _lpFirstReachUnconfirmed (a stock number or VIN on the lead that neither source confirms; not in transit, sold, a pending sale or Audi Lafayette, which presents the car as available) and _lpUnconfirmedReachTimes (and the first reach-out with its two times: a customer inside the visit radius, not the Add Appt chip, not an AI Buying Signals lead). With it the SUGGESTED APPOINTMENT TIMES print (a time the automated assistant already named does not withhold them, as on a first touch with the car here), the light ask stands down, and the preface is held in three places: the invitation (step 3, as before: "come in and go over their options -- do not say the car is here"), the time step ("They follow the invitation to go over their options and are for that: never to see or drive the [car], whose place on the lot is not confirmed.") and the VISIT DECISION ("the car on it is not confirmed on the lot ... say what you will go over with them: the times are to come in and go over their options, never to see or drive the car on the lead", in place of "say what will be ready for them"). The pricing stage's invitation said "they can drive it while you go over them together" on such a car; it now reads "you will have the numbers ready to go over with them, along with their options". The VEHICLE NOTE (not confirmed; offer to confirm the exact unit) and PRESENCE LANGUAGE are unchanged. [LP TIMES DIAG], [LP FIRST-HUMAN-TOUCH DIAG] and [LP FIRST REACH-OUT DIAG] say why. TESTS: NEW unconfirmed-times-927.test.js (16 per build, 32) builds the prompt with the real feed check, populateFromData and buildUserPrompt on a Sunday and a Monday morning; it passes in Chicago, UTC, Los Angeles and UTC+14 time. chip-color-firsttouch-865 and times-trims-hours-873 pinned "a unit not confirmed keeps the light ask"; they now check the new rule (873 still shows the chip owns the decision line when pressed). NON-VACUITY against v9.7.926: 7 of 16 fail; the 9 that pass are the invitation and the VEHICLE NOTE (both unchanged) and seven controls (the car confirmed, in transit, a pending sale, an AI Buying Signals lead, Audi, a customer past the radius, the Add Appt chip). Twelve mutations of the change each fail at least one check. VERIFIED: run-all 379 suites, 12292 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.926.)
 // Lead Pro -- popup.js  v9.7.926 (Commercial. THE NEXT-DAY TIMING LINE CAME BACK AS THE EMAIL'S OWN SENTENCE. Owner, 12/13, on 925's result for Kia Baytown lead 3129550094 (log451): "Build 926 with the email fix". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. 925 worked on this lead (the two Monday times, 9:15 AM or 10:30 AM, in the text, the email and the voicemail; the thank-you before the sale; no incentive), but the email read "I can plan ahead to make your visit smooth." -- the TIMING -- NEXT-DAY block's own "- Email: Frame as planning ahead to make their visit smooth." turned into a sentence, where the voicemail, with no such line, said what would be ready ("I can have it ready for you to see at 9:15 or 10:30 tomorrow"). v9.7.869 removed this block's example sentence for the same reason. The line now reads: "- Email: the same two times as the text. No sentence about our own planning or preparation ("plan ahead", "make your visit smooth"): what they are coming to see, or what will be ready for them, says it better." It prints on every lead whose times fall on the next open day. Replaying the log451 dump, that line is the only change in the prompt. TESTS: NEW next-day-email-926.test.js (5 per build, 10) builds the prompt with the real sold filter, populateFromData and buildUserPrompt on a Sunday (the sold pivot's alternative, and a car in stock) and a Monday morning; it passes in Chicago, UTC, Los Angeles and UTC+14 time. NON-VACUITY against v9.7.925: 3 of 5 fail; the 2 that pass are the block's times line and the same-day control. VERIFIED: run-all 378 suites, 12260 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.925.)
 // Lead Pro -- popup.js  v9.7.925 (Commercial. THE CAR SOLD AND THE ONE WE OFFER IS HERE: THE INVITATION NAMES TWO REAL TIMES. Owner, 12/13, on 924's result for Kia Baytown lead 3129550094 (log450): "Build 925 with the two Monday times". Extension only; proxy v7.94, reporter v1.28, the vAuto Gmail feed v1.7, the Data Tool and the apps unchanged. On a Sunday (the store closed) the first reach-out told them the Telluride LX sold and offered another in Panthera Metal, and the VISIT DECISION asked for two times "taken from the SUGGESTED APPOINTMENT TIMES". None were printed: the appointment chain skipped every sold vehicle, the sold SITUATION line said "do not offer appointment times for a vehicle that no longer exists", and the first-human-touch light ask said "no times". The draft wrote "We're open Monday at 9 AM", the opening hour. (1) The SOLD pivot keeps the alternative it leads with on the lead (d._lpSoldPivotInStock: the paired one, or the first of the ranked list) only when this grab's inventory shows it and it is not in transit; each populate clears it first, the generation payload carries it, and [LP SOLD PIVOT DIAG] says which. (2) NEW _lpSoldPivotInStockOn and _lpSoldPivotTimesOk: with it, the first reach-out (v9.7.904; a customer inside the visit radius) and the agent's Add Appt chip get the SUGGESTED APPOINTMENT TIMES and the timing line; the sold SITUATION line says the times are to come see the one we offer instead, never the one that sold; the light ask stands down (the VISIT DECISION already set it aside); and times the automated assistant already named do not withhold them, as on a first touch with the car here. [LP TIMES DIAG] names the alternative. A stale snapshot, an alternative in transit, a follow-up without the chip, an appointment set, a customer past the radius, Audi Lafayette: no times, as before. Replaying the log450 dump: "Option: 9:15 AM Monday, December 14", "Option: 10:30 AM Monday, December 14" and "The times, said once with their day: 9:15 AM or 10:30 AM tomorrow (Monday, December 14)"; the light ask is gone, the SITUATION line names the alternative, the time-format line is in, and nothing else moved. TESTS: NEW sold-times-925.test.js (18 per build, 36) runs the real sold filter, populateFromData and buildUserPrompt; it passes in Chicago, UTC, Los Angeles and UTC+14 time. sold-log-922's light-ask check now runs on a snapshot that predates the grab (where the light ask still speaks); step2-697 reads the new close-override term. NON-VACUITY against v9.7.924: 10 of 18 fail; the 8 that pass are the sold pivot itself, the two times on a car in stock, and six controls (a follow-up without the chip, a stale snapshot, in transit, an appointment set, a customer past the radius, Audi). Ten mutations of the change each fail at least one check. VERIFIED: run-all 377 suites, 12250 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.924.)
@@ -1833,7 +1843,7 @@ function _lpCallWantsUnits(d, w) {
       var id = ids[s] || (s === g.store ? String(d.dealerId || '') : ''), c = id && _lpValueFactCache[id], units = (c && c.inv && c.inv.units) || [];
       units.forEach(function (u) {
         var desc = String(u.vehicle || [u.year, u.make, u.model].join(' ')).trim();
-        if (!rx.test(desc)) return;
+        if (!rx.test(desc) || (LP_NAMEPLATE_SIBLINGS[w.model] && !_lpIsNameplate(w.model, desc))) return;   // (v9.7.933) a Grand Highlander is not a Highlander
         var used = /used|pre|cert|cpo/i.test(String(u.condition || '')) || !!u.certified;
         if (w.condition === 'used' && !used) return;
         if (w.condition === 'new' && used) return;
@@ -1848,6 +1858,142 @@ function _lpCallWantsUnits(d, w) {
     out.sort(function (a, b) { return (b.own - a.own) || (b.year - a.year); });
   } catch (e) {}
   return out.slice(0, 3);
+}
+// (v9.7.933) A HIGHLANDER IS NOT A GRAND HIGHLANDER. Toyota Baytown lead 3132360389 (log456, 12/17): a Facebook lead with no
+// vehicle on file. The connected call's note read "wants 26 highlanders, we only have 27 limited, wanted to see what rebates we
+// have". Lead Pro had no reader for a model named on a call when the lead has no vehicle, so the prompt said "NO VEHICLE IS
+// ATTACHED ... ask what they are looking for" and carried no stock for it. The model had only the note's shorthand, and the text
+// read "We have 2027 Highlander Limited models available". The 2027 Limiteds on the lot are Grand Highlander Limiteds; there is no
+// new Highlander. Every stock count that matched "Highlander" also counted the Grand Highlanders (the 725 named-model count and
+// the 804 call-wants units), so the same mix-up waited on the next lead from another direction.
+// Gil, 12/17: "We don't have Highlanders but we do have two Grand Highlander Limiteds available", and then: ask whether they are
+// open to pre-owned, give an example, then pivot to the new Grand Highlander options.
+// A nameplate here is the shorter name; its sibling is a different model whose name contains it.
+var LP_NAMEPLATE_SIBLINGS = { highlander: 'grand highlander', corolla: 'corolla cross' };
+function _lpNameplateEsc(m) { return String(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?'); }
+// Does this text name the nameplate m itself, and not only the longer sibling that contains it?
+function _lpIsNameplate(m, text) {
+  var k = String(m || '').toLowerCase().trim(), t = String(text || ''), sib = LP_NAMEPLATE_SIBLINGS[k];
+  if (!k) return false;
+  if (sib) t = t.replace(new RegExp(_lpNameplateEsc(sib), 'ig'), ' ');
+  return new RegExp('(?:^|[^a-z0-9])' + _lpNameplateEsc(k) + '(?![a-z0-9])', 'i').test(t);
+}
+// A model of the store's own brand that a connected call on THIS lead says they want. Plurals count ("26 highlanders"); a model
+// inside a longer one is that longer one; a model we said we have ("we only have ..."), one they own or trade, or one they do not
+// want is not their want. A mention after a want word ("wants", "looking for") wins over any other. Returns
+// { model, date, quote, year, condition } or null. Needs the current-lead marker, like _lpOwnWordsModel.
+var LP_CALL_WANT_CUE_RX = /\b(?:wants?|wanted|wanting|looking\s+(?:for|at)|interested\s+in|needs?|asked\s+(?:about|for)|asking\s+(?:about|for)|shopping(?:\s+for)?|prefers?|after)\b[^.;!?]*$/i;
+var LP_CALL_OUR_STOCK_RX = /\b(?:we|i)\s+(?:only\s+|just\s+|still\s+|do\s+|currently\s+)?(?:have|has|got|carry|had)\b[^.;!?]*$/i;
+function _lpCallNamedModel(d) {
+  try {
+    var brand = _LP_STORE_BRAND[String((d && d.dealerId) || '')] || '', models = _LP_BRAND_MODELS[brand];
+    var src = String((d && (d.history || d.context)) || '');
+    if (!models || src.indexOf('=== CURRENT LEAD SUBMITTED HERE ===') < 0) return null;
+    var calls = _lpThreadEntries(src).filter(function (x) {
+      return /^AGENT$/i.test(String(x.tag || '').trim()) && /\(Contacted\)|^Inbound phone call/i.test(x.title) && x.body;
+    }).sort(function (a, b) { return b.t - a.t; });
+    for (var i = 0; i < calls.length; i++) {
+      var body = calls[i].body, spans = [], hits = [];
+      models.slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (m) {
+        var rx = _LP_MODEL_PLAIN_WORDS[m]
+          ? new RegExp('\\b(?:' + brand + '|(?:19|20)?\\d{2})\\s+' + _lpNameplateEsc(m) + '(?:e?s)?(?![a-z0-9])', 'ig')
+          : new RegExp('(?:^|[^a-z0-9])' + _lpNameplateEsc(m) + '(?:e?s)?(?![a-z0-9])', 'ig');
+        var mm;
+        while ((mm = rx.exec(body))) {
+          var at = mm.index + mm[0].search(new RegExp(_lpNameplateEsc(m), 'i')), end = mm.index + mm[0].length;
+          if (rx.lastIndex === mm.index) rx.lastIndex++;
+          if (spans.some(function (s) { return at < s[1] && end > s[0]; })) continue;   // inside a longer model's name
+          spans.push([at, end]);
+          var pre = body.slice(0, at);
+          if (LP_WANT_NEG_RX.test(pre) || LP_WANT_OWNED_RX.test(pre)) continue;
+          var cue = LP_CALL_WANT_CUE_RX.test(pre);
+          if (!cue && LP_CALL_OUR_STOCK_RX.test(pre)) continue;
+          var ym = pre.match(/(?:^|[^\w$])'?((?:19|20)?\d{2})\s*$/), yr = 0;
+          if (ym) { yr = +ym[1]; if (yr < 100) yr = (yr >= 15 && yr <= 40) ? 2000 + yr : 0; }
+          hits.push({ m: m, at: at, cue: cue, year: yr });
+        }
+      });
+      if (!hits.length) continue;
+      hits.sort(function (a, b) { return (b.cue - a.cue) || (a.at - b.at); });
+      return { model: hits[0].m, date: calls[i].date, quote: body.slice(0, 200), year: hits[0].year,
+        condition: /\b(?:used|pre-?owned|certified|cpo)\b/i.test(body) ? 'used' : /\bnew\b/i.test(body) ? 'new' : '' };
+    }
+  } catch (e) {}
+  return null;
+}
+// What the lot holds for a nameplate and its sibling, split new and pre-owned. null when the nameplate has no sibling, or the
+// sibling is not on the lot (then there is nothing to mix up).
+function _lpNameplateStock(model, units) {
+  var k = String(model || '').toLowerCase().trim(), sib = LP_NAMEPLATE_SIBLINGS[k];
+  if (!sib || !units || !units.length) return null;
+  var used = function (u) { return /used|pre|cert|cpo/i.test(String(u.condition || '')) || !!u.certified; };
+  var desc = function (u) { return String(u.model || '') + ' ' + String(u.vehicle || ''); };
+  var own = units.filter(function (u) { return _lpIsNameplate(k, desc(u)); }), sb = units.filter(function (u) { return _lpIsNameplate(sib, desc(u)); });
+  if (!sb.length) return null;
+  return { model: k, sibling: sib, ownNew: own.filter(function (u) { return !used(u); }), ownUsed: own.filter(used),
+    sibNew: sb.filter(function (u) { return !used(u); }), sibUsed: sb.filter(used) };
+}
+function _lpNpUnitName(u) {
+  var m = String(u.model || '').trim() || String(u.vehicle || '').replace(/^\s*(?:19|20)\d{2}\s+\S+\s+/, '').trim();
+  return ((u.year ? u.year + ' ' : '') + m).trim();
+}
+function _lpNpIsCert(u) { return !!u.certified || /cert|cpo/i.test(String(u.condition || '')); }
+// "2027 Grand Highlander Limited (2), 2027 Grand Highlander Hybrid MAX Platinum" -- newest first, largest group first.
+function _lpNpGroups(units) {
+  var g = {}, order = [];
+  units.forEach(function (u) { var n = _lpNpUnitName(u); if (!g[n]) { g[n] = { name: n, year: +u.year || 0, n: 0 }; order.push(n); } g[n].n++; });
+  return order.map(function (n) { return g[n]; }).sort(function (a, b) { return (b.year - a.year) || (b.n - a.n); });
+}
+var LP_NP_COUNT = ['', 'a', 'two', 'three', 'four', 'five', 'six'];
+// The block the prompt carries for a model they asked about. ask: { year, condition, text }. Returns { lines, flow } or null.
+function _lpNameplateLines(np, ask) {
+  if (!np) return null;
+  ask = ask || {};
+  var X = _lpModelName(np.model), Y = _lpModelName(np.sibling), XU = X.toUpperCase(), YU = Y.toUpperCase();
+  var list = function (units) { return _lpNpGroups(units).map(function (g) { return g.name + (g.n > 1 ? ' (' + g.n + ')' : ''); }).join(', '); };
+  var usedList = function (units) {
+    return units.slice().sort(function (a, b) { return ((+b.year || 0) - (+a.year || 0)) || (_lpNpIsCert(b) - _lpNpIsCert(a)); })
+      .map(function (u) { return _lpNpUnitName(u) + (_lpNpIsCert(u) ? ' (certified)' : ''); }).join(', ');
+  };
+  var lines = [];
+  lines.push('\ud83d\ude99 ' + XU + ' AND ' + YU + ' ARE TWO DIFFERENT MODELS: the ' + Y + ' is its own model, not a ' + X + ' trim. Never call a '
+    + Y + ' a "' + X + '" or a "' + X + ' <trim>", never shorten its name, and never count one as a ' + X + '.');
+  lines.push('On our lot right now -- ' + X + ': ' + (np.ownNew.length ? 'new: ' + list(np.ownNew) : 'no new ones')
+    + '; ' + (np.ownUsed.length ? 'pre-owned: ' + usedList(np.ownUsed) : 'no pre-owned ones') + '. '
+    + Y + ': ' + (np.sibNew.length ? 'new: ' + list(np.sibNew) : 'no new ones') + '; ' + (np.sibUsed.length ? 'pre-owned: ' + usedList(np.sibUsed) : 'no pre-owned ones') + '.');
+  var ownYears = {}; np.ownNew.concat(np.ownUsed).forEach(function (u) { ownYears[+u.year || 0] = 1; });
+  var sibOnly = []; np.sibNew.forEach(function (u) { var y = +u.year || 0; if (y && !ownYears[y] && sibOnly.indexOf(y) < 0) sibOnly.push(y); });
+  sibOnly.sort(function (a, b) { return b - a; });
+  if (sibOnly.length) lines.push('Every ' + sibOnly.join(' and ') + ' in this family on our lot is a ' + Y + ' -- we have no ' + sibOnly.join(' or ') + ' ' + X
+    + ' -- so a ' + sibOnly.map(function (y) { return '"' + String(y).slice(2) + '" or a ' + y; }).join(', ') + ' in our notes means a ' + Y + '.');
+  var flow = '';
+  if (!np.ownNew.length && ask.condition !== 'used' && (np.ownUsed.length || np.sibNew.length)) {
+    var steps = [], ex = [];
+    var asked = (ask.year ? ask.year + ' ' : '') + X + 's';
+    if (np.ownUsed.length) {
+      var pick = np.ownUsed.slice().sort(function (a, b) { return (_lpNpIsCert(b) - _lpNpIsCert(a)) || ((+b.year || 0) - (+a.year || 0)); })[0];
+      var pickName = (_lpNpIsCert(pick) ? 'certified ' : '') + _lpNpUnitName(pick);
+      steps.push('say plainly that we do not have a new ' + X + ' right now');
+      steps.push('ask whether they would be open to a pre-owned one, naming one as an example (the ' + pickName + ')');
+      ex.push('We don\u2019t have any new ' + X + 's right now. Would you be open to a pre-owned one? We have a ' + pickName + '.');
+    } else {
+      steps.push('say plainly that we do not have a ' + X + ' right now');
+    }
+    if (np.sibNew.length) {
+      var groups = _lpNpGroups(np.sibNew), text = String(ask.text || '').toLowerCase();
+      var trimOf = function (g) { return g.name.replace(/^\s*(?:19|20)\d{2}\s+/, '').toLowerCase().replace(new RegExp(_lpNameplateEsc(np.sibling), 'i'), '').trim(); };
+      var hit = groups.filter(function (g) { var t = trimOf(g); return t && t.split(/\s+/).every(function (w) { return new RegExp('\\b' + _lpNameplateEsc(w) + '\\b', 'i').test(text); }); })[0];
+      var best = hit || groups.slice().sort(function (a, b) { return (b.n - a.n) || (b.year - a.year); })[0];
+      var say = (LP_NP_COUNT[best.n] || String(best.n)) + ' ' + best.name + (best.n > 1 ? 's' : '');
+      steps.push('then offer the new ' + Y + ' as the other way to go, by its full name');
+      if (np.ownUsed.length) ex.push('If you\u2019d rather go new, we do have ' + say + ' available.');
+      else ex[0] = 'We don\u2019t have any ' + X + 's right now, but we do have ' + say + ' available.';
+    }
+    if (!ex.length) ex.push('We don\u2019t have any ' + X + 's right now.');
+    flow = ex.join(' ');
+    lines.push('They asked for ' + asked + ' and we have no new one. In this order: ' + steps.join('; ') + '. For example: "' + flow + '"');
+  }
+  return { lines: lines, flow: flow, title: XU + ' AND ' + YU + ' ARE TWO DIFFERENT MODELS' };
 }
 function _lpDropProgramNotice(brief) {
   return String(brief || '')
@@ -4122,6 +4268,49 @@ function _lpLoadClickPath(d) {
     return Promise.race([req, new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
   } catch (e) { return Promise.resolve(null); }
 }
+// (v9.7.930) THE CLICK & GO LEAD PAGE. Owner, 12/16: "can it follow the link and check what was done? There is no login needed for
+// that link." The lead-received note of a Click & Go lead carries "Click for Lead Info" (https://dealer.gubagoo.com/l/<token>); the
+// proxy (v7.95 /gubagoo) reads that page and answers what the shopper did there -- flags only, never the page: whether it has a Deal
+// notes block, the credit application's state, payment built, trade entered, deal completed, stopped early. Fetched at generate time
+// beside the click path; memoized per link for 10 minutes; a failure or a 4 s timeout resolves null and the note alone decides.
+var _lpGubagooCache = {};
+function _lpLoadGubagoo(d) {
+  try {
+    var u = String((d && d.gubagooUrl) || '');
+    if (!/^https:\/\/dealer\.gubagoo\.com\/l\/[A-Za-z0-9+\/=_-]{16,300}$/.test(u)) return Promise.resolve(null);
+    var hit = _lpGubagooCache[u];
+    if (hit && Date.now() - hit.at < 600000) return Promise.resolve(hit.v);
+    var base = (typeof window !== 'undefined' && window._leadProWorkerBase) ? window._leadProWorkerBase : '';
+    if (!base && typeof LEADPRO_PROXY_URL !== 'undefined' && LEADPRO_PROXY_URL) base = LEADPRO_PROXY_URL.replace(/\/generate$/, '').replace(/\/$/, '');
+    if (!base || typeof fetch !== 'function') return Promise.resolve(null);
+    var t0 = Date.now();
+    var req = fetch(base + '/gubagoo?u=' + encodeURIComponent(u)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = (j && j.ok === true && typeof j.dealNotes === 'boolean') ? j : null;
+      if (v) _lpGubagooCache[u] = { at: Date.now(), v: v };
+      try { console.log('[LP CLICK&GO PAGE DIAG] ' + (v ? 'read | deal notes:' + (v.dealNotes ? 'yes' : 'none') + ' | credit app:' + (v.creditApp || '(no line)')
+        + ' | payment:' + !!v.payment + ' trade:' + !!v.trade + ' completed:' + !!v.completed + ' stopped early:' + !!v.droppedOff
+        : 'not read' + (j && (j.error || j.status) ? ' (' + (j.error || j.status) + ')' : '')) + ' | ' + (Date.now() - t0) + 'ms'); } catch (e) {}
+      return v;
+    }).catch(function () { return null; });
+    return Promise.race([req, new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
+  } catch (e) { return Promise.resolve(null); }
+}
+// What the page says replaces what the note suggested. Returns true when it was applied. vrNoSteps: the page was read and records no
+// step at all -- the four moves in buildUserPrompt's Click & Go block take over from the step acknowledgment.
+function _lpApplyGubagoo(d, g) {
+  if (!d || !g || g.ok !== true || typeof g.dealNotes !== 'boolean') return false;
+  var ca = g.creditApp;
+  d.gbgRead = true;
+  d.vrCreditApp = ca === 'submitted';
+  d.vrCreditAppStarted = ca === 'started';
+  d.vrCreditAppNotStarted = ca === 'not_started';
+  d.vrCreditAppTypeOnly = false;
+  d.vrPaymentSelected = !!g.payment; d.vrTradeIn = !!g.trade; d.vrCompleted = !!g.completed; d.vrDroppedOff = !!g.droppedOff;
+  if (!d.vrDroppedOff) d.vrDroppedOffPage = '';
+  d.vrNoSteps = !d.vrCreditApp && !d.vrCreditAppStarted && !d.vrPaymentSelected && !d.vrTradeIn && !d.vrCompleted && !d.vrDroppedOff;
+  if (!g.dealNotes) { d.vrMonthlyPayment = ''; d.vrDownPayment = ''; d.vrCreditScore = ''; d.vrAPR = ''; d.vrTerm = ''; d.vrLender = ''; d.vrPayType = ''; }
+  return true;
+}
 // The current lead's session (the one marked current), its vehicles, and the sessions after it. null when none names a vehicle.
 function _lpClickPath(d) {
   try {
@@ -5393,8 +5582,28 @@ function _lpPaintNameAsked(paint, text) {
 // (v9.7.827) ...nor is the panel's own load error: Honda Lafayette lead 2105314541 carried "Fullpath CDP summary: 'Failed to fetch
 // customer summary banner preview text'" under the rule that the summary is the best read on the customer.
 var LP_KI_PLACEHOLDER_RX = /^lifestyle insights to help understand your customer\.?$|\b(?:failed|unable|error|could ?n['\u2019]?t|cannot|can['\u2019]t)\b[^.]{0,40}\b(?:fetch|load|retrieve|get|display)\b|\bpreview text\b|^(?:loading|no (?:summary|data|information)(?: available)?|n\/a|none|null|undefined)[.\u2026]*$/i;
+// (v9.7.932) THE PRICE BAND IN BUYING SIGNALS IS NOT THE CUSTOMER'S BUDGET. Toyota Baytown lead 3132356770, 12/17: the Buying
+// Signals row read "Not Shopping. Interests: New, 40K TO 60K." (the CRM's own estimate, dated 10/07), the customer never mentioned
+// money, and both drafts offered options "in your $40,000-$60,000 range", under rules that said never to quote the row or reveal
+// it. The band comes out before the model sees the row: a figure the customer never gave us cannot reach a draft. The rest (new or
+// used, a make, a body style, a model) still tells it what to suggest. On AI Buying Signal leads the matrix also read the band as
+// the model they wanted ("interest in: new 40K TO 60K"); with the band gone it reads the interests that are left.
+var LP_PRICE_BAND_RX = /(?:\b(?:under|over|below|above|less\s+than|more\s+than|up\s+to)\s+)?(?<![A-Za-z0-9-])\$?\s?\d{1,3}(?:,\d{3}|(?:\.\d)?\s?k\b)\+?(?:\s*(?:to|-|\u2013|\u2014)\s*\$?\s?\d{1,3}(?:,\d{3}|(?:\.\d)?\s?k\b)\+?)?(?:\s+(?:and\s+(?:up|under|over|above|below)|or\s+(?:more|less)|plus)\b)?/gi;
+function _lpNoPriceBand(text) {
+  var s = String(text == null ? '' : text);
+  if (s.search(LP_PRICE_BAND_RX) < 0) return s;
+  return s.replace(LP_PRICE_BAND_RX, '')
+    .replace(/,\s*(?=,|\.|$)/g, '')               // a list item that is now empty
+    .replace(/(interests?:)\s*,\s*/i, '$1 ')        // a list that now starts with a comma
+    .replace(/\s*\binterests?:\s*(?:\.|$)/i, '')   // nothing left to list
+    .replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+}
 function _lpKeyInfoRows(d) {
-  try { return ((d && d.keyInfo) || []).filter(function (k) { return k && k.blurb && !LP_KI_PLACEHOLDER_RX.test(String(k.blurb).trim()); }); } catch (e) { return []; }
+  try {
+    return ((d && d.keyInfo) || []).filter(function (k) { return k && k.blurb && !LP_KI_PLACEHOLDER_RX.test(String(k.blurb).trim()); })
+      .map(function (k) { return /buying/i.test(String(k.key || '') + ' ' + String(k.label || '')) ? Object.assign({}, k, { blurb: _lpNoPriceBand(k.blurb) }) : k; })   // (v9.7.932)
+      .filter(function (k) { return String(k.blurb || '').trim(); });
+  } catch (e) { return []; }
 }
 // (v9.7.812) THE CDP SUMMARY IS THE READ ON THE CUSTOMER. Gil, 10/21: the Customer Intelligence and Buying Signals rows "tend to
 // lead the model down the wrong path" -- Kia Baytown lead 2103558746, a KMF lease customer, carried "Browsing. Interests:
@@ -5878,7 +6087,11 @@ function _lpUnconfirmedReachTimes(d) {
     return !!(_lpFirstReachOut(d) && _lpFirstReachTimesOk(d) && _lpFirstReachUnconfirmed(d));
   } catch (e) { return false; }
 }
+// (v9.7.934) The car on the lead when the first reach-out opened on the warm line because it is not in stock (read by the text
+// rewrite, like _lpLastVisitDecision); '' otherwise.
+var _lpLastFrNotHere = '';
 function _lpFirstReachOutBlock(d) {
+  _lpLastFrNotHere = '';
   try {
     if (!_lpFirstReachOut(d) || (typeof _lpAddApptOn === 'function' && _lpAddApptOn(d))) return '';
     if (_lpFirstReachTimesOk(d)) {
@@ -5906,11 +6119,33 @@ function _lpFirstReachOutBlock(d) {
           + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 5: keep steps 1 to 4 and close as that line allows.\n'
           + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
       }
+      // (v9.7.934) THE CAR THEY ASKED ABOUT IS NOT IN STOCK. Kia Baytown lead 3132455325 (log457, 12/17): a TrueCar lead on a 2027 Seltos
+      // Hybrid S FWD with none of that trim on the lot and ten in other trims. Step 1 below (answer anything they asked first) put the
+      // news first, and the text read "...isn't in stock today, but we have other Seltos options to look at. Great choice on the Seltos!"
+      // Owner, 12/17: "Great choice on the Seltos should open the message then transition to not being available." The warm line opens,
+      // the news follows it once and plainly with what we have instead, and the invitation is to come see those, never the car that is
+      // not here. The same ruling as 12/13 on the marketing path above.
+      var _frWw = (typeof _lpWhatWeHave === 'function') ? _lpWhatWeHave(d) : null;
+      if (_frWw && _frWw.none) {
+        _lpLastFrNotHere = String(d.vehicle || '').trim() || 'the car on the lead';
+        try { console.log('[LP FIRST REACH-OUT DIAG] the car they asked about is not in stock -- the warm line opens, then the news, then what we have (owner, 12/17)'); } catch (eL4) {}
+        return 'FIRST REACH-OUT — WARM INVITE WITH TWO TIMES: this is the first message a person on our team sends on this lead. Write it the way a real person who is glad to hear from them would -- warm, personable and natural, never a script or a flyer. The exact one they asked about is not in stock today (see the INVENTORY line). Build it in this order:\n'
+          + '1. Open with one warm line that shows you read their lead: ' + w.ack + '. It comes first, right after their name, before any news about stock; a line about where they came from can follow it.\n'
+          + '2. Then, once and plainly, what the INVENTORY line says: that exact one is not in stock today, and what we do have instead. A question in their inquiry is answered here too.\n'
+          + '3. A warm invitation that follows from it: come take a look at the other options. Never invite them to see or drive the exact one they asked about: it is not here.\n'
+          + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.\n'
+          + '- Never put the warm line after the news that it is not in stock.\n'
+          + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
+          + '- At most one exclamation point in the whole message.\n'
+          + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 4: keep steps 1 to 3 and close as that line allows.\n'
+          + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
+      }
       return 'FIRST REACH-OUT — WARM INVITE WITH TWO TIMES: this is the first message a person on our team sends on this lead. Write it the way a real person who is glad to hear from them would -- warm, personable and natural, never a script or a flyer. Build it in this order:\n'
-        + '1. Answer anything they asked first: a question in their inquiry is why they wrote.\n'
-        + '2. One warm line that shows you read their lead: ' + w.ack + '.\n'
+        + '1. One warm line that shows you read their lead: ' + w.ack + '. It opens the message, right after their name.\n'   // (v9.7.935) owner, 12/17: the warm line opens
+        + '2. Then answer anything they asked: a question in their inquiry is why they wrote, and it is answered here.\n'
         + '3. A warm invitation that follows from it: ' + w.invite + '.\n'
         + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
+        + '- Never put the warm line after an answer, a fact about the car or a line about how they reached us: it opens the message.\n'
         + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
         + '- At most one exclamation point in the whole message.\n'
         + '- If the VISIT DECISION line in this prompt holds the visit back, it wins over step 4: keep steps 1 to 3 and close as that line allows.\n'
@@ -6434,6 +6669,82 @@ function _lpCustTrimFromWords(units, fam, text) {
     return best;
   } catch (e) { return ''; }
 }
+// (v9.7.935) A STALLED FOLLOW-UP GIVES WHAT IS ON THE LOT. On 12/17 every Expand was pressed on a stalled follow-up, and what it added
+// was offers, not facts ("I can narrow down the new RAV4 trims", lead 3130236308; "I can check the exact 2026 4Runner SR5
+// configuration", lead 3130208636): on a lead that names a model and no unit, the inventory answer came only on the first touch or
+// when they asked. Now a stalled follow-up (the STALLED LEAD rule's own test: two days or more, worked, no reply in three days, no
+// appointment, no live conversation) gets it too, so GIVE BEFORE YOU ASK has real units to give. Owner, 12/17: "Fix the other
+// issues accordingly."
+function _lpStalledGive(d) {
+  try {
+    if (!d) return false;
+    if (d._isStalled) return true;
+    var sig = d.relationshipSignals || {}, ago = (typeof sig.lastInboundAgeDays === 'number') ? sig.lastInboundAgeDays : null;
+    return !d.hasApptSet && !d.isShowroomFollowUp && !d.isLiveConversation && !(ago !== null && ago < 3)
+      && (d.leadAgeDays || 0) >= 2 && !!d.hasOutbound && String(d.convState || '').toLowerCase() !== 'first-touch';
+  } catch (e) { return false; }
+}
+// (v9.7.935) THEIR BUDGET, AND WHAT IS ON THE LOT INSIDE IT. Audi Lafayette lead 3129362229 (12/17, on 931): the customer told us
+// the most they want to spend, and one car on the lot was priced inside it. The draft wrote "your under-$14,000 goal is the starting
+// point" and asked "Would you prefer to finance or pay cash?"; the regenerated draft was left unsent. Owner, 12/17: "If the inventory
+// is thin on budget then we should offer to come in and look at our options without naming budget." _lpPriceCeiling reads a top
+// price from the customer's own words on this lead (a text, an email, a relayed call, the inquiry): a figure from $3,000 to $150,000
+// written with a dollar sign, a comma, "k" or "thousand", in a sentence that caps it ("under", "no more than", "max", "budget",
+// "afford"...) -- never a monthly payment, a down payment, a trade value, mileage or a figure someone quoted. Newest wins.
+// _lpBudgetStock counts this store's units priced at or under it; LP_BUDGET_THIN or fewer is thin.
+var LP_BUDGET_AMT_RX = /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,6})(?:\.\d{2})?(?![\d,])|\$?\b(\d{1,3}(?:\.\d)?)\s?k\b|\b(\d{1,3}(?:,\d{3})+)\b|\b(\d{1,3})\s+thousand\b/gi;
+var LP_BUDGET_CAP_RX = /\b(?:under|below|less than|no more than|not more than|nothing (?:over|above|more than)|max(?:imum)?|at most|up to|tops|budget|afford|spend|(?:can(?:no|['\u2019])?t|cannot|won['\u2019]?t|don['\u2019]?t want to) (?:go|spend|pay)|stay (?:under|below|within|around|at)|or less|or under|price range|between)\b/i;
+var LP_BUDGET_NOT_RX = /\ba month\b|\bper month\b|\bmonthly\b|\/\s?mo\b|\bpayments?\b|\bdown payment\b|\bput\b[^.!?]{0,20}\bdown\b|\d\s?k?\s+down\b|\btrade|\bworth\b|\bpay\s?off\b|\bpaying off\b|\bowe\b|\boffered\b|\bquoted\b|\bapprais|\bkbb\b|\bblue book\b|\bmiles?\b|\bmileage\b/i;
+var LP_BUDGET_THIN = 2;
+var _lpLastBudget = null;   // set by buildUserPrompt, read by the text rewrite (like _lpLastVisitDecision)
+function _lpBudgetAmounts(s) {
+  var out = [], m; LP_BUDGET_AMT_RX.lastIndex = 0;
+  while ((m = LP_BUDGET_AMT_RX.exec(String(s || '')))) {
+    var n = m[1] ? +m[1].replace(/,/g, '') : m[2] ? Math.round(parseFloat(m[2]) * 1000) : m[3] ? +m[3].replace(/,/g, '') : m[4] ? +m[4] * 1000 : 0;
+    out.push({ n: n, text: m[0] });
+  }
+  return out;
+}
+function _lpPriceCeiling(d) {
+  try {
+    if (!d) return null;
+    var ents = ((typeof _lpCustSignals === 'function') ? _lpCustSignals(d) : []).slice();
+    try { _lpThreadEntries(d.history || d.context || '').forEach(function (x) { if (x.body && /REQUEST FROM INQUIRY/i.test(x.tag)) ents.push(x); }); } catch (eI) {}
+    ents.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    if (!ents.length && d.lastInboundMsg) ents = [{ body: String(d.lastInboundMsg), date: '', t: 0 }];
+    for (var i = 0; i < ents.length; i++) {
+      var sents = String(ents[i].body || '').split(/[.!?;\n]+/);
+      for (var j = 0; j < sents.length; j++) {
+        var s = sents[j];
+        if (!LP_BUDGET_CAP_RX.test(s) || LP_BUDGET_NOT_RX.test(s)) continue;
+        var top = 0;
+        _lpBudgetAmounts(s).forEach(function (a) { if (a.n >= 3000 && a.n <= 150000 && a.n > top) top = a.n; });
+        if (top) return { max: top, date: ents[i].date || '', viaCall: !!ents[i].viaCall };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function _lpBudgetStock(d) {
+  try {
+    if (!d || d.isSoldDelivered || d.hasExitSignal || d.hasPauseSignal) return null;
+    var cap = _lpPriceCeiling(d);
+    if (!cap) return null;
+    var c = _lpValueFactCache[d.dealerId], units = c && c.inv && c.inv.units;
+    if (!units || !units.length) return null;
+    var fr = (typeof _lpInvFreshness === 'function') ? _lpInvFreshness(d.dealerId) : null;
+    if (!fr || !fr.settled) return null;
+    var n = units.filter(function (u) { var p = Number(u && u.price); return p > 0 && p <= cap.max; }).length;
+    return { max: cap.max, date: cap.date, viaCall: cap.viaCall, inBudget: n, thin: n <= LP_BUDGET_THIN };
+  } catch (e) { return null; }
+}
+// A dollar figure in a draft ("$14,000", "14k", "14,000"), or ''.
+function _lpDollarFigure(t) {
+  try {
+    var hit = _lpBudgetAmounts(t).filter(function (a) { return a.n >= 1000; })[0];
+    return hit ? hit.text.trim() : '';
+  } catch (e) { return ''; }
+}
 function _lpWhatWeHave(d) {
   try {
     if (!d || !d.vehicle || d.stockNum || d.vin || /not provided/i.test(d.vehicle) || d.isSoldDelivered) return null;
@@ -6476,8 +6787,9 @@ function _lpWhatWeHave(d) {
     if (!_wwTrim.norm) { var _wwCt = _lpCustTrimFromWords(units, fam, cust); if (_wwCt) _wwTrim = _lpTrimObj(_wwCt); }   // (v9.7.805)
     var firstTouch = _wwConv === 'first-touch' && !!_wwTrim.norm && !_lpLeadHasContact(d);
     // (v9.7.912) the interior they want is what they asked about too (lead 3127580071: "a 2026 black leather seats for Toyota RAV4 hybrid")
-    if (!colors.length && !asked && !firstTouch && !_wwInt) return null;
-    var lane = _lpCompLane(d.condition), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];
+    var _wwStall = !firstTouch && !asked && _lpStalledGive(d);   // (v9.7.935) a stalled follow-up gives what is on the lot
+    if (!colors.length && !asked && !firstTouch && !_wwInt && !_wwStall) return null;
+    var lane = _lpLeadLane(d), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];   // (v9.7.937) an old year with no condition shops pre-owned
     // (v9.7.799) THE MODEL YEAR CHANGES OVER. A new unit from the year next to theirs (2027 for a 2026, or the other way) is kept
     // aside: the same trim in that year is an answer of its own (Audi Lafayette lead 2099714300: seven 2027 Q7 Premiums in stock,
     // and the prompt said the 2026 Q7 Premium was "NONE in stock today"). Gil, 10/14: "as we approach the new model years we need
@@ -6557,7 +6869,10 @@ function _lpWhatWeHave(d) {
         if (!m[k]) { m[k] = 0; order.push(k); } m[k]++; });
       return order.map(function (k) { return k + (m[k] > 1 ? ' x' + m[k] : ''); }).join('; '); };
     // (v9.7.805) a pre-owned ask spans model years (the pool is not filtered by year), and on a chat lead the year is the bot's placeholder
-    var base = ((vy && lane !== 'pre') ? vy + ' ' : '') + (String(((pool[0] || adjSame[0] || newAlt[0] || {}).model) || '').split(/\s+/)[0] || 'model');
+    // (v9.7.937) ...and the year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026
+    // PILOT" over pre-owned 2019-2023 Pilots; an older year gets the prior-model-year note instead, but the text rewrite reads this answer)
+    var _uYr = function (u) { return String(u.year || (String(u.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]); };
+    var base = ((vy && lane !== 'pre' && pool.every(function (u) { return _uYr(u) === vy; })) ? vy + ' ' : '') + (String(((pool[0] || adjSame[0] || newAlt[0] || {}).model) || '').split(/\s+/)[0] || 'model');
     var exact = pool.filter(function (u) { return (!want.norm || trimOk(u)) && (!colors.length || colorOk(u)); });
     // (v9.7.905) their trim and color with another drivetrain or power (exactOff), or none on record (exactUnk), is not "in stock"
     var exactOff = exact.filter(function (u) { return _fit(u) === 'no'; }), exactUnk = exact.filter(function (u) { return _fit(u) === 'unk'; });
@@ -6595,7 +6910,7 @@ function _lpWhatWeHave(d) {
     var L = ['📦 WHAT WE HAVE IN THE ' + base.toUpperCase() + ' RIGHT NOW (this store\'s inventory feed, checked for this grab -- real units; never give a stock number or a price). ' + (_wwFp ? 'They acted on our marketing for ' + wantDesc + ' (they did not ask a question).' : 'They asked about ' + wantDesc + '.')];
     // (v9.7.799) Their trim in the other model year, when their year is not here: said as Gil words it -- "We have the 2027 Q7
     // Premium available" -- with no sentence about the year they asked for not being in stock.
-    var _adjLine = '', _adjName = '';
+    var _adjLine = '', _adjName = '', _wwNone = false;   // (v9.7.934) _wwNone: the NONE line went in
     if (!exact.length && adjSame.length) {
       var _ay = String(adjSame[0].year || (String(adjSame[0].vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]);
       var _ayUnits = adjSame.filter(function (u) { return String(u.year || (String(u.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0]) === _ay; });
@@ -6615,8 +6930,12 @@ function _lpWhatWeHave(d) {
       L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': the inventory record does not show whether ' + (exactUnk.length === 1 ? 'this one is ' : 'these are ') + _unkW + ' -- ' + grp(exactUnk) + '. '
         + 'NEVER say one is or is not ' + _unkW + '; say we have the ' + base + (want.disp ? ' ' + want.disp : '') + (colors.length ? ' in ' + colors.join(' or ') : '') + ' and you will confirm that for them.');
     }
-    else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.'));
+    else if (colors.length || want.norm || _dvWant || _pwWant || _wwInt) { L.push('- ' + wantDesc.charAt(0).toUpperCase() + wantDesc.slice(1) + ': ' + (exact.length ? 'IN STOCK -- ' + grp(exact) + '.' : 'NONE in stock today.')); _wwNone = !exact.length; }
     else L.push('- In stock: ' + grp(pool.slice(0, 8)) + '.');
+    // (v9.7.937) the year they named, when units here are other years: each is named by its own year
+    if (vy && lane !== 'new' && pool.some(function (u) { return _uYr(u) !== vy; }))
+      L.push('- Model years: they named a ' + vy + '; ' + (pool.some(function (u) { return _uYr(u) === vy; }) ? 'only a unit listed as a ' + vy + ' is one' : 'none of these is a ' + vy)
+        + '. Name each one by its own model year, and never call one a ' + vy + ' unless it is listed as one.');
     if (newAlt.length) {
       L.push('- Brand NEW (they asked for pre-owned): ' + grp(newAlt) + '. No pre-owned one matches and this does -- the feed confirms it is here. Name it as a NEW one (never call it pre-owned, used or certified), and ask which they would rather: the new one, or for you to keep watching for a pre-owned '
         + (want.disp || 'one') + (colors.length ? ' in ' + colors.join(' or ') : '') + '. Never give its price.');
@@ -6671,7 +6990,7 @@ function _lpWhatWeHave(d) {
       + (_dvWant ? '; never call a unit ' + _dvWant + ' unless ' + _dvWant + ' is printed beside it' : '') + '.'
       + (_pwWant ? ' Hybrid or gas: a unit is a hybrid only where its name or label above says so, and gas only where labeled gas; otherwise do not say which it is.' : '')
       + (_spWant ? ' Engine and transmission: state them only as printed beside a unit. A unit is turbocharged only where "turbo" is printed; never say a unit is NOT turbocharged -- the record does not say.' : ''));
-    return { text: L.join('\n'), exact: exact.length, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
+    return { text: L.join('\n'), stalled: _wwStall, none: _wwNone, exact: exact.length, label: exact.length ? _lpUnitsLabel(exact, vy, want.disp) : null, sameTrim: sameTrim.length, lower: lower.length, higher: higher.length, colors: colors, asked: asked, firstTouch: firstTouch, want: want.disp, otherYear: _adjName, newAlt: newAlt.length, owed: _wwOwed ? _wwOwed.date : '', drive: _dvWant, power: _pwWant, spec: _spWant, notFit: exactOff.length, fitUnknown: exactUnk.length };
   } catch (e) { return null; }
 }
 
@@ -7269,6 +7588,42 @@ function _lpAmericanSpelling(text) {
   LP_US_SPELLING.forEach(function (r) { s = s.replace(r[0], function (w) { var o = _lpCaseLike(w, r[1](w).toLowerCase()); if (o !== w) n++; return o; }); });
   if (n) { try { console.log('[LP US SPELLING DIAG] ' + n + ' British spelling(s) changed to American in a draft'); } catch (e) {} }
   if (typeof _lpScrubMetaLeak === 'function') s = _lpScrubMetaLeak(s);   // (v9.7.823) every SMS, email and voicemail passes here
+  if (typeof _lpNoFeedWord === 'function') s = _lpNoFeedWord(s);   // (v9.7.931) and every one is cleared of "feed"
+  if (typeof _lpNameplateFix === 'function') s = _lpNameplateFix(s);   // (v9.7.933) and a Grand Highlander keeps its full name
+  if (typeof _lpNoLeadWord === 'function') s = _lpNoLeadWord(s);   // (v9.7.936) and never says "this lead"
+  if (typeof _lpSourceReasonFix === 'function') s = _lpSourceReasonFix(s);   // (v9.7.936) and TrueCar is a thank-you, never a reason
+  return s;
+}
+// (v9.7.933) The backstop to _lpNameplateLines. A draft that never says "Grand Highlander" but writes "2027 Highlander" when the lot
+// holds no Highlander of that year and does hold a Grand Highlander of that year: that is our Grand Highlander, and it gets its full
+// name. A sentence that says we do not have one, or that it sold, is left alone.
+function _lpNameplateFix(text) {
+  var s = String(text == null ? '' : text), fixed = [];
+  try {
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null, id = d ? String(d.dealerId || '') : '';
+    var c = id && _lpValueFactCache[id], units = (c && c.inv && c.inv.units) || [];
+    if (!units.length) return s;
+    var desc = function (u) { return String(u.model || '') + ' ' + String(u.vehicle || ''); };
+    Object.keys(LP_NAMEPLATE_SIBLINGS).forEach(function (k) {
+      var sib = LP_NAMEPLATE_SIBLINGS[k], mk = LP_MODEL_BRAND[sib] || LP_MODEL_BRAND[k] || '';
+      if (new RegExp(_lpNameplateEsc(sib), 'i').test(s)) return;   // the draft already tells them apart
+      var rx = new RegExp('\\b((?:19|20)\\d{2})(\\s+' + (mk ? '(?:' + mk + '\\s+)?' : '') + ')(' + _lpNameplateEsc(k) + ')(?![a-z0-9])', 'ig');
+      var src = s;
+      s = src.replace(rx, function (m, yr, mid, name, off) {
+        var y = +yr;
+        if (units.some(function (u) { return +u.year === y && _lpIsNameplate(k, desc(u)); })) return m;
+        if (!units.some(function (u) { return +u.year === y && _lpIsNameplate(sib, desc(u)); })) return m;
+        var from = Math.max(src.lastIndexOf('.', off), src.lastIndexOf('!', off), src.lastIndexOf('?', off), src.lastIndexOf('\n', off)) + 1;
+        var before = src.slice(from, off), after = src.slice(off + m.length, off + m.length + 40);
+        if (/\b(?:no|not|don['\u2019]?t|do\s+not|doesn['\u2019]?t|out\s+of|sold|without)\b/i.test(before)
+          || /^[^.!?\n]{0,30}\b(?:isn['\u2019]?t|is\s+not|aren['\u2019]?t|are\s+not|sold|gone)\b/i.test(after)) return m;
+        fixed.push(yr + ' ' + name);
+        return yr + mid + _lpModelName(sib);
+      });
+    });
+    if (fixed.length) console.log('[LP NAMEPLATE DIAG] the draft gave a Grand Highlander or Corolla Cross on our lot the shorter name: '
+      + fixed.map(function (x) { return '"' + x + '"'; }).join(', ') + ' -- no unit of that name and year is on our lot; the full name is used');
+  } catch (e) {}
   return s;
 }
 // (v9.7.823) THE DRAFT TALKING ABOUT ITS OWN INSTRUCTIONS. Honda Baytown, 10/24, Civic LX after the Add Appt Ask chip: the text
@@ -7286,6 +7641,76 @@ function _lpScrubMetaLeak(text) {
   }).filter(function (l) { return l !== null; }).join('\n');
   try { console.log('[LP META LEAK DIAG] cut ' + cut.length + ' sentence(s) about the drafting itself: ' + cut.map(function (x) { return '"' + x.slice(0, 80) + '"'; }).join(' | ')); } catch (e) {}
   return out;
+}
+// (v9.7.931) "FEED" IS OUR WORD, NOT THE CUSTOMER'S. Honda Baytown lead 3120806764, 12/16: after the Expand chip the email read "The
+// inventory feed shows two in stock: one in Radiant Red Metallic II and one in Gv". The prompt calls the data this store's inventory
+// feed in many places, and the model copies the wording of its instructions. In every text, email and voicemail: "the inventory feed
+// shows two ..." becomes "we have two ...", "according to our inventory feed," goes, and "our inventory feed" becomes "our inventory".
+// A feed the customer has (their Facebook feed, a news feed) is theirs and is left alone; so is "feedback".
+var LP_FEED_DET = "(?:the|our|today['\\u2019]s|this\\s+store['\\u2019]s)";
+var LP_FEED_SRC = "(?:(?:live|current|latest)\\s+)?(?:inventory|stock|vauto|dealer|data)\\s+feeds?";
+var LP_FEED_RULES = [
+  // "According to our inventory feed, we have two" -> "We have two"
+  [new RegExp("(^|[.!?]\\s+|\\n\\s*)(?:according\\s+to|per|based\\s+on)\\s+(?:" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "\\s*,\\s*([a-z])", 'gim'),
+    function (m, pre, c) { return pre + c.toUpperCase(); }],
+  // "We have two in stock, according to our inventory feed." -> "We have two in stock."
+  [new RegExp(",\\s*(?:according\\s+to|per|based\\s+on)\\s+(?:" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "(?=\\s*[.!?;]|\\s*$)", 'gim'),
+    function () { return ''; }],
+  // "The inventory feed shows two in stock" -> "We have two in stock"
+  [new RegExp("\\b" + LP_FEED_DET + "\\s+" + LP_FEED_SRC + "\\s+(?:currently\\s+)?(?:shows?|lists?|has|have)\\s+(?=(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+|several|some|both|the)\\b)", 'gi'),
+    function (m) { return _lpCaseLike(m, 'we have '); }],
+  // "our inventory feed" / "today's live inventory feed" -> "our inventory"; a bare "inventory feed" -> "inventory"
+  [new RegExp("\\b(" + LP_FEED_DET + "\\s+)?" + LP_FEED_SRC + "\\b", 'gi'),
+    function (m, det) { return _lpCaseLike(m, det ? 'our inventory' : 'inventory'); }],
+  // "The feed shows three" -> "Our inventory shows three"
+  [/\b(?:the|our)\s+feed\s+(?=(?:shows?|lists?|has|says?)\b)/gi, function (m) { return _lpCaseLike(m, 'our inventory '); }]
+];
+function _lpNoFeedWord(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/feed/i.test(s)) return s;
+  LP_FEED_RULES.forEach(function (r) { s = s.replace(r[0], function () { var o = r[1].apply(null, arguments); if (o !== arguments[0]) n++; return o; }); });
+  if (n) { try { console.log('[LP FEED WORD DIAG] ' + n + ' "feed" phrase(s) reworded in a draft -- the customer never hears our word for the data'); } catch (e) {} }
+  return s;
+}
+// (v9.7.936) "THIS LEAD" IS OUR WORD, NOT THE CUSTOMER'S. Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer
+// "The vehicle on this lead is ready for you to see" -- the prompt's own words for a car whose name had not come through. A customer
+// never hears "lead": the vehicle on this lead is the vehicle they asked about, and this lead or your lead is their inquiry.
+var LP_LEAD_WORD_RULES = [
+  // "the vehicle on this lead" / "the car on the lead" / "the unit from your lead" -> "the vehicle you asked about"
+  [/\bthe\s+(vehicle|car|truck|suv|unit|one)\s+(?:on|from|in|for|attached\s+to|listed\s+on)\s+(?:this|your|the)\s+lead\b/gi,
+    function (m, noun) { var n = noun.toLowerCase(); return (/^T/.test(m) ? 'The ' : 'the ') + (n === 'unit' ? 'vehicle' : n === 'suv' ? 'SUV' : n) + ' you asked about'; }],
+  // "the lead you sent" -> "the inquiry you sent"
+  [/\bthe\s+lead\s+(?=you\s+(?:sent|submitted|filled\s+out|put\s+in)\b)/gi, function (m) { return /^T/.test(m) ? 'The inquiry ' : 'the inquiry '; }],
+  // "this lead" / "your lead" -> "your inquiry" (never "lead time")
+  [/\b(?:this|your)\s+lead\b(?!\s+(?:time|times|foot|role|singer|story))/gi, function (m) { return /^[TY]/.test(m) ? 'Your inquiry' : 'your inquiry'; }]
+];
+function _lpNoLeadWord(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/\blead\b/i.test(s)) return s;
+  LP_LEAD_WORD_RULES.forEach(function (r) { s = s.replace(r[0], function () { var o = r[1].apply(null, arguments); if (o !== arguments[0]) n++; return o; }); });
+  if (n) { try { console.log('[LP LEAD WORD DIAG] ' + n + ' "lead" phrase(s) reworded in a draft -- the customer never hears our word for their inquiry'); } catch (e) {} }
+  return s;
+}
+// (v9.7.936) HOW THEY REACHED US IS A THANK-YOU, NEVER A REASON. Kia Baytown lead 3132734505 (12/18, TrueCar, on 935): "Since you came
+// through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came
+// through TrueCar, would 1:00 PM or 1:45 PM today work better?" -- the rule to mention TrueCar early, put in as a cause. A sentence that
+// opens "Since (Because, As) you came (reached out, found us...) through TrueCar," loses that clause: it becomes "Thanks for reaching out
+// through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, the clause just goes.
+var LP_SOURCE_REASON_RX = /(^(?:(?:Hi|Hello|Hey)\s+)?[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,2},\s+|^|[.!?]["'\u201d\u2019)]?[ \t]+|\n[ \t]*)(?:[Ss]ince|[Bb]ecause|[Aa]s)\s+you(?:['\u2019]ve|\s+have)?\s+(?:came|come|reached\s+out|reached\s+us|found\s+us|contacted\s+us|connected\s+with\s+us|came\s+to\s+us|came\s+in|started\s+this)\s+(?:through|via|on|from|using|with)\s+(?:TrueCar|Truecar|TRUECAR|truecar)\s*,\s*([a-z])?/g;   // case-sensitive: a name is capitalized words
+var LP_TRUECAR_THANKS_RX = /\bthank(?:s|\s+you)\b[^.!?\n]{0,60}\bTrueCar\b/i;
+function _lpSourceReasonFix(text) {
+  var s = String(text == null ? '' : text), n = 0;
+  if (!/truecar/i.test(s) || !/\b(?:since|because|as)\s+you\b/i.test(s)) return s;
+  var thanked = LP_TRUECAR_THANKS_RX.test(s);
+  s = s.replace(LP_SOURCE_REASON_RX, function (m, pre, ch) {
+    n++;
+    var afterName = /,\s+$/.test(pre) && !/[.!?\n]/.test(pre), rest = ch ? ch.toUpperCase() : '';
+    if (thanked) return pre + (afterName && ch ? ch : rest);
+    thanked = true;
+    return pre + (afterName ? 'thanks' : 'Thanks') + ' for reaching out through TrueCar. ' + rest;
+  });
+  if (n) { try { console.log('[LP SOURCE REASON DIAG] ' + n + ' "since you came through TrueCar" clause(s) made a thank-you -- how they reached us is never a reason'); } catch (e) {} }
+  return s;
 }
 // (v9.7.871) THE GAP BETWEEN PAYOFF AND VALUE, IN DOLLARS. Kia Baytown lead 2112768568 (11/11): both drafts opened with "there's about
 // a $6,000 gap between your Sorento's payoff and assessed value", the agent threw both away and sent nothing. The patterns below
@@ -7352,7 +7777,7 @@ var LP_VIEWED_SITE_RX = /\s+(?:that |which )?you (?:viewed|looked at|browsed|che
 // Monday through Saturday, 9 AM to 7 PM." (lead 2108459212): a sentence with a day range and a clock range lists our hours.
 var LP_VIEWED_ANY_RX = /(?<!\b(?:saw|see|seen|noticed?|know|knew))\s+(?:that |which )?you(?:'ve|’ve| have)? (?:viewed|browsed|were (?:viewing|browsing))\b(?!\s+(?:it |them )?(?:in person|at the (?:store|dealership|showroom)|here|when you|on your visit|during your visit))/gi;
 var LP_REMOTE_SAY_RX = /\b(?:since|because|as|given that)\s+you(?:'re|’re| are)\s+(?:(?:handling|doing|buying|shopping|working on|coordinating)\s+(?:this|it|things|everything|the (?:purchase|deal))\s+(?:remotely|from (?:a distance|afar|out of (?:town|state)|where you are))|out of (?:town|state)|not local|not in the area|(?:so )?far away)\s*,\s*([A-Za-z])/gi;
-var LP_IS_OPEN_RX = /\b(?:is|are) open (?:until|till|from|today|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
+var LP_IS_OPEN_RX = /\b(?:is|are) open (?:(?:on\s+)?(?:weekdays|weekends|daily|every\s+day|(?:six|seven)\s+days(?:\s+a\s+week)?),?\s+)?(?:until|till|from|today|tonight|weekdays|weekends|daily|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b/i;   // (v9.7.935) + "is open weekdays from" (lead 3132185580)
 var LP_WEEKDAY_SPAN_RX = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*(?:-|–|through|thru|to)\s*(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
 var LP_CLOCK_SPAN_RX = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:-|–|to|until)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i;
 // (v9.7.848) (7) Where in the online tool they were: "Since you reached the Review page after building your payment, the next step
@@ -7588,6 +8013,24 @@ var LP_PT_CLAIM = {
   drive: /\b(?:is|are|comes?\s+(?:with|in)|has|have|it['’]s|with|in)\s+(?:an?\s+|the\s+)?(?:awd|fwd|rwd|4wd|4x4|all[- ]wheel(?:[- ]drive)?|front[- ]wheel(?:[- ]drive)?|rear[- ]wheel(?:[- ]drive)?|four[- ]wheel(?:[- ]drive)?)\b/i,
   engine: /\bv-?6\b|\bv-?8\b|\b(?:three|3|four|4|six|6)[- ]cylinder\b|\bturbo(?:charged)?\b|\bcvt\b|\b\d{1,2}-speed\b|\bhorsepower\b|\b\d\.\dL\b|\bdual[- ]clutch\b|\bmanual\s+transmission\b/i
 };
+// (v9.7.929) A TRIM'S NAME IS NOT AN ENGINE CLAIM. 12/15, Kia Baytown lead 3124226367 (on 928, thumbed down): the K4 LXS had sold,
+// and the sentence offering the "2026 Kia K4 GT-Line Turbo in Snow White Pearl" went out of both drafts because "Turbo" read as an
+// engine fact -- leaving "Would you be open to that trim instead of the LXS?" and "I can confirm it's ready", about the car that sold.
+// A capitalized "Turbo" after a model or trim word ("GT-Line Turbo", "SX Turbo", "N Line Turbo") is part of the car's name, as the
+// lead's own vehicle name already was; "turbo", "turbocharged", "a Turbo" and "the 1.6L turbo" are still claims. The word is blanked
+// to spaces of the same length, so a match's position still points into the draft as written.
+var LP_PT_TRIM_TURBO_RX = /(\b(?!(?:The|A|An|This|That|These|Those|Its|Our|Your|Their|With|And|But|Or|Has|Have|Had|Is|Are|Was|Comes?|In|On|Of|For|Now|Plus|Same)\b)[A-Z0-9][\w-]*\s+)Turbo\b/g;
+function _lpPtNameMask(c) { return String(c || '').replace(LP_PT_TRIM_TURBO_RX, function (all, pre) { return pre + '     '; }); }
+// (v9.7.929) 12/15, Honda Lafayette lead 3122510158 (Civic Type R): with the sentence before it gone, the email opened on "If you'd
+// like, I can also confirm any specific detail" -- also, after what? The sentence after one the guard took out loses its "also":
+// "Also, I can ..." -> "I can ..."; "I can also confirm ..." -> "I can confirm ...". Only an "also" within the first eight words.
+function _lpPtDropAlso(sen) {
+  var s = String(sen || ''), lead = (s.match(/^\s*/) || [''])[0], b = s.slice(lead.length);
+  var m = b.match(/^Also,?\s+/);
+  if (m) { var r = b.slice(m[0].length); return lead + (/^I\b/.test(r) ? r : r.charAt(0).toUpperCase() + r.slice(1)); }
+  var w = b.match(/^((?:\S+\s+){1,7}?)also,?\s+/i);
+  return w ? lead + w[1] + b.slice(w[0].length) : s;
+}
 function _lpUnaskedPowertrainGuard(text, channel) {
   try {
     var s = String(text || ''); if (!s) return text;
@@ -7596,7 +8039,7 @@ function _lpUnaskedPowertrainGuard(text, channel) {
     var cats = ['power', 'drive', 'engine'].filter(function (k) { return !rz[k]; });
     if (!cats.length) return text;
     // a claim that is only the vehicle's own name ("Q5 2.0T", "Tacoma ... 4x4") is not one
-    var claim = function (c) { for (var i = 0; i < cats.length; i++) { var m = c.match(LP_PT_CLAIM[cats[i]]); if (m && veh.indexOf(m[0].toLowerCase().replace(/^(?:is|are|has|have|with|in|comes?)\s+/, '').trim()) < 0) return cats[i]; } return ''; };
+    var claim = function (c) { for (var i = 0; i < cats.length; i++) { var m = _lpPtNameMask(c).match(LP_PT_CLAIM[cats[i]]); if (m && veh.indexOf(m[0].toLowerCase().replace(/^(?:is|are|has|have|with|in|comes?)\s+/, '').trim()) < 0) return cats[i]; } return ''; };
     // (v9.7.910) THREE FLAWS FROM 12/8 (Audi Lafayette leads 3123569036 and 3124513029, on 909): "Test, is 4WD a must for you?" became
     // "Test?" (and the email a greeting over a signature); "... and it is 4WD. Is 4WD a must, or would two-wheel drive work too?"
     // became "Test, or would two-wheel drive work too?"; "The 2026 Camry SE has a 2.5L 4-cylinder hybrid, a practical setup for
@@ -7604,12 +8047,16 @@ function _lpUnaskedPowertrainGuard(text, channel) {
     // nothing); clauses split at commas and before "and"; a clause after a dropped one stays only if it stands as a sentence of its
     // own ("I can confirm ..."), else it goes too -- and with it, the sentence; and a draft is never cut down to no message at all.
     var INDEP = /^(?:I|I['’](?:m|ll|d|ve)|we|we['’](?:re|ll|ve)|you|you['’](?:re|ll|d)|they|it|it['’]s|there|let['’]s|this one|he|she)\b/i;
-    var hits = [];
+    var hits = [], alsoNext = false;
     var lines = s.split('\n').map(function (line) {
       if (!line.trim()) return line;
+      // (v9.7.929) never a subject line: lead 3122510158's email went to the agent with an empty one ("Subject: ..." named the
+      // Type R's 6-speed manual, and the whole line went). A subject is a label; the body is where a claim is taken out.
+      if (/^\s*Subject:/i.test(line)) return line;
       var sents = line.split(/(?<=[.!?])\s+/), out = [];
       for (var i = 0; i < sents.length; i++) {
         var sen = sents[i];
+        if (alsoNext) { alsoNext = false; var noAlso = _lpPtDropAlso(sen); if (noAlso !== sen) { hits.push('also: "' + sen.trim() + '"'); sen = sents[i] = noAlso; } }
         if (/\?\s*$/.test(sen) || !claim(sen)) { out.push(sen); continue; }
         var end = (sen.match(/[.!?]+\s*$/) || [''])[0], body = sen.slice(0, sen.length - end.length);
         var parts = body.split(/(,\s+|\s+(?=and\s))/), cl = [], seps = [];
@@ -7620,7 +8067,10 @@ function _lpUnaskedPowertrainGuard(text, channel) {
           if (k) {
             hits.push(k + ': "' + c.trim() + '"'); after = true; any = true;
             // (v9.7.916) the car the dropped clause named ("the 2025 4Runner SR5 here is rear-wheel drive") carries to an "it" that follows
-            var sm = c.match(LP_PT_CLAIM[k]), sj = sm ? c.slice(0, sm.index).trim() : '';
+            var sm = _lpPtNameMask(c).match(LP_PT_CLAIM[k]), sj = sm ? c.slice(0, sm.index).trim() : '';
+            // (v9.7.929) the verb that led to an engine claim is not part of the car's name: "the Camry here has a 2.5L, and it's in
+            // Celestial Silver" went out as "the Camry here has a is in Celestial Silver" (a drive claim starts at its verb; these do not)
+            sj = sj.replace(/\s+(?:is|are|has|have|had|comes?(?:\s+(?:with|in|as))?|with|gets?|runs?|uses?|features?)(?:\s+(?:an?|the|its))?$/i, '').trim();
             subj = /^(?:the|this|that|our|your|their)\s+\S/i.test(sj) && sj.split(/\s+/).length <= 8 && !/[,;]/.test(sj) ? sj : '';
             return;
           }
@@ -7639,9 +8089,9 @@ function _lpUnaskedPowertrainGuard(text, channel) {
         // only a name is left ("Test, the Sienna is hybrid-only."): it opens the next sentence instead
         if (kept.length === 1 && /^[A-Z][\w'’-]*$/.test(kept[0].t.trim()) && i + 1 < sents.length) {
           sents[i + 1] = kept[0].t.trim() + ', ' + sents[i + 1].replace(/^([A-Z])(?![A-Z])/, function (c) { return /^I\b/.test(sents[i + 1]) ? c : c.toLowerCase(); });
-          continue;
+          alsoNext = true; continue;
         }
-        if (!kept.length || (kept.length === 1 && /^[A-Z][\w'’-]*$/.test(kept[0].t.trim()))) continue;
+        if (!kept.length || (kept.length === 1 && /^[A-Z][\w'’-]*$/.test(kept[0].t.trim()))) { alsoNext = true; continue; }
         var joined = kept.map(function (x, j) { return (j ? x.sep : '') + x.t; }).join('');
         joined = joined.charAt(0).toUpperCase() + joined.slice(1);
         out.push(joined + (end || '.'));
@@ -7918,7 +8368,9 @@ function _lpHouseGuard(text, channel) {
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
     if (!line.trim()) { out.push(line); continue; }
-    var parts = line.split(/(?<=[.!?])\s+/), kept = parts.filter(function (p) {
+    var parts = line.split(/(?<=[.!?])\s+/);
+    if (!asked) parts = parts.map(function (p) { return _lpHoursClauseCut(p, hits); });   // (v9.7.935) the hours clause beside an offer goes; the offer stays
+    var kept = parts.filter(function (p) {
       if (!asked && LP_WE_UNTIL_RX.test(p) && !p.replace(LP_WE_UNTIL_RX, '').replace(/[^A-Za-z]+/g, '')) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }   // (v9.7.873)
       if (!asked && LP_HOURS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p) && !/\?\s*$/.test(p)) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }
       if (!asked && !/\?\s*$/.test(p) && ((LP_IS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_WEEKDAY_SPAN_RX.test(p) && LP_CLOCK_SPAN_RX.test(p)))) { hits.push('hours: "' + p.trim().slice(0, 70) + '"'); return false; }   // (v9.7.847)
@@ -7988,6 +8440,46 @@ function _lpSameDayOnce(text, channel) {
 // opening and closing hours; the engine's last same-day time is an hour before close. A same-day pair (no other day named in the
 // sentence) that offers today's closing time becomes the engine's own pair.
 var LP_PAIR_CLOCK_RX = /\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?![a-z])/gi;
+// (v9.7.935) THE STORE'S HOURS ARE NOT AN APPOINTMENT OFFER. Audi Lafayette lead 3132185580 (12/17, 9:28 AM, on 931): the email said
+// "Audi Lafayette is open weekdays from 9:00 AM to 7:00 PM." -- the right hours -- and the guard below read the closing hour as an
+// offer and wrote the day's two slots over the range: "is open weekdays from 10:15 AM or 11:00 AM", with the period gone (the clock
+// pattern takes the dot after "PM"). Owner, 12/17: "hours were completely wrong. Hours are 9-7 weekdays and 9-6 Sat." (STORE_HOURS
+// has exactly that.) A sentence that states hours -- two clocks joined as a range, "is open", "open from/until/weekdays", "hours",
+// "closes at", "until 7" -- is left to the hours check (_lpHouseGuard), never rewritten as an offer. "I have 2:15 and 3:30 open today"
+// is still an offer.
+var LP_HOURS_STATED_RX = /\b(?:is|are|we['\u2019]re|we are)\s+open\b|\bopen\s+(?:from|until|till|weekdays|weekends|daily|every|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|\bhours\b|\bclos(?:e|es|ed|ing)\s+at\b|\b(?:until|till)\s+\d/i;
+// (v9.7.935) A sentence that states the store's hours (the tests _lpHouseGuard uses to drop one).
+function _lpIsHoursSent(p) {
+  return (LP_HOURS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_IS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_WEEKDAY_SPAN_RX.test(p) && LP_CLOCK_SPAN_RX.test(p));
+}
+// ...and when the hours are one clause of it and another clause offers a time (", and I have 10:15 AM or 11:00 AM open this morning"),
+// only the hours clause goes, so the offer stays. Otherwise the sentence is left whole for the checks after it, which drop it as before.
+function _lpHoursClauseCut(p, hits) {
+  try {
+    if (/\?\s*$/.test(p) || !_lpIsHoursSent(p)) return p;
+    var cl = p.split(/,\s+(?:and|but|so)\s+|;\s+/);
+    if (cl.length < 2) return p;
+    var keep = cl.filter(function (c) { return !_lpIsHoursSent(c) && !(LP_IS_OPEN_RX.test(c) || LP_HOURS_OPEN_RX.test(c)); });
+    if (!keep.length || keep.length === cl.length) return p;
+    LP_PAIR_CLOCK_RX.lastIndex = 0;
+    if (!keep.some(function (c) { LP_PAIR_CLOCK_RX.lastIndex = 0; return LP_PAIR_CLOCK_RX.test(c); })) return p;   // only to keep a time offered; otherwise the sentence goes, as before
+    var end = (p.match(/[.!?]\s*$/) || ['.'])[0].trim();
+    var r = keep.map(function (c) { return c.trim().replace(/[.!?]+$/, ''); }).join(', and ');
+    r = r.charAt(0).toUpperCase() + r.slice(1) + end;
+    if (hits) hits.push('hours clause: "' + p.trim().slice(0, 70) + '"');
+    return r;
+  } catch (e) { return p; }
+}
+function _lpHoursStated(sent, t) {
+  try {
+    if (LP_HOURS_STATED_RX.test(sent)) return true;
+    return !!(t && t.length === 2 && /^\s*(?:-|\u2013|\u2014|to|until|till|through|thru)\s*$/i.test(sent.slice(t[0].end, t[1].i)));
+  } catch (e) { return false; }
+}
+// The period a clock match took with it ("7:00 PM." at the end of a sentence), to put back after the time that replaces it.
+function _lpClockStop(matchText, tail, repl) {
+  return (/[ap]m\.$/i.test(String(matchText || '')) && !/\.m\.$/i.test(String(matchText || '')) && !/\S/.test(String(tail || '')) && !/\.$/.test(String(repl || ''))) ? '.' : '';
+}
 function _lpClosingHourGuard(text, channel) {
   var s = String(text || '');
   if (!s) return text;
@@ -8002,9 +8494,10 @@ function _lpClosingHourGuard(text, channel) {
       var t = [], m; LP_PAIR_CLOCK_RX.lastIndex = 0;
       while ((m = LP_PAIR_CLOCK_RX.exec(sent))) t.push({ i: m.index, end: m.index + m[0].length, text: m[0], mins: (parseInt(m[1], 10) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (m[2] ? parseInt(m[2], 10) : 0) });
       if (t.length < 1 || t.length > 2 || !t.some(function (x) { return x.mins === closeMins; })) return sent;
+      if (_lpHoursStated(sent, t)) return sent;   // (v9.7.935) the store's hours, said: not a time offered
       var pair = appt.dayLabel === 'today' ? String(appt.time1).replace(/\s*today$/, '') + (t.length > 1 ? ' or ' + String(appt.time2).replace(/\s*today$/, '') : '') : (t.length > 1 ? String(appt.pairText || (appt.time1 + ' or ' + appt.time2)) : String(appt.time1));
       hits.push('"' + sent.slice(t[0].i, t[t.length - 1].end) + '" -> "' + pair + '"');
-      return sent.slice(0, t[0].i) + pair + sent.slice(t[t.length - 1].end);
+      return sent.slice(0, t[0].i) + pair + _lpClockStop(t[t.length - 1].text, sent.slice(t[t.length - 1].end), pair) + sent.slice(t[t.length - 1].end);   // (v9.7.935) the period it took
     }).join(' ');
   }).join('\n');
   if (!hits.length) return text;
@@ -8041,6 +8534,7 @@ function _lpPastTimeGuard(text, channel) {
   var out = s.split('\n').map(function (line) {
     return line.split(/(?<=[.!?])\s+/).map(function (sent) {
       if (!LP_TODAY_WORD_RX.test(sent)) return sent;
+      if (typeof _lpHoursStated === 'function' && _lpHoursStated(sent, null)) return sent;   // (v9.7.935) the store's hours, not an offer
       var mixed = (_ptOther.lastIndex = 0, _ptOther.test(sent));
       var times = [], m; LP_CLOCK_RX.lastIndex = 0;
       while ((m = LP_CLOCK_RX.exec(sent))) { var h = parseInt(m[1], 10) % 12 + (/p/i.test(m[3]) ? 12 : 0); times.push({ text: m[0], at: m.index, end: m.index + m[0].length, mins: h * 60 + (m[2] ? parseInt(m[2], 10) : 0), day: mixed ? _ptDayOf(sent, m.index, m.index + m[0].length) : 'today' }); }
@@ -8051,8 +8545,8 @@ function _lpPastTimeGuard(text, channel) {
       var todaySlots = (appt && appt.dayLabel === 'today') ? [appt.time1, appt.time2].filter(function (x) { return x && !/\b(?:tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.test(String(x)); }).map(function (x) { return String(x).replace(/\s*today$/, ''); }) : [];
       if (!todaySlots.length) { hits.push('"' + past.map(function (t) { return t.text; }).join(' / ') + '" has passed; no slot left today -- left for the agent'); return sent; }
       var fixed;
-      if (past.length > todaySlots.length) fixed = sent.slice(0, past[0].at) + todaySlots.join(' or ') + sent.slice(past[past.length - 1].end);   // two past times, one slot left: that slot
-      else { fixed = sent; for (var k = past.length - 1; k >= 0; k--) fixed = fixed.slice(0, past[k].at) + todaySlots[k] + fixed.slice(past[k].end); }
+      if (past.length > todaySlots.length) fixed = sent.slice(0, past[0].at) + todaySlots.join(' or ') + _lpClockStop(past[past.length - 1].text, sent.slice(past[past.length - 1].end), todaySlots.join(' or ')) + sent.slice(past[past.length - 1].end);   // two past times, one slot left: that slot
+      else { fixed = sent; for (var k = past.length - 1; k >= 0; k--) fixed = fixed.slice(0, past[k].at) + todaySlots[k] + _lpClockStop(past[k].text, fixed.slice(past[k].end), todaySlots[k]) + fixed.slice(past[k].end); }   // (v9.7.935) the period it took
       hits.push('"' + past.map(function (t) { return t.text; }).join(' / ') + '" -> "' + todaySlots.slice(0, past.length).join(' / ') + '"');
       return fixed;
     }).join(' ');
@@ -8720,6 +9214,16 @@ function _lpPrefetchValueFacts(dealerId, maxAgeMs) {
       // undefined since those blocks shipped. Normalize BOTH directions once here so every consumer
       // works regardless of feed shape, forever — instead of hedging at each read site.
       try { if (_c.inv && _c.inv.units && _c.inv.units.length) _c.inv.units.forEach(function(u){ if (u) { if (!u.stockNum && u.stock) u.stockNum = u.stock; else if (!u.stock && u.stockNum) u.stock = u.stockNum; } }); } catch(_ne){}
+      // (v9.7.931) COLOR CODES COME OFF HERE TOO, ONCE, FOR EVERY READER. Most readers took u.color as it came (the sold pivot, what we
+      // have, the color match, the sister stores), and only a few went through _lpCleanColor, so "Gv" reached the prompt as a color.
+      // A unit whose color is a code has no color: each reader already handles a unit with none.
+      try {
+        var _ccN = 0, _ccEx = [];
+        if (_c.inv && _c.inv.units && _c.inv.units.length) _c.inv.units.forEach(function (u) {
+          if (u && u.color != null && String(u.color).trim() && !_lpCleanColor(u.color)) { if (_ccEx.length < 5) _ccEx.push(String(u.color).trim()); u.color = ''; _ccN++; }
+        });
+        if (_ccN) console.log('[LP COLOR CODE DIAG] dealer ' + dealerId + ': ' + _ccN + ' unit color(s) were codes, not names, and are left blank (' + _ccEx.join(', ') + ')');
+      } catch (eCc) {}
       if (j !== null) _lpApplySoldFilter(dealerId);   // (v9.7.900) hold back units the sold log / deal log mark sold
       // (v9.7.606) STAMP WHEN THE DATA ACTUALLY ARRIVED. `fetchedAt` above is set when the REQUEST
       // is issued, so it says nothing about whether this cycle's units are in hand yet. Consumers
@@ -9228,10 +9732,14 @@ function _lpUnitCondition(u){
 // gibberish one step from a customer-facing message. Drop code-shaped values, keep real names.
 // Guard requires BOTH short-alphanumeric shape AND a digit, so "Black"/"Pearl"/"Overcast"/
 // "Midnight Black Metallic" (all 881 real names on the export) are never touched.
+// (v9.7.931) A code can be letters only. Honda Baytown's feed listed a 2026 Pilot Touring AWD's color as "Gv" (lead 3120806764,
+// 12/16), and the text and the email both offered it "in Gv". No color name is one or two characters long, so a value that
+// short is a code too. Three letters stay: "Red" and "Tan" are names.
 function _lpCleanColor(c){
   var t = String(c == null ? '' : c).trim();
   if (!t) return '';
   if (/^[0-9a-z]{2,6}$/i.test(t) && /\d/.test(t)) return '';
+  if (/^[0-9a-z]{1,2}$/i.test(t)) return '';   // (v9.7.931)
   return t;
 }
 
@@ -9342,6 +9850,33 @@ function _lpCustomerFacingThread(ctx) {
 //   4 TIEBREAKS   nearest model year, then lower miles, then fewest days on the lot.
 // The year floor (never an older model year than theirs) and "never the sold unit" stay as they were.
 function _lpCompLane(c) { var t = String(c || '').toLowerCase(); return /pre-?owned|used|cpo|certified/.test(t) ? 'pre' : (/\bnew\b/.test(t) ? 'new' : ''); }
+// (v9.7.937) THE LANE A LEAD SHOPS IN. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): the lead named a 2016 Pilot and
+// gave no condition, so every Pilot on the lot counted, new and pre-owned, of every year, and the text rewrite was told "Our live
+// inventory has 28 of the 2016 Honda Pilot in stock". The text read "our 28 pre-owned 2016 Honda Pilots". A model year two or more years
+// behind this one is not sold new: with no condition on the lead, it shops pre-owned. The lead's own condition always wins.
+function _lpLeadLane(d) {
+  var l = _lpCompLane(d && d.condition);
+  if (l) return l;
+  var y = +((String((d && (d.vehicle || d.vehicleRaw)) || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0]);
+  return (y && y <= new Date().getFullYear() - 2) ? 'pre' : '';
+}
+// (v9.7.937) What a set of units is, said truthfully, for a prompt line: "3 pre-owned Honda Pilots (model years 2019 to 2023)", "one new
+// Honda Pilot EX-L (model year 2026)", "5 Honda Pilots: 3 pre-owned (model years 2019 to 2023) and 2 new (model year 2026)". same: every
+// unit is the year the lead named, or the lead named none; vyN: how many are that year.
+function _lpUnitsLabel(units, vy, trim) {
+  units = units || [];
+  var yr = function (u) { return String(u.year || (String(u.vehicle || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0]); };
+  var isNew = function (u) { return String(u.condition || '').toLowerCase() === 'new'; };
+  var span = function (list) { var ys = list.map(yr).filter(Boolean).sort(); if (!ys.length) return '';
+    return ys[0] === ys[ys.length - 1] ? ' (model year ' + ys[0] + ')' : ' (model years ' + ys[0] + ' to ' + ys[ys.length - 1] + ')'; };
+  var u0 = units[0] || {}, name = ((u0.make ? u0.make + ' ' : '') + (String(u0.model || '').split(/\s+/)[0] || 'model') + (trim ? ' ' + trim : '')).trim();
+  var n = units.length, news = units.filter(isNew), pres = units.filter(function (u) { return !isNew(u); });
+  var vyN = vy ? units.filter(function (u) { return yr(u) === String(vy); }).length : n;
+  var text = (news.length && pres.length)
+    ? n + ' ' + name + 's: ' + pres.length + ' pre-owned' + span(pres) + ' and ' + news.length + ' new' + span(news)
+    : (n === 1 ? 'one ' : n + ' ') + (news.length ? 'new ' : 'pre-owned ') + name + (n === 1 ? '' : 's') + span(units);
+  return { text: text, same: !vy || vyN === n, vy: vy ? String(vy) : '', vyN: vyN, n: n };
+}
 var LP_COMP_PRICE_BAND = 2000;
 function _lpRankComparables(leadVeh, units, soldStock, soldVin, opts) {
   var lane = _lpCompLane(opts && opts.cond), price = Number(opts && opts.price) || 0;
@@ -9509,7 +10044,7 @@ function _lpNormMake(m){
 // Returns the model as written in the lexicon, or ''. Never promotes a unit.
 var _LP_BRAND_MODELS = {
   honda:  ['accord', 'civic', 'cr-v', 'hr-v', 'pilot', 'odyssey', 'ridgeline', 'passport', 'insight', 'prologue'],
-  toyota: ['camry', 'corolla', 'rav4', 'tacoma', 'tundra', 'highlander', 'grand highlander', 'sequoia', 'sienna', 'venza', 'prius', '4runner', 'crown', 'gr86', 'supra', 'land cruiser', 'bz4x', 'c-hr'],
+  toyota: ['camry', 'corolla', 'corolla cross', 'rav4', 'tacoma', 'tundra', 'highlander', 'grand highlander', 'sequoia', 'sienna', 'venza', 'prius', '4runner', 'crown', 'gr86', 'supra', 'land cruiser', 'bz4x', 'c-hr'],   // (v9.7.933) corolla cross
   kia:    ['telluride', 'sorento', 'sportage', 'carnival', 'k5', 'k4', 'ev6', 'ev9', 'niro', 'soul', 'forte', 'seltos', 'stinger'],
   audi:   ['a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'e-tron', 's4', 's5', 'sq5', 'rs5', 'rs q8']
 };
@@ -9545,9 +10080,10 @@ function _lpOwnWordsModel(brief, dealerId) {
     };
     models.forEach(function (m) {
       var esc = m.replace(/[-]/g, '[- ]?').replace(/ /g, '\\s+');
+      // (v9.7.933) a plural is the same model ("any highlanders?")
       var rx = _LP_MODEL_PLAIN_WORDS[m]
-        ? new RegExp('\\b(?:' + brand + '|(?:19|20)\\d{2})\\s+' + esc + '\\b', 'ig')
-        : new RegExp('(?:^|[^a-z0-9])' + esc + '(?![a-z0-9])', 'ig');
+        ? new RegExp('\\b(?:' + brand + '|(?:19|20)\\d{2})\\s+' + esc + '(?:e?s)?\\b', 'ig')
+        : new RegExp('(?:^|[^a-z0-9])' + esc + '(?:e?s)?(?![a-z0-9])', 'ig');
       var hit = -1, mm;
       while ((mm = rx.exec(s))) {
         var hs = mm.index + (/^[^a-z0-9]/i.test(mm[0]) ? 1 : 0);
@@ -10506,6 +11042,16 @@ function _lpTimestampedTurns(s) {
 }
 function populateFromData(d) {
   // (v9.7.914) the lead's vehicle with a repeated run said once ("Civic Type R TYPE R" -> "Civic Type R")
+  // (v9.7.932) The price band in Buying Signals is not the customer's budget (see _lpNoPriceBand). It comes off the field here, and
+  // off the Key Information row wherever the row is read.
+  try {
+    var _bsCut = [];
+    if (d.buyingSignals) { var _bs0 = String(d.buyingSignals), _bs1 = _lpNoPriceBand(_bs0); if (_bs1 !== _bs0) { d.buyingSignals = _bs1; _bsCut.push('field "' + _bs0 + '" -> "' + _bs1 + '"'); } }
+    (d.keyInfo || []).forEach(function (k) { if (k && k.blurb && /buying/i.test(String(k.key || '') + ' ' + String(k.label || '')) && _lpNoPriceBand(k.blurb) !== String(k.blurb)) _bsCut.push('Key Information row "' + k.blurb + '"'); });
+    if (_bsCut.length) console.log('[LP BUYING SIGNAL DIAG] price band left out -- the customer never gave us that budget: ' + _bsCut.join(' | '));
+  } catch (eBs) {}
+  // (v9.7.931) The lead's own color, when it is a code and not a name (see _lpCleanColor), is no color at all.
+  try { var _dcC = String(d.color || '').trim(); if (_dcC && !_lpCleanColor(_dcC)) { d.color = ''; console.log('[LP COLOR CODE DIAG] the lead\'s color "' + _dcC + '" is a code, not a name -- left out'); } } catch (eDc) {}
   try { var _dvV = String(d.vehicle || ''), _dvV2 = _lpDedupeRuns(_dvV, false); if (_dvV2 !== _dvV) { d.vehicle = _dvV2; console.log('[LP DUP NAME DIAG] vehicle: "' + _dvV + '" -> "' + _dvV2 + '"'); } } catch (eDv) {}
   // (v9.7.912) the customer's own turns of a timestamped text log, before anything reads their words (see _lpTimestampedTurns)
   try {
@@ -11173,22 +11719,37 @@ function populateFromData(d) {
   }
 
   // (v9.7.725) Any source: a model the customer named on THIS lead in their own words (see _lpOwnWordsModel).
+  // (v9.7.933) Else a model a connected call on THIS lead says they want (see _lpCallNamedModel).
   if (!d._lpNamedModel && (!d.vehicle || !String(d.vehicle).trim())) {
     try {
       var _owM = _lpOwnWordsModel(d.conversationBrief, d.dealerId);
+      var _owCall = _owM ? null : _lpCallNamedModel(d);   // (v9.7.933)
+      if (_owCall) _owM = _owCall.model;
       if (_owM) {
         var _owUnits = (_lpValueFactCache[d.dealerId] && _lpValueFactCache[d.dealerId].inv && _lpValueFactCache[d.dealerId].inv.units) || null;
         var _owRx = new RegExp('(?:^|[^a-z0-9])' + _owM.replace(/[-]/g, '[- ]?').replace(/ /g, '\\s+') + '(?![a-z0-9])', 'i');
-        var _owHits = _owUnits ? _owUnits.filter(function (u) { return _owRx.test(String(u.model || '') + ' ' + String(u.vehicle || '')); }) : [];
+        var _owHits = _owUnits ? _owUnits.filter(function (u) { var _t = String(u.model || '') + ' ' + String(u.vehicle || ''); return _owRx.test(_t) && (!LP_NAMEPLATE_SIBLINGS[_owM] || _lpIsNameplate(_owM, _t)); }) : [];   // (v9.7.933) a Grand Highlander is not a Highlander
         var _owSeen = {}, _owSample = [];
         _owHits.forEach(function (u) {
           var s = (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim()) + (u.condition ? ' (' + String(u.condition).toLowerCase() + ')' : '');
           if (!_owSeen[s] && _owSample.length < 4) { _owSeen[s] = 1; _owSample.push(s); }
         });
         d._lpNamedModel = { phrase: _owM.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }).replace(/^(Cr|Hr)-(v)$/i, function (x, a) { return a.toUpperCase() + '-V'; }),
-          count: _owHits.length, sample: _owSample, stockKnown: !!_owUnits, ownWords: true };
-        console.log('[LP NAMED-MODEL DIAG] the customer named "' + _owM + '" on this lead (source "' + (d.leadSource || '') + '"); '
+          count: _owHits.length, sample: _owSample, stockKnown: !!_owUnits, ownWords: !_owCall,
+          call: _owCall ? { date: _owCall.date, quote: _owCall.quote } : null };   // (v9.7.933)
+        console.log((_owCall ? '[LP NAMED-MODEL DIAG] the ' + _owCall.date + ' call says they want "' + _owM + '" (source "' + (d.leadSource || '') + '"); '
+                             : '[LP NAMED-MODEL DIAG] the customer named "' + _owM + '" on this lead (source "' + (d.leadSource || '') + '"); ')
           + (_owUnits ? _owHits.length + ' unit(s) in stock match' : 'inventory not loaded -- stock not stated') + '; no unit promoted');
+        // (v9.7.933) A model with a sibling nameplate on the lot (Highlander / Grand Highlander): the two are told apart, with the
+        // stock of each, and when there is no new one of what they asked for, the order Gil set: open to pre-owned? then the new sibling.
+        var _owNp = _owUnits ? _lpNameplateStock(_owM, _owUnits) : null;
+        if (_owNp) {
+          d._lpNamedModel.nameplate = _lpNameplateLines(_owNp, { year: _owCall ? _owCall.year : 0, text: _owCall ? _owCall.quote : '',
+            condition: _owCall ? _owCall.condition : (/used|pre-?owned|certified|cpo/i.test(String(d.condition || '')) ? 'used' : '') });
+          console.log('[LP NAMEPLATE DIAG] asked for ' + _lpModelName(_owNp.model) + ' | ' + _lpModelName(_owNp.model) + ' new:' + _owNp.ownNew.length + ' pre-owned:' + _owNp.ownUsed.length
+            + ' | ' + _lpModelName(_owNp.sibling) + ' new:' + _owNp.sibNew.length + ' pre-owned:' + _owNp.sibUsed.length
+            + ' | ' + (d._lpNamedModel.nameplate.flow ? 'order: "' + d._lpNamedModel.nameplate.flow + '"' : 'told apart, no pivot needed'));
+        }
       }
     } catch (eOw) {}
   }
@@ -11818,15 +12379,19 @@ function populateFromData(d) {
     // (v9.7.725) From the customer's own words on any source: stock is stated only when the feed shows it, and
     // "new or pre-owned" is not asked when the lead already says pre-owned.
     var _nmHave = d._lpNamedModel.count > 0, _nmUsed = /used|pre-?owned|certified|cpo/i.test(String(d.condition || '')) && !_imxNewNoVeh;   // (v9.7.733)
-    vehicleExtras.push('🚗 THE CUSTOMER NAMED A MODEL, NOT A UNIT: in their own words they want "' + d._lpNamedModel.phrase + '". No vehicle is on file, and '
+    var _nmNp = d._lpNamedModel.nameplate || null, _nmFlow = !!(_nmNp && _nmNp.flow);   // (v9.7.933)
+    vehicleExtras.push('🚗 THE CUSTOMER NAMED A MODEL, NOT A UNIT: '
+      + (d._lpNamedModel.call ? 'on the ' + d._lpNamedModel.call.date + ' call they told us they want "' : 'in their own words they want "')   // (v9.7.933)
+      + d._lpNamedModel.phrase + '". No vehicle is on file, and '
       + (_nmHave ? d._lpNamedModel.count + ' units in stock match that model (for example: ' + d._lpNamedModel.sample.join('; ') + '). None of them is one THEY chose. '
                  : (d._lpNamedModel.stockKnown === false ? 'stock for that model is not shown in this prompt, so do NOT say we have one here. ' : 'no unit of that model shows in the stock feed right now, so do NOT say we have one here. '))
       + 'Do NOT write "the one you asked about" and do NOT give a trim, powertrain, color or single unit as theirs. They have already told you what they are '
-      + 'shopping for, so do not ask that again: build on it' + (_nmHave ? ' — we have them in stock —' : '') + ' and ask the one thing that narrows it ('
+      + 'shopping for, so do not ask that again: ' + (_nmFlow ? 'answer it with what is on our lot, in the order given just below.' : 'build on it' + (_nmHave ? ' — we have them in stock —' : '') + ' and ask the one thing that narrows it ('
       + (_nmUsed ? 'this lead is for a PRE-OWNED vehicle, so do not ask new or pre-owned: a year range, a trim, what matters most'
          : _imxNewNoVeh ? 'they claimed the new-car offer, so treat it as a new one: a trim, what matters most'
          : 'new or pre-owned, a trim, what matters most')
-      + '), or offer to send a few options.');
+      + '), or offer to send a few options.'));
+    if (_nmNp) vehicleExtras.push(_nmNp.lines.join('\n'));   // (v9.7.933) see _lpNameplateLines
   }
   if (!d.vehicle && !d._lpNamedModel && !stageActive && d.pdPresent && !d.pdHasLeadVehicle && (d.pdVoiCount || 0) === 0
       && !((typeof _lpFpCar === 'function') && _lpFpCar(d))) {   // (v9.7.832) the car in our text is the subject
@@ -14102,19 +14667,26 @@ function clearFields() {
   window._leadProResolvedContext = null;
   window._lastPopulatedLeadId = '';
   chrome.storage.local.remove(['leadpro_data'], function() {});
+  // (v9.7.919) The drafts this grab is about to clear, kept for the row they belong to (_lpFeedbackCloseForLead sends it with them).
+  // (v9.7.928) Masked here, before lastScrapedData is cleared: this is the last moment the lead they were written for is loaded.
+  try {
+    if (_lpFeedback.generationId) {
+      var _cfS = document.getElementById('output-sms'), _cfE = document.getElementById('output-email');
+      var _cfs = _cfS ? String(_cfS.value || '') : '', _cfe = _cfE ? String(_cfE.value || '') : '';
+      if (_cfs || _cfe) {
+        _lpFeedback.clearedDrafts = { sms: _lpScrubPII(_cfs, _lpFeedback.scrubFor), email: _lpScrubPII(_cfe, _lpFeedback.scrubFor) };
+        var _cfN = function (t) { return (String(t || '').match(/\[NAME\]/g) || []).length; };   // counts only, never the name
+        var _cfM = _cfN(_lpFeedback.clearedDrafts.sms) + _cfN(_lpFeedback.clearedDrafts.email) - _cfN(_cfs) - _cfN(_cfe);
+        if (_cfM > 0) console.log('[LP FEEDBACK SCRUB DIAG] the drafts this grab saved for lead ' + ((_lpFeedback.meta && _lpFeedback.meta.autoLeadId) || '?')
+          + ': the customer name masked in ' + _cfM + ' place(s) before the lead was cleared');
+      }
+    }
+  } catch (eCfd) {}
   lastScrapedData = null;
   ['custName','agentName','vehicle','leadSource'].forEach(function(id) {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.classList.remove('populated'); }
   });
-  // (v9.7.919) The drafts this grab is about to clear, kept for the row they belong to (_lpFeedbackCloseForLead sends it with them).
-  try {
-    if (_lpFeedback.generationId) {
-      var _cfS = document.getElementById('output-sms'), _cfE = document.getElementById('output-email');
-      var _cfs = _cfS ? String(_cfS.value || '') : '', _cfe = _cfE ? String(_cfE.value || '') : '';
-      if (_cfs || _cfe) _lpFeedback.clearedDrafts = { sms: _cfs, email: _cfe };
-    }
-  } catch (eCfd) {}
   ['sms','email'].forEach(function(k) {
     const f = document.getElementById('output-' + k);
     if (f) f.value = '';
@@ -15162,6 +15734,7 @@ function _lpScraperBotAuthor(msg) {
     // trade and payment numbers, not a new one.
     var _lpToolFieldData='';
     var _lpClickPathUrl='';   // (v9.7.835) the current lead's Dealer eProcess "Click Path" link (read by the proxy's /clickpath)
+    var _lpGubagooUrl='';     // (v9.7.930) the current lead's Click & Go "Click for Lead Info" link (read by the proxy's /gubagoo)
     var _lpFullpathNote='';   // (v9.7.803) the current lead's received note when it is a Fullpath conversion ("CONVERTED ON: ...")
     // SHAPE, NOT FIELD NAME. A "TradeInVehicleComment" blocklist is enumeration, and this file has
     // been bitten by enumerating the shapes it happened to have seen more times than by anything
@@ -17268,6 +17841,7 @@ function _lpScraperBotAuthor(msg) {
         if(isCurrentLeadStart) {
           firstLeadReceivedSeen = true;
           try { var _cpA = _contentEl && _contentEl.querySelector('a[href*="/resrc/leadinfo/clickpath/"]'); if (_cpA && /^https:\/\/[^\/]+\/resrc\/leadinfo\/clickpath\/\d{5,12}\/?$/.test(_cpA.href || '')) _lpClickPathUrl = _cpA.href; } catch (eCpA) {}   // (v9.7.835)
+          try { var _gbA = _contentEl && _contentEl.querySelector('a[href*="dealer.gubagoo.com/l/"]'); if (_gbA && /^https:\/\/dealer\.gubagoo\.com\/l\/[A-Za-z0-9+\/=_-]{16,300}$/.test(_gbA.href || '')) _lpGubagooUrl = _gbA.href; } catch (eGbA) {}   // (v9.7.930)
           if (/\bCONVERTED ON\s*:/i.test(content || '')) _lpFullpathNote = String(content).replace(/\s+/g, ' ').trim().slice(0, 4000);   // (v9.7.803; 900 -> 4000 in v9.7.832, a longer text conversation)
           _lpMarkerMs = noteMs > 0 ? noteMs : 0; _lpMarkerDate = date || '';   // (v9.7.695) see declaration
           // If this lead note is significantly newer than the original created date,
@@ -21321,6 +21895,7 @@ function _lpScraperBotAuthor(msg) {
     var vrMonthlyPayment = '', vrDownPayment = '', vrCreditScore = '';
     var vrAPR = '', vrTerm = '', vrLender = '';
     var vrCreditAppNotStarted = false, vrPayType = '';   // (v9.7.839)
+    var vrCreditAppStarted = false, vrCreditAppTypeOnly = false;   // (v9.7.930)
     noteEls.forEach(function(n) {
       var t = ((n.querySelector('.legacy-notes-and-history-title')||{}).innerText||'').toLowerCase();
       var c = ((n.querySelector('.notes-and-history-item-content')||{}).innerText||'');
@@ -21343,10 +21918,20 @@ function _lpScraperBotAuthor(msg) {
                    || /verified credit score/i.test(c);
       if (/lead received/i.test(t) && _isDrNote) {
         _drNoteSeen = true;
-        // Detect credit app from both structured note content AND lead type / URL patterns
-        var creditAppFromContent = /Credit App.*?(Started|Submitted|Complete)/i.test(c) && !/Credit App.*?Not Started/i.test(c);
+        // (v9.7.930) A LEAD TYPE IS WHERE THEY CAME IN, NOT WHAT THEY DID. Since v9.7.649 "Lead Type: Gubagoo Dynamic Credit App"
+        // counted as a submitted credit application, and "Credit App: Started" did too. Honda Lafayette lead 3130511313 (12/15): the
+        // note is that lead type and visitor counts, both drafts said "your Click & Go application" and "with your application already
+        // in", and the owner opened Click & Go's own page for the lead -- nothing had been filled out. Only the note's own "Credit App:"
+        // line says what happened to the application: Submitted / Completed / Yes is submitted, Started / In Progress is started and not
+        // submitted. The lead type alone is recorded as vrCreditAppTypeOnly (came in through it; whether they filled it out is unknown),
+        // and the Click & Go lead page, read at generate time (proxy v7.95 /gubagoo, _lpApplyGubagoo), answers it when it can.
+        var _caLine = c.match(/Credit App(?:lication)?\s*:\s*(Submitted|Completed?|Yes|Started|In Progress|Not Started|No)\b/i);
+        var _caVal = _caLine ? _caLine[1].toLowerCase() : '';
+        var creditAppFromContent = /^(?:submitted|completed?|yes)$/.test(_caVal);
         var creditAppFromType    = /Dynamic Credit App|finance.application|finance-app/i.test(c);
-        vrCreditApp = creditAppFromContent || creditAppFromType;
+        vrCreditApp = creditAppFromContent;
+        vrCreditAppStarted = /^(?:started|in progress)$/.test(_caVal);
+        vrCreditAppTypeOnly = creditAppFromType && !_caVal;
         // (v9.7.839) "Credit App: Not Started" is the next step they can take before coming in; "(Finance)" says it applies.
         vrCreditAppNotStarted = /Credit App[:\s]*Not Started/i.test(c);
         var vrPayTypeMatch = c.match(/Payment[:\s]*\$[\d,\.]+\/month\s*\((Finance|Lease|Cash)\)/i);
@@ -21381,7 +21966,7 @@ function _lpScraperBotAuthor(msg) {
     // recognised, so every branch below is running on nothing.
     try {
       _lpD('[LP DR SESSION DIAG] note:' + (_drNoteSeen ? 'yes' : 'no')
-        + ' | creditApp:' + vrCreditApp
+        + ' | creditApp:' + (vrCreditApp ? 'submitted' : vrCreditAppStarted ? 'started, not submitted' : vrCreditAppTypeOnly ? 'lead type only -- not known whether filled out' : 'false')   // (v9.7.930)
         + ' | payment:' + vrPaymentSelected
         + ' | trade:' + vrTradeIn
         + ' | completed:' + vrCompleted
@@ -22698,7 +23283,7 @@ function _lpScraperBotAuthor(msg) {
       
       history, totalNoteCount, hasOutbound, isContacted, contactedAgeDays, lastOutboundMsg, lastSubstantiveOutboundMsg, noReplySinceLastOutbound, newestCustomerSignalType, newestCustomerSignalDesc, hasFreshCustomerSignal, hasCustomerReply: hasRealCustomerReply /* (v9.7.301) canonical ground truth — replaces divergent inline recomputations */, lastInboundMsg: lastInboundMsg||leadReceivedCustomerQuestion, lastInboundMs: _lastInboundMs, /* (v9.7.359) date of customer's last inbound — used to age their day-words */
       hasPauseSignal, hasExitSignal, _internalExitDiag, hasRecentReactivation, isSmsOptOutOnly, smsOptOutEvidence, _smsOptOutDiag, hasTextOrEmailSent, convState,
-      vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, vrCreditAppNotStarted, vrPayType, conversationBrief, customerSaidNotToday, customerScheduleConstraint, schedCustomerNotes, outboundSends, isLiveConversation, isRecentOutbound, recentOutboundContent,
+      vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, vrCreditAppNotStarted, vrCreditAppStarted, vrCreditAppTypeOnly, vrPayType, conversationBrief, customerSaidNotToday, customerScheduleConstraint, schedCustomerNotes, outboundSends, isLiveConversation, isRecentOutbound, recentOutboundContent,
       customerDeclinedAlternative, customerDeclinedAlternativeText, customerChannelPref, customerSaidNotTodayExplicit, emailBounce,
       email: (isMaskedEmail ? '' : buyerEmail),
       emailRaw: buyerEmail, // (v9.7.459 fix) unmasked email preserved for consumers (Appointment Invite tab) that need the actual on-record address even when it's a marketplace relay — AI generation paths still read the masked `email` field above so the "ask for direct email" directive is unaffected.
@@ -22747,6 +23332,7 @@ function _lpScraperBotAuthor(msg) {
       // (v9.7.803) the Fullpath conversion note on this lead -- what they acted on (see _lpFullpath)
       fullpathConversion: (typeof _lpFullpathNote === 'string') ? _lpFullpathNote : '',
       clickPathUrl: (typeof _lpClickPathUrl === 'string') ? _lpClickPathUrl : '',   // (v9.7.835)
+      gubagooUrl: (typeof _lpGubagooUrl === 'string') ? _lpGubagooUrl : '',   // (v9.7.930)
       scrapedAt:Date.now(),
       // (v9.7.51) Frame freshness signals -- used to identify which iframe was
       // most recently loaded. When VinSolutions SPA shell holds multiple
@@ -25539,7 +26125,7 @@ function classifyScenario(data) {
   // and require strict uppercase + colon to avoid matching placeholder text
   // "buying signal data only. Do not reference any marketing emails..."
   s.buyingSignalData = (typeof _lpCdpSummary === 'function' && _lpCdpSummary(data)) ? ''   // (v9.7.812) the CRM summary is the read
-                    : data.buyingSignals
+                    : (data.buyingSignals && _lpNoPriceBand(data.buyingSignals))   // (v9.7.932)
                     || (data.context||'').match(/BUYING SIGNAL DATA:\s+([^\n]+)/)?.[1]?.trim()
                     || '';
 
@@ -26925,6 +27511,22 @@ function _lpRwStated(text, rx) {
   _lpRwClauses(text).forEach(function (c) { if (/\?\s*$/.test(c)) return; var m; rx.lastIndex = 0; while ((m = rx.exec(c))) seen[m[0].toLowerCase()] = 1; });
   return Object.keys(seen);
 }
+// (v9.7.937) The numbers a text states, as a set. A phone number is not one, and an appointment time has its own check. When backing,
+// a number written as a word (one to twelve, "a couple", "both") counts, and so do "36k" for 36,000 and 36,000 for "36k".
+var LP_RW_NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, first: 1, second: 2, third: 3, dozen: 12, couple: 2, single: 1, both: 2 };
+function _lpRwNums(text, backing) {
+  var s = String(text || '')
+    .replace(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, ' ')
+    .replace(/\b(?:1[0-2]|0?[1-9]):[0-5]\d\b|\b(?:1[0-2]|0?[1-9])\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])/gi, ' ');
+  var seen = {}, m, rx = /(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(\s?k\b)?/gi;
+  while ((m = rx.exec(s))) {
+    var n = +m[1].replace(/,/g, '');
+    seen[n] = 1;
+    if (backing) { if (m[2]) seen[n * 1000] = 1; if (n >= 1000 && n % 1000 === 0) seen[n / 1000] = 1; }
+  }
+  if (backing) { var w, wx = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|dozen|couple|single|both)\b/gi; while ((w = wx.exec(s))) seen[LP_RW_NUM_WORDS[w[1].toLowerCase()]] = 1; }
+  return seen;
+}
 function _lpRwTimes(text) {
   var seen = {}, m, rx = /\b(1[0-2]|0?[1-9]):([0-5]\d)\b|\b(1[0-2]|0?[1-9])\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])/gi;
   while ((m = rx.exec(String(text || '')))) seen[(+(m[1] || m[3])) + ':' + (m[2] || '00')] = 1;
@@ -26940,6 +27542,31 @@ function _lpThanksAfterSold(t) {
     if (!g) return '';
     var m = s.slice(g.index + g[0].length).match(LP_WARM_THANKS_RX);
     return m ? m[0] : '';
+  } catch (e) { return ''; }
+}
+// (v9.7.934) A warm line after the news that the car is not in stock: the warm line it found, or ''. Lead 3132455325 (log457): the
+// rewrite read "the 2027 Seltos Hybrid S FWD isn't in stock today, but we have other Seltos options to look at. Great choice on the
+// Seltos!" The warm line is "great choice" (or a pick) or a thank-you (LP_WARM_THANKS_RX).
+var LP_NOT_HERE_RX = /\b(?:isn['\u2019]?t|is\s+not|aren['\u2019]?t|are\s+not)\s+(?:in\s+stock|on\s+(?:the|our)\s+lot|here)\b|\bnot\s+in\s+stock\b|\bout\s+of\s+stock\b|\b(?:don['\u2019]?t|do\s+not)\s+have\s+(?:that\s+one|one|any)\b|\b(?:don['\u2019]?t|do\s+not)\s+have\s+[^.!?\n]{0,60}?\bin\s+stock\b/i;
+var LP_WARM_PICK_RX = /\b(?:great|excellent|good|nice|solid)\s+(?:choice|pick)\b/i;
+function _lpWarmAfterNotHere(t) {
+  try {
+    var s = String(t || ''), g = s.match(LP_NOT_HERE_RX);
+    if (!g) return '';
+    var rest = s.slice(g.index + g[0].length), m = rest.match(LP_WARM_PICK_RX) || rest.match(LP_WARM_THANKS_RX);
+    return m ? m[0] : '';
+  } catch (e) { return ''; }
+}
+// (v9.7.935) Where a text's warm line sits: 'open' (in its first sentence), 'late' (after it) or '' (none). Honda Baytown lead
+// 3132454935 (12/17, TrueCar, on 931): the regenerated text opened "I can get you pricing and an offer on the 2026 Civic Hatchback Sport
+// ... It's in stock ... Thanks for reaching out through TrueCar!" -- the warm line third. Owner, 12/17: the warm line opens.
+function _lpWarmPlace(t) {
+  try {
+    var s = String(t || '').split('\n')[0], at = -1;
+    [LP_WARM_PICK_RX, LP_WARM_THANKS_RX].forEach(function (rx) { var m = s.match(rx); if (m && (at < 0 || m.index < at)) at = m.index; });
+    if (at < 0) return '';
+    var stop = s.search(/[.!?](?=\s|$)/);
+    return (stop < 0 || at < stop) ? 'open' : 'late';
   } catch (e) { return ''; }
 }
 function _lpRewriteNewFacts(pass1, out, email, d) {
@@ -26960,7 +27587,21 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
     CRX.lastIndex = 0;
     var cIn = function (t) { var a = _lpRwStated(t, CRX); if (pRx) a = a.concat(_lpRwStated(t, pRx)); return a; };
     var c1 = cIn(base), unitPaint = String((unit && unit.color) || '').toLowerCase();
-    cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
+    // (v9.7.936) ...and, on a lead with no unit of its own, a color on today's lot for its model. 12/18: 26 rewrites kept back for a color
+    // (10 on 12/17). An email that asks "Would you prefer the Gray XLE or the White LE?" names those colors inside a question, which the
+    // check does not count as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot.
+    var lotPaint = function () { return false; };
+    try {
+      var _lpFam = !unit && !(d.stockNum || d.vin) && _lpModelFamilyKey(String(d.vehicle || d.vehicleRaw || ''));
+      var _lpC = _lpFam && _lpValueFactCache[d.dealerId], _lpU = (_lpC && _lpC.inv && _lpC.inv.units) || [], _lpFr = _lpFam ? _lpInvFreshness(d.dealerId) : null;
+      if (_lpFam && _lpU.length && _lpFr && _lpFr.fresh) {
+        var _lpLane = _lpLeadLane(d);   // (v9.7.937) an old year with no condition shops pre-owned
+        var _lpPaints = _lpU.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === _lpFam && (!_lpLane || (String(u.condition || '').toLowerCase() === 'new' ? 'new' : 'pre') === _lpLane); })
+          .map(function (u) { return String(u.color || ''); }).join(' | ');
+        lotPaint = function (c) { return new RegExp('\\b' + c + '\\b', 'i').test(_lpPaints); };
+      }
+    } catch (eLot) {}
+    cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0) && !lotPaint(c)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
     // a drivetrain
     var rec = String(d.voiDrivetrain || (typeof _lpUnitDrive === 'function' ? _lpUnitDrive(unit) : '') || '').toUpperCase();
     var d1 = _lpRwStated(base, LP_DRIVE_WORD_RX).map(_lpDriveCode);
@@ -26968,6 +27609,11 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
     // appointment times
     var tOld = _lpRwTimes(base), tNew = Object.keys(_lpRwTimes(out)).filter(function (t) { return !tOld[t]; });
     if (tNew.length) why.push('offered ' + tNew.join(' / '));
+    // (v9.7.937) a number: lead 3121800301's rewrite wrote "our 28 pre-owned 2016 Honda Pilots", and neither the first pass nor the email
+    // has a 28 (see _lpRwNums for what backs one)
+    var nOld = _lpRwNums(base + '\n' + String(d.vehicle || '') + '\n' + String(d.vehicleRaw || ''), true);
+    var nNew = Object.keys(_lpRwNums(out)).filter(function (n) { return !nOld[n]; });
+    if (nNew.length) why.push('stated the number ' + nNew.map(function (n) { return '"' + n + '"'; }).join(', '));
   } catch (e) {}
   return why;
 }
@@ -26992,7 +27638,12 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   try { if (!_lpPresenceOk(d) && typeof _lpWhatWeHave === 'function') { var _rfW = _lpWhatWeHave(d); if (_rfW && _rfW.exact > 0) _rfHave = _rfW; } } catch (eH) {}
   if (String(d.vehicle || d.vehicleRaw || '').trim() && !_lpPresenceOk(d) && _rfHave) {
     out.push('\u2501\u2501\u2501 THE MODEL THEY NAMED IS IN STOCK \u2501\u2501\u2501');
-    out.push('Our live inventory has ' + (_rfHave.exact === 1 ? 'one ' : _rfHave.exact + ' of the ') + String(d.vehicle || d.vehicleRaw).trim() + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names. Never say a particular one is ready for a test drive, held or set aside for them.');
+    // (v9.7.937) the units as they are when they are not all the year the lead named (lead 3121800301: "28 of the 2016 Honda Pilot")
+    var _rfLb = _rfHave.label || null;
+    out.push((_rfLb && !_rfLb.same
+        ? 'Our live inventory has ' + _rfLb.text + ' in stock, and ' + (_rfLb.vyN ? 'only ' + _rfLb.vyN + ' of them ' + (_rfLb.vyN === 1 ? 'is a ' + _rfLb.vy : 'are ' + _rfLb.vy + 's') : 'none of them is a ' + _rfLb.vy) + '. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names, and never call ' + (_rfLb.vyN ? 'any other' : 'one') + ' a ' + _rfLb.vy + '.'
+        : 'Our live inventory has ' + (_rfHave.exact === 1 ? 'one ' : _rfHave.exact + ' of the ') + String(d.vehicle || d.vehicleRaw).trim() + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names.')
+      + ' Never say a particular one is ready for a test drive, held or set aside for them.');
     out.push('');
   } else if (String(d.vehicle || d.vehicleRaw || '').trim() && _lpSoldLogOn(d) && !d.hasApptSet) {
     // (v9.7.922) the sold log says it sold (see _lpSoldLogHold): the sale and what we have instead are the message. With an
@@ -27138,7 +27789,7 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
       out.push('\u2501\u2501\u2501 THE AGENT ASKED FOR THIS ON THIS VERSION \u2014 THE FIRST DRAFT ALREADY DOES IT, AND YOUR TEXT MUST TOO \u2501\u2501\u2501');
       _rfChips.forEach(function (k) {
         var dir = (typeof _regenDirectives !== 'undefined' && _regenDirectives[k]) || '';
-        out.push('- ' + (dir ? dir + ' ' : '') + (LP_CHIP_KEEP[k] || ''));
+        out.push('- ' + (dir ? dir + ' ' : '') + (LP_CHIP_KEEP[k] || '') + (k === 'expand' ? ' If it asks a question, the question stays its last sentence.' : ''));   // (v9.7.935)
       });
       out.push('');
     }
@@ -27509,7 +28160,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     var _rsIn = (_rsP && _rsP.rx && _rsP.rx.test(String(pass1 || ''))) || (!!_rsN && String(pass1 || '').toLowerCase().indexOf(_rsN) !== -1);
     if (_rsP && (_rsP.shape === 'brand' || _rsP.shape === 'place') && _rsIn && !(d && d.isShowroomFollowUp)) {   // (v9.7.843) not after a visit
       out.push('\u2501\u2501\u2501 KEEP WHERE THEY CAME FROM \u2501\u2501\u2501');
-      out.push('The first draft names ' + _rsP.name + ' \u2014 how this customer reached us. Keep that mention in your version, once; it tells them we read what they sent.');
+      out.push('The first draft names ' + _rsP.name + ' \u2014 how this customer reached us. Keep that mention in your version, once; it tells them we read what they sent.'
+        + ' Say it as a thank-you, never as the reason for anything else (no "since you came through ' + _rsP.name + '").');   // (v9.7.936) lead 3132734505
       out.push('');
     }
   } catch (eRsP) {}
@@ -27613,8 +28265,11 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     + 'EMAIL TO CARRY: plenty of customers read the text and never open the email, so a text that '
     + 'defers the reason to come in has sent them nothing.');
   // (v9.7.889) the first reach-out: its point is the one engaging question, so the text ends on it
-  if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.');   // (v9.7.904)
+  if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.'
+    + (_lpLastFrNotHere ? ' The warm line opens the text, right after their name, and the news that the exact one they asked about is not in stock comes after it -- never the other way around.' : ' The warm line opens the text, right after their name; the answer to anything they asked comes after it.'));   // (v9.7.904) (v9.7.934) (v9.7.935)
   else if (_rfVd && _rfVd.level >= 2 && /FIRST REACH-OUT/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s useful line (what is on our lot, what we will do for them, the offer), and end on the same light invitation the email makes -- to come see the car or go over their options -- with no time, no day and no other question.');   // (v9.7.893; v9.7.897 the light invite)
+  // (v9.7.935) their budget, with little on the lot inside it (see _lpBudgetStock)
+  if (typeof _lpLastBudget !== 'undefined' && _lpLastBudget && _lpLastBudget.thin) out.push('They told us their budget and very little on our lot is inside it: never repeat their budget or any dollar figure. The text offers for them to come in and look at our options.');
   // (v9.7.896) whatever it asks, the question names the thing it asks about
   out.push('If the text asks a question, it is concrete: it names the one thing it asks about (whether they have a trade, cash or financing, when they want it, what they drive now, which of two trims), so they can answer in a word or two. Never an open-ended question about the process ("what is the main thing left to settle", "what part of the deal", "what would be most helpful", "what would help you decide", "what detail can I clarify").');
   if (_rfStepBack && !_rfPoW) out.push(_rfStepBackLine);   // (v9.7.902)
@@ -27681,6 +28336,7 @@ function _lpRefineOutcomeCode(line) {
     if (/stated the color/.test(m)) k.push('color');
     if (/\bstated (?!the color)[A-Z0-9]{3}\b/.test(m)) k.push('drive');
     if (/\boffered \d/.test(m)) k.push('time');
+    if (/stated the number/.test(m)) k.push('number');   // (v9.7.937)
     return 'held:new-fact' + (k.length ? ':' + k.join('+') : '');
   }
   var bare = m.replace(/\("[^\n]*?"\)/g, '()');   // quoted draft text never decides the code
@@ -27712,12 +28368,12 @@ function _lpShorterNote(code, line) {
 function _lpShorterArm(key) {
   try {
     window._lpShorterFrom = null;
-    if (key !== 'shorter') return;
+    if (key !== 'shorter' && key !== 'expand') return;   // (v9.7.935) and Expand (see _lpExpandEnsure)
     var el = document.getElementById('output-sms');
     var body = _lpSmsBody(el && el.value);
     if (body.length < 40) return;
     var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || null;
-    window._lpShorterFrom = { lead: String((d && d.autoLeadId) || window._activeLeadId || ''), body: body, at: Date.now() };
+    window._lpShorterFrom = { lead: String((d && d.autoLeadId) || window._activeLeadId || ''), body: body, at: Date.now(), key: key };
   } catch (e) {}
 }
 function _lpShorterSystem() {
@@ -27765,7 +28421,7 @@ async function _lpShorterEnsure(rawSms, d) {
   var key = '', from = null;
   try { key = String(window._lpRegenChipKey || ''); from = window._lpShorterFrom || null; } catch (e0) {}
   if (key !== 'shorter') return rawSms;
-  if (!from || !from.body) { _lpShorterNote('skipped:no-before', 'skipped — the text on screen when Shorter was pressed was not kept'); return rawSms; }
+  if (!from || !from.body || (from.key && from.key !== 'shorter')) { _lpShorterNote('skipped:no-before', 'skipped — the text on screen when Shorter was pressed was not kept'); return rawSms; }
   var lead = String((d && d.autoLeadId) || '');
   if (from.lead && lead && from.lead !== lead) { _lpShorterNote('skipped:other-lead', 'skipped — the text kept at the press belongs to another lead'); return rawSms; }
   var s = String(rawSms || ''), body = _lpSmsBody(s);
@@ -27811,6 +28467,122 @@ async function _lpShorterEnsure(rawSms, d) {
     return rawSms;
   }
   _lpShorterNote('retried:shipped', 'retried: ' + a + ' -> ' + b + ' -> ' + nb.length + ' chars (' + pct(nb.length) + '% shorter than the text on screen; target ' + target + ') | ' + (Date.now() - t0) + 'ms');
+  return nb + s.slice(s.split('\n')[0].length);
+}
+// (v9.7.935) EXPAND THAT DID NOT EXPAND. Honda Baytown lead 2104815319 (12/17, on 930): Expand was pressed and the text came back 149
+// characters from 150 -- "glad" became "happy" -- and the email lost its line about a comparable one confirmed on the lot. Owner, 12/17:
+// "Fix the other issues accordingly." Like Shorter (v9.7.920): the text on screen at the press is kept (_lpShorterArm), and once the new
+// draft is through the rewrite, a text that did not grow by LP_EXPAND_MIN_GROW -- or that left its question in the middle (Audi
+// Lafayette lead 3125958829: "...or the 2025 Hyundai Sonata SEL? Your Audi Brand Specialist ... can help") -- is sent back once with
+// the email beside it and a character floor. The retry may only carry over what the email or the text already says, and it ships
+// only if it really is longer, kept every time it offered, its question (last) and the customer's name, and added no number, fact or
+// color found in neither; otherwise the draft ships as it came. The text only: the email is not retried. [LP EXPAND DIAG]; the
+// feedback row carries one code (meta.expand): grew | retried:shipped | retried:kept:<why> | skipped:<why>.
+var LP_EXPAND_MIN_GROW = 0.2;   // the text must grow by at least this share of its length
+var LP_EXPAND_TARGET = 1.5;     // the retry's floor, as a share of the text on screen
+function _lpExpandNote(code, line) {
+  try { window._lpExpandOutcome = String(code || ''); } catch (e) {}
+  try { console.log('[LP EXPAND DIAG] ' + line); } catch (e2) {}
+}
+function _lpExpandSystem() {
+  return 'An email to this customer has ALREADY been written and is going out. '
+    + 'You are expanding the text message that goes with it, for a car dealership, with what that email already says. You add substance from the email and nothing else.\n'
+    + 'Answer with ONLY the JSON object {"sms":"..."}: the expanded text on one line, with no signature.';
+}
+function _lpExpandPrompt(body, email, target) {
+  return [
+    'THE TEXT (' + body.length + ' characters):',
+    body,
+    '',
+    'THE EMAIL THAT IS GOING OUT:',
+    String(email || '').trim(),
+    '',
+    'Rewrite the text in at least ' + target + ' characters. Count them: a shorter text cannot be used.',
+    '- Add the detail from the email that helps them decide: what we have for them, what will be ready, the offer, the next step.',
+    '- Add nothing that is in neither the text nor the email: no fact, price, number, color, time, feature, promise or question.',
+    '- Keep the customer\'s name where it opens, the vehicle as it is named, every day and time it offers, and its question. If it asks a question, the question is its last sentence.',
+    '- Warm and natural, in plain American English, with no emoji.'
+  ].join('\n');
+}
+function _lpExpandQLast(t) { t = String(t || '').trim(); return !/\?/.test(t) || /\?\s*$/.test(t); }
+// Why the retry may not ship, or ''. Measured against the draft it was given and the email; its growth, against the text on screen
+// when Expand was pressed (before), so a draft that grew but left its question in the middle can be put right.
+function _lpExpandCheck(body, nb, email, d, before) {
+  body = String(body || ''); nb = String(nb || ''); email = String(email || '');
+  var a = body.length, a0 = before > 0 ? before : a;
+  if (!nb) return 'empty';
+  if (nb.length < a0 * (1 + LP_EXPAND_MIN_GROW)) return 'not-longer';
+  if (nb.length > Math.max(a * 3, 480)) return 'over-long';
+  var t0 = _lpRwTimes(body), t1 = _lpRwTimes(nb);
+  for (var k in t0) if (!t1[k]) return 'dropped-time';
+  if (/\?/.test(body) && !/\?/.test(nb)) return 'dropped-question';
+  if (!_lpExpandQLast(nb)) return 'question-not-last';
+  var first = String((d && d.name) || '').trim().split(/\s+/)[0] || '';
+  if (first.length > 1) {
+    var nrx = new RegExp('(?:^|[^A-Za-z\u00c0-\u024f])' + first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z\u00c0-\u024f])', 'i');
+    if (nrx.test(body) && !nrx.test(nb)) return 'dropped-name';
+  }
+  var nums = {};
+  ((body + ' ' + email).match(/\d+/g) || []).forEach(function (m) { nums[+m] = 1; });
+  if ((nb.match(/\d+/g) || []).some(function (m) { return !nums[+m]; })) return 'new-number';
+  if (typeof _lpRewriteNewFacts === 'function' && _lpRewriteNewFacts(body, nb, email, d || {}).length) return 'new-fact';
+  if (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(nb) && !_lpLooksSpanish(body)) return 'spanish';
+  if (typeof LP_META_LEAK_RX !== 'undefined' && LP_META_LEAK_RX.test(nb) && !LP_META_LEAK_RX.test(body)) return 'meta';
+  return '';
+}
+// Returns the text to ship: rawSms as it came, or the retry's body with rawSms's own lines after it.
+async function _lpExpandEnsure(rawSms, email, d) {
+  var key = '', from = null;
+  try { key = String(window._lpRegenChipKey || ''); from = window._lpShorterFrom || null; } catch (e0) {}
+  if (key !== 'expand') return rawSms;
+  if (!from || !from.body || (from.key && from.key !== 'expand')) { _lpExpandNote('skipped:no-before', 'skipped — the text on screen when Expand was pressed was not kept'); return rawSms; }
+  var lead = String((d && d.autoLeadId) || '');
+  if (from.lead && lead && from.lead !== lead) { _lpExpandNote('skipped:other-lead', 'skipped — the text kept at the press belongs to another lead'); return rawSms; }
+  var s = String(rawSms || ''), body = _lpSmsBody(s);
+  if (!body) { _lpExpandNote('skipped:no-sms', 'skipped — this draft has no text'); return rawSms; }
+  if (!email || String(email).trim().length < 80) { _lpExpandNote('skipped:no-email', 'skipped — no email to take substance from'); return rawSms; }
+  var a = from.body.length, b = body.length, qLast = _lpExpandQLast(body);
+  var pct = function (x) { return Math.round(100 * (x / a - 1)); };
+  if (b >= a * (1 + LP_EXPAND_MIN_GROW) && qLast) { _lpExpandNote('grew', 'grew ' + a + ' -> ' + b + ' chars (' + pct(b) + '% longer), no retry'); return rawSms; }
+  var target = Math.max(a + 60, Math.round(a * LP_EXPAND_TARGET), b);
+  var t0 = Date.now(), nb = '', why = '';
+  try {
+    var endpoint = getEndpoint();
+    if (!endpoint || !endpoint.url) why = 'no-endpoint';
+    else {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      var resp = await fetch(endpoint.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(_lpAttachLicense({
+          system_instruction: { parts: [{ text: _lpExpandSystem() }] },
+          contents: [{ role: 'user', parts: [{ text: _lpExpandPrompt(body, email, target) }] }],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 600, topP: 0.9, responseMimeType: 'application/json' }
+        })),
+        signal: ctrl.signal
+      }).finally(function () { clearTimeout(timer); });
+      var data = await resp.json();
+      if (data && data.error) why = 'worker-error';
+      else if (data && data.candidates && data.candidates[0] && data.candidates[0]._fallback) why = 'fallback';
+      else {
+        var txt = '';
+        try { txt = data.candidates[0].content.parts[0].text || ''; } catch (eP) { txt = ''; }
+        var obj = null;
+        try { obj = JSON.parse(txt); } catch (eJ) { var m = String(txt).match(/\{[^]*\}/); if (m) { try { obj = JSON.parse(m[0]); } catch (eJ2) { obj = null; } } }
+        nb = (obj && typeof obj.sms === 'string') ? _lpSmsBody(obj.sms) : '';
+        why = _lpExpandCheck(body, nb, email, d, a);
+        if (!why && nb.length < b) why = 'not-longer';
+      }
+    }
+  } catch (eF) { why = (eF && eF.name === 'AbortError') ? 'timeout' : 'error'; }
+  try { if (window._lpGenTiming) window._lpGenTiming.expand = Date.now() - t0; } catch (eT) {}
+  var was = a + ' -> ' + b + ' chars (' + pct(b) + '% longer' + (qLast ? '' : ', its question not last') + '; floor ' + target + ')';
+  if (why) {
+    _lpExpandNote('retried:kept:' + why, 'retried (' + was + ') and kept the draft — ' + why + (nb ? ' (the retry: ' + nb.length + ' chars)' : '') + ' | ' + (Date.now() - t0) + 'ms');
+    return rawSms;
+  }
+  _lpExpandNote('retried:shipped', 'retried: ' + was + ' -> ' + nb.length + ' chars (' + pct(nb.length) + '% longer than the text on screen) | ' + (Date.now() - t0) + 'ms');
   return nb + s.slice(s.split('\n')[0].length);
 }
 async function _lpRefineSms(pass1, emailText, d) {
@@ -28213,6 +28985,32 @@ async function _lpRefineSms(pass1, emailText, d) {
         return null;
       }
     } catch (eRfTy) {}
+    // (v9.7.934) The rewrite put its warm line after the news that the car is not in stock, and the first pass did not (see _lpWarmAfterNotHere).
+    try {
+      var _rfWn = (typeof _lpWarmAfterNotHere === 'function') ? _lpWarmAfterNotHere(out) : '';
+      if (_rfWn && !_lpWarmAfterNotHere(pass1)) {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite put its warm line ("' + _rfWn + '") after the news that the car is not in stock; the warm line opens | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfWn) {}
+    // (v9.7.935) On a first reach-out the warm line opens: a rewrite that moved it out of the opening, when the first pass had it there, does not ship.
+    try {
+      var _rfWv = (typeof _lpLastVisitDecision !== 'undefined' && _lpLastVisitDecision) || null;
+      if (_rfWv && !_rfWv.level && /FIRST REACH-OUT \(two times/.test(String(_rfWv.owner || '')) && _lpWarmPlace(pass1) === 'open' && _lpWarmPlace(out) === 'late') {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite moved its warm line out of the opening; on a first reach-out the warm line opens | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfWp) {}
+    // (v9.7.935) Their budget, with little on the lot inside it: a rewrite that names a dollar figure the first pass did not, does not ship.
+    try {
+      if (_lpLastBudget && _lpLastBudget.thin && _lpDollarFigure(out) && !_lpDollarFigure(pass1)) {
+        _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite named a dollar figure ("' + _lpDollarFigure(out) + '"); their budget is never repeated when little is inside it | ' + (Date.now() - t0) + 'ms'
+          + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
+        return null;
+      }
+    } catch (eRfBg) {}
     // (v9.7.918) Last: the rewrite stated what the first pass did not and our records do not hold (see _lpRewriteNewFacts).
     try {
       var _rfNf = _lpRewriteNewFacts(pass1, out, emailText, d);
@@ -29486,6 +30284,16 @@ function buildUserPrompt(data) {
     ].join('\n');
 
   } else if (sc.isClickAndGo) {
+    // (v9.7.930) NOTHING DONE, OR NOTHING KNOWN: FOUR MOVES IN PLACE OF A STEP. Honda Lafayette lead 3130511313 (12/15): a Click & Go
+    // lead whose shopper filled out nothing; the drafts thanked them for an application. Owner, 12/16, on the first wording offered:
+    // "no rush at all doesn't really do it for me ... It needs some variances". A lead with no step to name gets four moves -- the
+    // v9.7.688 shape: more than one way to be itself, said plainly to be alternatives, and a regenerate makes a different one.
+    // _cgNoSteps: Click & Go's own page for the lead was read and records no step. _cgTypeOnly: the page was not read, and the note
+    // has only the "Dynamic Credit App" lead type -- where they came in, not what they did, so nothing is claimed either way.
+    var _cgNoSteps = !!data.vrNoSteps;
+    var _cgTypeOnly = !_cgNoSteps && !!data.vrCreditAppTypeOnly && !data.vrCreditApp && !data.vrCreditAppStarted && !data.vrPaymentSelected
+      && !data.vrTradeIn && !data.vrCompleted && !data.vrDroppedOff;
+    var _cgMoves = _cgNoSteps || _cgTypeOnly;
     // Build opening based on what customer actually completed in the VR tool
     // ACCURACY: Only reference what the notes confirm — never claim a credit app was submitted if notes say "Not Started"
     var vrOpening;
@@ -29549,6 +30357,7 @@ function buildUserPrompt(data) {
     var drSteps = [];
     if (data.vrCompleted)       drSteps.push('completed their deal online end to end');
     if (data.vrCreditApp)       drSteps.push('SUBMITTED A CREDIT APPLICATION');
+    if (data.vrCreditAppStarted && !data.vrCreditApp) drSteps.push('started a credit application and has NOT submitted it');   // (v9.7.930)
     if (data.vrPaymentSelected) drSteps.push('built a payment');
     if (data.vrTradeIn)         drSteps.push('entered a trade-in');
     if (data.vrDroppedOff) drSteps.push('stopped before finishing');   // (v9.7.848) never the page
@@ -29589,7 +30398,7 @@ function buildUserPrompt(data) {
       : '';
     // (v9.7.839) THE CREDIT APPLICATION IS THE NEXT STEP. Toyota Baytown lead 2107371352: built a payment (Finance), stopped on the
     // Financing page, "Credit App: Not Started". Gil: add the credit app step. Offered once; never for a cash deal or a quiet lead.
-    var _vrAppNext = !!data.vrCreditAppNotStarted && !data.vrCreditApp && !data.vrCompleted && !/cash/i.test(data.vrPayType || '') && !_drQuiet;
+    var _vrAppNext = !!data.vrCreditAppNotStarted && !data.vrCreditApp && !data.vrCompleted && !/cash/i.test(data.vrPayType || '') && !_drQuiet && !_cgMoves;   // (v9.7.930) the moves carry it
     var _vrAppLine = '- THE NEXT STEP THEY CAN TAKE BEFORE COMING IN: their Click & Go session shows the credit application was NOT started. Offer once, in BOTH the text and the email, to send them the secure credit application so their financing is ready when they come in -- e.g. "I can send you the secure credit application so your financing is ready when you get here." It is an offer, not a requirement, and it does not replace the visit. Never mention a credit score, a tier, an approval or a rate.';
     try { if (data.vrCreditAppNotStarted) console.log('[LP CREDIT APP STEP DIAG] credit app not started | pay type:' + (data.vrPayType || '(none)') + ' | offered:' + _vrAppNext); } catch (eVa) {}
     // (v9.7.840) THE BRAND IN A FORMAT THAT HAS NOT NAMED IT. Our earlier texts and emails on this lead are read: a format that
@@ -29600,16 +30409,43 @@ function buildUserPrompt(data) {
         ? '- BRAND: our ' + _cgNamed.text + ' text and ' + _cgNamed.email + ' email already named Click & Go, so neither format has to say it again; if it fits, once, in passing. Never as the opener or as news.'
         : '- BRAND: name Click & Go once in the ' + (_cgNamed.text ? 'EMAIL' : 'SMS') + ', in passing -- "the deal you started on Click & Go", "since you started on Click & Go". Our ' + (_cgNamed.text || _cgNamed.email)
           + ' ' + (_cgNamed.text ? 'text' : 'email') + ' already named it, so the ' + (_cgNamed.text ? 'text' : 'email') + ' does not have to say it again. Not as the opener and not as news.';
+    // (v9.7.930) THE MOVES. Each says what the message does, never a sentence to say: the model copies the wording it is given.
+    var _cgMovesBlock = '', _cgMovesRules = [], _cgBrandMoves = _cgBrandLine;
+    if (_cgMoves) {
+      var _cgC = _cgNoSteps;   // the credit application is offered only when Click & Go's page shows it was not filled out
+      _cgMovesBlock = '\n\nWHAT THEY DID IN CLICK & GO: ' + (_cgNoSteps
+          ? 'NOTHING. Click & Go\'s own record of this lead was read: they did not fill out the credit application, build a payment or enter a trade.'
+          : 'NOT RECORDED. The lead came in through the Click & Go credit application, and nothing on this lead says whether they filled it out.')
+        + ' Do not say or suggest that they applied, submitted, started or built anything -- no "your application", no "the information you submitted",'
+        + ' no "the deal you started", no "you have taken the first step", no paperwork or financing being ready.'
+        + (_cgTypeOnly ? ' Do not say they did not fill it out either: that is not known.' : '');
+      _cgMovesRules = [
+        '- THIS MESSAGE MAKES ONE OF THESE MOVES. They are different messages, not different wordings of one message:',
+        '  (A) NARROW IT DOWN -- the default. One question that helps them shop (the kind of vehicle, or what matters most in the next one), and an offer to pull a short list from our inventory that fits, to compare.',
+        '  (B) WHAT THEY DRIVE NOW -- ask what they are driving now, and offer to find out what it is worth toward the next one, so they have a real number while they look.',
+        _cgC ? '  (C) KNOW THEIR NUMBERS FIRST -- offer to walk them through the credit application on Click & Go, so they can see where they stand before they compare.' : '',
+        '  (D) SEE A FEW IN PERSON -- invite them to look at a few side by side at the store. This is the move that carries a visit time, as this lead\'s timing rules allow.',
+        '- Pick the move that fits what they last said: a car they have now or a trade -> (B); payments, credit or approval -> ' + (_cgC ? '(C)' : '(A)')
+          + '; ready to come look -> (D); anything else -> (A). If one of the drafts you already wrote for this lead (listed further down, under their own heading) made one of these moves, make a DIFFERENT one.'
+          + ' The text and the email make the same move.',
+        '- Open on the move itself. No reassurance opener: no "no rush", "no pressure", "take your time" or "no worries".'
+      ].filter(Boolean);
+      _cgBrandMoves = (_cgNamed.text && _cgNamed.email) ? _cgBrandLine
+        : '- BRAND: name Click & Go once in ' + ((!_cgNamed.text && !_cgNamed.email) ? 'BOTH the SMS and the email' : ('the ' + (_cgNamed.text ? 'EMAIL' : 'SMS')))
+          + ', in passing, as where they found us or looked around -- never as a step they took (no "your Click & Go application", no "the deal you started on Click & Go"). Not as the opener and not as news.';
+    }
     var clickGoHasOutreach = data.hasOutbound || data.isContacted;
     scenarioDirective = (clickGoHasOutreach
       ? 'TASK: Click & Go lead with PRIOR OUTREACH already made. This is a follow-up — NOT a first introduction. Do NOT re-introduce yourself as if this is first contact. React to where the conversation actually stands.'
+      : _cgMoves
+        ? 'TASK: Click & Go lead — first contact. They came to us through Click & Go; what they did there is below. Make one of the moves below.'
       : data.vrCreditApp
         ? 'TASK: Gubagoo Dynamic Credit App — customer submitted a credit application online. This is HIGH INTENT. They are ready to move. Your job is to confirm the vehicle, acknowledge the application, and get them in to finalize.'
         : 'TASK: Click & Go lead — first contact. Customer took an online action. Acknowledge EXACTLY what they completed.')
       // (v9.7.649) STEPS FIRST, THEN THE FIGURES. The steps block is the acknowledgment instruction
       // and the figure block below refers back to it ("see the steps block above"), so the order is
       // load-bearing rather than cosmetic. Both are empty strings when the session recorded nothing.
-      + drSessionBlock + vrDealContext;
+      + drSessionBlock + vrDealContext + _cgMovesBlock;
     scenarioRules = clickGoHasOutreach
       // (v9.7.649) THIS ARM CARRIED TWO RULES WHERE ITS SIBLINGS CARRY SIX AND EIGHT, and it is
       // the arm production actually takes on every AI-touched lead. Patricia Galvan regenerated
@@ -29629,9 +30465,16 @@ function buildUserPrompt(data) {
         // it miss on a lead earlier." The two first-contact arms require it; this arm -- the one nearly every Click & Go lead
         // takes, because the store's assistant answers within minutes -- did not, and the generic source block forbade naming
         // it again once a message had. Named once, in passing, in both formats; not as the opener or as news (v9.7.650).
-        .concat([_cgBrandLine])
+        .concat(_cgMovesRules)   // (v9.7.930) empty unless there is no step to name
+        .concat([_cgBrandMoves])
         .concat(['- Never say Gubagoo, virtual retailing platform, digital retailing, or "dynamic credit app".'])
         .concat(_vrAppNext ? [_vrAppLine] : [])
+        .join('\n')
+      : _cgMoves
+      ? ['- What happened: they came to us through Click & Go (see WHAT THEY DID IN CLICK & GO above).']
+        .concat(_cgMovesRules)
+        .concat(['- SMS quality bar is the same as email — the same move, the same confidence. Written at text length, a complete message rather than a summary of the email.',
+          _cgBrandMoves, '- Never say Gubagoo, virtual retailing platform, digital retailing, or "dynamic credit app".'])
         .join('\n')
       : data.vrCreditApp
       ? [
@@ -29919,9 +30762,10 @@ function buildUserPrompt(data) {
         '- Follow-up: read the transcript and continue naturally from where things left off.'
       ].join('\n')
       : [
+      // (v9.7.936) a thank-you, never a reason: lead 3132734505's "Since you came through TrueCar, would 1:00 PM or 1:45 PM work?"
       isTcPartner
-        ? '- OPEN with the ' + tcPartner + ' connection.'
-        : '- MUST mention TrueCar in the opening.',
+        ? '- OPEN by thanking them for coming through the ' + tcPartner + ' connection. Never give it as the reason for anything else (no "since you came through ' + tcPartner + '").'
+        : '- MUST thank them for reaching out through TrueCar in the opening. Never give it as the reason for anything else (no "since you came through TrueCar").',
       '- Do NOT re-pitch the vehicle from scratch.',
       '- Do NOT use high-pressure language.',
       '- If the vehicle is in stock: confirm it is here and offer to have it ready for them to see (skip the "pulled up" phrasing).',
@@ -30183,6 +31027,8 @@ function buildUserPrompt(data) {
         '- REQUIRED OPENING in both SMS and email: Start with a Facebook acknowledgment. Use exactly this kind of opener: "Thanks for reaching out on Facebook" or "Saw your message on Facebook" or "Got your Facebook message." This is not optional — it must be the first or second sentence in both formats.',
         (_fbConfirmedPresent
           ? '- Give them what they want: yes it is here, it is a real vehicle at a real price, come check it out. Do NOT volunteer or offer an out-the-door number, ballpark, or payment figure as an opener \u2014 the number is the reason to connect, not something you hand over unprompted. If they ask for the number, tell them honestly how to get it (a quick call or a visit); do not push it on them first.'
+          : (data._lpNamedModel && data._lpNamedModel.nameplate && data._lpNamedModel.nameplate.flow)   // (v9.7.933)
+          ? '- They asked for a model we do not have new right now: follow the order in ' + data._lpNamedModel.nameplate.title + ' above. Do NOT say we have a new one of what they asked for, or that a specific vehicle is here waiting for them; keep it casual and direct. Do NOT volunteer an out-the-door number, ballpark, or payment figure as an opener.'
           : '- No specific unit is confirmed in stock for this VOI (model-only interest, not a reply to a posted listing) \u2014 do NOT say "it is here" or that a specific vehicle is available to view (see PRESENCE LANGUAGE). Instead: confirm you carry this model, keep it real and direct (\"we\'ve got Tundras in right now\" / \"let me find the right match\"), and invite them in to see what fits. Do NOT volunteer an out-the-door number, ballpark, or payment figure as an opener \u2014 the number is the reason to connect, not something handed over unprompted.'),
         '- Tone applies to BOTH SMS and email: casual, direct, no dealership formality. Contractions. The email should feel like a real person replied on Facebook Messenger, not a formal dealership email.'
       ].join('\n');
@@ -31184,7 +32030,7 @@ function buildUserPrompt(data) {
       // (v9.7.789) The feed answers what they asked (see _lpWhatWeHave); the "not verified" note would contradict it.
       inventoryNote = _lpWwh.text;
       try { console.log('[LP WHAT WE HAVE DIAG] asked:' + (_lpWwh.want || '(model)') + (_lpWwh.colors.length ? ' in ' + _lpWwh.colors.join('/') : '') + (_lpWwh.asked ? ' (availability ask)' : '')
-        + (_lpWwh.firstTouch && !_lpWwh.asked && !_lpWwh.colors.length ? ' (first touch: the lead is the question)' : '') + ' | exact:' + _lpWwh.exact + ' sameTrimOtherColor:' + _lpWwh.sameTrim + ' lowerTrimTheirColor:' + _lpWwh.lower + ' higherTrimTheirColor(unnamed):' + _lpWwh.higher); } catch (eWd) {}
+        + (_lpWwh.firstTouch && !_lpWwh.asked && !_lpWwh.colors.length ? ' (first touch: the lead is the question)' : '') + (_lpWwh.stalled && !_lpWwh.colors.length ? ' (stalled: give what is on the lot)' : '') + ' | exact:' + _lpWwh.exact + ' sameTrimOtherColor:' + _lpWwh.sameTrim + ' lowerTrimTheirColor:' + _lpWwh.lower + ' higherTrimTheirColor(unnamed):' + _lpWwh.higher); } catch (eWd) {}
     } else {
       // Vehicle of interest only — no specific unit confirmed
       inventoryNote = 'VEHICLE NOTE: No specific unit confirmed (no stock number or VIN). The customer asked about ' + (data.vehicle || 'a vehicle') + ', but we have not verified we have THIS specific trim/configuration on the lot. RULES: (1) You MAY reference the BASE MODEL by name (e.g. "the Prius", "the CR-V") because we carry that line. (2) Do NOT confirm availability of the specific TRIM, COLOR, or CONFIGURATION the customer mentioned (e.g. "Nightshade", "Touring", "Hybrid AWD") — we have not verified those. (3) Do NOT say "we have the [Nightshade/specific trim] available" or "we can get you set up with the [specific trim]" — these claim availability we cannot confirm. (4) Better phrasing: "I can check availability on the Nightshade trim specifically" or "We have the Prius — let me confirm the exact trim and color you are looking for." (5) Best phrasing for first-touch: ask a qualifying question — "What trim and color are you set on?" — instead of claiming availability.';
@@ -35092,7 +35938,9 @@ function buildUserPrompt(data) {
         : data.vehicle
         ? 'Vehicle:    ' + data.vehicle + '  ← THIS IS THE VEHICLE FOR THIS LEAD. Do not substitute or reference other vehicles from the conversation history.'
         : (data._lpNamedModel && data._lpNamedModel.phrase)
-        ? 'Vehicle:    (none on file) ← The customer has named a MODEL in their own words — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from what they said (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
+        ? data._lpNamedModel.call   // (v9.7.933)
+          ? 'Vehicle:    (none on file) ← On the ' + data._lpNamedModel.call.date + ' call the customer told us the MODEL they want — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from that (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
+          : 'Vehicle:    (none on file) ← The customer has named a MODEL in their own words — "' + data._lpNamedModel.phrase + '" — not a specific unit. Work from what they said (see THE CUSTOMER NAMED A MODEL above); do not present any one unit, trim or color as the one they chose.'
         : ((typeof _lpClickCar === 'function') && _lpClickCar(data))   // (v9.7.835)
         ? 'Vehicle:    (none on file) ← what they were looking at when they sent this: ' + _lpClickCar(data).name + ' (see WHAT THEY WERE LOOKING AT ON OUR WEBSITE). Work from it; do not ask what they are looking for.'
         : ((typeof _lpFpCar === 'function') && _lpFpCar(data))   // (v9.7.832)
@@ -35862,6 +36710,34 @@ function buildUserPrompt(data) {
 
   // (v9.7.889) the first reach-out builds engagement -- see _lpFirstReachOutBlock
   try { var _froB = _lpFirstReachOutBlock(data); if (_froB) lines.push('', '\ud83e\udd1d ' + _froB); } catch (eFro) {}
+  // (v9.7.934) On a first reach-out about a car that is not in stock the warm line opens the message (owner, 12/17), so a source rule
+  // that says to open with the source (TrueCar: "OPEN with the Lifecare connection") now puts the source right after the warm line.
+  // (v9.7.935) On every first reach-out with two times: the warm line opens them all now.
+  // (v9.7.936) The thank-you for TrueCar or the partner is part of that warm line, never a reason (lead 3132734505, 12/18).
+  try {
+    if (_froB && /^FIRST REACH-OUT \u2014 WARM INVITE WITH TWO TIMES/.test(_froB)) {
+      for (var _frI = 0; _frI < lines.length; _frI++) {
+        if (typeof lines[_frI] !== 'string') continue;
+        lines[_frI] = lines[_frI].replace(/^- OPEN by thanking them for coming through the (.+?) connection\. Never give it as the reason for anything else \(no "since you came through .+?"\)\.$/m,
+            '- Thank them for coming through the $1 connection inside the warm line that opens the message (see FIRST REACH-OUT below), never before it. Never give it as the reason for anything else (no "since you came through $1").')
+          .replace(/^- MUST thank them for reaching out through TrueCar in the opening\. Never give it as the reason for anything else \(no "since you came through TrueCar"\)\.$/m,
+            '- MUST thank them for reaching out through TrueCar inside the warm line that opens the message ("thanks for reaching out through TrueCar, and great choice on ..."; see FIRST REACH-OUT below), never before it. Never give it as the reason for anything else (no "since you came through TrueCar").');
+      }
+    }
+  } catch (eFrO) {}
+  // (v9.7.935) THEIR BUDGET (see _lpBudgetStock). Owner, 12/17: "If the inventory is thin on budget then we should offer to come in and
+  // look at our options without naming budget."
+  _lpLastBudget = null;
+  try {
+    var _bgS = (typeof _lpBudgetStock === 'function') ? _lpBudgetStock(data) : null;
+    if (_bgS) {
+      _lpLastBudget = _bgS;
+      try { console.log('[LP BUDGET DIAG] they gave a top price' + (_bgS.viaCall ? ' (on a call)' : '') + '; ' + _bgS.inBudget + ' unit(s) on the lot inside it -- ' + (_bgS.thin ? 'thin: invite them to look at our options, no figure' : 'options in their range')); } catch (eBgL) {}
+      lines.push('', '\ud83d\udcb5 THEIR BUDGET: they told us the most they want to spend' + (_bgS.viaCall ? ' (on a call)' : '') + (_bgS.thin
+        ? ', and very little on our lot is priced inside it today. Do NOT repeat their budget or any dollar figure, do not say how much or how little we have in that range, and never say a car is over it. Offer for them to come in and look at our options together -- that is the reason for the visit.'
+        : ', and we have ' + _bgS.inBudget + ' units on our lot priced inside it today. You may say we have options in their range. Never quote a price.'));
+    }
+  } catch (eBg) {}
   // (v9.7.892) FOLLOW-UPS GIVE BEFORE THEY ASK. Owner, 11/24: "fold the stalled length and follow ups in general ... and actually look into
   // expanding the first touch also". On 11/23 the Expand chip was pressed 11 times, every one on a stalled follow-up, every result sent.
   // No length target (owner, 9/16: no sentence constraint): the Expand chip's job -- substance before the question -- becomes the default.
@@ -36417,6 +37293,7 @@ async function generateAll() {
   try { window._lpActiveProhibitions = []; } catch (eAPc) {}
   try { window._lpRefineOutcome = ''; } catch (eRo) {}   // (v9.7.919) this generation's rewrite outcome, set by _lpRefineNote
   try { window._lpShorterOutcome = ''; } catch (eSo) {}   // (v9.7.920) and the Shorter check's, set by _lpShorterNote
+  try { window._lpExpandOutcome = ''; } catch (eEo) {}   // (v9.7.935) and the Expand check's, set by _lpExpandNote
 
   // Track if this is a regen (output already exists) for feedback signal
   var _isRegenSession = (function() {
@@ -36629,6 +37506,7 @@ async function generateAll() {
     // generation that already takes 4-8s, and the timeout guarantees it is bounded. It never
     // rejects: any failure resolves to "fall back to regex", which is today's behaviour exactly.
     var _lpCpWait = (typeof _lpLoadClickPath === 'function') ? _lpLoadClickPath(lastScrapedData) : Promise.resolve(null);   // (v9.7.835)
+    var _lpGbWait = (typeof _lpLoadGubagoo === 'function') ? _lpLoadGubagoo(lastScrapedData) : Promise.resolve(null);   // (v9.7.930)
     // (v9.7.851) AUDIT B-2 STEP 1: NOT AWAITED. The probes start here and run beside the main generation; the regex verdict
     // decides (the *_AUTHORITATIVE flags are false). The promise is kept for this generation's telemetry flush and timing
     // line, which wait for it after the drafts render. A memoized verdict (same lead, same inputs) is still set synchronously.
@@ -36666,6 +37544,18 @@ async function generateAll() {
         if (leadContext.length !== _lpCpBefore) console.log('[LP CLICK PATH DIAG] the "no vehicle of interest" line comes out -- the click path shows what they were looking at');
       }
     } catch (eCpW) {}
+    // (v9.7.930) What they did in Click & Go, from its own page for this lead (read beside the click path; see _lpLoadGubagoo).
+    try {
+      var _lpGbT0 = Date.now();
+      var _lpGbR = await _lpGbWait;
+      try { if (window._lpGenTiming) window._lpGenTiming.leadPage = Date.now() - _lpGbT0; } catch (eT) {}
+      if (_lpApplyGubagoo(lastScrapedData, _lpGbR)) {
+        var _lpGbD = lastScrapedData;
+        console.log('[LP DR SESSION DIAG] from the Click & Go lead page: ' + (_lpGbD.vrNoSteps ? 'NO STEPS -- the four moves replace the step acknowledgment'
+          : 'creditApp:' + (_lpGbD.vrCreditApp ? 'submitted' : _lpGbD.vrCreditAppStarted ? 'started, not submitted' : _lpGbD.vrCreditAppNotStarted ? 'not started' : 'no line')
+            + ' | payment:' + _lpGbD.vrPaymentSelected + ' | trade:' + _lpGbD.vrTradeIn + ' | completed:' + _lpGbD.vrCompleted + ' | stopped early:' + _lpGbD.vrDroppedOff));
+      }
+    } catch (eGbW) {}
     // Apply the two scrape-time verdicts and strip the fences. Runs even when every flag is off,
     // because the fences must come out either way.
     try {
@@ -36751,7 +37641,7 @@ async function generateAll() {
       freshestApptEventDays:     lastScrapedData && typeof lastScrapedData.freshestApptEventDays === 'number' ? lastScrapedData.freshestApptEventDays : null,
       totalNoteCount:            lastScrapedData ? (lastScrapedData.totalNoteCount || 0) : 0,
       relationshipSignals:       lastScrapedData ? (lastScrapedData.relationshipSignals || {}) : {},
-      buyingSignals:             (lastScrapedData && !_lpCdpSummary(lastScrapedData)) ? (lastScrapedData.buyingSignals || '') : '',   // (v9.7.812)
+      buyingSignals:             (lastScrapedData && !_lpCdpSummary(lastScrapedData)) ? _lpNoPriceBand(lastScrapedData.buyingSignals || '') : '',   // (v9.7.812) (v9.7.932) no price band
       keyInfo:                   lastScrapedData ? (lastScrapedData.keyInfo || null) : null,   // (v9.7.812) _lpCdpSummary reads it
       showroomVisitToday:        lastScrapedData ? !!lastScrapedData.showroomVisitToday : false,
       showroomDetails:           lastScrapedData ? (lastScrapedData.showroomDetails || '') : '',
@@ -36778,6 +37668,9 @@ async function generateAll() {
       vrTerm:                    lastScrapedData ? (lastScrapedData.vrTerm || '') : '',
       vrLender:                  lastScrapedData ? (lastScrapedData.vrLender || '') : '',
       vrCreditAppNotStarted:     lastScrapedData ? !!lastScrapedData.vrCreditAppNotStarted : false,   // (v9.7.839)
+      vrCreditAppStarted:        lastScrapedData ? !!lastScrapedData.vrCreditAppStarted : false,      // (v9.7.930)
+      vrCreditAppTypeOnly:       lastScrapedData ? !!lastScrapedData.vrCreditAppTypeOnly : false,     // (v9.7.930)
+      vrNoSteps:                 lastScrapedData ? !!lastScrapedData.vrNoSteps : false,               // (v9.7.930)
       vrPayType:                 lastScrapedData ? (lastScrapedData.vrPayType || '') : '',
       noVehicleAtAll:            lastScrapedData ? !!lastScrapedData.noVehicleAtAll : false,
       agentLPCommands:           lastScrapedData ? (lastScrapedData.agentLPCommands || []) : [],
@@ -37861,6 +38754,8 @@ async function generateAll() {
 
     // (v9.7.920) Shorter: a text that did not get shorter is sent back once with a hard target (see _lpShorterEnsure).
     try { rawSms = await _lpShorterEnsure(rawSms, lastScrapedData); } catch (eSh) {}
+    // (v9.7.935) Expand: a text that did not grow is sent back once with the email beside it (see _lpExpandEnsure).
+    try { rawSms = await _lpExpandEnsure(rawSms, rawEmail, lastScrapedData); } catch (eEx) {}
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
     (function() {
@@ -39361,7 +40256,7 @@ var _regenDirectives = {
   'shorter':       'Shorten the message to roughly 60-70% of its previous length while preserving the core ask. Cut filler, not substance. The goal is concision, not omission of important context.',
   // (v9.7.896) owner, 11/26: "add the expand tweak and warmth". Cargurus lead 2105888147 (11/25): Expand bolted "the Accord is Honda Certified" onto
   // "I can keep your file open and stop sending messages".
-  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
+  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. If it asks a question, that question is its last sentence: nothing comes after it (v9.7.935). Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
   'warmer':        'Warm the tone. Lead with relationship language, acknowledge the human, and soften any hard-edged phrasing. Sound like a person who is glad to hear from them, not a system processing their inquiry.',
   'direct':        'Make the tone more direct. Cut hedge words ("just wanted to", "I was thinking"), get to the point in the first sentence, name the actual ask plainly. The customer should feel respected, not dodged around.',
   'lead-trade':    'Restructure the message so the trade-in conversation is the leading element, not a secondary note. The visit becomes about getting a real number on their trade — that\'s the highest-value reason for them to come in.',
@@ -39515,6 +40410,7 @@ var _lpFeedback = {
   copiedAfterChip: false, // copy happened after a chip click
   copiedAfterRegen: false,// copy happened after a regen
   explicitRating: null,   // 'up' or 'down' from thumbs
+  scrubFor:       null,   // (v9.7.928) { name, email } of the row's own lead, for masking only -- never sent
   // Metadata captured at generate time
   meta: {}
 };
@@ -39661,8 +40557,10 @@ function _lpFeedbackReset(_lpfInit) {
   // filled this generation's meta, and the daily report showed an "unknown" store at 0%. Who and which lead is known when Generate
   // is pressed: it is kept beside the meta (an empty meta still means "no draft was produced") and sent when the meta is empty.
   _lpFeedback.identity = null;
+  _lpFeedback.scrubFor = null;   // (v9.7.928)
   try {
     if (!_lpfInit && typeof lastScrapedData !== 'undefined' && lastScrapedData) {
+      _lpFeedback.scrubFor = { name: lastScrapedData.name || '', email: lastScrapedData.email || '' };   // (v9.7.928) whose name this row masks
       var _fbSel = document.getElementById('store-select');
       _lpFeedback.identity = { autoLeadId: lastScrapedData.autoLeadId || '', customerId: lastScrapedData.customerId || '', stockNum: lastScrapedData.stockNum || '', vin: lastScrapedData.vin || '',
         dealerId: lastScrapedData.dealerId || '', store: (_fbSel && _fbSel.value && _fbSel.value !== 'default') ? _fbSel.value : (lastScrapedData.store || ''), agent: lastScrapedData.agent || '',
@@ -39689,6 +40587,7 @@ function _lpPromptDirectives(prompt) {
 }
 function _lpFeedbackCaptureMeta() {
   if (!lastScrapedData) return;
+  _lpFeedback.scrubFor = { name: lastScrapedData.name || '', email: lastScrapedData.email || '' };   // (v9.7.928) the lead meta.autoLeadId names
   var sc = window._leadProLastScenario || {};
   // (v9.7.656) A MONTH OF CONSTANT DATA AND NOTHING SAID SO. The read below fails soft by design
   // -- an absent global becomes {} and every label test becomes undefined -- which is correct
@@ -39767,6 +40666,7 @@ function _lpFeedbackCaptureMeta() {
     directives:      (window._lpPromptFacts && window._lpPromptFacts.directives) || [],
     promptChars:     (window._lpPromptFacts && window._lpPromptFacts.chars) || null,
     keyInfoRows:     (lastScrapedData.keyInfo && lastScrapedData.keyInfo.length) || 0,
+    expand:          String(window._lpExpandOutcome || '').slice(0, 40),   // (v9.7.935) grew | retried:shipped | retried:kept:<why> | skipped:<why>; '' = Expand not pressed
     shorter:         String(window._lpShorterOutcome || '').slice(0, 40),   // (v9.7.920) cut | retried:shipped | retried:kept:<why> | skipped:<why>; '' = Shorter not pressed
     smsRewrite:      String(window._lpRefineOutcome || '').slice(0, 48),   // (v9.7.919) shipped | held:<why> | skipped:<why>; '' = the rewrite step never ran
     // (v9.7.311) Routing trace — PII-free decisions that shape the draft (exit/pause, fresh-lead,
@@ -39827,6 +40727,7 @@ function _lpFeedbackCaptureMeta() {
       // drCreditApp stays and is genuinely new: sc.isCreditApp reads the lead SOURCE, this reads
       // what the customer actually did in the session, and they answer different questions.
       if (lastScrapedData && lastScrapedData.vrCreditApp) s.push('drCreditApp');
+      if (lastScrapedData && (lastScrapedData.vrNoSteps || (lastScrapedData.vrCreditAppTypeOnly && !lastScrapedData.vrCreditApp))) s.push('clickGoNoSteps');   // (v9.7.930)
       if (sc.isCapitalOne)     s.push('capitalOne');
       if (sc.isLoyalty)        s.push('loyalty');
       if (sc.isLeaseMature)    s.push('leaseMature');
@@ -39867,7 +40768,8 @@ function _lpFeedbackDeriveSignalType() {
 // common format — this also catches the store/agent number in the signature, which is fine). Tone,
 // structure, and what the model actually said all survive — enough to diagnose a rejected draft
 // without storing a customer's identity. Used only on NEGATIVE feedback (see _lpFeedbackSend).
-function _lpScrubPII(text) {
+// (v9.7.928) who: the lead a feedback row is about ({ name, email }), when the lead loaded now may be another one. Both are masked.
+function _lpScrubPII(text, who) {
   if (!text) return '';
   var out = String(text);
   try {
@@ -39898,8 +40800,17 @@ function _lpScrubPII(text) {
         catch (eN) { return ch; }
       });
     };
-    var nm = (d.name || '').trim();
-    if (nm) {
+    // (v9.7.928) A CUSTOMER'S FIRST NAME LEFT IN A LEAD-CHANGE ROW. Kia Baytown lead 3126262720 (12/14, on 927): an Expand left
+    // unsent, the next lead grabbed, and the row v9.7.919 sends then carried the first name in its text and its email. The grab had
+    // loaded the next lead by the time the row was masked, so this read the NEXT customer's name and passed the last one's through.
+    // The row now says whose name to mask (who), and the lead loaded now is masked too: masking a name that is not there costs nothing.
+    var nms = [], ems = [];
+    [who && who.name, d.name].forEach(function (n) { n = String(n || '').trim(); if (n && nms.indexOf(n) < 0) nms.push(n); });
+    [who && who.email, d.email].forEach(function (e) { e = String(e || '').trim(); if (e && ems.indexOf(e) < 0) ems.push(e); });
+    // (v9.7.928) Addresses before names: "test@example.com" went out as "[NAME]@example.com" when the first name was its local part.
+    ems.forEach(function (em) { out = out.replace(new RegExp(esc(em), 'gi'), '[EMAIL]'); });
+    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+    nms.forEach(function (nm) {
       fold(nm).split(/\s+/).forEach(function(p){
         if (p.length < 2) return;
         var hits = [];
@@ -39915,10 +40826,7 @@ function _lpScrubPII(text) {
           out = out.slice(0, hits[h][0]) + '[NAME]' + out.slice(hits[h][1]);
         }
       });
-    }
-    var em = (d.email || '').trim();
-    if (em) out = out.replace(new RegExp(esc(em), 'gi'), '[EMAIL]');
-    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]');
+    });
     out = out.replace(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, '[PHONE]');
   } catch(e) {}
   return out;
@@ -39984,7 +40892,8 @@ function _lpFeedbackSend(triggerReason, isFlush) {
   if (_lpFeedback.regenCount > 0 || _lpFeedback.chipCount > 0 || rating === 'down') {
     try {
       var _g = function(id){ var el = document.getElementById(id); return el ? String(el.value || '') : ''; };
-      var _scrub3 = function(o){ return o ? { sms:_lpScrubPII(o.sms), email:_lpScrubPII(o.email), voicemail:_lpScrubPII(o.voicemail) } : null; };
+      var _who = (typeof _lpFeedback !== 'undefined' && _lpFeedback && _lpFeedback.scrubFor) || null;   // (v9.7.928) the row's own lead
+      var _scrub3 = function(o){ return o ? { sms:_lpScrubPII(o.sms, _who), email:_lpScrubPII(o.email, _who), voicemail:_lpScrubPII(o.voicemail, _who) } : null; };
       // (v9.7.648) ASK ABOUT THE ROW'S OWN LEAD, NOT THE PANEL'S. _lpFeedbackCaptureMeta stamps
       // meta.autoLeadId at GENERATION time; this flush runs later, at the instant the next
       // generate begins, and clearFields() has nulled lastScrapedData in between on every grab.
@@ -40024,8 +40933,8 @@ function _lpFeedbackSend(triggerReason, isFlush) {
       // belongs with the drafts on the merits as well as by necessity.
       var _cdr = (!_g('output-sms') && !_g('output-email') && _lpFeedback.clearedDrafts) || null;   // (v9.7.919) what the grab cleared
       payload.drafts = {
-        final: { sms:_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms')), email:_lpScrubPII(_cdr ? _cdr.email : _g('output-email')),
-                 voicemail:_lpScrubPII(_lpVmForLead(_vmWant)) },
+        final: { sms:_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms'), _who), email:_lpScrubPII(_cdr ? _cdr.email : _g('output-email'), _who),
+                 voicemail:_lpScrubPII(_lpVmForLead(_vmWant), _who) },
         prior: _scrub3(window._leadProPriorDraft || null),
         onScreen: {
           sms:     _g('output-sms').length,
@@ -40035,6 +40944,14 @@ function _lpFeedbackSend(triggerReason, isFlush) {
         }
       };
       if (_cdr) payload.drafts.onScreen.clearedByGrab = true;   // (v9.7.919) the lengths above are 0 because a grab cleared them; final is what it cleared
+      // (v9.7.928) Counts only, never the name: how many places only the row's own lead's name masked (the 12/14 leak, caught).
+      try {
+        var _nmN = function (t) { return (String(t || '').match(/\[NAME\]/g) || []).length; };
+        var _nmOwn = _nmN(payload.drafts.final.sms) + _nmN(payload.drafts.final.email) + _nmN(payload.drafts.final.voicemail)
+          - _nmN(_lpScrubPII(_cdr ? _cdr.sms : _g('output-sms'))) - _nmN(_lpScrubPII(_cdr ? _cdr.email : _g('output-email'))) - _nmN(_lpScrubPII(_lpVmForLead(_vmWant)));
+        if (_nmOwn > 0) console.log('[LP FEEDBACK SCRUB DIAG] lead ' + (_vmWant || '?') + ': its own customer name masked ' + _nmOwn
+          + ' place(s) in the drafts that the lead loaded now (' + ((lastScrapedData && lastScrapedData.autoLeadId) || 'none') + ') would have let through');
+      } catch (eNmD) {}
     } catch(e) { /* never block feedback on a capture error */ }
   }
   fetch(endpoint + 'feedback', {
