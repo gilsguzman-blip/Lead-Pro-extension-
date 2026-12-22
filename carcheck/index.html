@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.5 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.6 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -700,7 +700,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', family: null, power: null, drive: null, trim: null, color: null,
+  cond: 'all', query: '', family: null, power: null, drive: null, trim: null, color: null, interior: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -953,8 +953,14 @@ function renderView() {
   const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
   const cols = L.colors(byTrim);
   if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
-  const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
-  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
+  const byColor = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
+  // (v2.6, Gil 12/22) interior, from vAuto's Interior column, built from what the rows above left
+  const intOf = u => String(u.interior || '').trim().replace(/\s+/g, ' ');
+  const ints = Object.entries(byColor.reduce((m, u) => { const k = intOf(u); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([interior]) => ({ interior }));
+  if (state.interior && !ints.some(x => x.interior === state.interior)) state.interior = null;
+  const list = state.interior ? byColor.filter(u => intOf(u) === state.interior) : byColor;
+  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color) && (!state.interior || intOf(u) === state.interior))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
@@ -974,6 +980,8 @@ function renderView() {
     trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byDrive, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
   if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
     cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
+  if (ints.length) h += '<div class="chips" role="group" aria-label="Interior"><button class="chip" data-interior="" aria-pressed="' + (!state.interior) + '">Any interior</button>' +
+    ints.map(x => `<button class="chip" data-interior="${esc(x.interior)}" aria-pressed="${state.interior === x.interior}">${esc(x.interior)} · ${nAvail(byColor, u => intOf(u) === x.interior)}</button>`).join('') + '</div>';
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   // (v2.0, Gil 12/4) "Show first": the oldest car with a known age and no deal in the sold log or deal log
   // gets the gold border and ribbon, as on the lot-age list.
@@ -1065,22 +1073,24 @@ function card(u, first) {
       <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
       <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
-      <div class="meta">${esc([u._drive, u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
+      <div class="meta">${esc([u._drive, u.color, u.interior ? String(u.interior).trim() + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
       <div class="row">${cond ? `<span class="tag cond">${cond}</span>` : ''}${idTags(u)}</div>
     </div></article>`;
 }
 
 /* ---------- events ---------- */
-function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; }
+function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
 $('view').addEventListener('click', ev => {
   const pw = ev.target.closest('[data-power]');
-  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; render(); return; }
+  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; state.interior = null; render(); return; }
   const dv = ev.target.closest('[data-drive]');
-  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; render(); return; }
+  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; state.interior = null; render(); return; }
   const co = ev.target.closest('[data-color]');
-  if (co) { state.color = co.dataset.color || null; render(); return; }
+  if (co) { state.color = co.dataset.color || null; state.interior = null; render(); return; }
+  const it = ev.target.closest('[data-interior]');
+  if (it) { state.interior = it.dataset.interior || null; render(); return; }
   const tr = ev.target.closest('[data-trim]');
-  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
+  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; state.interior = null; render(); return; }
   const fam = ev.target.closest('[data-fam]');
   if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
   if (ev.target.closest('#back')) { state.family = null; state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); resetNarrow(); render(); return; }
