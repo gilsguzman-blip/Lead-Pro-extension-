@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.7 (engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.8 (in transit from vAuto's "Tags"; engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -30,7 +30,7 @@
 
 // Same five rooftops as the Data Tool's DEALER_MAP (tests/vauto-gmail-feed.test.js checks this).
 var DEALER_MAP = {"Community Toyota TX":["6189","Toyota Baytown"],"Community Kia TX":["6190","Kia Baytown"],"Community Honda TX":["6191","Honda Baytown"],"Community Honda of Lafayette":["24399","Honda Lafayette"],"Audi Lafayette":["21135","Audi Lafayette"]};
-var INV_SAFE = ["stock","vin","vehicle","year","make","model","condition","certified","class","body","color","interior","drive","engine","transmission","odometer","daysOnLot","price"];
+var INV_SAFE = ["stock","vin","vehicle","year","make","model","condition","certified","class","body","color","interior","drive","engine","transmission","inTransit","odometer","daysOnLot","price"];
 // (v1.6, 12/3) vAuto's "Drivetrain Type" column: FWD, AWD, 4WD or RWD. Anything else is left out (null), never guessed.
 function _drive(v) {
   var t = String(v === null || v === undefined ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
@@ -46,6 +46,10 @@ function _drive(v) {
 // 80 characters, null when empty. Owner, 12/4: "I added engine to the reports". (The report's "Disp" column is the disposition --
 // Retail or Wholesale -- not the displacement, and is not read.)
 function _spec(v) { var s = _str(v); return s ? s.replace(/\s+/g, ' ').slice(0, 80) : null; }
+// (v1.8, 12/22) vAuto's "Tags" column: a car tagged In-Transit ("In-Transit", "in-transit ", "in-transit,in-transit ")
+// is on its way and not on the lot yet. Owner, 12/22: "some vehicles show in stock but are still technically in
+// transit". Only the tag is read (never the other tags); the unit carries inTransit: true, and nothing otherwise.
+function _inTransit(v) { return /\bin[\s-]?transit\b/i.test(String(v === null || v === undefined ? '' : v)); }
 var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age'];
 // (12/1) Gil's scheduled VinSolutions "Sold Log" report arrives from reportscheduler@motosnap.com
 // (that exact address only, not the whole domain).
@@ -313,6 +317,7 @@ function normalizeRows(rows, day, namedPool) {
       class: _str(_get(r, 'Class')), body: _str(_get(r, 'Body')), color: _str(_get(r, 'Color')), interior: _str(_get(r, 'Interior')),
       drive: _drive(_get(r, 'Drivetrain Type')), engine: _spec(_get(r, 'Engine')), transmission: _spec(_get(r, 'Transmission')),
       odometer: _int(_get(r, 'Odometer')), daysOnLot: _int(_get(r, 'Age')), price: price };
+    if (_inTransit(_get(r, 'Tags'))) unit.inTransit = true;
     Object.keys(unit).forEach(function (k) { if (INV_SAFE.indexOf(k) < 0) throw new Error('non-safe field leaked: ' + k); });
     var dm = DEALER_MAP[dealer], did = dm[0];
     (stores[did] = stores[did] || { store: dm[1], units: {} }).units[vin || stock] = unit;
@@ -693,4 +698,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec };
+if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec, _inTransit: _inTransit };

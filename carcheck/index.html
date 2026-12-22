@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.6 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.7 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -127,6 +127,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .pill.available{background:var(--ok);color:var(--ok-ink)} .pill.pending,.pill.check{background:var(--pend);color:var(--pend-ink)}
 .pill.sold{background:var(--sold);color:var(--sold-ink)} .pill.onorder{background:var(--order);color:var(--order-ink)}
+.pill.transit{background:var(--fresh);color:var(--fresh-ink)}
+.verdict .transitnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--fresh);color:var(--fresh-ink);font-weight:700}
 .empty,.msg{background:var(--bg-2);border:1px dashed var(--line-2);border-radius:12px;padding:18px;text-align:center;color:var(--muted);margin-top:16px}
 .msg.err{border-style:solid;border-color:var(--red);color:var(--sold-ink)}
 .verdict{border-radius:14px;padding:16px;margin-top:16px;border:2px solid var(--line-2);background:var(--bg-2)}
@@ -196,7 +198,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.6)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.7)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -493,6 +495,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold, storeId) || null,
+        // (12/22, Gil) tagged In-Transit in vAuto. It stays available ("Shows Available but in transit check with
+        // the desk"): the app notes it, since the tag may be current or a record nobody corrected.
+        _inTransit: u.inTransit === true,
         _deal: dealFor(u, storeId, deals) || null,
         // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
         // out), then Pending Finance in the sold log.
@@ -893,10 +898,11 @@ function renderView() {
   if (!q && !state.family) {
     const n = state.units.filter(u => inScope(u) && u._avail === 'available').length;
     const flagged = state.units.filter(u => inScope(u) && u._avail !== 'available').length;
+    const onWay = state.units.filter(u => inScope(u) && u._avail === 'available' && u._inTransit).length;
     const viaDeal = state.units.filter(u => inScope(u) && u._avail === 'sold' && u._deal && !(u._sold && u._sold.status === 'sold')).length;
     v.innerHTML = `<div class="empty" style="text-align:left">
       <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
-      <div class="hint">${n} ${n === 1 ? 'car' : 'cars'} available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + (flagged === 1 ? ' car vAuto still lists is' : ' cars vAuto still lists are') + ' sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
+      <div class="hint">${n} ${n === 1 ? 'car' : 'cars'} available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + (flagged === 1 ? ' car vAuto still lists is' : ' cars vAuto still lists are') + ' sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}${onWay ? ' ' + onWay + (onWay === 1 ? ' available car is' : ' available cars are') + ' tagged In-Transit in vAuto: each is marked "check with desk".' : ''}</div>
       ${!state.sold ? '<div class="hint" style="color:var(--pend-ink)">No sold log has been published, so nothing can be checked against sales: every car shows "In stock, not verified". Publish the sold log (Data Tool or the email feed).</div>'
         : salesUnchecked() ? '<div class="hint" style="color:var(--pend-ink)">The newest sold log is from ' + esc(D.when(state.sold.through, true)) + ': cars show "In stock, not verified" until a newer one is published.</div>' : ''}</div>`;
     {
@@ -985,7 +991,7 @@ function renderView() {
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   // (v2.0, Gil 12/4) "Show first": the oldest car with a known age and no deal in the sold log or deal log
   // gets the gold border and ribbon, as on the lot-age list.
-  const firstIdx = avail.findIndex(u => u._age !== null && statusOf(u) === 'available');
+  const firstIdx = avail.findIndex(u => u._age !== null && statusOf(u) === 'available' && !u._inTransit);   // (v2.7) never a car tagged In-Transit
   h += avail.length ? '<div class="list">' + avail.map((u, i) => card(u, i === firstIdx)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
   if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
   if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
@@ -1016,12 +1022,12 @@ function why(u) {
     return 'Sold: ' + dealLine(u) + '. Not in the sold log yet' + (u._gone ? '.' : ', and vAuto still lists it' + where + '.');
   }
   if (statusOf(u) === 'available' && u._deal) {
-    return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+    return 'In stock' + where + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
   }
   switch (statusOf(u)) {
-    case 'unverified': return 'In stock' + where + ' per vAuto' + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. ' +
+    case 'unverified': return 'In stock' + where + ' per vAuto' + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. ' +
       (state.sold ? 'But the newest sold log is from ' + esc(D.when(state.sold.through, true)) + ', so a sale since then would not show here.' : 'But no sold log has been published, so it cannot be checked against sales: it may already be sold.');
-    case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+    case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
     case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
     case 'onorder': return 'In the sold log as On Order (' + esc(d) + '): a customer has it.';
     case 'sold': return 'Delivered' + (d ? ' ' + esc(d) : ' (no date in the sold log)') + '.' + (u._gone ? ' No longer in inventory.' : ' vAuto still lists it' + where + '; the inventory has not caught up, or the deal came back.');
@@ -1031,7 +1037,7 @@ function why(u) {
 function script(u) {
   switch (statusOf(u)) {
     case 'unverified': return 'Confirm with the desk that it is still here before you set the appointment.';
-    case 'available': return 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
+    case 'available': return u._inTransit ? 'It shows available, but vAuto has it in transit. Check with the desk that it is here before you set the appointment.' : 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
     case 'pending': return 'Someone is working a deal on it. Offer a similar one below, and ask the desk whether this one may come back.';
     case 'sold': return u._gone ? 'That one has sold. Offer a similar one below.' : 'Treat it as sold: confirm with the desk before offering it, and offer a similar one below.';
     case 'onorder': return 'That one is spoken for. Offer a similar one below.';
@@ -1044,6 +1050,7 @@ function verdict(u) {
   const sim = statusOf(u) === 'available' || statusOf(u) === 'unverified' ? [] : similar(u);
   let h = `<div class="verdict ${st.cls}"><div class="head"><span class="big">${st.word}</span>${u._store ? '<span class="storechip">' + esc(u._store) + '</span>' : ''}</div>
     <div class="why">${why(u)}</div>
+    ${u._inTransit && !u._gone ? '<div class="transitnote">vAuto tags this car In-Transit. Check with the desk that it has arrived before you set an appointment.</div>' : ''}
     <div class="car"><div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))} ${esc(u._trim || '')}</div>
     <div class="meta">${esc([u._drive, u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
     <div class="row">${idTags(u)}</div></div>
@@ -1070,7 +1077,7 @@ function card(u, first) {
     ${first ? '<span class="ribbon">Show first</span>' : ''}
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
-      <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
+      <div class="head"><span class="pill ${st.cls}">${st.word}</span>${u._inTransit && !u._gone ? '<span class="pill transit">In transit · check with desk</span>' : ''}<span class="storechip">${esc(u._store || '')}</span></div>
       <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
       <div class="meta">${esc([u._drive, u.color, u.interior ? String(u.interior).trim() + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>

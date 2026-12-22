@@ -1,5 +1,5 @@
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.6)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.7)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -296,6 +296,9 @@
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold, storeId) || null,
+        // (12/22, Gil) tagged In-Transit in vAuto. It stays available ("Shows Available but in transit check with
+        // the desk"): the app notes it, since the tag may be current or a record nobody corrected.
+        _inTransit: u.inTransit === true,
         _deal: dealFor(u, storeId, deals) || null,
         // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
         // out), then Pending Finance in the sold log.

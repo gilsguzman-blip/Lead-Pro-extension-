@@ -35,7 +35,7 @@ check('INV_SAFE matches the Data Tool', gsSafe && JSON.parse(gsSafe[1]), safe &&
 
 // ---- header row + rows ----
 // (v1.6, 12/3) vAuto writes the drivetrain header on two lines: "Drivetrain\nType".
-const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Transmission', 'Engine', 'Odometer', 'Age', 'Price', 'Deleted Date'];
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Transmission', 'Engine', 'Odometer', 'Age', 'Price', 'Deleted Date', 'Tags'];
 const row = (o) => HEAD.map(h => (h in o ? o[h] : ''));
 const RH = ['Dealer', 'Sales Rep', 'Lead Type', 'Lead Source', 'Customer', 'Stock Number', 'Year', 'Make', 'Model', 'Trim', 'Sold Date', 'Lead Status', 'Lead Status Type', 'Sold Datetime'];
 const rr = (dealer, stock, y, mk, md, tr, st, type, dt, sd) => [dealer, 'Rep Person', 'Phone', 'Phone  Up', 'Pat Customer', stock, y, mk, md, tr, sd === undefined ? dt : sd, st, type, dt];
@@ -50,7 +50,7 @@ const newRows = [
   row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'TB088544', VIN: '5FNYG1H8XTB088544', Vehicle: '2026 Honda Passport TrailSport Elite', Certified: 'No', 'Drivetrain\nType': 'Front Wheel Drive', Odometer: 9, Age: 105, Price: 50404 }),
   row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'SOLD1', VIN: 'SOLDVIN', Vehicle: '2026 Honda Civic Sport', Odometer: 3, Age: 40, 'Deleted Date': '11/27/2026' }),
   row({ 'Dealer Name': 'Some Other Rooftop', 'Stock #': 'X1', VIN: 'XVIN', Vehicle: '2026 Honda Pilot EX-L', Odometer: 4, Age: 1 }),
-  row({ 'Dealer Name': 'Audi Lafayette', 'Stock #': 'A1', VIN: 'WAUVIN1', Vehicle: '2026 Audi Q5 2.0T Premium Plus quattro', Certified: 'No', Odometer: 12, Age: 30, Price: '' }),
+  row({ 'Dealer Name': 'Audi Lafayette', 'Stock #': 'A1', VIN: 'WAUVIN1', Vehicle: '2026 Audi Q5 2.0T Premium Plus quattro', Certified: 'No', Odometer: 12, Age: 30, Price: '', Tags: 'in-transit ' }),
 ];
 const rows = F.rowsFromValues(newRows);
 check('header found below title rows', rows.length, 5);
@@ -59,6 +59,10 @@ let threw = null; try { F.rowsFromValues([['a', 'b'], ['c', 'd']]); } catch (e) 
 check('no VIN header is an error, not an empty publish', /No header row/.test(threw || ''), true);
 
 const R = F.normalizeRows(rows, '2026-11-28');
+// (v1.8, 12/22) vAuto's Tags: In-Transit marks a car on its way
+check('in transit: read from Tags as vAuto writes it', ['In-Transit', 'in-transit ', 'in-transit,in-transit ', 'In Transit', 'sold', 'new', '', null].map(F._inTransit || (() => 'no _inTransit')),
+  [true, true, true, true, false, false, false, false]);
+check('in transit: the tagged car carries inTransit: true; others carry no such field', [R.stores['21135'].units[0].inTransit, 'inTransit' in R.stores['6191'].units[0]], [true, false]);
 check('new report detected as new', R.pool, 'new');
 check('stats as the Data Tool counts them', R.stats, { rows: 5, kept: 3, other: 1, deleted: 1 });
 check('stores', Object.keys(R.stores).sort(), ['21135', '6191']);
