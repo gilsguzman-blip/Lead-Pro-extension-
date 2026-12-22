@@ -3,7 +3,7 @@
 require('./lib/fatal-guard.js')('visit-log-feed.test.js');
 
 /**
- * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.6, the Apps Script that reads the
+ * visit-log-feed.test.js — tools/visit-log-feed/Code.gs v1.7, the Apps Script that reads the
  * emailed VinSolutions visit log and fills the GROUP BDC month tab (Show, SOLD, Sold Count, Sale
  * Date, Year, Make, Model, Stock #). The rules are the ones applied by hand on 12/14; the cases
  * below are the real situations from that day with made-up customers.
@@ -186,7 +186,7 @@ check('the same report read twice changes nothing the second time', F.planVisits
     MailApp: { sendEmail: (to, sub, body) => mails.push({ sub, body }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'feed@example.com' }) },
     Utilities: { parseCsv: (t) => JSON.parse(t), formatDate: (d, tz, f) => f === 'yyyy-M-d' ? d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() : d.toISOString() },
-    SpreadsheetApp: { openById: () => ({ getSpreadsheetTimeZone: () => 'America/Mexico_City', getName: () => 'GROUP BDC', getSheetByName: (t) => (t === 'DEC26' ? sheet : null) }), flush() {} },
+    SpreadsheetApp: { ProtectionType: { RANGE: 'r', SHEET: 's' }, openById: () => ({ getSpreadsheetTimeZone: () => 'America/Mexico_City', getName: () => 'GROUP BDC', getSheetByName: (t) => (t === 'DEC26' ? sheet : null) }), flush() {} },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Logger: { log() {} }, ScriptApp: {},
   };
@@ -228,7 +228,11 @@ check('the same report read twice changes nothing the second time', F.planVisits
   const realGetRange = sheet.getRange;
   // Like Google: the write is accepted, and the lock is reported when writes are sent (flush).
   let pendingLocked = false;
-  ctx.SpreadsheetApp.flush = () => { if (pendingLocked) { pendingLocked = false; throw new Error('You are trying to edit a protected cell or object.'); } };
+  let flushes = 0;
+  ctx.SpreadsheetApp.flush = () => { flushes++; if (pendingLocked) { pendingLocked = false; throw new Error('You are trying to edit a protected cell or object.'); } };
+  // Two locks on O:X, as on DEC26 12/22: one lists this account, the older one does not.
+  const prot = (c1, c2, ok) => ({ canEdit: () => ok(), getRange: () => ({ getRow: () => 1, getLastRow: () => 1000, getColumn: () => c1, getLastColumn: () => c2 }) });
+  sheet.getProtections = (t) => t === 'r' ? [prot(15, 24, () => true), prot(15, 24, () => !locked), prot(1, 1, () => false)] : [];
   sheet.getRange = (r, c) => { const g = realGetRange(r, c); return { setValue: (v) => { if (locked && c >= 15) { pendingLocked = true; return; } g.setValue(v); }, setNumberFormat() {} }; };
   thread.msgs.push(mk('L1', 'reportscheduler@motosnap.com', [csvAtt('Table_2589.csv', csv)]));
   const m0 = mails.length; ctx.run();
@@ -239,7 +243,14 @@ check('the same report read twice changes nothing the second time', F.planVisits
   check('...the next run tries again without a second email', mails.length - m0, 1);
   locked = false; ctx.run();
   check('...and goes through once the lock is lifted', [sets.filter(s => s[1] >= 15).length, JSON.parse(props.VL_SEEN).L1], [7, 'done']);
-  sheet.getRange = realGetRange;}
+  check('...the flush ran once per run, not once per cell (v1.6 timed out)', flushes, 3);
+  // A lock the up-front check cannot see: caught at the flush, no crash, tried again next run.
+  grid2 = tab(); sets = []; locked = true; sheet.getProtections = () => [];
+  thread.msgs.push(mk('L2', 'reportscheduler@motosnap.com', [csvAtt('Table_2589.csv', csv)]));
+  ctx.run();
+  check('a lock not listed: no crash, the report is not marked done', JSON.parse(props.VL_SEEN).L2, undefined);
+  sheet.getRange = realGetRange;
+}
 
 // ---- American spelling in what Gil reads ----
 check('no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled|apologis)/i.test(gs), false);

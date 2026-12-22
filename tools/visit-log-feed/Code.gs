@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -41,7 +41,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.6';
+var VL_VERSION = '1.7';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -460,29 +460,27 @@ function applyVisits(ss, visits, ymdOf, dry) {
     plan.updated.forEach(function (u) { out.log.push('  ' + u); });
     plan.problems.forEach(function (p) { out.log.push('  CHECK ' + p.text); });
     if (!dry) {
-      // (v1.5, 12/14) A locked range (Data > Protect sheets and ranges) this account cannot edit
-      // stopped the whole run with an exception. Now each locked column is reported once and the
-      // rest of the row is still written.
-      var lockedCols = {}, failed = 0;
+      // (v1.7, 12/22) Locks are read up front: a protected range this account cannot edit is
+      // skipped and named in the email. v1.5 caught the error at setValue, but Google reports a
+      // lock only when writes are sent (flush), so v1.5 still crashed; v1.6 sent every cell on
+      // its own and ran past the six-minute limit. Now all writes go out in one flush again.
+      var locks = _vlLocks(sh), lockedCols = {}, failed = 0;
       plan.writes.forEach(function (w) {
-        if (lockedCols[w.col]) { failed++; return; }
-        var cell = sh.getRange(w.row, w.col);
-        try {
-          if (w.value && w.value.date) {
-            // Noon, so no time-zone difference can move it to the day before.
-            cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
-            cell.setNumberFormat('m/d');
-          } else cell.setValue(w.value);
-          // (v1.6, 12/22) Google holds writes back and reports a locked cell only when they are
-          // sent, at flush. Sending each cell here makes the error land on that cell, so the
-          // email can name its column (v1.5 crashed at the final flush instead).
-          SpreadsheetApp.flush();
-        } catch (eW) {
-          if (!/protect/i.test(String(eW && eW.message))) throw eW;
-          lockedCols[w.col] = String(values[0][w.col - 1] || ('column ' + w.col)); failed++;
+        if (lockedCols[w.col] || locks.some(function (L) { return w.row >= L.r1 && w.row <= L.r2 && w.col >= L.c1 && w.col <= L.c2; })) {
+          lockedCols[w.col] = String(values[0][w.col - 1] || ('column ' + w.col)); failed++; return;
         }
+        var cell = sh.getRange(w.row, w.col);
+        if (w.value && w.value.date) {
+          // Noon, so no time-zone difference can move it to the day before.
+          cell.setValue(new Date(w.value.date.y, w.value.date.m - 1, w.value.date.d, 12));
+          cell.setNumberFormat('m/d');
+        } else cell.setValue(w.value);
       });
-      SpreadsheetApp.flush();
+      try { SpreadsheetApp.flush(); }
+      catch (eF) {   // a lock the check above missed: nothing named, but no crash
+        if (!/protect/i.test(String(eF && eF.message))) throw eF;
+        lockedCols[0] = 'a locked cell (not found in Data > Protect sheets and ranges)'; failed++;
+      }
       if (failed) {
         out.blocked = true;
         var names = Object.keys(lockedCols).map(function (c) { return lockedCols[c]; });
@@ -527,6 +525,22 @@ function _vlValuesFromExcel(att, tz) {
   } finally {
     try { Drive.Files.remove(file.id); } catch (e) { DriveApp.getFileById(file.id).setTrashed(true); }
   }
+}
+// Ranges on this tab that this account may not edit, as row/column bounds.
+function _vlLocks(sh) {
+  var out = [];
+  try {
+    var T = SpreadsheetApp.ProtectionType;
+    sh.getProtections(T.RANGE).forEach(function (p) {
+      if (p.canEdit()) return;
+      var r = p.getRange();
+      out.push({ r1: r.getRow(), r2: r.getLastRow(), c1: r.getColumn(), c2: r.getLastColumn() });
+    });
+    sh.getProtections(T.SHEET).forEach(function (p) {
+      if (!p.canEdit()) out.push({ r1: 1, r2: 1e7, c1: 1, c2: 1e4 });
+    });
+  } catch (e) { Logger.log('Could not read the locks: ' + e.message); }
+  return out;
 }
 function _vlWho() { try { return Session.getEffectiveUser().getEmail() || 'this account'; } catch (e) { return 'this account'; } }
 function _vlFolder() { var it = DriveApp.getFoldersByName(VL_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(VL_FOLDER); }
