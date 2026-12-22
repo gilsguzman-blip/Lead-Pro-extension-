@@ -252,6 +252,20 @@ check('the same report read twice changes nothing the second time', F.planVisits
   sheet.getRange = realGetRange;
 }
 
+// ---- (v1.8) SALES filled from the report's Sales Rep ----
+{
+  const g = tab(); g[2][1] = ''; g[3][1] = '**HONDA**'; g[11][1] = '';   // rows 3, 4, 12
+  const vv = F.parseVisits([VH,
+    ['', 'Community Honda', 'Kevin Aviles', '', '', 'Bea Unsold', '', '', '', '', '12/03/2026 11:00 AM', 'Unsold', '2815550002', '', ''],
+    ['', 'Community Honda', 'joe wallace', '', '', 'Cal Buyer', 'TB300A', '2021', 'Jeep', 'Compass', '12/04/2026 1:00 PM', 'Sold Delivered', '2815550003', '', ''],
+    ['', 'Community Honda', 'New Hire', '', '', 'Ed Gone', '', '', '', '', '12/02/2026 1:00 PM', 'Unsold', '2815550012', '', '']]);
+  const p = F.planVisits(g, vv, { tab: 'DEC26', year: 2026, salesList: ['Kevin Aviles', 'Joe Wallace'] });
+  check('SALES: blank or a **STORE** placeholder is filled, spelled as on the dropdown', p.writes.filter(w => w.field === 'sales').map(w => w.row + ':' + w.value), ['3:Kevin Aviles', '4:Joe Wallace']);
+  check('...a name not on the dropdown is not written, it is reported', p.problems.filter(x => /not on the Sales dropdown/.test(x.text)).length, 1);
+  check('...a salesperson already typed is kept', F.planVisits(tab(), vv, { tab: 'DEC26', year: 2026, salesList: ['Kevin Aviles'] }).writes.filter(w => w.field === 'sales').length, 0);
+  check('...no dropdown on the tab: the report name is used as is', F.vlSalesName('Kevin Aviles', null), 'Kevin Aviles');
+}
+
 // ---- American spelling in what Gil reads ----
 check('no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled|apologis)/i.test(gs), false);
 

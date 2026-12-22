@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -41,7 +41,7 @@
  *   SUMMARY          "off" to email only problems, not the list of updates.
  */
 
-var VL_VERSION = '1.7';
+var VL_VERSION = '1.8';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -142,7 +142,7 @@ function parseVisits(values, ymdOf) {
     out.push({
       customer: customer, words: vlWords(customer), phones: phones, date: date,
       result: result, rank: vlRank(result),
-      dealer: _vlStr(cell(r, 'dealer')), stock: _vlStr(cell(r, 'stock number')),
+      dealer: _vlStr(cell(r, 'dealer')), rep: _vlStr(cell(r, 'sales rep')), stock: _vlStr(cell(r, 'stock number')),
       year: _vlStr(cell(r, 'year')), make: _vlStr(cell(r, 'make')), model: _vlStr(cell(r, 'model')),
       // null when the report has no new/used column at all (then nothing is guessed).
       nu: nuCol === undefined ? null : vlNewUsed(cell(r, nuCol)),
@@ -170,6 +170,7 @@ function vlSheetCols(head) {
   if ('vehicle' in idx) out.vehicle = idx.vehicle;   // optional: only used to settle a tie
   if ('new/used' in idx) out.newUsed = idx['new/used'];   // optional: TN, KU, LN ...
   if ('appt date' in idx) out.apptDate = idx['appt date'];
+  if ('sales' in idx) out.sales = idx.sales;   // optional: the salesperson, from the report's Sales Rep
   return out;
 }
 
@@ -191,6 +192,23 @@ function _vlMakeNorm(v) { var n = _vlNorm(v); return VL_MAKE_ALIAS[n] || n; }
  *           updated: [text], stats }
  * A write's value is true, a string, a number, or {date: {y,m,d}}. Rows and columns are 1-based.
  */
+// The report's Sales Rep as the Sales dropdown spells it; any name when the tab has no list.
+function vlSalesName(rep, list) {
+  rep = _vlStr(rep);
+  if (!rep) return '';
+  if (!list || !list.length) return rep;
+  var k = _vlKey(rep);
+  return list.filter(function (x) { return _vlKey(x) === k; })[0] || '';
+}
+// The names in the SALES column's dropdown (a list, or a range such as Sources!B2:B), or null.
+function _vlSalesList(sh, col) {
+  try {
+    var dv = sh.getRange(2, col).getDataValidation();
+    if (!dv) return null;
+    var a = dv.getCriteriaValues()[0], vals = a && typeof a.getValues === 'function' ? a.getValues().map(function (r) { return r[0]; }) : a;
+    return (vals || []).map(_vlStr).filter(function (x) { return x; });
+  } catch (e) { return null; }
+}
 function planVisits(values, visits, opts) {
   opts = opts || {};
   var C = vlSheetCols(values[0]), tab = opts.tab || 'tab';
@@ -302,6 +320,13 @@ function planVisits(values, visits, opts) {
       }
     }
     fill('show');
+    // (v1.8, 12/22) SALES: the report's Sales Rep, when the cell is blank or only a store
+    // placeholder such as **TOYOTA**. A name not on the tab's Sales dropdown is not written.
+    if (C.sales !== undefined && v.rep && (_vlBlank(r[C.sales]) || /^\*\*.*\*\*$/.test(_vlStr(r[C.sales])))) {
+      var listed = vlSalesName(v.rep, opts.salesList);
+      if (listed) { writes.push({ row: n, col: C.sales + 1, field: 'sales', value: listed }); ch.push('Sales ' + listed); }
+      else problems.push({ key: 'rep|' + tab + '|' + _vlNorm(v.rep), text: tab + ' row ' + n + ' (' + b.row.label.trim() + '): the salesperson ' + v.rep + ' is not on the Sales dropdown list, so SALES was left as is. Add the name to the list and it will be filled on the next report.' });
+    }
     // (v1.4, 12/14) Missing appointment details. Appt Made: the day before the visit. NEW/USED:
     // store letter + N or U (unknown is new); not guessed when the report has no new/used column.
     if (C.made !== undefined) fill('made', { date: vlDayBefore(v.date) });
@@ -451,7 +476,8 @@ function applyVisits(ss, visits, ymdOf, dry) {
     var sh = ss.getSheetByName(tab);
     if (!sh) { out.missingTabs.push(tab + ' (' + groups[tab].length + ' visits)'); out.log.push('No tab ' + tab + ': ' + groups[tab].length + ' visits not read'); return; }
     var values = sh.getDataRange().getValues(), plan;
-    try { plan = planVisits(values, groups[tab], { tab: tab, ymdOf: ymdOf, year: 2000 + +tab.slice(-2) }); }
+    var salesCol = (values[0] || []).map(_vlKey).indexOf('sales');
+    try { plan = planVisits(values, groups[tab], { tab: tab, ymdOf: ymdOf, year: 2000 + +tab.slice(-2), salesList: salesCol < 0 ? null : _vlSalesList(sh, salesCol + 1) }); }
     catch (e) {   // a renamed column: say which, write nothing
       out.problems.push({ key: 'cols|' + tab + '|' + e.message, text: tab + ': ' + e.message + '. Nothing was written to ' + tab + '; rename the column back, then run rereadAll() once.' });
       out.log.push(tab + ': ' + e.message); return;
@@ -573,4 +599,4 @@ function _vlAlert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, vlStoreLetter: vlStoreLetter, vlNewUsed: vlNewUsed, vlDayBefore: vlDayBefore, applyVisits: applyVisits };
+if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, vlStoreLetter: vlStoreLetter, vlNewUsed: vlNewUsed, vlDayBefore: vlDayBefore, vlSalesName: vlSalesName, applyVisits: applyVisits };

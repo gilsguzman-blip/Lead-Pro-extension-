@@ -17,6 +17,7 @@ Missing appointment details on a matched row are filled too:
 |---|---|
 | **Appt Made** | the day before the visit |
 | **NEW/USED** | store letter + N or U: **L** Lafayette (Honda Lafayette), **H** Honda, **A** Audi, **T** Toyota, **K** Kia. "Unknown" is new. A cell with only the store letter ("T") is completed. |
+| **SALES** | the report's Sales Rep, when the cell is blank or only a placeholder like **\*\*TOYOTA\*\***. The name must be on the SALES dropdown list; otherwise it is left as is and listed under TO CHECK. |
 
 NEW/USED needs a New/Used (or Vehicle Type / Stock Type) column in the report. Without one it is left
 blank, and the email says so once.
