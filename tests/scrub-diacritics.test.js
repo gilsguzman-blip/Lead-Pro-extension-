@@ -35,7 +35,7 @@ if (!BUILDS.length) { console.error('usage: scrub-diacritics.test.js <popup.js> 
 
 function extract(file) {
   const src = fs.readFileSync(file, 'utf8');
-  const a = src.indexOf('function _lpScrubPII(text) {');
+  const a = src.indexOf('function _lpScrubPII(text');   // (v9.7.928) the signature gained a second argument (who)
   if (a < 0) throw new Error('_lpScrubPII not found');
   const b = src.indexOf('\n}', src.indexOf('} catch(e) {}', a));
   if (b < 0) throw new Error('_lpScrubPII end not found');

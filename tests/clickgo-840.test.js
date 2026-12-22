@@ -86,7 +86,8 @@ const LSD = (hist, x) => { const h = hist + MARK;
     await acheck('control: the customer wrote after our text -> the rewrite ships (they may have asked whether it is still there)', () =>
       refine(LSD(E('10/29/2026', '5:10 PM', 'CUSTOMER', 'Inbound Text Message', 'is it still there?') + TEXT_CG + CALL), P1, HERE), ['shipped', '']);
     await acheck('control: the first pass also opened on it -> the rewrite ships', () =>
-      refine(LSD(TEXT_CG + CALL), 'Test, the RAV4 is here and ready for you. Does Friday at 9:15 still work?' + SIG, HERE), ['shipped', '']);
+      // (v9.7.918) the first pass carries both times the rewrite offers (a time in neither the first pass nor the email is held)
+      refine(LSD(TEXT_CG + CALL), 'Test, the RAV4 is here and ready for you. Does Friday at 9:15 or 10:30 still work?' + SIG, HERE), ['shipped', '']);
   }
   console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

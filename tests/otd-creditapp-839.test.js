@@ -126,7 +126,8 @@ const LAF = { dealerId: '24399', store: 'Community Honda Lafayette', vehicle: '2
     await acheck('Lafayette: the same opener is held there too (open on the car or the proposal, not on what we cannot do)', () =>
       refine(LSD(LAF), P1, 'Test, the out-the-door figure you asked about is something we can go through together at the dealership. Does Friday at 9:15 work?' + SIG), [null, 'the rewrite opened by putting the out-the-door price off']);
     await acheck('control: Lafayette (no drive-out in writing), the in-person sentence after the opener ships', () =>
-      refine(LSD(LAF), P1, 'Test, the Accord is ready for you. We can go over the drive-out price together in person Friday at 9:15 or 10:30.' + SIG), ['shipped', '']);
+      // (v9.7.918) opens on the proposal: "the Accord is ready for you" on a lead with no confirmed unit is now held by the rewrite's fact check
+      refine(LSD(LAF), P1, 'Test, your drive-out numbers on the RAV4 are coming together. We can go over the drive-out price together in person Friday at 9:15 or 10:30.' + SIG), ['shipped', '']);
     await acheck('control: no out-the-door ask on the lead -> the rewrite ships', () =>
       refine(LSD({}, TEXT + CALL('interested. will call back after work')), P1, 'Test, the out-the-door figure is something we can go through together at the dealership.' + SIG), ['shipped', '']);
   }

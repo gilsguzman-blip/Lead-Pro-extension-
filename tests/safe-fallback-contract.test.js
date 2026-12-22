@@ -249,7 +249,7 @@ one('spec.tokens is set on ALL THREE tiers, so the logged tokens=300 never reach
     .match(/tokens:\s*(\d+)/g).map(x => Number(x.replace(/\D/g, ''))),
   // (v7.78) The third tier is now gpt-5.4-nano, a reasoning model, and keeps its own 3500 (was 2000
   // for the non-reasoning gpt-4.1-nano). Still set on all three, which is what this pins.
-  [3500, 3500, 2500]);   // (v7.87) the emergency tier is gpt-4.1-mini (non-reasoning): 2500
+  [3500, 3500, 3500]);   // (v7.94) the emergency tier is gpt-5.4-mini: 3500, the 5.4-nano row's (v7.87-v7.93 gpt-4.1-mini: 2500)
 
 one('...and the START line now says so, so tokens=300 cannot mislead the next reader',
   () => /tokens=\$\{callerMax\}\(caller; tiers use spec\.tokens\)/.test(proxySrc), true);
@@ -577,12 +577,16 @@ pOne('400 is genuinely NOT fatal — the claim above is checked, not asserted',
 // 'gpt-5.4' and called that diversity), which is precisely why it is replaced: three GPT-5-lineage
 // reasoning models is not the backstop the assertion's own comment described. This says what is true.
 // (v7.87) Gil, 10/8: the emergency tier is back out of the reasoning models -- gpt-4.1-mini, the non-reasoning backstop.
-pOne('v7.87: three distinct models; the emergency tier is a non-reasoning model again (gpt-4.1-mini)',
+// (v7.94) Gil, 12/13: OpenAI shuts gpt-4.1-mini down 1/14/2027, so the emergency tier is gpt-5.4-mini. It reasons again,
+// and this records the half of the backstop that comes back and the half that does not: three distinct models, every one
+// a reasoning model, and the emergency tier pinned to effort 'none' (fixedEffort) so it does no thinking.
+pOne('v7.94: three distinct models; the emergency tier (gpt-5.4-mini) reasons, pinned to effort "none"',
   () => {
     const rows = (proxySrc.match(/\{ model: '[^']+'[^}]*\}/g) || []);
     return { models: rows.map(r => r.match(/model: '([^']+)'/)[1]),
-             reasoning: rows.map(r => /gpt5:\s*true/.test(r)) };
-  }, { models: ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-4.1-mini'], reasoning: [true, true, false] });
+             reasoning: rows.map(r => /gpt5:\s*true/.test(r)),
+             fixedEffort: rows.map(r => (r.match(/fixedEffort:\s*'([^']+)'/) || [, null])[1]) };
+  }, { models: ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.4-mini'], reasoning: [true, true, true], fixedEffort: [null, null, 'none'] });
 
 pOne('...and a high effort the tier cannot take degrades downward the same way',
   () => W.effort('gpt-5.4-nano-2026-03-17', 'max').effort, 'high');

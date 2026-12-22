@@ -56,7 +56,8 @@ for (const f of BUILDS) {
   console.log(' remote buyers:');
   // (v9.7.802) unless the agent pressed Add Appt Ask on this lead (_rbVisit 'chip'); see remote-visit-802
   check('no suggested times or TIMING block for a remote buyer (source: the appointment gate reads isRemoteBuyer; v9.7.802: only the Add Appt Ask chip lets times through)',
-    () => /&& !closeOverride && !isZeroContactStalled && \(!isRemoteBuyer \|\| _rbVisit === 'chip'\)\) \{/.test(C), true);
+    // (v9.7.925) the close-override term lets the sold pivot's times through (sold-times-925); the remote-buyer term is unchanged
+    () => /&& \(!closeOverride \|\| \(_lpCloseOverrideSold && _lpSoldTimes\)\) && !isZeroContactStalled && \(!isRemoteBuyer \|\| _rbVisit === 'chip'\)\) \{/.test(C), true);
 
   // ── H1 / channel preference (scraper detector, executed) ───────────────────────────────
   console.log(' H1 channel preference detector (scraper, executed):');

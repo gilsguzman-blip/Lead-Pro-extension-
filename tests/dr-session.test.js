@@ -93,6 +93,9 @@ function stepsFor(impl, data, code) {
 function followUpRules(impl, drSteps, vrProgress, code) {
   const sb = { drSteps: drSteps, vrProgress: vrProgress, _vrAppNext: false, _vrAppLine: '', __out: null,
     _cgBrandLine: '- BRAND: name Click & Go once in BOTH the SMS and the email, in passing -- "the deal you started on Click & Go", "your Click & Go application", "since you started on Click & Go". Not as the opener and not as news: they know where they started; the name is how we keep that thread visible.' };   // (v9.7.840) nothing named yet; see clickgo-840   // (v9.7.839) the arm reads the credit-app step; off here, see otd-creditapp-839
+  // (v9.7.930) The arm now appends the Click & Go moves (none for a lead with steps) and a brand line
+  // that is the same as _cgBrandLine unless the moves apply; see clickgo-page-930.
+  sb._cgMovesRules = []; sb._cgBrandMoves = sb._cgBrandLine;
   vm.createContext(sb);
   vm.runInContext('__out = ' + (code || impl.followUp) + ';', sb);
   return sb.__out;

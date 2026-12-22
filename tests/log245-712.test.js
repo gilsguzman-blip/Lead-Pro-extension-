@@ -68,7 +68,11 @@ const P1_PLAIN = 'Keisha, I can have the trade appraisal ready for your 2015 Acc
     await check('the assistant wrote, the customer did not reply -> NOT "Customer replied"', () => pfd({ hasOutbound: true, hasCustomerReply: false }), [false, true, false]);
     await check('control: the customer did reply -> LIVE CONVERSATION', () => pfd({ hasOutbound: true, hasCustomerReply: true }), [true, false, false]);
     await check('control: nobody has written -> the original FRESH INQUIRY', () => pfd({ hasOutbound: false, hasCustomerReply: false }), [false, false, true]);
-    await check('control: hasCustomerReply absent keeps the old two-way reading', () => pfd({ hasOutbound: true }), [true, false, false]);
+    // (v9.7.924) Absent is what the frame merge leaves for a customer who has not replied (it carries the flag only when true),
+    // so absent now reads the transcript (_hasCustomerReplied) instead of keeping the two-way reading.
+    await check('v9.7.924: hasCustomerReply absent (as the merge leaves it), no customer message on file -> NOT "Customer replied"', () => pfd({ hasOutbound: true }), [false, true, false]);
+    await check('v9.7.924 control: hasCustomerReply absent, a customer text on file -> LIVE CONVERSATION', () =>
+      pfd({ hasOutbound: true, history: '[12/13/2026 9:00 AM] [CUSTOMER] Inbound Text Message\n  Saturday works for me' }), [true, false, false]);
   }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

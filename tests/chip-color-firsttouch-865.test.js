@@ -148,7 +148,10 @@ for (const f of BUILDS) {
   // (v9.7.873) Owner, 11/14: a first touch that names no specific car gets the two times too -- this control was the old rule.
   check('no stock number on the lead (no specific car) -> no two times since v9.7.889 (they were given 9.7.873): two times again since v9.7.904 (the warm invite on the first reach-out)', () => { const p = ft({ stockNum: '', _pdUnitStock: '' }).prompt;
     return [/close with two specific appointment times/.test(p), (/VISIT DECISION FOR THIS MESSAGE: no specific appointment times and no same-day push in this message/.test(p) && /FIRST REACH-OUT \u2014 LIGHT VISIT INVITE, NO TIMES/.test(p))]; }, [true, false]);
-  check('control: a unit named on the lead but NOT confirmed on the lot keeps the light ask', () => /FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES/.test(ft({ stockNum: 'TEST0ZZ', _pdUnitStock: '', _pdStatus: '' }).prompt), true);
+  // (v9.7.927) Owner, 12/13: "Give unconfirmed cars the two times too as long as it's prefaced with going over options of some sort."
+  check('a unit named on the lead but NOT confirmed on the lot: the light ask until v9.7.927; now two times, to go over their options (unconfirmed-times-927)', () => {
+    const p = ft({ stockNum: 'TEST0ZZ', _pdUnitStock: '', _pdStatus: '' }).prompt;
+    return [/FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES/.test(p), /the car on it is not confirmed on the lot/.test(p), /SUGGESTED APPOINTMENT TIMES/.test(p)]; }, [false, true, true]);
 }
 console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

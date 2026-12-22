@@ -15,6 +15,7 @@ const loadPopup = require('./helpers/load-popup.js');
 const BUILDS = process.argv.slice(2).filter(a => /popup\.js$/.test(a));
 if (!BUILDS.length) { console.error('usage: appt-noveh-913.test.js <popup.js> [popup.js...]'); process.exit(2); }
 let pass = 0, fail = 0;
+const CT = (y, mo, d, h, mi) => { const guess = Date.UTC(y, mo - 1, d, h + 6, mi); const off = (new Date(guess).toLocaleString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hour12: false }) | 0) - h; return guess - off * 3600000; };
 function check(name, fn, want) {
   let got; try { got = fn(); } catch (e) { got = 'THREW: ' + e.message; }
   const g = JSON.stringify(got), w = JSON.stringify(want);
@@ -24,6 +25,9 @@ for (const f of BUILDS) {
   console.log('\n' + path.basename(path.dirname(f)) + '/' + path.basename(f));
   let sb, src; try { sb = loadPopup(f, { withAuth: true }); src = fs.readFileSync(f, 'utf8'); } catch (e) { console.log('  FAIL load: ' + e.message); fail++; continue; }
   const run = (e) => vm.runInContext(e, sb);
+  // (v9.7.937) the clock is pinned to a Monday morning: on the real clock a Saturday evening moved "Friday at 2 PM" to Saturday (a past day)
+  sb.__NOW = CT(2026, 12, 14, 10, 0);
+  run('(function(){ var RD = Date; function FD(){ var FIX = globalThis.__NOW; if (!(this instanceof FD)) return new RD(FIX).toString(); return arguments.length ? new (Function.prototype.bind.apply(RD, [null].concat([].slice.call(arguments))))() : new RD(FIX); } FD.now = function(){ return globalThis.__NOW; }; FD.parse = RD.parse; FD.UTC = RD.UTC; FD.prototype = RD.prototype; Date = FD; })()');
   const H = (t, x, ch) => { const ol = sb.console.log; sb.console.log = () => {}; try { sb.__L = Object.assign({ vehicle: '2027 Kia Sorento LX', lastInboundMsg: '', history: '', dealerId: '6190' }, x || {}); run('lastScrapedData = globalThis.__L'); return run('_lpHouseGuard')(t, ch || 'sms'); } finally { sb.console.log = ol; } };
 
   console.log(' 1. lead 3126698551: the appointment is set -- they are already coming:');

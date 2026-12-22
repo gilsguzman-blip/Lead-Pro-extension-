@@ -65,9 +65,10 @@ for (const f of BUILDS) {
     [/const historyFields = new Set\(\[[^\]]*'fullpathConversion'[^\]]*\]\)/.test(src), /service-record source \(not a sales lead\)[^\n]*\n[^\n]*\n\s*if \(d\.vehicle && !m\.serviceVehicle/.test(src)], [true, true]);
 
   console.log(' 2. the prompt leads with what they acted on:');
+  // (v9.7.921) "Lead with it" became "Put it up front ... right after the opening line about the car": the warm line opens (fullpath-offer-921).
   const a = built(LEAD());
   check('lead 2100329657: the offer quoted on approved credit; the owned 2017 Sorento as a light trade question; other offers wait', () =>
-    [/^- The offer they opened on our website: "2026 Kia Sorento Hybrid Lease for \$409\/mo for 24 months, \$3,999 due at signing"\. Lead with it in the SMS, the email and the voicemail\. Quote it as advertised, prefaced with "on approved credit"/m.test(a.p),
+    [/^- The offer they opened on our website: "2026 Kia Sorento Hybrid Lease for \$409\/mo for 24 months, \$3,999 due at signing"\. Put it up front in the SMS, the email and the voicemail, right after the opening line about the car\. Quote it as advertised, prefaced with "on approved credit"/m.test(a.p),
      /^- THEY OWN A 2017 Kia Sorento \(our service records\)\. Fish lightly for a trade or upgrade -- one easy question, e\.g\. "Are you thinking about trading in your 2017 Sorento\?"/m.test(a.p),
      /^- OTHER OFFERS WAIT:/m.test(a.p), /STORE INCENTIVE/.test(a.p), a.logs.some(l => /\[LP INCENTIVE DIAG\] suppressed — Fullpath/.test(l))], [true, true, true, false, true]);
   check('it is not an "online inquiry": HOW THIS LEAD REACHED US names what they opened on our website, and the source acknowledgement stands aside', () =>

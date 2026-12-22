@@ -165,7 +165,8 @@ for (const f of BUILDS) {
     /What they told us on the 09\/25 call: "No trade in, an suv, needs better gas mileage, heated seats, darker interior and exterior" \(the call note -- never quote it\)/.test(s.prompt),
     /No specific unit confirmed \(no stock number or VIN\)/.test(s.prompt)], [true, true, false]);
   const sAns = go(SR(E('10/28/2026 9:00 AM', 'AGENT', 'Email reply to prospect', 'Subject: Sorento Hybrid By: Agent Name Hi Test, we have a 2026 Sorento Hybrid EX here in Cityscape Green.')));
-  check('control: a later message of ours already said we have one -> nothing owed (the "not confirmed" note as before)', () => [/our own message said/.test(sAns.prompt), /No specific unit confirmed/.test(sAns.prompt)], [false, true]);
+  // (v9.7.935) this lead is a stalled follow-up (41 days, no reply), which now gives what is on the lot in place of the "not confirmed" note
+  check('control: a later message of ours already said we have one -> nothing owed (the stalled follow-up gives what is on the lot)', () => [/our own message said/.test(sAns.prompt), /No specific unit confirmed/.test(sAns.prompt), /WHAT WE HAVE IN THE 2026 SORENTO/.test(sAns.prompt)], [false, false, true]);
   check('control: "I can confirm the exact unit before you come in" is not a promise to check stock', () =>
     /our own message said/.test(go(SR('', E('10/27/2026 11:09 AM', 'AGENT', 'Email reply to prospect', 'Subject: Sorento By: Agent Name Hi Test, I can confirm the exact unit before you come in.'))).prompt), false);
   check('control: the same promise from the automated assistant is not ours to answer', () =>

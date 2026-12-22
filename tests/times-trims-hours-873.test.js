@@ -89,7 +89,11 @@ for (const f of BUILDS) {
   const gC0 = (run('window._lpAddApptLeadId = "";'), go(TOY({ stockNum: 'TESTZZ9', outboundSends: [{ body: BOT, date: at(0, '8:05 AM') }] })));
   run('window._lpAddApptLeadId = "TEST002B"; window._lpAddApptAt = Date.now();');
   const gC = go(TOY({ stockNum: 'TESTZZ9', outboundSends: [{ body: BOT, date: at(0, '8:05 AM') }] }));
-  check('control: the same lead without the chip -> the first-touch hold withholds the times', () => [/FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES/.test(gC0.prompt), /APPOINTMENT TIMES WITHHELD ON THIS LEAD/.test(gC0.prompt)], [true, true]);
+  // (v9.7.927) a unit not confirmed on the lot no longer keeps the light ask on the first reach-out: it gets the two times, to go over
+  // their options (unconfirmed-times-927). The chip still owns the decision line when it is pressed.
+  check('control: the same lead without the chip -> since v9.7.927 the first reach-out\'s own two times (to go over their options), not the chip\'s line',
+    () => [/FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES/.test(gC0.prompt), /APPOINTMENT TIMES WITHHELD ON THIS LEAD/.test(gC0.prompt), /the car on it is not confirmed on the lot/.test(gC0.prompt), /VISIT DECISION FOR THIS MESSAGE: the agent asked for the appointment/.test(gC0.prompt)],
+    [false, false, true, false]);
   check('...with Add Appt on -> the SUGGESTED APPOINTMENT TIMES are in the prompt and nothing says they are withheld',
     () => [/SUGGESTED APPOINTMENT TIMES/.test(gC.prompt), /APPOINTMENT TIMES WITHHELD ON THIS LEAD/.test(gC.prompt)], [true, false]);
   check('...and the decision line says the two times come from them, never the store\'s opening or closing hour',

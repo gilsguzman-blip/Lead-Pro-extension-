@@ -35,10 +35,12 @@ function load(answer) {
   console.log('\n' + path.relative(process.cwd(), PROXY) + ' — proxy v7.89');
   const yes = load('YES');
   const r = await yes.box.classifyPhoneAsk('Test, what is the best number to reach you?', 'Bearer test');
-  check('[new] "what is the best number to reach you?" is classified (gpt-4.1-nano now answers 404)', [r.state, yes.bodies[0] && yes.bodies[0].model], ['yes', 'gpt-4.1-mini']);
+  // (v7.94) the classifier is gpt-5.4-mini (gpt-4.1-mini shuts down 1/14/2027); worker-v794 pins its call shape.
+  check('[new] "what is the best number to reach you?" is classified (gpt-4.1-nano now answers 404)', [r.state, yes.bodies[0] && yes.bodies[0].model], ['yes', 'gpt-5.4-mini']);
   const p = yes.bodies[0] || {};
-  check('[control] the same non-reasoning call shape: temperature 0, 4 completion tokens, prompt_cache_retention, no reasoning_effort',
-    [p.temperature, p.max_completion_tokens, typeof p.prompt_cache_retention, 'reasoning_effort' in p], [0, 4, 'string', false]);
+  // (v7.94) was: temperature 0, 4 completion tokens, no reasoning_effort (gpt-4.1-mini does not reason)
+  check('[control] the call shape: reasoning_effort "none", no temperature, 16 completion tokens, prompt_cache_retention',
+    [p.reasoning_effort || null, 'temperature' in p, p.max_completion_tokens, typeof p.prompt_cache_retention], ['none', false, 16, 'string']);
   const no = load('NO');
   check('[new] a draft that does not ask is a "no", not a failure', (await no.box.classifyPhoneAsk('Test, the Civic is here. Want to see it Saturday?', 'Bearer test')).state, 'no');
   console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');

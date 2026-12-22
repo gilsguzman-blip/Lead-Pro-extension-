@@ -29,7 +29,7 @@ const PASS1 = 'Test, I’m glad a video would help. The Accord EX-L 2.0T has sol
 const EMAIL = 'Subject: A comparable Accord to consider\n\nHi Test,\n\nI’m glad a video would be helpful. I need to let you know the Accord EX-L 2.0T you asked about has sold. A comparable option we have in stock is a Certified Pre-Owned 2024 Honda Accord LX in Platinum White Pearl.\n\nWould you like me to send you a video of that Accord?\n\nAgent Name\nTest Store';
 const PROMISED = 'Test, I’ll send you a video of the Certified Pre-Owned 2024 Accord LX in Platinum White Pearl. The EX-L 2.0T you asked about has sold, but this is a comparable option we have in stock.\n' + SIG;
 const KEPT = 'Test, the EX-L 2.0T you asked about has sold, I’m sorry. We do have a Certified Pre-Owned 2024 Accord LX in Platinum White Pearl. Want a video of that one?' + SIG;
-const PROMISE_ASK = 'Test, the EX-L 2.0T has sold. I’ll send a video of the 2024 Accord LX CPO if that helps -- or would the 2025 SE suit you better?' + SIG;
+const PROMISE_ASK = 'Test, the EX-L 2.0T has sold. I’ll send a video of the 2024 Accord LX CPO if that helps -- or would a different trim suit you better?' + SIG;   // (v9.7.937) was "the 2025 SE": a year in neither the first pass nor the email is a new fact now
 const PLAIN1 = 'Test, the Accord is here and ready. Does Saturday at 10 AM work for a look?' + SIG;
 const PLAIN_EMAIL = 'Subject: Saturday\n\nHi Test,\n\nThe Accord is here. Does Saturday at 10 AM work?\n\nAgent Name\nTest Store';
 
@@ -42,8 +42,9 @@ for (const f of BUILDS) {
 
   console.log(' 1. the rewrite is told:');
   const R = rp(PASS1, EMAIL);
-  check('log306 shape: the vehicle sold -> say so FIRST, before naming another vehicle', () =>
-    /━━━ THE VEHICLE THEY ASKED ABOUT HAS SOLD ━━━\nThe email tells them it sold\. The text tells them too, FIRST and plainly, before it names any other vehicle/.test(R), true);
+  // (v9.7.923) "FIRST" became an order: name, then the warm line, then the sale, then the other vehicle.
+  check('log306 shape: the vehicle sold -> say so before naming another vehicle, the warm line ahead of the news', () =>
+    /━━━ THE VEHICLE THEY ASKED ABOUT HAS SOLD ━━━\nThe email tells them it sold\. The text tells them too, plainly, before it names any other vehicle -- never a promise about another car ahead of the news\. In this order: their first name, then the warm line if the text keeps one \(thanks for reaching out, what they did\), then that it sold, then the other one the way the first draft offers it\. Never thank them after telling them it sold\./.test(R), true);
   check('log306 shape: the offer stays a question, quoting the first draft\'s own ask', () =>
     /━━━ AN OFFER STAYS AN OFFER ━━━\nThe first draft ASKS whether they want something \(Would you like a video of that one instead\?\)\. The text asks too\. Do not turn it into "I'll send you\.\.\."/.test(R), true);
   check('control: a plain appointment question with nothing sold -> neither section', () =>

@@ -105,8 +105,10 @@ for (const f of BUILDS) {
     let out; try { out = await run('_lpRefineSms(' + JSON.stringify(P1) + ', "Hi Test,\\n\\nRep Name mentioned you will call back. When you do, is the Double Cab the main thing you need? I can check which Tacoma options fit.\\n\\nAgent Name", globalThis.__d)'); } finally { sb.console.log = ol; sb.console.warn = ow; }
     return [out === null ? null : 'shipped', logs.some(l => /kept the first pass — the prompt decided on no appointment times \(the CALL-BACK rule/.test(l))]; };
   await acheck('the text rewrite added "Would 2:15 or 3:00 work better?" -> the first pass ships', () => refine(2, ADD), [null, true]);
-  await acheck('control: a rewrite with no time ships; the same rewrite where times are allowed (level 0) ships', async () =>
-    [(await refine(2, 'Test, is the Double Cab the main thing for you? I can check which Tacoma options fit.' + SIG))[0], (await refine(0, ADD))[0]], ['shipped', 'shipped']);
+  // (v9.7.918) at level 0 this guard stays silent; the rewrite's 2:15 / 3:00 are in neither the first pass nor the email, so the
+  // rewrite's fact check (rewrite-facts-918) keeps the first pass for its own reason
+  await acheck('control: a rewrite with no time ships; where times are allowed (level 0) this guard does not fire', async () =>
+    [(await refine(2, 'Test, is the Double Cab the main thing for you? I can check which Tacoma options fit.' + SIG))[0], (await refine(0, ADD))[1]], ['shipped', false]);
 
   console.log(' 3. our own "isn\'t in stock" is not an availability claim:');
   const ca = src.lastIndexOf('            if ((_scM = _scContent.match(', src.indexOf('is here|here and (?:ready|available)|available to see'));   // (v9.7.860) the pattern now opens with a group
