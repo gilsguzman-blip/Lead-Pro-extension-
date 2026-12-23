@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.8 (in transit from vAuto's "Tags"; engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.9 (new or used from vAuto's "New/Used", never inferred; in transit from vAuto's "Tags"; engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -12,6 +12,7 @@
  * Safety:
  *   - Only emails from ALLOWED_SENDERS are read. A report from anyone else is skipped and you get
  *     one email naming the sender, so the first vAuto email tells you exactly what to allow.
+ *   - New or used is each car's own mark in vAuto (New/Used). Nothing else decides it (v1.9).
  *   - New and used are kept separately (a Drive file per pool), so a used-only report never
  *     wipes the new cars, or the other way round. Ages from an older pool are carried forward to
  *     the newest report's date so every unit's age is as of the same day.
@@ -50,7 +51,15 @@ function _spec(v) { var s = _str(v); return s ? s.replace(/\s+/g, ' ').slice(0, 
 // is on its way and not on the lot yet. Owner, 12/22: "some vehicles show in stock but are still technically in
 // transit". Only the tag is read (never the other tags); the unit carries inTransit: true, and nothing otherwise.
 function _inTransit(v) { return /\bin[\s-]?transit\b/i.test(String(v === null || v === undefined ? '' : v)); }
-var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age'];
+// (v1.9, 12/23) vAuto's "New/Used" column (N or U), car by car. Owner, 12/23: "I added New/Used to the vAuto feed report. No more
+// guessing by other means." The miles, the certified rate, the model years and the word NEW in the file's name decided it before,
+// for a whole report at a time. Now nothing else does: a report without the column is refused, and a car whose mark is blank or
+// unreadable is left out and named in an email, never assumed.
+function _newUsed(v) {
+  var t = String(v === null || v === undefined ? '' : v).trim().toUpperCase();
+  return (t === 'N' || t === 'NEW') ? 'new' : (t === 'U' || t === 'USED') ? 'used' : null;
+}
+var REQUIRED_COLUMNS = ['Dealer Name', 'VIN', 'Stock #', 'Vehicle', 'Age', 'New/Used'];
 // (12/1) Gil's scheduled VinSolutions "Sold Log" report arrives from reportscheduler@motosnap.com
 // (that exact address only, not the whole domain).
 var DEFAULT_SENDERS = 'vauto.com,coxautoinc.com,coxautomotive.com,vinsolutions.com,reportscheduler@motosnap.com';
@@ -61,21 +70,14 @@ var CACHE_FOLDER = 'Lead Pro inventory feed';
 var TZ = 'America/Chicago';
 
 /**
- * The two reports vAuto sends (Gil, 11/29): "Merch w Gap PT AT CG CC NEW" is the new cars,
- * "Merch w Gap PT AT CG CC" the used and CPO. Spaces and underscores are the same (a downloaded
- * copy is "Merch_w_Gap_..."), case does not matter, and a date or "(1)" after the name is fine.
- * Any other attachment is ignored, even from vAuto.
+ * The two reports vAuto sends (Gil, 11/29): "Merch w Gap PT AT CG CC NEW" and "Merch w Gap PT AT CG CC".
+ * Spaces and underscores are the same (a downloaded copy is "Merch_w_Gap_..."), case does not matter, and a
+ * date or "(1)" after the name is fine. Any other attachment is ignored, even from vAuto. The name only says
+ * that this is an inventory report; (v1.9) which cars are new comes from each car's New/Used mark.
  */
-//
-// (v1.1) The copies Gil downloaded on 11/30 were BOTH named
-// "Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-2026-11-30-1013(.xlsx | _1.xlsx)": no NEW in
-// either. So NEW in the name means new; a name without it is decided by the cars themselves
-// ('auto'), never assumed used. Reading the new-car file as used would have been refused anyway
-// (the cross-check), but then nothing would publish.
-function poolFromName(name) {
+function isInventoryReportName(name) {
   var n = String(name || '').replace(/\.(xlsx?|csv)$/i, '').replace(/[_\s]+/g, ' ').trim().toLowerCase();
-  if (n.indexOf('merch w gap pt at cg cc') !== 0) return null;
-  return /\bnew\b/.test(n.slice('merch w gap pt at cg cc'.length)) ? 'new' : 'auto';
+  return n.indexOf('merch w gap pt at cg cc') === 0;
 }
 // VinSolutions' sold log: "SoldLogExport_2026-11-30_1.csv".
 function isSoldLogName(name) { return /^soldlog ?export.*\.csv$/i.test(String(name || '').replace(/_/g, ' ')); }
@@ -164,7 +166,7 @@ function _process(dry) {
     var failed = false;
     sheets.forEach(function (a) {
       try {
-        var isCsv = /\.csv$/i.test(a.getName()), named = !isCsv && poolFromName(a.getName());
+        var isCsv = /\.csv$/i.test(a.getName()), named = !isCsv && isInventoryReportName(a.getName());
         var rows = null;
         if (!named) {
           // Any other spreadsheet that is not a sold log is ignored quietly (no alert).
@@ -177,16 +179,23 @@ function _process(dry) {
           return;
         }
         rows = _rowsFromAttachment(a);
-        var res = normalizeRows(rows, day, poolFromName(a.getName()));
-        var line = a.getName() + ' (' + day + '): ' + res.pool + ', ' + res.stats.kept + ' units kept of ' + res.stats.rows + ' rows, ' + Object.keys(res.stores).length + ' stores';
-        var rejected = guardCounts(cache[res.pool], res, _prop('FORCE_NEXT') === 'true');
-        Object.keys(rejected).forEach(function (did) { delete res.stores[did]; });
-        if (Object.keys(rejected).length) {
-          line += ' | HELD BACK: ' + Object.keys(rejected).map(function (d) { return rejected[d]; }).join('; ');
+        var res = normalizeRows(rows, day);
+        var line = a.getName() + ' (' + day + '): ' + res.stats.new + ' new and ' + res.stats.used + ' used kept of ' + res.stats.rows + ' rows, ' + Object.keys(res.stores).length + ' stores';
+        var held = [];
+        splitByKind(res).forEach(function (part) {
+          var rejected = guardCounts(cache[part.pool], part, _prop('FORCE_NEXT') === 'true');
+          Object.keys(rejected).forEach(function (did) { held.push(rejected[did]); delete part.stores[did]; });
+          if (Object.keys(part.stores).length) { cache[part.pool] = mergePool(cache[part.pool], part); changed = true; }
+        });
+        if (held.length) {
+          line += ' | HELD BACK: ' + held.join('; ');
           if (!dry) _alert('Lead Pro feed: a store\'s count dropped by half, not published', line + '\n\nThe rest of the report was published. If the drop is real, set FORCE_NEXT=true in Script properties; the next report will be accepted as is.');
         }
+        if (res.unmarked.length) {
+          line += ' | LEFT OUT, no New/Used mark: ' + res.unmarked.join(', ');
+          if (!dry) _alert('Lead Pro feed: ' + res.unmarked.length + ' car(s) with no New/Used mark, not published', a.getName() + '\n\nThese cars have a blank or unreadable New/Used in vAuto, so they were left out rather than guessed:\n\n  ' + res.unmarked.join('\n  ') + '\n\nThe rest of the report was published. Set New/Used on them in vAuto and the next report will carry them.');
+        }
         log.push(line);
-        if (Object.keys(res.stores).length) { cache[res.pool] = mergePool(cache[res.pool], res); changed = true; }
       } catch (e) {
         failed = true;
         log.push('ERROR ' + a.getName() + ': ' + e.message);
@@ -270,39 +279,13 @@ function rowsFromValues(values) {
   return out;
 }
 
-/**
- * New or used report. The Data Tool asks "median year >= this year and almost nothing certified".
- * That misreads a new-car report in January (median = last year), so this uses odometer first:
- * new cars have delivery miles. Falls back to the year rule, a year more lenient, when the
- * export has no odometer.
- */
-function detectPool(rows, curYear) {
-  var cert = 0, n = 0, ys = [], odo = [];
-  rows.forEach(function (r) {
-    var c = _str(_get(r, 'Certified')); if (c != null) { n++; if (c.toLowerCase() === 'yes') cert++; }
-    var v = _str(_get(r, 'Vehicle')); if (v) { var m = v.match(/^(\d{4})/); if (m) ys.push(+m[1]); }
-    var o = _int(_get(r, 'Odometer')); if (o !== null) odo.push(o);
-  });
-  var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; };
-  var certRate = n ? cert / n : 0;
-  if (certRate >= 0.05) return 'used';
-  var mo = med(odo);
-  if (mo !== null) return mo < 1000 ? 'new' : 'used';
-  var my = med(ys);
-  return (my === null || my >= curYear - 1) ? 'new' : 'used';
-}
-
 /** The Data Tool's Inventory "Normalize" step, unit for unit. */
-function normalizeRows(rows, day, namedPool) {
+function normalizeRows(rows, day) {
   if (!rows.length) throw new Error('The sheet has no rows.');
   var missing = REQUIRED_COLUMNS.filter(function (c) { return _get(rows[0], c) === undefined; });
   if (missing.length) throw new Error('Missing column(s): ' + missing.join(', ') + '. The vAuto report layout changed.');
-  // The file name says new or used; the cars' miles are a second opinion. If they disagree the
-  // report itself changed (a filter, a swapped schedule), so nothing from this file is published.
-  var looks = detectPool(rows, +day.slice(0, 4));
-  if (namedPool && namedPool !== 'auto' && namedPool !== looks) throw new Error('The file is named as ' + namedPool.toUpperCase() + ' but its cars look ' + looks.toUpperCase() + ' (miles / certified). Check the report in vAuto.');
-  var pool = (namedPool && namedPool !== 'auto') ? namedPool : looks;
-  var stores = {}, stats = { rows: rows.length, kept: 0, other: 0, deleted: 0 };
+  if (!rows.some(function (r) { return _newUsed(_get(r, 'New/Used')); })) throw new Error('The New/Used column has no N or U in it.');
+  var stores = {}, unmarked = [], stats = { rows: rows.length, kept: 0, other: 0, deleted: 0, new: 0, used: 0 };
   rows.forEach(function (r) {
     var dealer = _str(_get(r, 'Dealer Name'));
     if (!dealer || !(dealer in DEALER_MAP)) { stats.other++; return; }
@@ -310,7 +293,9 @@ function normalizeRows(rows, day, namedPool) {
     var vin = _str(_get(r, 'VIN')), stock = _str(_get(r, 'Stock #'));
     if (!vin && !stock) return;
     var certified = String(_get(r, 'Certified') || '').trim().toLowerCase() === 'yes';
-    var condition = (pool === 'used' && certified) ? 'cpo' : pool;
+    var kind = _newUsed(_get(r, 'New/Used'));
+    if (!kind) { unmarked.push(DEALER_MAP[dealer][1] + ' ' + (stock || vin)); return; }
+    var condition = (kind === 'used' && certified) ? 'cpo' : kind;
     var veh = _str(_get(r, 'Vehicle')), pv = _parseVehicle(veh);
     var price = _int(_get(r, 'Price')); if (price === null) price = _int(_get(r, 'AskingPrice'));
     var unit = { stock: stock, vin: vin, vehicle: veh, year: pv[0], make: pv[1], model: pv[2], condition: condition, certified: certified,
@@ -321,10 +306,29 @@ function normalizeRows(rows, day, namedPool) {
     Object.keys(unit).forEach(function (k) { if (INV_SAFE.indexOf(k) < 0) throw new Error('non-safe field leaked: ' + k); });
     var dm = DEALER_MAP[dealer], did = dm[0];
     (stores[did] = stores[did] || { store: dm[1], units: {} }).units[vin || stock] = unit;
-    stats.kept++;
+    stats.kept++; stats[kind]++;
   });
   Object.keys(stores).forEach(function (d) { var u = stores[d].units; stores[d].units = Object.keys(u).map(function (k) { return u[k]; }); });
-  return { pool: pool, day: day, stores: stores, stats: stats };
+  return { day: day, stores: stores, stats: stats, unmarked: unmarked };
+}
+
+/**
+ * (v1.9) Which of the two kept lists a report replaces: the new cars, the used ones, or both when one report carries both.
+ * A few cars of the other kind in a report (under a tenth) stay with it, each with its own mark: three new cars in the used
+ * report must not replace the whole list of new ones.
+ */
+function splitByKind(res) {
+  var n = res.stats.new, u = res.stats.used, all = n + u;
+  if (!all) return [];
+  if (Math.min(n, u) * 10 < all) return [{ pool: n >= u ? 'new' : 'used', day: res.day, stores: res.stores }];
+  return ['new', 'used'].map(function (p) {
+    var part = { pool: p, day: res.day, stores: {} };
+    Object.keys(res.stores).forEach(function (d) {
+      var units = res.stores[d].units.filter(function (x) { return (x.condition === 'new') === (p === 'new'); });
+      if (units.length) part.stores[d] = { store: res.stores[d].store, units: units };
+    });
+    return part;
+  });
 }
 
 /** Stores whose count fell below half of the last good count (last count >= 20). {did: reason} */
@@ -698,4 +702,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, poolFromName: poolFromName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, detectPool: detectPool, normalizeRows: normalizeRows, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec, _inTransit: _inTransit };
+if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, isInventoryReportName: isInventoryReportName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, normalizeRows: normalizeRows, splitByKind: splitByKind, _newUsed: _newUsed, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec, _inTransit: _inTransit };

@@ -89,12 +89,12 @@ check('Data Tool publishes the five stores only', Object.values(dm).map(v => v[0
 check('Data Tool has no Holmes entry', Object.keys(dm).some(k => /holmes/i.test(k)), false);
 const F = require(R('tools/vauto-gmail-feed/Code.gs'));
 check('Gmail feed has no Holmes entry', Object.keys(F.DEALER_MAP).some(k => /holmes/i.test(k)), false);
-const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Odometer', 'Certified'];
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Odometer', 'Certified', 'New/Used'];
 const res = F.normalizeRows(F.rowsFromValues([HEAD,
-  ['Holmes Honda', 'H1', 'HVIN1', '2027 Honda CR-V EX', 3, 5, ''],
-  ['Holmes Honda of Bossier City', 'H2', 'HVIN2', '2027 Honda Pilot EX-L', 4, 6, ''],
-  ['Community Honda TX', 'C1', 'CVIN1', '2027 Honda CR-V EX', 5, 7, ''],
-]), '2026-11-30', 'new');
+  ['Holmes Honda', 'H1', 'HVIN1', '2027 Honda CR-V EX', 3, 5, '', 'N'],
+  ['Holmes Honda of Bossier City', 'H2', 'HVIN2', '2027 Honda Pilot EX-L', 4, 6, '', 'N'],
+  ['Community Honda TX', 'C1', 'CVIN1', '2027 Honda CR-V EX', 5, 7, '', 'N'],
+]), '2026-11-30');
 check('Holmes rows are dropped, Community kept', [Object.keys(res.stores), res.stats.other, JSON.stringify(res).includes('HVIN')], [['6191'], 2, false]);
 
 // ---- Lead Pro colors in Car Check ----

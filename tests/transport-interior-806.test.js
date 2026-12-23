@@ -64,7 +64,7 @@ const APF = (hist, x) => LEAD(hist || APFHIST, Object.assign({ vehicle: '2026 Ho
     const page = await br.newPage();
     await page.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
     await page.goto('file://' + path.resolve(TOOL));
-    const row = (vin, interior) => ({ 'Dealer Name': 'Community Honda TX', 'Vehicle': '2026 Honda Prelude Base', 'Stock #': 'TX' + vin.slice(-4), 'VIN': vin, 'Class': 'Car, Compact',
+    const row = (vin, interior) => ({ 'Dealer Name': 'Community Honda TX', 'New/Used': 'N', 'Vehicle': '2026 Honda Prelude Base', 'Stock #': 'TX' + vin.slice(-4), 'VIN': vin, 'Class': 'Car, Compact',
       'Body': '2D Hatchback', 'Color': 'Boost Blue Pearl', 'Interior': interior, 'Odometer': '10', 'Age': '20', 'Price': '41174', 'Cost': '38000', 'Book': '40000' });
     const res = await page.evaluate(rows => {
       try { invLoaded = [{ name: 'test.xlsx', pool: 'new', rows: rows }]; document.getElementById('inv-go').disabled = false; document.getElementById('inv-go').click();

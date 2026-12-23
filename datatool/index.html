@@ -227,7 +227,6 @@
 </div>
 
 <script>
-const CUR_YEAR=new Date().getFullYear();
 const TODAY=new Date().toISOString().slice(0,10);
 const DEALER_MAP={"Community Toyota TX":["6189","Toyota Baytown"],"Community Kia TX":["6190","Kia Baytown"],"Community Honda TX":["6191","Honda Baytown"],"Community Honda of Lafayette":["24399","Honda Lafayette"],"Audi Lafayette":["21135","Audi Lafayette"]};
 const ID2LABEL={"6189":"Toyota Baytown","6190":"Kia Baytown","6191":"Honda Baytown","24399":"Honda Lafayette","21135":"Audi Lafayette"};
@@ -1254,7 +1253,10 @@ function mergeSold(prev, units, today) {
 /* SOLDLOG-END */
 // (11/30) The sold log is read as TEXT: SheetJS would turn "11/28/2026 21:24" into a date number.
 async function readSoldCsv(f){const wb=XLSX.read(await f.text(),{type:'string',raw:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null,raw:true});}
-function invDetectPool(rows){let cert=0,n=0,ys=[];for(const r of rows){const c=str(get(r,'Certified'));if(c!=null){n++;if(c.toLowerCase()==='yes')cert++;}const v=str(get(r,'Vehicle'));if(v){const m=v.match(/^(\d{4})/);if(m)ys.push(+m[1]);}}ys.sort((a,b)=>a-b);const med=ys.length?ys[Math.floor(ys.length/2)]:CUR_YEAR;return(med>=CUR_YEAR&&(n?cert/n:0)<0.05)?'new':'used';}
+// (12/23) vAuto's "New/Used" column: N or U, car by car. Same rule as the Gmail feed's _newUsed. Nothing else decides it: a file without
+// the column is refused, and a car with no mark is left out and counted.
+function newUsedOf(v){const t=String(v===null||v===undefined?'':v).trim().toUpperCase();return t==='N'||t==='NEW'?'new':t==='U'||t==='USED'?'used':null;}
+function invKinds(rows){let n=0,u=0;for(const r of rows){const k=newUsedOf(get(r,'New/Used'));if(k==='new')n++;else if(k==='used')u++;}return{n,u};}
 function parseVehicle(s){const t=(s||'').split(/\s+/).filter(Boolean);let y=null,mk=null,md=null,rest=t;if(t.length&&/^\d{4}$/.test(t[0])){y=+t[0];rest=t.slice(1);}if(rest.length){mk=rest[0];md=rest.slice(1).join(' ')||null;}return[y,mk,md];}
 dropWire('inv-drop','inv-file',async fileObjs=>{ msg('inv-msg','');
   for(const f of fileObjs){
@@ -1264,19 +1266,23 @@ dropWire('inv-drop','inv-file',async fileObjs=>{ msg('inv-msg','');
     try{const rows=await readSheet(f);
       // (12/1) The emailed VinSolutions sold report is an Excel file too: known by its columns.
       if(isSoldLogRows(rows)){soldLoaded={name:f.name,rows};continue;}
-      const pool=invDetectPool(rows);invLoaded=invLoaded.filter(x=>x.name!==f.name);invLoaded.push({name:f.name,rows,pool});}
+      const k=invKinds(rows);
+      if(!k.n&&!k.u){msg('inv-msg','Skipped <b>'+f.name+'</b> — it has no New/Used column (N or U). Add New/Used to the vAuto report and export it again.','err');continue;}
+      invLoaded=invLoaded.filter(x=>x.name!==f.name);invLoaded.push({name:f.name,rows,pool:[k.n?k.n+' new':'',k.u?k.u+' used':''].filter(Boolean).join(' + ')});}
     catch(e){msg('inv-msg','Could not read <b>'+f.name+'</b>: '+e.message,'err');}}
   $('inv-filelist').innerHTML=invLoaded.map(f=>`<span class="chip"><b>${f.name.replace(/^Merch_w_Gap.*?Group_/,'…')}</b> · ${f.rows.length} rows · <span class="pool">${f.pool}</span></span>`).join('')+
     (soldLoaded?`<span class="chip"><b>${soldLoaded.name}</b> · ${soldLoaded.rows.length} rows · <span class="pool">sold log</span></span>`:'');
   $('inv-go').disabled=invLoaded.length===0&&!soldLoaded;
 });
 $('inv-go').addEventListener('click',()=>{ try{
-  const stores={},stats={rows:0,kept:0,other:0,deleted:0};
+  const stores={},stats={rows:0,kept:0,other:0,deleted:0},unmarked=[];
   for(const f of invLoaded){stats.rows+=f.rows.length;
     for(const r of f.rows){const dealer=str(get(r,'Dealer Name'));if(!dealer||!(dealer in DEALER_MAP)){stats.other++;continue;}
       if(str(get(r,'Deleted Date'))){stats.deleted++;continue;}
       const vin=str(get(r,'VIN')),stock=str(get(r,'Stock #'));if(!vin&&!stock)continue;
-      const certified=String(get(r,'Certified')||'').trim().toLowerCase()==='yes';const condition=(f.pool==='used'&&certified)?'cpo':f.pool;
+      const certified=String(get(r,'Certified')||'').trim().toLowerCase()==='yes';const kind=newUsedOf(get(r,'New/Used'));
+      if(!kind){unmarked.push(DEALER_MAP[dealer][1]+' '+(stock||vin));continue;}
+      const condition=(kind==='used'&&certified)?'cpo':kind;
       const veh=str(get(r,'Vehicle'));const[year,make,model]=parseVehicle(veh);let price=int(get(r,'Price'));if(price===null)price=int(get(r,'AskingPrice'));
       const unit={stock,vin,vehicle:veh,year,make,model,condition,certified,class:str(get(r,'Class')),body:str(get(r,'Body')),color:str(get(r,'Color')),interior:str(get(r,'Interior')),drive:driveOf(get(r,'Drivetrain Type')),engine:specOf(get(r,'Engine')),transmission:specOf(get(r,'Transmission')),odometer:int(get(r,'Odometer')),daysOnLot:int(get(r,'Age')),price};
       if(inTransitOf(get(r,'Tags')))unit.inTransit=true;
@@ -1294,6 +1300,7 @@ $('inv-go').addEventListener('click',()=>{ try{
   $('inv-statline').innerHTML=(soldUnits?`<div class="stat"><div class="n">${soldUnits.length}</div><div class="l">Sold-log cars</div></div>`:'')+(invLoaded.length?`<div class="stat"><div class="n">${stats.rows}</div><div class="l">Rows read</div></div><div class="stat"><div class="n gr">${total}</div><div class="l">Units kept</div></div><div class="stat"><div class="n">${stats.other}</div><div class="l">Other rooftops</div></div><div class="stat"><div class="n">${stats.deleted}</div><div class="l">Deleted/sold</div></div><div class="stat"><div class="n g">${Object.keys(out.stores).filter(d=>d!==SOLDLOG_ID).length}</div><div class="l">Stores</div></div>`:`<div class="stat"><div class="n">—</div><div class="l">Inventory not changed</div></div>`);
   $('inv-rows').innerHTML=Object.entries(out.stores).filter(([did])=>did!==SOLDLOG_ID).map(([did,s])=>{const c=out.storeUnitCounts[did].conditions;return `<tr><td class="store">${s.store}</td><td class="cond">${did}</td><td class="num">${s.count}</td><td class="num">${out.storeUnitCounts[did].priced}</td><td class="cond"><span class="nw">${c.new||0} new</span> · <span class="cp">${c.cpo||0} cpo</span> · ${c.used||0} used</td></tr>`;}).join('');
   $('inv-summary').classList.add('show'); $('inv-dl').disabled=false;
+  if(unmarked.length)msg('inv-msg',unmarked.length+' car(s) left out, no New/Used mark in vAuto: '+unmarked.join(', '),'err');
   }catch(e){msg('inv-msg','Normalize failed: '+e.message,'err');}});
 $('inv-dl').addEventListener('click',()=>download(invResult,'inventory_normalized_'));
 $('inv-post').addEventListener('click',async()=>{ if(!invResult){msg('inv-msg','Normalize first.','err');return;}

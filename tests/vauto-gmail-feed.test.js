@@ -35,8 +35,8 @@ check('INV_SAFE matches the Data Tool', gsSafe && JSON.parse(gsSafe[1]), safe &&
 
 // ---- header row + rows ----
 // (v1.6, 12/3) vAuto writes the drivetrain header on two lines: "Drivetrain\nType".
-const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Transmission', 'Engine', 'Odometer', 'Age', 'Price', 'Deleted Date', 'Tags'];
-const row = (o) => HEAD.map(h => (h in o ? o[h] : ''));
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Transmission', 'Engine', 'Odometer', 'Age', 'Price', 'Deleted Date', 'Tags', 'New/Used'];
+const row = (o) => HEAD.map(h => (h in o ? o[h] : h === 'New/Used' ? 'N' : ''));   // (v1.9) N unless the row says otherwise
 const RH = ['Dealer', 'Sales Rep', 'Lead Type', 'Lead Source', 'Customer', 'Stock Number', 'Year', 'Make', 'Model', 'Trim', 'Sold Date', 'Lead Status', 'Lead Status Type', 'Sold Datetime'];
 const rr = (dealer, stock, y, mk, md, tr, st, type, dt, sd) => [dealer, 'Rep Person', 'Phone', 'Phone  Up', 'Pat Customer', stock, y, mk, md, tr, sd === undefined ? dt : sd, st, type, dt];
 const SOLD_HEAD = ['GlobalCustomerID','AutoLeadID','SoldStatus','SoldDate','LeadCreatedDate','FirstName','MiddleName','LastName','CompanyName','Address','City','State','PostalCode','DayPhone','EvePhone','CellPhone','Email','EmailAlt','LeadSource','DealNumber','SellingPrice','FrontGross','BackGross','SoldNote','SalesRepName','SplitSalesRep','VehicleYear','VehicleMake','VehicleModel','VehicleStockNumber','VehicleVIN','InventoryType'];
@@ -63,8 +63,7 @@ const R = F.normalizeRows(rows, '2026-11-28');
 check('in transit: read from Tags as vAuto writes it', ['In-Transit', 'in-transit ', 'in-transit,in-transit ', 'In Transit', 'sold', 'new', '', null].map(F._inTransit || (() => 'no _inTransit')),
   [true, true, true, true, false, false, false, false]);
 check('in transit: the tagged car carries inTransit: true; others carry no such field', [R.stores['21135'].units[0].inTransit, 'inTransit' in R.stores['6191'].units[0]], [true, false]);
-check('new report detected as new', R.pool, 'new');
-check('stats as the Data Tool counts them', R.stats, { rows: 5, kept: 3, other: 1, deleted: 1 });
+check('stats as the Data Tool counts them', R.stats, { rows: 5, kept: 3, other: 1, deleted: 1, new: 3, used: 0 });
 check('stores', Object.keys(R.stores).sort(), ['21135', '6191']);
 check('unit shape is the Data Tool shape', R.stores['6191'].units[0], {
   stock: 'TE025193', vin: '7FARS4H9XTE025193', vehicle: '2026 Honda CR-V Hybrid Sport-L', year: 2026, make: 'Honda', model: 'CR-V Hybrid Sport-L',
@@ -73,44 +72,55 @@ check('drivetrain: read under the two-line header, spelled out or not', [R.store
 check('drivetrain: only FWD, AWD, 4WD or RWD; anything else is left out', ['4WD', 'rwd', '4x4', 'All Wheel Drive', '2WD', 'Part-time', '', null].map(F._drive || (() => 'no _drive')),
   ['4WD', 'RWD', '4WD', 'AWD', null, null, null, null]);
 check('drivetrain: a report without the column still reads (every car null)', F.normalizeRows(F.rowsFromValues([HEAD.filter(h => !/Drivetrain|Engine|Transmission/.test(h)),
-  ['Community Honda TX', 'Q1', 'QVIN1', '2026 Honda Pilot EX-L', 'No', '', '', 'Black', '', 4, 10, 45000, '']]), '2026-12-03').stores['6191'].units[0].drive, null);
+  ['Community Honda TX', 'Q1', 'QVIN1', '2026 Honda Pilot EX-L', 'No', '', '', 'Black', '', 4, 10, 45000, '', '', 'N']]), '2026-12-03').stores['6191'].units[0].drive, null);
 // (v1.7, 12/4) vAuto's Engine and Transmission columns, as written (spaces collapsed, at most 80 characters).
 check('engine and transmission: kept as vAuto writes them; empty -> null', [R.stores['6191'].units[1].engine, R.stores['6191'].units[1].transmission, (F._spec || (() => 'no _spec'))('x'.repeat(90)).length], [null, null, 80]);
 check('engine and transmission: a report without the columns still reads (null)', (() => { const u = F.normalizeRows(F.rowsFromValues([HEAD.filter(h => !/Engine|Transmission/.test(h)),
-  ['Community Honda TX', 'Q1', 'QVIN1', '2026 Honda Pilot EX-L', 'No', '', '', 'Black', '', 'AWD', 4, 10, 45000, '']]), '2026-12-03').stores['6191'].units[0]; return [u.engine, u.transmission, u.drive]; })(), [null, null, 'AWD']);
+  ['Community Honda TX', 'Q1', 'QVIN1', '2026 Honda Pilot EX-L', 'No', '', '', 'Black', '', 'AWD', 4, 10, 45000, '', '', 'N']]), '2026-12-03').stores['6191'].units[0]; return [u.engine, u.transmission, u.drive]; })(), [null, null, 'AWD']);
 let miss = null; try { F.normalizeRows([{ 'Dealer Name': 'x', VIN: 'y' }], '2026-11-28'); } catch (e) { miss = e.message; }
-check('a changed layout is refused by name', miss, 'Missing column(s): Stock #, Vehicle, Age. The vAuto report layout changed.');
+check('a changed layout is refused by name', miss, 'Missing column(s): Stock #, Vehicle, Age, New/Used. The vAuto report layout changed.');
 
-// ---- report names (Gil, 11/29) ----
-check('NEW report', F.poolFromName('Merch w Gap PT AT CG CC NEW.xlsx'), 'new');
-check('no NEW in the name: decided by the cars', F.poolFromName('Merch w Gap PT AT CG CC.xlsx'), 'auto');
-check('downloaded spelling with underscores', F.poolFromName('Merch_w_Gap_PT_AT_CG_CC_NEW.xls'), 'new');
-check('the real download name (11/30) is read, pool decided by the cars', F.poolFromName('Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-2026-11-30-1013_1.xlsx'), 'auto');
-check('a date after NEW', F.poolFromName('Merch w Gap PT AT CG CC NEW (1).xlsx'), 'new');
-check('any other spreadsheet is ignored', F.poolFromName('Service Appointments.xlsx'), null);
-let mis = null; try { F.normalizeRows(usedRowsRaw(), '2026-11-28', 'new'); } catch (e) { mis = e.message; }
-check('a NEW-named file full of used cars is refused', /named as NEW but its cars look USED/.test(mis || ''), true);
-check('named pool wins when it agrees', F.normalizeRows(rows, '2026-11-28', 'new').pool, 'new');
+// ---- report names (Gil, 11/29): the name says it is an inventory report, and nothing about the cars (v1.9) ----
+check('the two report names, with spaces, underscores, a date or "(1)"', ['Merch w Gap PT AT CG CC NEW.xlsx', 'Merch w Gap PT AT CG CC.xlsx', 'Merch_w_Gap_PT_AT_CG_CC_NEW.xls',
+  'Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-2026-11-30-1013_1.xlsx', 'Merch w Gap PT AT CG CC NEW (1).xlsx'].map(F.isInventoryReportName || (() => 'no isInventoryReportName')), [true, true, true, true, true]);
+check('any other spreadsheet is ignored', (F.isInventoryReportName || (() => 'none'))('Service Appointments.xlsx'), false);
 
-// ---- new vs used ----
-function usedRowsRaw() { return F.rowsFromValues([HEAD,
-  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U1', VIN: 'UVIN1', Vehicle: '2021 Honda Accord Sport', Certified: 'Yes', Odometer: 41000, Age: 12, Price: 24995 })]); }
+// ---- (v1.9, 12/23) new vs used: each car's own mark. Owner: "I added New/Used to the vAuto feed report. No more guessing by other means" ----
 const usedRows = F.rowsFromValues([HEAD,
-  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U1', VIN: 'UVIN1', Vehicle: '2021 Honda Accord Sport', Certified: 'Yes', Odometer: 41000, Age: 12, Price: 24995 }),
-  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U2', VIN: 'UVIN2', Vehicle: '2018 Jeep Wrangler Unlimited Sport', Certified: 'No', Odometer: 70000, Age: 50, Price: 23995 }),
+  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U1', VIN: 'UVIN1', Vehicle: '2021 Honda Accord Sport', Certified: 'Yes', Odometer: 41000, Age: 12, Price: 24995, 'New/Used': 'U' }),
+  row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U2', VIN: 'UVIN2', Vehicle: '2018 Jeep Wrangler Unlimited Sport', Certified: 'No', Odometer: 70000, Age: 50, Price: 23995, 'New/Used': 'U' }),
 ]);
 const U = F.normalizeRows(usedRows, '2026-11-27');
-check('used report detected as used, CPO kept', [U.pool, U.stores['6191'].units.map(u => u.condition)], ['used', ['cpo', 'used']]);
-const mk = (yr, odo) => ({ Vehicle: yr + ' Honda CR-V EX', Certified: 'No', Odometer: odo });
-check('January new-car report (last year\'s models, delivery miles) is still new',
-  F.detectPool([mk(2026, 5), mk(2026, 8), mk(2027, 3)], 2027), 'new');
-check('no odometer column: year rule, one year lenient',
-  F.detectPool([{ Vehicle: '2026 Kia K4 LX' }, { Vehicle: '2026 Kia K4 LX' }], 2027), 'new');
-check('no odometer, old years: used', F.detectPool([{ Vehicle: '2019 Kia Soul' }, { Vehicle: '2020 Kia Soul' }], 2026), 'used');
+const kinds = (list, day) => { const r = F.normalizeRows(F.rowsFromValues([HEAD].concat(list)), day || '2026-12-23'); return Object.keys(r.stores).reduce((a, d) => a.concat(r.stores[d].units.map(u => u.stock + ':' + u.condition)), []); };
+const hb = (stock, veh, nu, x) => row(Object.assign({ 'Dealer Name': 'Community Honda TX', 'Stock #': stock, VIN: 'V' + stock, Vehicle: veh, Odometer: 5, Age: 3, 'New/Used': nu }, x || {}));
+check('U is used, or CPO when certified', U.stores['6191'].units.map(u => u.condition), ['cpo', 'used']);
+check('the mark, as vAuto may write it; anything else is unreadable', ['N', 'n', ' New ', 'U', 'used', 'USED ', '', null, undefined, 'X', 'CPO', 'Nissan', 0].map(F._newUsed || (() => 'no _newUsed')),
+  ['new', 'new', 'new', 'used', 'used', 'used', null, null, null, null, null, null, null]);
+check('miles, model year and certified decide nothing: a new demo at 7,500 miles and a leftover 2025 are new; a used 2027 at 300 miles is used',
+  kinds([hb('A1', '2026 Honda Pilot Touring', 'N', { Odometer: 7500 }), hb('A2', '2025 Honda Prologue EX', 'N'), hb('A3', '2027 Honda CR-V EX', 'U', { Odometer: 300 })]), ['A1:new', 'A2:new', 'A3:used']);
+check('a car marked N is new even with Certified set', kinds([hb('A4', '2026 Honda Pilot EX-L', 'N', { Certified: 'Yes' })]), ['A4:new']);
+check('the close-out: the last 2026s beside 2028s are still new', kinds([hb('B1', '2026 Honda Pilot EX-L', 'N', { Odometer: 3400 }), hb('B2', '2028 Honda Pilot EX-L', 'N')], '2027-10-01'), ['B1:new', 'B2:new']);
+check('a used lot full of low-mile cars, none certified, is still used (v1.8 called it new)', kinds([hb('C1', '2026 Honda Civic LX', 'U', { Odometer: 700 }), hb('C2', '2026 Honda Civic EX', 'U', { Odometer: 600 })]), ['C1:used', 'C2:used']);
+let refN = null; try { F.normalizeRows(F.rowsFromValues([HEAD.filter(h => h !== 'New/Used'), hb('D1', '2026 Honda Pilot EX-L', 'N').slice(0, -1)]), '2026-12-23'); } catch (e) { refN = e.message; }
+check('a report without the column is refused, naming it', refN, 'Missing column(s): New/Used. The vAuto report layout changed.');
+let refB = null; try { F.normalizeRows(F.rowsFromValues([HEAD, hb('D1', '2026 Honda Pilot EX-L', ''), hb('D2', '2026 Honda Pilot EX-L', '?')]), '2026-12-23'); } catch (e) { refB = e.message; }
+check('a report whose column holds no N or U is refused', refB, 'The New/Used column has no N or U in it.');
+const NB = F.normalizeRows(F.rowsFromValues([HEAD, hb('E1', '2026 Honda Pilot EX-L', 'N'), hb('E2', '2026 Honda Pilot EX-L', '')]), '2026-12-23');
+check('a car with no mark is left out and named, never assumed; the rest go on', [NB.stores['6191'].units.map(u => u.stock), NB.unmarked, NB.stats.new, NB.stats.kept], [['E1'], ['Honda Baytown E2'], 1, 1]);
+check('no rule but the mark is left in the script', [/detectPool|namedPool|poolFromName/.test(gs), typeof F.detectPool], [false, 'undefined']);
+// which kept list a report replaces
+const list = (n, u) => { const r = []; for (let i = 0; i < n; i++) r.push(hb('N' + i, '2026 Honda Pilot EX-L', 'N')); for (let i = 0; i < u; i++) r.push(hb('U' + i, '2023 Honda Pilot EX-L', 'U', { Odometer: 30000 })); return F.normalizeRows(F.rowsFromValues([HEAD].concat(r)), '2026-12-24'); };
+const parts = (r) => (F.splitByKind ? F.splitByKind(r) : []).map(p => p.pool + ' ' + Object.keys(p.stores).reduce((a, d) => a + p.stores[d].units.length, 0));
+check('a new-car report replaces the new list, a used one the used list', [parts(list(30, 0)), parts(list(0, 30))], [['new 30'], ['used 30']]);
+check('one report with both kinds replaces both lists', parts(list(30, 20)), ['new 30', 'used 20']);
+check('...and a store with only one kind keeps its other list as it was', (() => { const r = [hb('S1', '2026 Honda Pilot EX-L', 'N'), hb('S2', '2023 Honda Pilot EX-L', 'U'), hb('S3', '2026 Kia K4 LXS', 'N', { 'Dealer Name': 'Community Kia TX' })];
+  return (F.splitByKind ? F.splitByKind(F.normalizeRows(F.rowsFromValues([HEAD].concat(r)), '2026-12-24')) : []).map(p => p.pool + ' ' + Object.keys(p.stores).sort().join()); })(), ['new 6190,6191', 'used 6191']);
+check('a few new cars in the used report stay with it, marked new, and never replace the new list', (() => { const r = list(2, 40); return [parts(r), r.stores['6191'].units.filter(u => u.condition === 'new').length]; })(), [['used 42'], 2]);
+check('no Community cars in it: nothing is replaced', parts(F.normalizeRows(F.rowsFromValues([HEAD, hb('H1', '2027 Honda CR-V EX', 'N', { 'Dealer Name': 'Some Other Rooftop' })]), '2026-12-24')), []);
 
 // ---- merge: a used-only report never removes new cars ----
 let cache = {};
-cache.new = F.mergePool(cache.new, R);
+cache.new = F.mergePool(cache.new, R);   // R: every car marked N
 cache.used = F.mergePool(cache.used, U);
 let P = F.combinePools(cache);
 check('payload date is the newest report', P.generated, '2026-11-28');
@@ -119,7 +129,7 @@ check('used ages carried forward one day', P.stores['6191'].units.filter(u => u.
 check('new ages unchanged', P.stores['6191'].units.filter(u => u.condition === 'new').map(u => u.daysOnLot), [226, 105]);
 check('counts and conditions', P.storeUnitCounts['6191'], { store: 'Honda Baytown', units: 4, priced: 4, conditions: { new: 2, cpo: 1, used: 1 } });
 check('Audi kept with only its new pool', P.stores['21135'].count, 1);
-const U2 = F.normalizeRows(F.rowsFromValues([HEAD, row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U3', VIN: 'UVIN3', Vehicle: '2020 Honda Pilot EX-L', Certified: 'No', Odometer: 60000, Age: 5 })]), '2026-11-29');
+const U2 = F.normalizeRows(F.rowsFromValues([HEAD, row({ 'Dealer Name': 'Community Honda TX', 'Stock #': 'U3', VIN: 'UVIN3', Vehicle: '2020 Honda Pilot EX-L', Certified: 'No', Odometer: 60000, Age: 5, 'New/Used': 'U' })]), '2026-11-29');
 cache.used = F.mergePool(cache.used, U2);
 P = F.combinePools(cache);
 check('next used report replaces used only; new still there', P.stores['6191'].units.map(u => u.stock).sort(), ['TB088544', 'TE025193', 'U3']);
@@ -237,6 +247,17 @@ check('...but only that address, not all of motosnap.com', F.senderAllowed('anyo
   ctx.run();
   const rep = posts[posts.length - 1].inventory.stores.soldlog.units.find(u => u.stock === 'P4941' && u.store === '6191');
   check('the emailed Report-2458.xlsx layout is read and published with its store', rep && [rep.status, rep.soldDate], ['sold', '2026-12-01T09:05']);
+  // (v1.9) one report carrying new and used, one car with no mark; then a report from before the column was added
+  const nP = posts.length, nA = alerts.length, kia = (stock, veh, nu, mi) => row({ 'Dealer Name': 'Community Kia TX', 'Stock #': stock, VIN: 'V' + stock, Vehicle: veh, Odometer: mi, Age: 4, Price: 20000, 'New/Used': nu });
+  const inv = (id, date, values) => ({ getId: () => id, getDate: () => new Date(date), getFrom: () => 'vAuto <reports@vauto.com>', getSubject: () => 'Merch w Gap', getAttachments: () => [mkAtt('Merch w Gap PT AT CG CC.xlsx', values)] });
+  thread.msgs.push(inv('m7', '2026-12-24T13:00:00Z', [HEAD, kia('K7', '2026 Kia K4 LXS', 'N', 2500), kia('K8', '2026 Kia K4 LXS', 'U', 400), kia('K9', '2026 Kia K4 EX', '', 5)]));
+  ctx.run();
+  const pub = posts[posts.length - 1].inventory.stores['6190'];
+  check('run(): new and used from one report, each by its own mark; the older list is replaced', [posts.length - nP, pub.units.map(u => u.stock + ':' + u.condition).sort()], [1, ['K7:new', 'K8:used']]);
+  check('run(): a car with no mark is left out, with one email saying so', alerts.slice(nA), ['Lead Pro feed: 1 car(s) with no New/Used mark, not published']);
+  thread.msgs.push(inv('m8', '2026-12-25T13:00:00Z', [HEAD.slice(0, -1), kia('K1', '2026 Kia K4 LXS', 'N', 5).slice(0, -1)]));
+  ctx.run();
+  check('run(): a report without New/Used publishes nothing and sends one email', [posts.length - nP, alerts.slice(nA + 1)], [1, ['Lead Pro feed: could not read a vAuto report']]);
   check('license key sent with the upload', posts[0].licenseKey, 'LP-TEST');
   // The fake search above ignores its query, so pin the query too: excluding by label is the bug.
   check('the Gmail search does not exclude labeled conversations', /GmailApp\.search\('[^']*-label/.test(gs), false);

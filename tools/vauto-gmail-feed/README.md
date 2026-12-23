@@ -8,17 +8,16 @@ downloading or uploading anything.
 ## 1. vAuto: schedule the report
 Schedule both reports to email **bdc.leadpro@gmail.com** **daily, as Excel**, before the store opens:
 
-| Report (attachment name) | Read as |
-|---|---|
-| **Merch w Gap PT AT CG CC NEW** | new cars |
-| **Merch w Gap PT AT CG CC** | used and CPO |
+- **Merch w Gap PT AT CG CC NEW**
+- **Merch w Gap PT AT CG CC**
 
-A name with NEW is the new cars. A name without it (the downloaded copies on 11/30 were both
-"Merch_w_Gap_PT_AT_CG_CC-Community_Auto_Group_TX-…") is decided by the cars' miles. If a file
-named NEW is full of used cars, nothing from it is published and you get an email. Any other
-attachment is ignored.
-Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, Price, Color, Interior, Odometer,
-Certified, Deleted Date, Class, Body, Drivetrain Type.
+The name only says the attachment is an inventory report; any other attachment is ignored. **Which cars are new comes
+from vAuto's New/Used column (N or U), car by car** (v1.9, 12/23), and from nothing else: not the file's name, the
+miles, the model year or the certified flag. A used car vAuto calls certified is CPO. A report without the column is
+not published and you get an email; a car whose New/Used is blank is left out and named in an email. One report that
+carries both new and used works too.
+Keep its columns: Dealer Name, Stock #, VIN, Vehicle, Age, **New/Used**, Price, Color, Interior, Odometer,
+Certified, Deleted Date, Class, Body, Drivetrain Type, Engine, Transmission, Tags.
 Drivetrain Type (added 12/3) is read as AWD, FWD, RWD or 4WD; a report without it still publishes,
 with the drivetrain left blank.
 
@@ -68,6 +67,8 @@ That's it. It now runs every 30 minutes on its own.
 **setup** once more. v1.2 reads the deal log, so Google asks for one more permission (Sheets). v1.6 (12/3) reads
 the Drivetrain Type column: paste the new `Code.gs` and save. No new permission and no setup run. v1.7 (12/4) reads
 the Engine and Transmission columns the same way: paste and save; the next report carries them (or run **reread** once).
+v1.9 (12/23) reads the New/Used column: paste and save, once the scheduled reports carry it. No new permission and no setup run.
+Do not run **rereadAll** that week: reports from before the column was added are refused, one email each.
 
 ## 3. First report
 Once vAuto has sent one email, run **dryRun** in the editor and open **Execution log**. It shows
@@ -89,7 +90,6 @@ address (or its domain) to a script property `ALLOWED_SENDERS` (comma list; defa
 - New and used are kept separately (in Drive, folder "Lead Pro inventory feed"), so a used-only
   email never removes the new cars. Ages from the older of the two are carried to the newer
   report's date.
-- New vs used is decided from the cars' miles (new cars have delivery miles), not the model year,
-  so a new-car report in January is still read as new.
+- New vs used is each car's own New/Used in vAuto (v1.9). Nothing is inferred.
 - To stop the feed: script editor → **Triggers (clock icon)** → delete the `run` trigger.
 - The Data Tool still works for a manual upload any time; the next scheduled report replaces it.
