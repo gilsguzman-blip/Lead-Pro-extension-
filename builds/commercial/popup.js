@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.943 (Commercial. IF IT'S CERTIFIED, SAY SO. Owner, 12/23: "if it's certified it should be identified as so... 'the 2025 Honda Civic X is available and is certified'". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the Data Tool and the apps unchanged. The feed has carried vAuto's certified mark all along (72 cars across the five stores on 12/23). A draft was told of it for the similar vehicles; for the car on the lead, only when VinSolutions' page marked it, as a selling point; and the store's own list of a model called a certified one "pre-owned" or nothing. (1) THE CAR ON THE LEAD: when vAuto marks it certified and the prompt says it is here, the draft says so in that sentence ("the 2025 Honda Civic Sport is available, and it's certified"), not on a step-back, not twice, and never with terms or coverage. Asked "is it certified?", the answer is yes, first. A car vAuto has as pre-owned without the mark is never called certified, whatever the lead or VinSolutions says; asked, the draft says it is not (or, when VinSolutions disagrees, that we will confirm). Nothing is said of a sold car or their own. (2) THE STORE'S LIST OF THE MODEL: each certified one is marked and a line says to say so; "do you have a certified one?" gets the list. (3) THE TEXT REWRITE is told the same, and one that calls a car certified when neither draft nor any record does is kept back. TESTS: NEW certified-943.test.js (29 per build; 19 fail on 942, the rest are controls); new-or-used-942 now expects the certified one marked; 31 of 31 mutations killed. VERIFIED: run-all 398 suites, 13,175 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.942.)
 // Lead Pro -- popup.js  v9.7.942 (Commercial. NEW OR PRE-OWNED, SAID FOR EACH ONE ON THE LIST. Owner, 12/23: "I added New/Used to the vAuto feed report. No more guessing by other means." Extension 9.7.942 with the vAuto Gmail feed v1.9 and the Data Tool (paste the feed, deploy the tool; either order with this build); proxy v7.95, reporter v1.29, the visit-log feed v1.8 and the apps unchanged. (1) FEED v1.9 AND DATA TOOL: new or used is each car's own New/Used mark in vAuto (N or U), and nothing else: the miles, the certified rate, the model years and the word NEW in the file name decided it before, for a whole report at a time (the Data Tool compared the middle model year with the calendar, so a January sheet of new 2026s read as used). A report without the column is refused; a car with no mark is left out and named; one report carrying both kinds replaces both lists. On the 12/23 reports the result is the same, car for car, as v1.8. (2) EXTENSION: a lead that does not say new or used gets the store's whole list of the model, and a new and a pre-owned one of the same year and trim read the same on it (two of one color were counted together), so a draft could offer the pre-owned one without saying so. Each unit on that list now says new or pre-owned, a line says to say which is which and never call a pre-owned one new, and the text rewrite is told the same. A lead that says new or used gets the list it had. TESTS: NEW new-or-used-942.test.js (11 per build and 5 for the Data Tool, 27; 8 per build fail on 941, the rest are controls); vauto-gmail-feed grew to 127 (the mark, refusals, the close-out, combined reports, the whole run); 31 of 31 mutations killed. VERIFIED: run-all 397 suites, 13,103 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.941.)
 // Lead Pro -- popup.js  v9.7.941 (Commercial. A NEW 2026 IS NOT A PRIOR MODEL YEAR ON JANUARY 1. Owner, 12/23: "Build 9.7.941". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. Found while running the whole test list on January dates for 940: the main prompt compared a lead's model year with the calendar year, so at midnight on New Year's Day every 2026 lead with no confirmed unit would have been given the prior-model-year note ("DROP the year 2026 entirely") in place of what the store has in stock, with the lot full of new 2026s; a color, trim or availability question would no longer have been answered from the lot. (1) One rule, _lpPriorModelYear: a prior model year is two or more years behind the calendar, the rule the lane a lead shops in has used since 937, and both read it now. A 2026 lead reads the same through 2027 and becomes a prior model year on 1/1/2028. (2) Until 12/31/2026 the same rule covers a 2025: it gets the lot's answer (we have the 2026 of that trim) instead of the note; from 1/1/2027 a 2025 gets the note as before. TESTS: NEW model-year-january-941.test.js (18 per build, 36; 13 per build fail on 940, the rest are controls; 9 of 9 mutations killed): a 2026 lead's inventory section is the same, word for word, on 12/30, 1/1, 1/6 and 7/1 in nine shapes. log241-705's sample offers expire 20 days out instead of on 12/31/2026. The whole list was also run with the clock on 1/1, 1/2, 1/4, 1/15 and 2/1/2027: 0 failed. VERIFIED: run-all 396 suites, 13,069 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.940.)
 // Lead Pro -- popup.js  v9.7.940 (Commercial. CHRISTMAS EVE, NEW YEAR'S EVE AND THE TWO CLOSED DAYS, HELD EVERYWHERE A TIME IS NAMED, AND A HOLIDAY WISH. Owner, 12/23: "For Christmas Eve, we're closing early do not suggest an appointment past 4pm, Christmas day we're closed so push next appointments to Saturday. New Year's eve the same thing. Closed New Year's day push next appointment to Saturday." and "add a little holiday cheer into messaging for Christmas and New Year". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. The appointment engine already did this (894 and 895: the last time on an eve is 4:00 PM, then Saturday); four paths beside it did not. (1) THE DAY THEY NAMED was checked against the weekly hours only: "Friday works for me" on 12/23 told the model to LOCK IN Friday, Christmas Day, and offer no other day. A named day that is a holiday is now a closed day, with the reason, and moves to the next open one (the page reading, the generate-time reading and "I am off Friday"). (2) THE TIME THEY CAN MAKE: "I get off at 5" on Christmas Eve got "5:30 PM today" and "6:00 PM today" (8:00 PM was assumed as closing, at every store, every day). Those slots now end an hour before that day's own closing, and on an eve they cannot reach in time the prompt says so and gives two Saturday times. (3) THE PROMPT: the early-close line says what to do with a later time they name, the hours block lists the special days, and the logistics line no longer says to confirm a time the calendar rules out. (4) THE DRAFT: _lpEveTimeGuard moves a time after 4:00 PM on an eve to one we can keep (or to the next open day when today is done), an evening to an afternoon, and says why when it was the customer's own time; sentences about our closing time, a call, or what they asked for, and a booked appointment, are left alone. _lpHolidayTimeGuard also reads an invitation with no clock time ("would tomorrow or Saturday work for you to come in?" on 12/24) and is no longer switched off by a wish in the same sentence. "Closing early at 5 PM" is our hours, not an offer. (5) THE WISH: one short line before the signature in the text, the email and the voicemail, Merry Christmas from 12/20 through 12/25 and Happy New Year from 12/26 through 1/5, asked for in the main prompt and the text rewrite and added when a draft has none (_lpCheerEnsure); in Spanish in a Spanish message, Happy Holidays to a customer who uses another greeting; once per customer per holiday; none for a customer who is done with us, in a hard moment, or upset. [LP HOLIDAY WISH DIAG] and [LP EVE TIME GUARD] say what happened; LEADPRO_HOLIDAY_CHEER turns the wish off. TESTS: NEW holiday-week-940.test.js (76 per build, 152; 50 per build fail on 939, the rest are controls; 62 of 62 mutations killed). NEW tests/lib/ordinary-day.js: seven suites whose drafts offer times today run on an ordinary day's clock when the real day is an eve or a holiday. The whole list was also run with the clock on 12/24, 12/25 and 12/31: 0 failed. VERIFIED: run-all 395 suites, 13,033 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.939.)
@@ -7027,6 +7028,7 @@ function _lpWhatWeHave(d) {
     var _fitOk = function (u) { return _fit(u) !== 'no'; };
     var _paintOk = function (u) { return !!_wwPaint && String(u.color || '').toLowerCase().indexOf(_wwPaint.toLowerCase()) >= 0; };
     var asked = LP_AVAIL_ASK_RX.test(cust);
+    var _certAsk = LP_CERT_ASK_RX.test(cust); if (_certAsk) asked = true;   // (v9.7.943) "do you have a certified one?"
     // (v9.7.861) Our own promise to check, never answered, is the question (see _lpOwedStockCheck).
     var _wwOwed = asked ? null : _lpOwedStockCheck(d, fam);
     if (_wwOwed) asked = true;
@@ -7117,10 +7119,12 @@ function _lpWhatWeHave(d) {
         if ((_spWant.cyls || _spWant.turbo) && (es.label || es.turbo)) t.push((es.label || 'engine') + (es.turbo ? ' turbo' : ''));
         if (_spWant.trans && es.trans) t.push(es.trans); }
       return t.length ? ', ' + t.join(', ') : ''; };
+    var _certSeen = false;   // (v9.7.943) a certified one is on the list: each says so, whatever the lead's lane
     var grp = function (list) { var m = {}, order = [];
       // (v9.7.942) the lead does not say new or pre-owned: the list holds both, so each one says which it is (a new and a pre-owned 2026
       // Pilot Touring read the same, and two of one color were counted together)
-      list.forEach(function (u) { var k = (lane ? '' : (String(u.condition || '').toLowerCase() === 'new' ? 'new ' : 'pre-owned ')) + String(u.vehicle).replace(_LP_MAKE_RX, '').replace(/\s{2,}/g, ' ').trim() + ' (' + (u.color || 'color not listed') + ((u.interior && !(_lpKiaRec(u) && (_kiaHid = true))) ? ', ' + u.interior + ' interior' : '') + _grpTag(u) + ')';   // (v9.7.806) interior; (v9.7.866) never a Kia's
+      list.forEach(function (u) { var _ct = _lpUnitCondition(u) === 'cpo'; if (_ct) _certSeen = true;
+        var k = (_ct ? 'certified pre-owned ' : lane ? '' : (String(u.condition || '').toLowerCase() === 'new' ? 'new ' : 'pre-owned ')) + String(u.vehicle).replace(_LP_MAKE_RX, '').replace(/\s{2,}/g, ' ').trim() + ' (' + (u.color || 'color not listed') + ((u.interior && !(_lpKiaRec(u) && (_kiaHid = true))) ? ', ' + u.interior + ' interior' : '') + _grpTag(u) + ')';   // (v9.7.806) interior; (v9.7.866) never a Kia's
         if (!m[k]) { m[k] = 0; order.push(k); } m[k]++; });
       return order.map(function (k) { return k + (m[k] > 1 ? ' x' + m[k] : ''); }).join('; '); };
     // (v9.7.805) a pre-owned ask spans model years (the pool is not filtered by year), and on a chat lead the year is the bot's placeholder
@@ -7239,6 +7243,8 @@ function _lpWhatWeHave(d) {
     // (v9.7.860) Lead 2109298069's text named all five colors in one breath; in a text, two or three and a question read better.
     var _wwColorsN = {}; exact.concat(sameTrim).forEach(function (u) { var c = String((u && u.color) || '').trim().toLowerCase(); if (c) _wwColorsN[c] = 1; });   // colors, not units: ten gray Accords are one color
     if (Object.keys(_wwColorsN).length >= 3) L.push('- In the TEXT, name two or three of these colors at most and ask which they prefer -- never the whole list. The email may name more.');
+    if (_certSeen) L.push('- Certified: one marked "certified pre-owned" above is certified. When you name it, say so, once ("the ' + base + (want.disp ? ' ' + want.disp : '') + ' is available, and it\'s certified"). Never call one without that mark certified, and never state the certification\'s terms, mileage limits or coverage.');
+    else if (_certAsk) L.push('- Certified: they asked about it, and none of the ones above is. Say so plainly, once, then what we do have.');
     L.push((_wwFp ? 'This is what we have for it: say it plainly, after the opening line about the car and what they opened. ' : 'This answers what they asked. Tell them plainly. ') + 'Do NOT say you still need to check, verify or confirm availability on this model -- the feed has been checked for this grab. '
       + (exact.length ? 'The unit(s) listed as IN STOCK are confirmed by the feed: this outranks any line in this prompt that says the vehicle\'s presence is not confirmed. '
                       : (_adjLine ? 'Lead with the ' + _adjName + ' as the answer. '
@@ -10000,6 +10006,40 @@ function _lpCompParen(color, u, showDrive) {
 // could never match a single unit and has been dark since it shipped — 46 CPO units group-wide
 // invisible to it. The string sniff is retained only as a last-resort fallback for any future
 // feed shape that does carry it.
+// (v9.7.943) IF IT'S CERTIFIED, SAY SO. Owner, 12/23: "if it's certified it should be identified as so... the 2025 Honda Civic X is
+// available and is certified". vAuto marks 72 cars certified across the five stores; a draft was told so for the similar vehicles, and for
+// the car on the lead only when VinSolutions' page said it, never from vAuto, and as a selling point rather than a thing to say.
+// What our records say of the lead's own unit: 'yes' (vAuto's mark), 'crm' (VinSolutions', with no vAuto record of it), 'no' (vAuto has it
+// as pre-owned without the mark, whatever VinSolutions says) or '' (nothing on record, or a new one).
+var LP_CERT_RX = /\b(?:certified|cpo|certificad[oa])\b/i;
+var LP_CERT_ASK_RX = /\b(?:certified|cpo)\b[^.!?\n]{0,60}\?|\b(?:is|are)\s+(?:it|this|that|they|these|those|(?:this|that|the)\s+[^.!?\n]{1,30}?)\s+(?:one\s+)?(?:a\s+)?(?:certified|cpo)\b/i;
+function _lpCertFact(d) {
+  try {
+    if (!d) return '';
+    var f = d.stockNum ? _lpFeedUnitCheck(d) : null;
+    if (f && f.unit && f.matchesVoi) { var c = _lpUnitCondition(f.unit); return c === 'cpo' ? 'yes' : (c === 'used' ? 'no' : ''); }
+    return d.isCertifiedUnit ? 'crm' : '';
+  } catch (e) { return ''; }
+}
+// The prompt line for it, or ''. st: here (the prompt says it is here), gone (sold, or their own car), moved (the talk is on another unit).
+function _lpCertLine(d, st) {
+  st = st || {};
+  var fact = _lpCertFact(d); if (!fact || st.gone) return '';
+  var asked = !d.inboundPreVisit && LP_CERT_ASK_RX.test(String(d.lastInboundMsg || ''));
+  if (fact === 'no') {
+    if (!asked && !d.isCertifiedUnit && !LP_CERT_RX.test(String(d.condition || '') + ' ' + String(d.vehicleRaw || ''))) return '';
+    return 'NOT MARKED CERTIFIED: our inventory record lists this exact vehicle as pre-owned, without the certified mark' + (d.isCertifiedUnit ? ', though VinSolutions marks it certified' : '')
+      + '. Never call it certified, even where the lead or an earlier message does.'
+      + (!asked ? '' : d.isCertifiedUnit ? ' They asked whether it is: the two records disagree, so say you will confirm that for them -- neither yes nor no.'
+        : ' They asked whether it is: say plainly, once, that this one is not certified, then what you can do for them. One marked Certified Pre-Owned under SIMILAR VEHICLES may be offered.');
+  }
+  var src = fact === 'yes' ? 'our inventory record' : 'VinSolutions', terms = ' The certified warranty, inspection and program benefits are real, but never state their terms, mileage limits or coverage.';
+  var ask = asked ? ' THEY ASKED WHETHER IT IS: the answer is yes. Say it plainly, before anything else about the car.' : '';
+  if (!st.here || st.moved) return 'THIS VEHICLE IS CERTIFIED PRE-OWNED per ' + src + ': call it certified where you name it.' + ask + ' This does not say it is here: the lines on its status decide that.' + terms;
+  var name = String(d.vehicle || d.vehicleRaw || 'vehicle').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  return '✅ CERTIFIED PRE-OWNED: ' + src + ' lists this exact vehicle as certified. Say so in the sentence that tells them it is here, once and plainly: "the ' + name + ' is available, and it\'s certified".' + ask
+    + ' Leave it out only when the message does not speak of the car being here (a step back, paperwork, a reminder)' + (asked ? '.' : ', or when an earlier message of ours already said it.') + terms;
+}
 function _lpUnitCondition(u){
   if (!u) return '';
   if (u.certified === true) return 'cpo';
@@ -10167,7 +10207,7 @@ function _lpUnitsLabel(units, vy, trim) {
   var text = (news.length && pres.length)
     ? n + ' ' + name + 's: ' + pres.length + ' pre-owned' + span(pres) + ' and ' + news.length + ' new' + span(news)
     : (n === 1 ? 'one ' : n + ' ') + (news.length ? 'new ' : 'pre-owned ') + name + (n === 1 ? '' : 's') + span(units);
-  return { text: text, same: !vy || vyN === n, vy: vy ? String(vy) : '', vyN: vyN, n: n, pre: pres.length };
+  return { text: text, same: !vy || vyN === n, vy: vy ? String(vy) : '', vyN: vyN, n: n, pre: pres.length, cert: pres.filter(function (u) { return _lpUnitCondition(u) === 'cpo'; }).length };
 }
 var LP_COMP_PRICE_BAND = 2000;
 function _lpRankComparables(leadVeh, units, soldStock, soldVin, opts) {
@@ -11986,7 +12026,7 @@ function populateFromData(d) {
         });
         if (_cvBest && _cvBestSc >= 3 && _cvTies.length > 1) {
           var _cvDesc = function (u) { return (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim())
-            + (u.condition ? ' (' + String(u.condition).toLowerCase() + ')' : ''); };
+            + (u.condition ? ' (' + String(u.condition).toLowerCase().replace(/^cpo$/, 'certified pre-owned') + ')' : ''); };
           var _cvSeen = {}, _cvSample = [];
           _cvTies.forEach(function (u) { var s = _cvDesc(u); if (!_cvSeen[s] && _cvSample.length < 4) { _cvSeen[s] = 1; _cvSample.push(s); } });
           d._lpNamedModel = { phrase: _cvBestPhrase, count: _cvTies.length, sample: _cvSample };
@@ -12023,7 +12063,7 @@ function populateFromData(d) {
         var _owHits = _owUnits ? _owUnits.filter(function (u) { var _t = String(u.model || '') + ' ' + String(u.vehicle || ''); return _owRx.test(_t) && (!LP_NAMEPLATE_SIBLINGS[_owM] || _lpIsNameplate(_owM, _t)); }) : [];   // (v9.7.933) a Grand Highlander is not a Highlander
         var _owSeen = {}, _owSample = [];
         _owHits.forEach(function (u) {
-          var s = (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim()) + (u.condition ? ' (' + String(u.condition).toLowerCase() + ')' : '');
+          var s = (u.vehicle || ((u.year ? u.year + ' ' : '') + (u.make || '') + ' ' + (u.model || '')).trim()) + (u.condition ? ' (' + String(u.condition).toLowerCase().replace(/^cpo$/, 'certified pre-owned') + ')' : '');
           if (!_owSeen[s] && _owSample.length < 4) { _owSeen[s] = 1; _owSample.push(s); }
         });
         d._lpNamedModel = { phrase: _owM.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }).replace(/^(Cr|Hr)-(v)$/i, function (x, a) { return a.toUpperCase() + '-V'; }),
@@ -12356,11 +12396,6 @@ function populateFromData(d) {
       console.log('[LP DRIVETRAIN DIAG] asked: "' + String(d.lastInboundMsg || '').slice(0, 60) + '" | on record for the vehicle on the lead: ' + (d.voiDrivetrain || 'no'));
     }
   } catch (eDvP) {}
-  // (v9.7.480/475 STAGE 2) Certified surfaced as its own fact. The condition enum stays
-  // 'Pre-Owned' (no downstream equality check changes); this line gives the model the CPO
-  // selling points it was previously blind to.
-  if (d.isCertifiedUnit) vehicleExtras.push('THIS UNIT IS CERTIFIED (CPO) per the CRM inventory record — certified warranty, inspection, and program benefits are legitimate selling points. Lead with certified value where natural instead of generic used-car language; do not invent specific warranty terms.');
-
   // (v9.7.508) SOLD SIGNAL — ALWAYS-FIRES FULL STATE DUMP. See dev build for full incident
   // notes (Stephanie Vercher, lead 2046624365 — the v9.7.507 fix didn't resolve it on the next
   // regen, and there was no diagnostic visibility into why).
@@ -13084,6 +13119,14 @@ function populateFromData(d) {
   d._lpAudiAvailPolicy = false;   // (v9.7.861) set below when the Audi store policy decides the status
   // (v9.7.881) the policy on EVERY Audi lead, not only when the scraper flagged the unit: a sale known from a note or the transcript
   if (_audiAllAvail && !_lpOwnBySale && !d.isSoldDelivered) vehicleExtras.push('\ud83d\udfe2 STORE POLICY (Audi Lafayette): never tell a customer that a vehicle is sold, on hold, pending, spoken for or no longer available -- not even when a note, a showroom-visit note, the CRM or an earlier message says so. Do not mention a sale at all, and do not apologize for one; the Brand Specialist handles the true stock status. (A vehicle the customer bought from us is theirs; this is about inventory.)');
+  // (v9.7.943) certified, from vAuto's own mark (v9.7.480 had VinSolutions' only): see _lpCertLine
+  try {
+    var _crtLine = _lpCertLine(d, { here: _lpInvConfirmedAvailable && d._lpPresenceConfirmed && !_m2Pend && !d._lpRepNotOnLot,
+      gone: !!(d._lpSoldLog || d.isSoldDelivered || (_m2Sold && _m2Sold.counts) || (d.inventoryWarning && !_audiAllAvail) || _lpOwnBySale || (typeof _stkOwn !== 'undefined' && _stkOwn)),
+      moved: !!(typeof _ofrUnit !== 'undefined' && _ofrUnit) });
+    if (_crtLine) vehicleExtras.push(_crtLine);
+    if (_lpCertFact(d)) console.log('[LP CERTIFIED DIAG] record: ' + _lpCertFact(d) + ' | VinSolutions: ' + !!d.isCertifiedUnit + ' | ' + (_crtLine ? _crtLine.slice(0, 60) : 'nothing said'));
+  } catch (eCrt) {}
   if (_lpInvConfirmedAvailable && !(_m2Sold && _m2Sold.counts) && !_m2Pend) {
     // ── (v9.7.660) "IN STOCK" IS NOT AN ANSWER TO "IS IT BLACK" ─────────────────────────────
     // LIVE, 9/14. Vershima Tachia, Community Honda Baytown, lead 2080928005. He totalled his Civic,
@@ -27888,18 +27931,21 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
     // (v9.7.936) ...and, on a lead with no unit of its own, a color on today's lot for its model. 12/18: 26 rewrites kept back for a color
     // (10 on 12/17). An email that asks "Would you prefer the Gray XLE or the White LE?" names those colors inside a question, which the
     // check does not count as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot.
-    var lotPaint = function () { return false; };
+    var lotPaint = function () { return false; }, lotCert = false;   // (v9.7.943) a certified one of the model on the lot
     try {
       var _lpFam = !unit && !(d.stockNum || d.vin) && _lpModelFamilyKey(String(d.vehicle || d.vehicleRaw || ''));
       var _lpC = _lpFam && _lpValueFactCache[d.dealerId], _lpU = (_lpC && _lpC.inv && _lpC.inv.units) || [], _lpFr = _lpFam ? _lpInvFreshness(d.dealerId) : null;
       if (_lpFam && _lpU.length && _lpFr && _lpFr.fresh) {
         var _lpLane = _lpLeadLane(d);   // (v9.7.937) an old year with no condition shops pre-owned
-        var _lpPaints = _lpU.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === _lpFam && (!_lpLane || (String(u.condition || '').toLowerCase() === 'new' ? 'new' : 'pre') === _lpLane); })
-          .map(function (u) { return String(u.color || ''); }).join(' | ');
+        var _lpLot = _lpU.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === _lpFam && (!_lpLane || (String(u.condition || '').toLowerCase() === 'new' ? 'new' : 'pre') === _lpLane); });
+        var _lpPaints = _lpLot.map(function (u) { return String(u.color || ''); }).join(' | ');
+        lotCert = _lpLot.some(function (u) { return _lpUnitCondition(u) === 'cpo'; });
         lotPaint = function (c) { return new RegExp('\\b' + c + '\\b', 'i').test(_lpPaints); };
       }
     } catch (eLot) {}
     cIn(out).forEach(function (c) { if (c1.indexOf(c) < 0 && !(unitPaint && unitPaint.indexOf(c) >= 0) && !lotPaint(c)) why.push('stated the color "' + c + '"' + (unitPaint ? ' (this unit: ' + unit.color + ')' : ' (no color for this unit in the feed)')); });
+    // (v9.7.943) certified, when neither draft says it and no record of ours does
+    if (_lpRwStated(out, /\b(?:certified|cpo|certificad[oa]s?)\b/gi).length && !LP_CERT_RX.test(base) && !lotCert && !/^(?:yes|crm)$/.test(_lpCertFact(d))) why.push('called the car certified, and our records do not');
     // a drivetrain
     var rec = String(d.voiDrivetrain || (typeof _lpUnitDrive === 'function' ? _lpUnitDrive(unit) : '') || '').toUpperCase();
     var d1 = _lpRwStated(base, LP_DRIVE_WORD_RX).map(_lpDriveCode);
@@ -27915,6 +27961,8 @@ function _lpRewriteNewFacts(pass1, out, email, d) {
   } catch (e) {}
   return why;
 }
+// (v9.7.902) A message that steps back: how or whether to keep in touch, or what to do with their file.
+function _lpStepsBack(text) { var t = String(text || ''); return LP_CO_CHANNEL_RX.test(t) || LP_CO_RECORD_RX.test(t) || LP_CO_TIMING_RX.test(t); }
 function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   d = d || {};
   var out = [];
@@ -27943,6 +27991,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
         : (_rfLb && _rfHave.unsaid && _rfLb.pre)   // (v9.7.942) the lead does not say new or pre-owned, and some or all of these are pre-owned
         ? 'Our live inventory has ' + _rfLb.text + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names and whether it is new or pre-owned, and never call a pre-owned one new.'
         : 'Our live inventory has ' + (_rfHave.exact === 1 ? 'one ' : _rfHave.exact + ' of the ') + String(d.vehicle || d.vehicleRaw).trim() + ' in stock. Keep the first draft\'s sentence that we have ' + (_rfHave.exact === 1 ? 'one' : 'them') + ', with the color it names.')
+      + (_rfLb && _rfLb.cert ? (_rfLb.cert === _rfLb.n ? (_rfLb.n === 1 ? ' It is' : ' All of them are') : _rfLb.cert === 1 ? ' One of them is' : ' ' + _rfLb.cert + ' of them are') + ' certified pre-owned: '
+          + (_rfLb.cert === _rfLb.n ? 'the sentence that says we have ' + (_rfLb.n === 1 ? 'it' : 'them') + ' says so.' : 'keep the first draft\'s "certified" on the one it names, and never call any other one certified.') : '')   // (v9.7.943)
       + ' Never say a particular one is ready for a test drive, held or set aside for them.');
     out.push('');
   } else if (String(d.vehicle || d.vehicleRaw || '').trim() && _lpSoldLogOn(d) && !d.hasApptSet) {
@@ -28154,7 +28204,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     out.push('');
   } else if (d && d._lpInvConfirmedAvailable && d.vehicle && !_rfDcl) {   // (v9.7.874) not a reason to bring it up after they passed on it
     out.push('\u2501\u2501\u2501 THE VEHICLE IS IN STOCK \u2501\u2501\u2501');
-    out.push('The ' + String(d.vehicle) + ' is confirmed in stock today, and the email says it is here. Your text must agree: do NOT say it is gone, sold or no longer available.');
+    out.push('The ' + String(d.vehicle) + ' is confirmed in stock today, and the email says it is here. Your text must agree: do NOT say it is gone, sold or no longer available.'
+      + (/^(?:yes|crm)$/.test(_lpCertFact(d)) && !_lpStepsBack(emailText) ? ' It is certified pre-owned: where the text says it is here, it says that too ("is available, and it\'s certified").' : ''));   // (v9.7.943)
     out.push('');
   }
   // (v9.7.753) The close-out ban, in the main prompt's own words (_lpCloseOutBanText). Lead 2090131196.
@@ -28523,7 +28574,7 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   // opened "[Rep] has tried reaching you by phone"; the rewrite, told here to lead on what earns a reply and give "the actual
   // reason this visit is worth making", opened on the truck again and moved the follow-up to its third sentence.
   var _rfStepBack = false;   // (v9.7.902) the email steps back: how or whether to keep in touch, or what to do with their file
-  try { var _rfEm = String(emailText || ''); _rfStepBack = LP_CO_CHANNEL_RX.test(_rfEm) || LP_CO_RECORD_RX.test(_rfEm) || LP_CO_TIMING_RX.test(_rfEm); } catch (eRfSb) {}
+  try { _rfStepBack = _lpStepsBack(emailText); } catch (eRfSb) {}
   var _rfStepBackLine = 'The email steps back (how or whether they want to hear from us, or what to do with their file), and so does this text: right after their name, one short, warm line in your own words -- the door stays open, the timing is theirs, thanks for considering us -- and then that one question. No vehicle fact, spec, certification, price or offer, and do not bring one new thing. Do not write "There\'s no pressure" or "glad to help whenever the timing is right".';
   if (_rfPoW) {
     var _rfQoW = null; try { _rfQoW = _lpQuoteOut(d); } catch (eRfQw) {}   // (v9.7.818)

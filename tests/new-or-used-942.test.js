@@ -42,7 +42,7 @@ for (const f of BUILDS) {
 
   console.log(' 1. the lead does not say new or pre-owned:');
   check('each one on the list says which it is; a new and a certified one in the same color are two entries', () => line(www(''), /IN STOCK/),
-    '- The 2026 Pilot Touring: IN STOCK -- new 2026 Pilot Touring (Platinum White Pearl); pre-owned 2026 Pilot Touring (Radiant Red Metallic); pre-owned 2026 Pilot Touring (Platinum White Pearl).');
+    '- The 2026 Pilot Touring: IN STOCK -- new 2026 Pilot Touring (Platinum White Pearl); pre-owned 2026 Pilot Touring (Radiant Red Metallic); certified pre-owned 2026 Pilot Touring (Platinum White Pearl).');
   check('a line says to say which is which', () => NOTE.test(www('')), true);
   check('both reach the main prompt', () => { feed(LOT); const d = lead(''); sb.__L = d; run('activeFlags = new Set(); leadContext = ""; lastScrapedData = globalThis.__L;'); sb.populateFromData(d);
     const p = String(sb.__lp.buildUserPrompt(panelPayload(src, sb, { lsd: d, context: String(run('leadContext') || '') }))); return [/pre-owned 2026 Pilot Touring \(Radiant Red Metallic\)/.test(p), NOTE.test(p)]; }, [true, true]);
@@ -52,11 +52,11 @@ for (const f of BUILDS) {
 
   console.log(' 2. control: a lead that says it gets the list it had:');
   check('New: the new one only, no mark, no line', () => { const t = www('New'); return [line(t, /IN STOCK/), NOTE.test(t)]; }, ['- The 2026 Pilot Touring: IN STOCK -- 2026 Pilot Touring (Platinum White Pearl).', false]);
-  check('Used: the pre-owned ones only, no mark, no line', () => { const t = www('Used'); return [line(t, /IN STOCK/), NOTE.test(t)]; }, ['- The Pilot Touring: IN STOCK -- 2026 Pilot Touring (Radiant Red Metallic); 2026 Pilot Touring (Platinum White Pearl).', false]);
+  check('Used: the pre-owned ones only, no line; only the certified one is marked (v9.7.943)', () => { const t = www('Used'); return [line(t, /IN STOCK/), NOTE.test(t)]; }, ['- The Pilot Touring: IN STOCK -- 2026 Pilot Touring (Radiant Red Metallic); certified pre-owned 2026 Pilot Touring (Platinum White Pearl).', false]);
 
   console.log(' 3. the text rewrite is told the same:');
   check('new and pre-owned here: said apart, and never call a pre-owned one new', () => rewrite(''),
-    'Our live inventory has 3 Honda Pilot Tourings: 2 pre-owned (model year 2026) and 1 new (model year 2026) in stock. Keep the first draft\'s sentence that we have them, with the color it names and whether it is new or pre-owned, and never call a pre-owned one new. Never say a particular one is ready for a test drive, held or set aside for them.');
+    'Our live inventory has 3 Honda Pilot Tourings: 2 pre-owned (model year 2026) and 1 new (model year 2026) in stock. Keep the first draft\'s sentence that we have them, with the color it names and whether it is new or pre-owned, and never call a pre-owned one new. One of them is certified pre-owned: keep the first draft\'s "certified" on the one it names, and never call any other one certified. Never say a particular one is ready for a test drive, held or set aside for them.');
   check('the only one here is pre-owned: it says so', () => /^Our live inventory has one pre-owned Honda Pilot Touring \(model year 2026\) in stock\. .*never call a pre-owned one new\./.test(rewrite('', [LOT[1]])), true);
   check('control: only new ones, or a lead that says used -> the line as it was', () => [rewrite('', [LOT[0]]), rewrite('Used', [LOT[1]])].map(t => /^Our live inventory has one 2026 Honda Pilot Touring in stock\. Keep the first draft's sentence that we have one, with the color it names\. Never/.test(t)), [true, true]);
 }
