@@ -1,5 +1,5 @@
 /**
- * Lead Pro — vAuto Gmail inventory feed  v1.9 (new or used from vAuto's "New/Used", never inferred; in transit from vAuto's "Tags"; engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
+ * Lead Pro — vAuto Gmail inventory feed  v1.10 (sold report: new, used or certified from its "Inventory Type", and it replaces only the stores it covers; new or used from vAuto's "New/Used", never inferred; in transit from vAuto's "Tags"; engine and transmission from vAuto's "Engine" and "Transmission"; drivetrain from vAuto's "Drivetrain Type"; sheet time zone fixed; rereadAll; failed emails can be re-read; sold log by content; VinSolutions sold log and store deal logs)
  *
  * Runs inside the Gmail account that receives vAuto's scheduled inventory report (Google Apps
  * Script, free, on a 30-minute timer). For each new report email it opens the Excel attachment,
@@ -14,7 +14,8 @@
  *     one email naming the sender, so the first vAuto email tells you exactly what to allow.
  *   - New or used is each car's own mark in vAuto (New/Used). Nothing else decides it (v1.9).
  *   - New and used are kept separately (a Drive file per pool), so a used-only report never
- *     wipes the new cars, or the other way round. Ages from an older pool are carried forward to
+ *     wipes the new cars, or the other way round. A sold report replaces only the stores in it; one
+ *     that leaves stores out, or has no Inventory Type, gets you one email a day (v1.10). Ages from an older pool are carried forward to
  *     the newest report's date so every unit's age is as of the same day.
  *   - A store whose count drops below half of its last count is NOT published (a broken or
  *     filtered export must not empty a store); you get an email. Set FORCE_NEXT=true to accept it.
@@ -174,7 +175,12 @@ function _process(dry) {
           if (!isSoldLogRows(rows)) { log.push(a.getName() + ': not a vAuto report or a sold log, ignored'); return; }
           var sold = parseSoldLog(rows);
           cache.sold = mergeSold(cache.sold, sold, day);
-          log.push(a.getName() + ' (' + day + '): sold log, ' + sold.length + ' cars; ' + cache.sold.units.length + ' kept with history, newest sale ' + (cache.sold.through || 'none'));
+          var notes = soldNotes(sold, cache.sold.kept);
+          log.push(a.getName() + ' (' + day + '): sold log, ' + sold.length + ' cars; ' + cache.sold.units.length + ' kept with history, newest sale ' + (cache.sold.through || 'none') + (notes.length ? ' | ' + notes.join(' ') : ''));
+          if (notes.length && !dry && _prop('SOLD_ALERTED') !== day) {
+            PropertiesService.getScriptProperties().setProperty('SOLD_ALERTED', day);
+            _alert('Lead Pro feed: the sold report is incomplete', a.getName() + '\n\n' + notes.join('\n\n') + '\n\nFix the saved report in VinSolutions; the next one will fill it in.');
+          }
           changed = true;
           return;
         }
@@ -398,26 +404,23 @@ var SOLDLOG_ID = 'soldlog';
 var SOLD_SAFE = ['vin', 'stock', 'store', 'vehicle', 'year', 'make', 'model', 'condition', 'status', 'statusText', 'soldDate'];
 // (12/1) The emailed VinSolutions report (e.g. "Report-2458.xlsx") is a second layout: Dealer, Stock
 // Number, Year, Make, Model, Trim, Sold Date, Lead Status, Lead Status Type, Sold Datetime. It has the
-// store but no VIN and no new/used. Its dealer names -> store ids; any other dealer (Holmes Honda) is
-// dropped.
+// store but no VIN. Its dealer names -> store ids; any other dealer (Holmes Honda) is dropped. (12/23)
+// It now carries "Inventory Type": New, Used, Certified, or Unknown.
 var SOLD_DEALERS = { 'community toyota': '6189', 'community toyota tx': '6189', 'community kia': '6190', 'community kia tx': '6190',
   'community honda': '6191', 'community honda tx': '6191', 'community honda lafayette': '24399', 'community honda of lafayette': '24399', 'audi lafayette': '21135' };
 function _slFirst(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v !== undefined) return v; } return undefined; }
 function _slFirstValue(row, keys) { for (var i = 0; i < keys.length; i++) { var v = _slGet(row, keys[i]); if (v != null && String(v).trim() !== '') return v; } return null; }
 function _slHas(row, keys) { return keys.some(function (k) { return _slGet(row, k) !== undefined; }); }
 var SL_STATUS = ['SoldStatus', 'Lead Status'], SL_DATE = ['SoldDate', 'Sold Datetime', 'Sold Date'], SL_VIN = ['VehicleVIN', 'VIN'],
-  SL_STOCK = ['VehicleStockNumber', 'Stock Number'], SL_YEAR = ['VehicleYear', 'Year'], SL_MAKE = ['VehicleMake', 'Make'], SL_MODEL = ['VehicleModel', 'Model'];
-// No InventoryType: used when the stock # reads used (P1234, or letters after the digits: 63201A) or the
-// car is older than last year's models; otherwise new. Only used to pick alternatives for a sold car
-// no longer in inventory; a car still in inventory keeps vAuto's own new/used.
-function _slCondition(it, stock, year, soldDate) {
-  it = String(it || '').trim().toUpperCase();
-  if (it === 'N') return 'new';
-  if (it === 'U') return 'used';
-  var st = String(stock || '').trim().toUpperCase(), sy = soldDate ? +soldDate.slice(0, 4) : null;
-  if (/^P\d+$/.test(st) || /\d[A-Z]{1,3}$/.test(st)) return 'used';
-  if (year && sy && year < sy - 1) return 'used';
-  return st ? 'new' : null;
+  SL_STOCK = ['VehicleStockNumber', 'Stock Number'], SL_YEAR = ['VehicleYear', 'Year'], SL_MAKE = ['VehicleMake', 'Make'], SL_MODEL = ['VehicleModel', 'Model'],
+  SL_TYPE = ['InventoryType', 'Inventory Type'];
+// (12/23) New, used or certified is the log's own mark and nothing else: the stock number and the model
+// year decided it before. No mark, or Unknown: null, never guessed. Owner: "No more guessing by other means."
+function _slCondition(it) {
+  it = String(it === null || it === undefined ? '' : it).trim().toUpperCase();
+  if (it === 'N' || it === 'NEW') return 'new';
+  if (it === 'U' || it === 'USED') return 'used';
+  return (it === 'C' || it === 'CERTIFIED') ? 'cpo' : null;
 }
 var SOLD_STATUS = { 'delivered': 'sold', 'pending finance': 'pending', 'on order': 'onorder' };
 var SOLD_KEEP_DAYS = 60;
@@ -486,7 +489,7 @@ function parseSoldLog(rows) {
     if (model && trim) model = model + ' ' + trim;
     var soldDate = _slDate(_slFirstValue(r, SL_DATE));
     var rec = { vin: vin ? vin.toUpperCase() : null, stock: stock ? stock.toUpperCase() : null, store: store, vehicle: [year, make, model].filter(function (x) { return x; }).join(' ') || null,
-      year: year, make: make, model: model, condition: _slCondition(_slGet(r, 'InventoryType'), stock, year, soldDate),
+      year: year, make: make, model: model, condition: _slCondition(_slFirst(r, SL_TYPE)),
       status: SOLD_STATUS[statusText.toLowerCase()] || 'other', statusText: statusText, soldDate: soldDate };
     Object.keys(rec).forEach(function (k) { if (SOLD_SAFE.indexOf(k) < 0) throw new Error('non-safe sold field: ' + k); });
     var key = _slKey(rec);
@@ -507,24 +510,43 @@ function parseSoldLog(rows) {
 // delivered on the 28th still reads as sold on the 2nd. Inside the dates the new log covers, the
 // new log is the truth: a Pending Finance deal that is gone from it fell through, and that car is
 // available again. Records older than 60 days are dropped.
+// (12/23) That is per store. A report that names its stores speaks only for those: one saved with a single
+// dealer picked would have erased the other four stores' month and put their sold cars back on the lot. The
+// stores it left out keep what was on file, and `kept` names them.
 function mergeSold(prev, units, today) {
   var dates = units.map(function (u) { return u.soldDate; }).filter(Boolean).sort();
   var from = dates.length ? dates[0] : null;
   var cut = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) - SOLD_KEEP_DAYS * 86400000).toISOString().slice(0, 10);
-  var byKey = {};
+  var byKey = {}, covers = {}, all5 = units.some(function (u) { return !u.store; }), kept = {};
+  var mark = {};
+  units.forEach(function (u) { covers[u.store] = true; });
   ((prev && prev.units) || []).forEach(function (u) {
+    if (u.condition) mark[_slKey(u)] = u.condition;
     if (!u.soldDate || u.soldDate < cut) return;
-    if (from && u.soldDate >= from) return;
+    if (from && u.soldDate >= from) {
+      if (all5 || !u.store || covers[u.store]) return;
+      kept[u.store] = true;
+    }
     byKey[_slKey(u)] = u;
   });
   units.forEach(function (u) {
     var k = _slKey(u);
+    // A car with no mark in this report keeps the one on file.
+    if (!u.condition && mark[k]) u = Object.assign({}, u, { condition: mark[k] });
     // An undated record never replaces a dated one ("null" sorts after every date as text).
     if (!byKey[k] || (u.soldDate && (!byKey[k].soldDate || u.soldDate >= byKey[k].soldDate))) byKey[k] = u;
   });
   var all = Object.keys(byKey).map(function (k) { return byKey[k]; });
   var through = all.map(function (u) { return u.soldDate; }).filter(Boolean).sort().pop() || null;
-  return { through: through, units: all };
+  return { through: through, units: all, kept: Object.keys(kept) };
+}
+// (12/23) What to tell the owner about a sold report: stores it left out, or no new/used in it at all.
+function soldNotes(units, kept) {
+  var out = [], label = {};
+  Object.keys(DEALER_MAP).forEach(function (d) { label[DEALER_MAP[d][0]] = DEALER_MAP[d][1]; });
+  if (kept && kept.length) out.push('It has no sales for ' + kept.map(function (s) { return label[s] || s; }).join(', ') + '. Sales already on file there were kept, but new ones are missing until the report covers every store.');
+  if (units.length && !units.some(function (u) { return u.condition; })) out.push('It has no Inventory Type (New, Used, Certified), so its cars carry no new or used.');
+  return out;
 }
 /* SOLDLOG-END */
 
@@ -702,4 +724,4 @@ function _alert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, isInventoryReportName: isInventoryReportName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, normalizeRows: normalizeRows, splitByKind: splitByKind, _newUsed: _newUsed, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec, _inTransit: _inTransit };
+if (typeof module !== 'undefined') module.exports = { isSoldLogRows: isSoldLogRows, parseDealLog: parseDealLog, DEAL_SAFE: DEAL_SAFE, DEFAULT_DEAL_LOGS: DEFAULT_DEAL_LOGS, DEALER_MAP: DEALER_MAP, isInventoryReportName: isInventoryReportName, isSoldLogName: isSoldLogName, parseSoldLog: parseSoldLog, mergeSold: mergeSold, soldNotes: soldNotes, SOLD_SAFE: SOLD_SAFE, rowsFromValues: rowsFromValues, normalizeRows: normalizeRows, splitByKind: splitByKind, _newUsed: _newUsed, guardCounts: guardCounts, mergePool: mergePool, combinePools: combinePools, senderAllowed: senderAllowed, _drive: _drive, _spec: _spec, _inTransit: _inTransit };

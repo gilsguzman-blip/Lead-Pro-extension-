@@ -37,8 +37,8 @@ check('INV_SAFE matches the Data Tool', gsSafe && JSON.parse(gsSafe[1]), safe &&
 // (v1.6, 12/3) vAuto writes the drivetrain header on two lines: "Drivetrain\nType".
 const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Certified', 'Class', 'Body', 'Color', 'Interior', 'Drivetrain\nType', 'Transmission', 'Engine', 'Odometer', 'Age', 'Price', 'Deleted Date', 'Tags', 'New/Used'];
 const row = (o) => HEAD.map(h => (h in o ? o[h] : h === 'New/Used' ? 'N' : ''));   // (v1.9) N unless the row says otherwise
-const RH = ['Dealer', 'Sales Rep', 'Lead Type', 'Lead Source', 'Customer', 'Stock Number', 'Year', 'Make', 'Model', 'Trim', 'Sold Date', 'Lead Status', 'Lead Status Type', 'Sold Datetime'];
-const rr = (dealer, stock, y, mk, md, tr, st, type, dt, sd) => [dealer, 'Rep Person', 'Phone', 'Phone  Up', 'Pat Customer', stock, y, mk, md, tr, sd === undefined ? dt : sd, st, type, dt];
+const RH = ['Dealer', 'Sales Rep', 'Lead Type', 'Lead Source', 'Customer', 'Stock Number', 'Year', 'Make', 'Model', 'Trim', 'Sold Date', 'Lead Status', 'Lead Status Type', 'Sold Datetime', 'Inventory Type'];   // (12/23) Inventory Type added
+const rr = (dealer, stock, y, mk, md, tr, st, type, dt, sd, it) => [dealer, 'Rep Person', 'Phone', 'Phone  Up', 'Pat Customer', stock, y, mk, md, tr, sd === undefined ? dt : sd, st, type, dt, it === undefined ? 'New' : it];
 const SOLD_HEAD = ['GlobalCustomerID','AutoLeadID','SoldStatus','SoldDate','LeadCreatedDate','FirstName','MiddleName','LastName','CompanyName','Address','City','State','PostalCode','DayPhone','EvePhone','CellPhone','Email','EmailAlt','LeadSource','DealNumber','SellingPrice','FrontGross','BackGross','SoldNote','SalesRepName','SplitSalesRep','VehicleYear','VehicleMake','VehicleModel','VehicleStockNumber','VehicleVIN','InventoryType'];
 const srow = (st, date, y, mk, md, stock, vin, it) => SOLD_HEAD.map(h => ({ SoldStatus: st, SoldDate: date, FirstName: 'Pat', LastName: 'Customer', Address: '1 Main St', CellPhone: '5550001111',
   Email: 'pat@example.com', DealNumber: '65472', SellingPrice: '30000', FrontGross: '1200', SalesRepName: 'Rep Name', VehicleYear: y, VehicleMake: mk, VehicleModel: md,
@@ -247,6 +247,21 @@ check('...but only that address, not all of motosnap.com', F.senderAllowed('anyo
   ctx.run();
   const rep = posts[posts.length - 1].inventory.stores.soldlog.units.find(u => u.stock === 'P4941' && u.store === '6191');
   check('the emailed Report-2458.xlsx layout is read and published with its store', rep && [rep.status, rep.soldDate], ['sold', '2026-12-01T09:05']);
+  // (v1.10) Kia sells one; then a report with only Honda Baytown in it, twice in a day
+  const rpt = (id, date, rows) => ({ getId: () => id, getDate: () => new Date(date), getFrom: () => 'VinSolutions <reports@vinsolutions.com>', getSubject: () => 'Report', getAttachments: () => [{ getName: () => 'Report-1.xlsx', copyBlob: () => ({ values: [RH].concat(rows) }) }] });
+  const hondaRow = rr('Community Honda', 'P4941', 2027, 'Honda', 'HR-V', 'LX', 'Delivered', 'Sold', new Date(2026, 11, 1, 9, 5), undefined, 'Certified'), sNow = () => posts[posts.length - 1].inventory.stores.soldlog;
+  let a0 = alerts.length;
+  thread.msgs.push(rpt('r1', '2026-12-02T14:00:00Z', [hondaRow, rr('Community Kia', 'KS1', 2027, 'Kia', 'K5', 'LXS', 'Delivered', 'Sold', new Date(2026, 11, 2, 9, 0))])); ctx.run();
+  check('run(): a report that covers its stores sends no email', alerts.length - a0, 0);
+  thread.msgs.push(rpt('r2', '2026-12-03T14:00:00Z', [hondaRow])); ctx.run();
+  check('run(): a one-store report is published, the Kia sale stays, certified is read', [sNow().units.some(u => u.stock === 'KS1' && u.store === '6190'), sNow().units.find(u => u.stock === 'P4941' && u.store === '6191').condition], [true, 'cpo']);
+  check('...with one email, and nothing extra in the upload', [alerts.slice(a0), Object.keys(sNow()).sort()], [['Lead Pro feed: the sold report is incomplete'], ['count', 'store', 'units']]);
+  thread.msgs.push(rpt('r3', '2026-12-03T19:00:00Z', [hondaRow])); ctx.run();
+  check('...and not a second one the same day', alerts.length - a0, 1);
+  thread.msgs.push(rpt('r4', '2026-12-04T14:00:00Z', [hondaRow])); ctx.dryRun();
+  check('...a dry run sends none', alerts.length - a0, 1);
+  ctx.run();
+  check('...but again the next day', alerts.length - a0, 2);
   // (v1.9) one report carrying new and used, one car with no mark; then a report from before the column was added
   const nP = posts.length, nA = alerts.length, kia = (stock, veh, nu, mi) => row({ 'Dealer Name': 'Community Kia TX', 'Stock #': stock, VIN: 'V' + stock, Vehicle: veh, Odometer: mi, Age: 4, Price: 20000, 'New/Used': nu });
   const inv = (id, date, values) => ({ getId: () => id, getDate: () => new Date(date), getFrom: () => 'vAuto <reports@vauto.com>', getSubject: () => 'Merch w Gap', getAttachments: () => [mkAtt('Merch w Gap PT AT CG CC.xlsx', values)] });
@@ -265,11 +280,11 @@ check('...but only that address, not all of motosnap.com', F.senderAllowed('anyo
 
 // ---- v1.1: the VinSolutions sold log ----
 const soldVals = [SOLD_HEAD,
-  srow('Delivered', '11/28/2026 19:55', '2027', 'Toyota', 'Camry', 'VU391598', '4T1DAACK2VU391598', 'N'),
+  srow('Delivered', '11/28/2026 19:55', '2027', 'Toyota', 'Camry', 'VT0002', '4TESTVIN000000001', 'N'),
   srow('Pending Finance', '11/27/2026 10:00', '2026', 'Honda', 'CR-V', 'TE1', 'vinpend0000000002', 'N'),
   srow('On Order', '11/20/2026 9:00', '2027', 'Kia', 'K5', 'V1', 'KVINORDER00000003', 'N'),
-  srow('Delivered', '11/3/2026 18:02', '2027', 'Honda', 'CR-V', 'VE000613', 'VINDUP00000000004', 'N'),
-  srow('Delivered', '11/25/2026 12:00', '2027', 'Honda', 'CR-V', 'VE000613', 'VINDUP00000000004', 'N'),   // sold again later
+  srow('Delivered', '11/3/2026 18:02', '2027', 'Honda', 'CR-V', 'VH0001', 'VINDUP00000000004', 'N'),
+  srow('Delivered', '11/25/2026 12:00', '2027', 'Honda', 'CR-V', 'VH0001', 'VINDUP00000000004', 'N'),   // sold again later
   srow('Delivered', '11/21/2026 9:00', '2019', 'Ford', 'F-150', 'NOVIN1', '', 'U'),
   srow('Delivered', '11/21/2026 9:00', '', '', '', '', '', 'U'),                                            // no VIN, no stock: dropped
 ];
@@ -278,9 +293,9 @@ check('sold log: header found by VehicleVIN', F.rowsFromValues(soldVals).length,
 check('sold log: one record per car, latest wins', SOLD.length, 5);
 check('statuses mapped', SOLD.map(r => r.status).sort(), ['onorder', 'pending', 'sold', 'sold', 'sold']);
 check('date as text, padded', SOLD.find(r => r.stock === 'V1').soldDate, '2026-11-20T09:00');
-check('re-sold car keeps the later sale', SOLD.find(r => r.stock === 'VE000613').soldDate, '2026-11-25T12:00');
+check('re-sold car keeps the later sale', SOLD.find(r => r.stock === 'VH0001').soldDate, '2026-11-25T12:00');
 check('VIN upper-cased', SOLD.find(r => r.stock === 'TE1').vin, 'VINPEND0000000002');
-check('record shape', SOLD.find(r => r.stock === 'VU391598'), { vin: '4T1DAACK2VU391598', stock: 'VU391598', store: null, vehicle: '2027 Toyota Camry', year: 2027, make: 'Toyota', model: 'Camry',
+check('record shape', SOLD.find(r => r.stock === 'VT0002'), { vin: '4TESTVIN000000001', stock: 'VT0002', store: null, vehicle: '2027 Toyota Camry', year: 2027, make: 'Toyota', model: 'Camry',
   condition: 'new', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:55' });
 const soldTxt = JSON.stringify(SOLD);
 check('PRIVACY: no customer, deal or salesperson data survives', /Pat|Customer|Main St|5550001111|example\.com|65472|30000|1200|Rep Name/.test(soldTxt), false);
@@ -304,23 +319,43 @@ check('an undated record never replaces a dated one', F.mergeSold({ units: [{ vi
 // ---- 12/1: the emailed VinSolutions report layout (Report-2458.xlsx): store, no VIN ----
 const REP = F.rowsFromValues([RH,
   rr('Community Honda', 'P4941', 2027, 'Honda', 'HR-V', 'LX', 'Delivered', 'Sold', new Date(2026, 10, 28, 19, 20)),
-  rr('Community Toyota', 'VU376305', 2027, 'Toyota', 'Camry', 'Nightshade', 'Delivered', 'Sold', new Date(2026, 10, 30, 14, 35)),
-  rr('Community Honda Lafayette', 'P2803', 2026, 'Honda', 'CR-V Hybrid', 'Sport-L', 'On Order', 'Sold', new Date(2026, 10, 30, 17, 51)),
-  rr('Community Kia', 'V5538731', 2027, 'Kia', 'K5', 'GT-Line', 'Pending Finance', 'Sold', '', new Date(2026, 10, 27, 9, 0)),   // no Sold Datetime: Sold Date used
-  rr('Audi Lafayette', '63201A', 2020, 'Audi', 'Q5', '', 'Delivered', 'Sold', new Date(2026, 10, 20, 11, 0)),
+  rr('Community Toyota', 'VT0001', 2027, 'Toyota', 'Camry', 'Nightshade', 'Delivered', 'Sold', new Date(2026, 10, 30, 14, 35), undefined, 'Unknown'),
+  rr('Community Honda Lafayette', 'P2803', 2026, 'Honda', 'CR-V Hybrid', 'Sport-L', 'On Order', 'Sold', new Date(2026, 10, 30, 17, 51), undefined, 'Certified'),
+  rr('Community Kia', 'VK0001', 2027, 'Kia', 'K5', 'GT-Line', 'Pending Finance', 'Sold', '', new Date(2026, 10, 27, 9, 0)),   // no Sold Datetime: Sold Date used
+  rr('Audi Lafayette', '63201A', 2020, 'Audi', 'Q5', '', 'Delivered', 'Sold', new Date(2026, 10, 20, 11, 0), undefined, 'Used'),
   rr('Community Honda', 'X1', 2027, 'Honda', 'Pilot', 'EX-L', 'Active Lead', 'Active', new Date(2026, 10, 29, 10, 0)),     // open lead, not a sale
   rr('Holmes Honda', 'H1', 2027, 'Honda', 'CR-V', 'EX', 'Delivered', 'Sold', new Date(2026, 10, 29, 10, 0)),               // never Holmes
   rr('Community Toyota', '', 2027, 'Toyota', 'RAV4', 'LE', 'Delivered', 'Sold', new Date(2026, 10, 29, 10, 0)),             // no stock #: nothing to match
 ]);
 check('report layout: header found by Stock Number, recognized as a sold log', [REP.length, F.isSoldLogRows(REP)], [8, true]);
 const RS = F.parseSoldLog(REP);
-check('report: sales only, five Community stores only, rows with a stock #', RS.map(r => r.stock).sort(), ['63201A', 'P2803', 'P4941', 'V5538731', 'VU376305']);
-check('report record shape (store, model + trim, no VIN)', RS.find(r => r.stock === 'P4941'), { vin: null, stock: 'P4941', store: '6191', vehicle: '2027 Honda HR-V LX', year: 2027, make: 'Honda', model: 'HR-V LX', condition: 'used', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:20' });
-check('report: store ids', RS.map(r => r.stock + ':' + r.store).sort(), ['63201A:21135', 'P2803:24399', 'P4941:6191', 'V5538731:6190', 'VU376305:6189']);
-check('report: missing Sold Datetime falls back to Sold Date', RS.find(r => r.stock === 'V5538731').soldDate, '2026-11-27T09:00');
-check('report: new/used read from the stock # and year', RS.map(r => r.stock + ':' + r.condition).sort(), ['63201A:used', 'P2803:used', 'P4941:used', 'V5538731:new', 'VU376305:new']);
+check('report: sales only, five Community stores only, rows with a stock #', RS.map(r => r.stock).sort(), ['63201A', 'P2803', 'P4941', 'VK0001', 'VT0001']);
+check('report record shape (store, model + trim, no VIN)', RS.find(r => r.stock === 'P4941'), { vin: null, stock: 'P4941', store: '6191', vehicle: '2027 Honda HR-V LX', year: 2027, make: 'Honda', model: 'HR-V LX', condition: 'new', status: 'sold', statusText: 'Delivered', soldDate: '2026-11-28T19:20' });
+check('report: store ids', RS.map(r => r.stock + ':' + r.store).sort(), ['63201A:21135', 'P2803:24399', 'P4941:6191', 'VK0001:6190', 'VT0001:6189']);
+check('report: missing Sold Datetime falls back to Sold Date', RS.find(r => r.stock === 'VK0001').soldDate, '2026-11-27T09:00');
+// (v1.10, 12/23) Owner: "Sold log has that field added now new/used/certified"
+check('report: new, used or certified is its own Inventory Type, whatever the stock # looks like; Unknown is no mark', RS.map(r => r.stock + ':' + r.condition).sort(), ['63201A:used', 'P2803:cpo', 'P4941:new', 'VK0001:new', 'VT0001:null']);
+const slc = (it, head) => { const o = { 'Dealer': 'Community Honda', 'Stock Number': 'P1234', Year: 2019, 'Lead Status': 'Delivered', 'Sold Datetime': '12/1/2026 10:00' }; if (it !== undefined) o[head || 'Inventory Type'] = it; return F.parseSoldLog([o])[0].condition; };
+check('...every form of the mark, under either header', [['New'], ['used '], ['CERTIFIED'], ['N', 'InventoryType'], ['U', 'InventoryType'], ['C', 'InventoryType'], ['Unknown'], [''], [null], []].map(a => slc(...a)), ['new', 'used', 'cpo', 'new', 'used', 'cpo', null, null, null, null]);
 check('report PRIVACY: no customer, sales rep or lead source', /Pat Customer|Rep Person|Phone  Up/.test(JSON.stringify(RS)), false);
 const RM = F.mergeSold({ units: [{ vin: null, stock: 'P4941', store: '6190', soldDate: '2026-11-15T10:00', status: 'sold' }] }, RS, '2026-12-01');
+{ // (v1.10) a report speaks only for the stores in it
+  const o = (stock, store, d, x) => Object.assign({ vin: null, stock, store, soldDate: '2026-12-' + d + 'T10:00', status: 'sold', condition: 'used' }, x);
+  const five = { units: [o('H1', '6191', '03'), o('H2', '6191', '04', { status: 'pending' }), o('T1', '6189', '05'), o('K1', '6190', '06', { status: 'onorder' }), o('OLD', '6190', '01')] };
+  const one = F.mergeSold(five, [o('H1', '6191', '03', { condition: 'new' }), o('H3', '6191', '02')], '2026-12-23');
+  check('merge: a one-store report releases that store\'s fallen-through deal and keeps the other stores\' sales', one.units.map(u => u.stock).sort(), ['H1', 'H3', 'K1', 'OLD', 'T1']);
+  check('...and names the stores it left out in its own dates', (one.kept || []).sort(), ['6189', '6190']);
+  const all = F.mergeSold(five, [o('H1', '6191', '02'), o('T9', '6189', '05'), o('K9', '6190', '06')], '2026-12-23');
+  check('merge: a report with every store replaces them all, nothing to name', [all.units.map(u => u.stock).sort(), all.kept], [['H1', 'K9', 'OLD', 'T9'], []]);
+  const noStore = F.mergeSold(five, [{ vin: 'V9', stock: 's', store: null, soldDate: '2026-12-02T10:00', status: 'sold' }], '2026-12-23');
+  check('merge: the VIN export names no store, so it still speaks for all of them', noStore.units.map(u => u.stock).sort(), ['OLD', 's']);
+  const bare = [o('H1', '6191', '03', { condition: null }), o('H8', '6191', '03', { condition: null })], kept = F.mergeSold(five, bare, '2026-12-23');
+  check('merge: a car with no mark keeps the one on file; a new one stays unmarked; the report itself is not altered', [['H1', 'H8'].map(s => kept.units.find(u => u.stock === s).condition), bare[0].condition], [['used', null], null]);
+  check('merge: a mark in the report wins over the one on file', one.units.find(u => u.stock === 'H1').condition, 'new');
+  const notes = F.soldNotes || (() => ['(none)']);
+  check('notes: stores left out are named; no Inventory Type at all is said; a complete report says nothing', [notes([o('a', '6191', '03')], ['6190', '21135']), notes(bare, []), notes([bare[0], o('a', '6191', '03')], []), notes([], [])],
+    [['It has no sales for Kia Baytown, Audi Lafayette. Sales already on file there were kept, but new ones are missing until the report covers every store.'], ['It has no Inventory Type (New, Used, Certified), so its cars carry no new or used.'], [], []]);
+}
 check('merge: same stock # at another store is a different car', RM.units.filter(u => u.stock === 'P4941').map(u => u.store).sort(), ['6190', '6191']);
 
 // history: the log is month to date
@@ -332,11 +367,11 @@ const prev = { units: [
 ] };
 const M = F.mergeSold(prev, SOLD, '2026-11-30');
 check('history kept before the new log, 60-day limit, fallen-through deal released', M.units.map(u => u.vin || u.stock).sort(),
-  ['4T1DAACK2VU391598', 'KVINORDER00000003', 'NOVIN1', 'OCT', 'VINDUP00000000004', 'VINPEND0000000002']);
+  ['4TESTVIN000000001', 'KVINORDER00000003', 'NOVIN1', 'OCT', 'VINDUP00000000004', 'VINPEND0000000002']);
 check('in-range record comes from the new log', M.units.find(u => u.vin === 'VINPEND0000000002').soldDate, '2026-11-27T10:00');
 check('through', M.through, '2026-11-28T19:55');
 const Dec1 = F.mergeSold(M, [{ vin: 'DEC', stock: 'd', soldDate: '2026-12-01T10:00', status: 'sold' }], '2026-12-01');
-check('Dec 1 log (one day) still remembers Nov 28', Dec1.units.some(u => u.vin === '4T1DAACK2VU391598'), true);
+check('Dec 1 log (one day) still remembers Nov 28', Dec1.units.some(u => u.vin === '4TESTVIN000000001'), true);
 
 // payload carries the sold log as its own entry
 const PS = F.combinePools({ new: cache.new, sold: M });

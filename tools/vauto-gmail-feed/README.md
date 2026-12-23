@@ -30,6 +30,10 @@ deal data) and keeps 60 days of history, so the month-to-date log on the 1st doe
 28th. VinSolutions' domain is allowed by default; if its emails come from elsewhere, the first one
 tells you what to add to `ALLOWED_SENDERS`. Otherwise drop the .csv into the Data Tool's
 Inventory box with the two vAuto files.
+- **Inventory Type** (added 12/23: New, Used, Certified) is where a sold car's new or used comes from (v1.10). Nothing else
+  decides it; Unknown is left unmarked, and a car with no mark in a report keeps the one on file.
+- **All five stores** belong in the report. It replaces the sales of the stores in it and no others (v1.10), so one saved
+  with a single dealer picked cannot erase the rest; you get one email a day naming the stores it left out.
 
 ### Store deal log (live Google Sheet)
 The Lafayette deal log ("NOVEMBER 26": tabs **HONDA** = Honda Lafayette, **AUDI** = Audi Lafayette)
@@ -68,6 +72,7 @@ That's it. It now runs every 30 minutes on its own.
 the Drivetrain Type column: paste the new `Code.gs` and save. No new permission and no setup run. v1.7 (12/4) reads
 the Engine and Transmission columns the same way: paste and save; the next report carries them (or run **reread** once).
 v1.9 (12/23) reads the New/Used column: paste and save, once the scheduled reports carry it. No new permission and no setup run.
+v1.10 (12/23) reads the sold report's Inventory Type and protects the stores a report leaves out: paste and save, the same way.
 Do not run **rereadAll** that week: reports from before the column was added are refused, one email each.
 
 ## 3. First report
