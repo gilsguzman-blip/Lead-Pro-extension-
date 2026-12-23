@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('form-drive-916.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer evening times today
 // (v9.7.916) A LEAD FORM'S VEHICLE FIELD IS NOT THE CUSTOMER RAISING THE DRIVETRAIN. Kia Baytown lead 3128579498 (12/10, TrueCar):
 // the whole inquiry was the form's "VEHICLE: 2025 Toyota 4Runner Limited RWD Heritage Blue / PORTOBELLO", and it read as "They asked
 // about the drivetrain" -- both drafts opened "the 4Runner ... is rear-wheel drive". Owner: "Model is announcing the drivetrain again

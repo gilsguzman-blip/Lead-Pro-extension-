@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('render-checks-846.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer times today
 // (v9.7.846) FROM SATURDAY 10/31, ON 9.7.845: A TIME TODAY THAT HAD PASSED, STORE HOURS THE 842 CHECK MISSED, A STREET ADDRESS COPIED
 // FROM THE THREAD, AND A LOGISTICS ANSWER FULL OF FIGURES. Honda Lafayette CarGurus lead 2108097289: at 9:13 AM the draft offered "9 AM
 // or 10 AM today" (the agent changed it to 10 AM or 2 PM) and said "We're open until 7 today and from 9 to 7 Monday". Audi Lafayette

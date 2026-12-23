@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.940 (Commercial. CHRISTMAS EVE, NEW YEAR'S EVE AND THE TWO CLOSED DAYS, HELD EVERYWHERE A TIME IS NAMED, AND A HOLIDAY WISH. Owner, 12/23: "For Christmas Eve, we're closing early do not suggest an appointment past 4pm, Christmas day we're closed so push next appointments to Saturday. New Year's eve the same thing. Closed New Year's day push next appointment to Saturday." and "add a little holiday cheer into messaging for Christmas and New Year". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. The appointment engine already did this (894 and 895: the last time on an eve is 4:00 PM, then Saturday); four paths beside it did not. (1) THE DAY THEY NAMED was checked against the weekly hours only: "Friday works for me" on 12/23 told the model to LOCK IN Friday, Christmas Day, and offer no other day. A named day that is a holiday is now a closed day, with the reason, and moves to the next open one (the page reading, the generate-time reading and "I am off Friday"). (2) THE TIME THEY CAN MAKE: "I get off at 5" on Christmas Eve got "5:30 PM today" and "6:00 PM today" (8:00 PM was assumed as closing, at every store, every day). Those slots now end an hour before that day's own closing, and on an eve they cannot reach in time the prompt says so and gives two Saturday times. (3) THE PROMPT: the early-close line says what to do with a later time they name, the hours block lists the special days, and the logistics line no longer says to confirm a time the calendar rules out. (4) THE DRAFT: _lpEveTimeGuard moves a time after 4:00 PM on an eve to one we can keep (or to the next open day when today is done), an evening to an afternoon, and says why when it was the customer's own time; sentences about our closing time, a call, or what they asked for, and a booked appointment, are left alone. _lpHolidayTimeGuard also reads an invitation with no clock time ("would tomorrow or Saturday work for you to come in?" on 12/24) and is no longer switched off by a wish in the same sentence. "Closing early at 5 PM" is our hours, not an offer. (5) THE WISH: one short line before the signature in the text, the email and the voicemail, Merry Christmas from 12/20 through 12/25 and Happy New Year from 12/26 through 1/5, asked for in the main prompt and the text rewrite and added when a draft has none (_lpCheerEnsure); in Spanish in a Spanish message, Happy Holidays to a customer who uses another greeting; once per customer per holiday; none for a customer who is done with us, in a hard moment, or upset. [LP HOLIDAY WISH DIAG] and [LP EVE TIME GUARD] say what happened; LEADPRO_HOLIDAY_CHEER turns the wish off. TESTS: NEW holiday-week-940.test.js (76 per build, 152; 50 per build fail on 939, the rest are controls; 62 of 62 mutations killed). NEW tests/lib/ordinary-day.js: seven suites whose drafts offer times today run on an ordinary day's clock when the real day is an eve or a holiday. The whole list was also run with the clock on 12/24, 12/25 and 12/31: 0 failed. VERIFIED: run-all 395 suites, 13,033 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.939.)
 // Lead Pro -- popup.js  v9.7.939 (Commercial. THE FILE QUESTION IS THE DEFAULT CLOSE-OUT, AND THREE SMALL FIXES FROM THE 12/22 REVIEW. Owner, 12/23: "fix 1,2 and 3 and make the file question default and keep other three in rotation. Also fix the KBB within the $500 line It's not necessary." Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) Audi Lafayette leads 3134069066 and 3134539502: "Would you like your Audi Brand Specialist, <her own first name>, to send you a walkaround video?", signed by her as the Concierge. Until a Brand Specialist is assigned, VinSolutions lists the agent in both fields; 757 read that for the pricing line only. Now _lpAudiSpecialist is the one Brand Specialist there is to name, or nobody ("one of our Audi Brand Specialists"), in the persona block, the walkaround lines, the owner-offer block, the text rewrite and the walkaround guard; a new guard takes the signer's own name out of that role in a draft, since messages already sent on such a lead carry it. A real Brand Specialist is named as before, and a signer whose title is Brand Specialist is left alone. (2) Honda Lafayette lead 3132403251: Expand came back with "...before deciding whether to make the trip. That gives you a chance to see the car before deciding whether to come in." It had grown, so it shipped. An expanded text whose statements repeat (the same four words running, or most of one sentence's own words found in another; questions, names and colors left out) is sent back once, told which two sentences; if the retry fails, the text that was on screen goes back (meta.expand retried:kept:original:<why>, which reporter v1.29 counts as kept), unless its times are no longer the ones offered. Over 432 texts from past feedback exports the check reads that one only. The Expand chip also asks for each thing once. (3) The last stalled rung starts with the file question (keep it open, or close it out); how they want to hear from us, the timing, and one last useful thing are the rotation. On 12/22 six leads were moved off the channel question to the file question, and none the other way (754 had made the channel ask the default). The angle table reads "keep the file open" and "close your file" as a step-back too. (4) The trade line no longer says appraisals are within $500 of the final value. TESTS: NEW file-question-939.test.js (28 per build, 56; 20 per build fail on 938, the rest are controls or already held; 41 of 41 mutations killed). Updated by design: stalled-phase, regen-variance and stuck-leads-784 (they pinned the channel ask as the default). VERIFIED: run-all 394 suites, 12,881 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.938.)
 // Lead Pro -- popup.js  v9.7.938 (Commercial. THE DELIVERY QUESTION, AS PEOPLE ASK IT, AND A PLAIN ANSWER. Owner, 12/22: "rules for delivery are supposed to be in place that would let the customer know we don't deliver but will coordinate with a carrier they choose. We can also offer suggestions that we had picked out. What happened to that logic??" and "build 9.7.938 with the wider detector and the plainer answer". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3133250047 (12/22, CarGurus, on 937): "I also wanted to ask if the free delivery was still an option for this vehicle, I ask because I'm easily about 8-9 hrs away". The 806 logic was in place, but LP_SHIP_ASK_RX read "delivery" only right against "option" or "available" or in "can you deliver" / "ship it to me", so no transport block reached the prompt; the out-of-area rule said transport is a late-stage topic, and the text that went out read "I'll confirm whether free delivery applies to this Civic". (1) A second reader, LP_SHIP_ASK_MORE_RX: "free delivery" or "free shipping" anywhere; delivery or shipping called an option, available, possible or included with words between; "do you offer / do / have delivery"; "can I get it delivered", "can it be shipped"; "what about shipping"; a bare "Delivery?". Not read: "my" or "our delivery", "take delivery", a delivery date or time, delivery miles. A car delivered or shipped to the dealership or store is set aside before reading (since 806 "delivered to the dealership" read as a question, because "to [a word]" took any word). (2) The answer, in the main prompt and the text rewrite: we do not deliver or ship vehicles ourselves (when they asked about free delivery: "so there is no free delivery from us"); we gladly coordinate the pickup with a transport company they choose, and suggest the lead's two carriers from the list; said as a fact, never "I will check / confirm whether delivery is available or free". The distance and out-of-area rules point at it and drop "do not volunteer that we do not deliver" when they asked; a CarGurus deal-builder delivery request keeps its late-stage timing only when they did not also ask in a message. TESTS: NEW delivery-ask-938.test.js (17 per build, 34; 11 per build fail on 937, the rest are controls; 24 of 24 mutations killed). Updated by design: transport-interior-806 and ship-ask-822 (they matched the 806 wording "they arrange the transport company, and we coordinate the pickup with the shipper"). VERIFIED: run-all 393 suites, 12,821 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.937.)
 // Lead Pro -- popup.js  v9.7.937 (Commercial. ONE FROM THE 12/19 REVIEW: A COUNT OF THE LOT, LABELED WITH THE LEAD'S YEAR. Owner, 12/20: "Build 937". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): after Expand the text read "I'd be happy to check our 28 pre-owned 2016 Honda Pilots". Neither the first draft nor the email has a 28 or a 2016. Since 935 a stalled follow-up gets the lot's inventory; the lead named a 2016 Pilot with no condition, so every Pilot counted, new and pre-owned, of every year, and the text rewrite was told "Our live inventory has 28 of the 2016 Honda Pilot in stock". (1) A lead that names a model year two or more years old and gives no condition shops pre-owned; the lead's own condition always wins. The 936 lot-color check reads the same lane. (2) The inventory answer's heading carries a year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026 PILOT" over pre-owned 2019-2023 Pilots), and a line says which units are that year and to name each by its own. (3) The rewrite's in-stock line says what the units are: "3 pre-owned Honda Pilots (model years 2019 to 2023) in stock, and none of them is a 2016", new and pre-owned said apart; when every unit is their year the line is as it was. (4) The rewrite keeps its first draft when it states a number in neither the first draft nor the email (new-fact:number in the report's rewrite table). Backed: digits or a number word there, "36k" for 36,000 and the other way round, the vehicle's name, a phone number; an appointment time keeps its own check. Shorter and Expand already refused a new number and are unchanged. TESTS: NEW count-year-937.test.js (25 per build, 50). Updated by design: offer-refine-783 (a control's rewrite offered "the 2025 SE", a year in neither the first draft nor the email, which the number check now keeps back) and appt-noveh-913 (its clock is pinned to a Monday; on a Saturday evening the real clock moved "Friday at 2 PM" to Saturday, on 936 as well). NON-VACUITY against v9.7.936: 16 of 25 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 392 suites, 12,781 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.936.)
@@ -963,7 +964,7 @@ var _LP_WDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Sa
 function _lpHolidayTimeGuard(text, channel) {
   try {
     var s = String(text || '');
-    if (!s || !LP_CHIP_CLOCK_RX.test(s)) return text;
+    if (!s || !(LP_CHIP_CLOCK_RX.test(s) || LP_ASK_IN_RX.test(s))) return text;
     var d0 = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || {};
     var now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }));
     var hits = [], out = s;
@@ -975,9 +976,18 @@ function _lpHolidayTimeGuard(text, channel) {
       var hMon = _LP_MONTHS[H.getMonth()], nMon = _LP_MONTHS[N.getMonth()];
       out = out.split('\n').map(function (line) {
         return line.split(/(?<=[.!?])\s+/).map(function (sent) {
-          if (!LP_CHIP_CLOCK_RX.test(sent) || /\bclosed\b|thanksgiving|christmas|new year/i.test(sent)) return sent;
-          var r = sent;
-          if (k === 0) r = r.replace(/\btoday\b/gi, function (m) { hits.push(m); return nW; });
+          // (v9.7.940) An invitation counts with no clock time in it too ("would tomorrow or Saturday work for you to come in?" on Christmas
+          // Eve). A wish, or "before Christmas", in the sentence is not a statement about the closed day; "closed for Christmas" is.
+          var plain = sent.replace(new RegExp(LP_WISH_RX.source, 'gi'), '').replace(/\b(?:before|this|until|till) (?:christmas|the new year|new year['’]?s|thanksgiving)\b(?! day)|\b(?:christmas|new year['’]?s) eve\b/gi, '');
+          if (!(LP_CHIP_CLOCK_RX.test(sent) || LP_ASK_IN_RX.test(sent)) || /\bclosed\b|thanksgiving|christmas|new year/i.test(plain)) return sent;
+          var r = sent, part = '(?:\\s+(?:morning|afternoon|evening|night))?', hol = '(?:' + (k === 1 ? 'tomorrow|' : '') + (k === 0 ? 'today|' : '') + hW + ')\\b' + part;
+          if (k === 1) r = r.replace(/\btomorrow\s*\(([^)]*)\)/gi, function (m, g) { if (g.indexOf(hW) < 0 && !new RegExp('\\b' + H.getDate() + '\\b').test(g)) return m; hits.push(m); return nW + ', ' + nMon + ' ' + N.getDate(); })
+                         .replace(new RegExp('\\btomorrow,\\s+(?=' + hW + '\\b)', 'gi'), '');
+          // the next open day is already offered beside it: the closed one just goes
+          r = r.replace(new RegExp(',\\s*' + hol + ',?\\s+(or|and)\\s+(?:on\\s+)?(?=' + nW + '\\b)', 'gi'), function (m, a) { hits.push(m.slice(1).trim()); return ' ' + a + ' '; })
+               .replace(new RegExp('\\b' + hol + ',?\\s+or\\s+(?:on\\s+)?(?=' + nW + '\\b)', 'gi'), function (m) { hits.push(m.trim()); return ''; })
+               .replace(new RegExp('(\\b' + nW + '\\b' + part + '),?\\s+or\\s+(?:on\\s+)?' + hol + '(?!,?\\s+(?:' + hMon + '|at\\b))', 'gi'), function (m, a) { hits.push(m); return a; });
+          if (k === 0) r = r.replace(/\btoday\b|\btonight\b/gi, function (m) { hits.push(m); return nW; }).replace(/\bthis (morning|afternoon|evening)\b/gi, function (m, a) { hits.push(m); return nW + ' ' + a; });
           if (k === 1) r = r.replace(/\btomorrow\b(?!\s*\()/gi, function (m) { hits.push(m); return nW; });
           if (k >= 1) r = r.replace(new RegExp('\\b' + hW + '\\b', 'g'), function (m) { hits.push(m); return nW; });
           r = r.replace(new RegExp('\\b' + hMon + '\\.?\\s+' + H.getDate() + '(?:st|nd|rd|th)?\\b', 'g'), function (m) { hits.push(m); return nMon + ' ' + N.getDate(); })
@@ -991,11 +1001,229 @@ function _lpHolidayTimeGuard(text, channel) {
     return out;
   } catch (e) { return text; }
 }
+// ── (v9.7.940) THE TWO EVES AND THE TWO CLOSED DAYS, HELD EVERYWHERE A TIME IS NAMED ──────────────────────────────────
+// Owner, 12/23: "For Christmas Eve, we're closing early do not suggest an appointment past 4pm, Christmas day we're closed so push
+// next appointments to Saturday. New Year's eve the same thing. Closed New Year's day push next appointment to Saturday."
+// The appointment engine already did this (v9.7.894/895). Four paths beside it did not: a day the customer named was checked against the
+// weekly hours only ("Friday works" on 12/23 -> "LOCK IN Friday - do NOT offer any other day", which is Christmas Day); the time they said
+// they get off was offered back past closing ("5:30 PM today or 6:00 PM today" on Christmas Eve); and a draft that named a late time on an
+// eve, or asked them in on the closed day with no clock time, went out as written.
+function _lpCentralNow() { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })); }
+// The date a day name means when somebody says it now: today counts, otherwise the next one.
+function _lpNextDateOf(day, now) {
+  var i = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].indexOf(String(day || '').trim().toLowerCase());
+  if (i < 0) return null;
+  var n = now || _lpCentralNow(), d = new Date(n); d.setDate(n.getDate() + ((i - n.getDay() + 7) % 7));
+  return d;
+}
+// The holiday that closes the next <day>, or ''.
+function _lpDayHoliday(day, now) { var d = _lpNextDateOf(day, now); return d ? _lpHolidayName(d) : ''; }
+// The last appointment of a day in minutes: an hour before that day's closing (the v9.7.869 rule), so 4:00 PM on the two eves.
+// null when the store is closed that day or its hours are not on file.
+function _lpLastApptMins(d, dealerId) {
+  try {
+    if (!d || _lpHolidayName(d)) return null;
+    var h = STORE_HOURS[String(dealerId || '')]; if (!h) return null;
+    var m = /-\s*(\d{1,2})(?::(\d{2}))?\s*([AP])M/i.exec(String(d.getDay() === 0 ? h.sunday : d.getDay() === 6 ? h.saturday : h.weekday)); if (!m) return null;
+    var c = (parseInt(m[1], 10) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+    if (_lpEarlyCloseName(d)) c = Math.min(c, LP_EARLY_CLOSE_MINS);
+    return c - 60;
+  } catch (e) { return null; }
+}
+function _lpMinsFmt(t) { return ((Math.floor(t / 60) % 12) || 12) + ':' + ('0' + (t % 60)).slice(-2) + (t >= 720 ? ' PM' : ' AM'); }
+function _lpDayMd(d) { return d ? _LP_WDAYS[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() : 'the next open day'; }
+// A holiday or an early-close day within the calendar's window.
+function _lpSpecialDayNear(now) {
+  var n = now || _lpCentralNow();
+  for (var k = 0; k <= 8; k++) { var d = new Date(n); d.setDate(n.getDate() + k); if (_lpHolidayName(d) || _lpEarlyCloseName(d)) return true; }
+  return false;
+}
+// A holiday wish, and the words that ask somebody in.
+var LP_WISH_RX = /\bmerry (?:christmas|x-?mas)\b|\bhappy (?:holidays?|new year(?:['’]?s)?|hanukkah|chanukah|kwanzaa)(?!['’]?s?\s+(?:day|eve))\b|\bseason['’]?s greetings\b|\b(?:have|had|having|enjoy|wish(?:ing)?)\b[^.!?\n]{0,50}\b(?:christmas|holidays?|holiday season|new year)\b|\bfeliz (?:navidad|a[ñn]o(?: nuevo)?)\b|\bfelices fiestas\b|\bpr[óo]spero a[ñn]o\b/i;
+var LP_ASK_IN_RX = /\b(?:come|coming|stop|stopping|swing|swinging|drop|head)\s+(?:on\s+)?(?:in|by|over|down|out|see|to see)\b|\b(?:visit|appointment|test[- ]drive|in person)\b|\bsee (?:it|you|them)\b|\b(?:get|have|bring) you (?:in|here|scheduled|set up)\b|\bworks?\s+(?:for|best|better|well)\b|\bworks?\s*\?|\bmake it (?:in|over|here|by)?\b|\bare you (?:free|available|around|open)\b|\bwhat (?:time|day)\b|\bwhich (?:time|day)\b/i;
+// A time after the last appointment on Christmas Eve or New Year's Eve becomes one we can keep: 4:00 PM or earlier that day, or the next open
+// day when today has no time left. A sentence that says when we close, what they asked for, or what we cannot do is left as written.
+var LP_EVE_LEAVE_RX = /\bclos(?:e|es|ed|ing)\b|\bopen\s+(?:until|till|til|from|to)\b|\b(?:until|till|hours|latest|cannot|unable|instead|unfortunately)\b|\bno later than\b|\blast appointment\b|\b(?:can|won|don|couldn|isn|aren)['’]t\b|\byou(?:['’]d)? (?:said|say|mentioned|asked|wanted|suggested|told|get|got|are off|work)\b|\boff (?:work|at)\b|\b(?:I|we)(?:['’]ll| will| can)\s+(?:call|text|follow|send|reach|check|email|give you a call)\b/i;
+var LP_EVE_CLOCK_RX = /\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s?([ap])m\b|\b(1[0-2]|0?[1-9]):([0-5]\d)\b(?!\s?[ap]\.?m)|\b(?:at|around|by)\s+(1[0-2]|[1-9])\b(?=\s*(?:today|tonight|tomorrow|on\s|or\s|this\s|[?,.!]|$))/gi;
+function _lpEveClocks(sent) {
+  var t = [], m; LP_EVE_CLOCK_RX.lastIndex = 0;
+  while ((m = LP_EVE_CLOCK_RX.exec(sent))) {
+    var h = parseInt(m[1] || m[4] || m[6], 10), mi = parseInt(m[2] || m[5] || '0', 10), pre = m[6] ? m[0].length - m[6].length : 0;
+    var pm = m[3] ? /p/i.test(m[3]) : (h === 12 || h < 8);
+    t.push({ i: m.index + pre, end: m.index + m[0].length, mins: (h % 12 + (pm ? 12 : 0)) * 60 + mi, bare: !m[3] });
+  }
+  return t;
+}
+// Every day named in a sentence, in order; words that belong together ("tomorrow (Thursday, December 24)") are one day, and a date outranks a name.
+function _lpSentDays(sent, now) {
+  var r = [], m, rx = /\b(today|tonight|this (?:morning|afternoon|evening))\b|\b(tomorrow)(?:\s+(?:morning|afternoon|evening|night))?\b|\b(sun|mon|tues|wednes|thurs|fri|satur)day(?:\s+(?:morning|afternoon|evening|night))?\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b|\b(1[0-2]|[1-9])\/([12]\d|3[01]|[1-9])\b|\b(christmas eve|new year['’]?s eve)\b/gi;
+  while ((m = rx.exec(sent))) {
+    var d = null, exact = false;
+    if (m[1]) d = new Date(now);
+    else if (m[2]) { d = new Date(now); d.setDate(now.getDate() + 1); }
+    else if (m[3]) d = _lpNextDateOf(m[3] + 'day', now);
+    else if (m[8]) { d = new Date(now.getFullYear(), 11, /christmas/i.test(m[8]) ? 24 : 31); exact = true; }
+    else {
+      var mo = m[4] ? ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[4].toLowerCase().slice(0, 3)) : parseInt(m[6], 10) - 1;
+      d = new Date(now.getFullYear(), mo, parseInt(m[5] || m[7], 10)); exact = true;
+      if (d.getTime() < now.getTime() - 180 * 86400000) d.setFullYear(d.getFullYear() + 1);
+    }
+    var g = { i: m.index, end: m.index + m[0].length, d: d, exact: exact }, last = r[r.length - 1];
+    if (last && /^[\s,(]*$/.test(sent.slice(last.end, g.i))) { last.end = g.end; if (exact || !last.exact) { if (exact) { last.d = d; last.exact = true; } } }
+    else r.push(g);
+  }
+  r.forEach(function (g) { if (/^\)/.test(sent.slice(g.end)) && sent.slice(g.i, g.end).indexOf('(') >= 0) g.end++; });
+  return r;
+}
+function _lpDayForClock(sent, t, days) {
+  if (!days.length) return null;
+  for (var a = 0; a < days.length; a++) if (days[a].i >= t.end && /^[\s,(]*(?:on\s+)?$/i.test(sent.slice(t.end, days[a].i))) return days[a];
+  for (var b = days.length - 1; b >= 0; b--) if (days[b].end <= t.i && /^[\s,]*(?:at|around|by|for)?\s*$/i.test(sent.slice(days[b].end, t.i))) return days[b];
+  return days.slice().sort(function (x, y) {
+    var dx = x.i >= t.end ? x.i - t.end : t.i - x.end, dy = y.i >= t.end ? y.i - t.end : t.i - y.end; return dx - dy; })[0];
+}
+function _lpEveTimeGuard(text, channel) {
+  try {
+    var s = String(text || ''); if (!s) return text;
+    var d0 = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || {}, now = _lpCentralNow(), near = false;
+    for (var k = 0; k <= 13 && !near; k++) { var q = new Date(now); q.setDate(now.getDate() + k); near = !!_lpEarlyCloseName(q); }
+    if (!near) return text;
+    var hits = [], engine = null, booked = d0.hasApptSet ? String(d0.apptDetails || '') + ' ' + String(d0.context || '') + ' ' + String(d0.history || '') : '';
+    var same = function (x, y) { return x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); };
+    var one = function (sent) {
+      if (LP_EVE_LEAVE_RX.test(sent)) return sent;
+      var days = _lpSentDays(sent, now), eves = days.filter(function (g) { return g.d && _lpEarlyCloseName(g.d); });
+      if (!eves.length) return sent;
+      var E = eves[0].d, isToday = same(E, now), en = _lpEarlyCloseName(E), last = LP_EARLY_CLOSE_MINS - 60;
+      var mine = _lpEveClocks(sent).filter(function (t) { var g = _lpDayForClock(sent, t, days); return g && g.d && same(g.d, E); });
+      var late = mine.filter(function (t) { return t.mins > last && !(booked && booked.indexOf(_lpMinsFmt(t.mins)) >= 0); });
+      var eveWord = /\b(?:this evening|tonight)\b|\b(?:tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\s+(?:evening|night)\b/i;
+      var dayText = function (g) { return sent.slice(g.i, g.end); };
+      var evening = eves.some(function (g) { return same(g.d, E) && eveWord.test(dayText(g)); }) && (mine.length > 0 || LP_ASK_IN_RX.test(sent));
+      if (!late.length && !evening) return sent;
+      // what we can still offer on that day
+      var pool = [last, last - 45, last - 90], roll = false;
+      if (isToday) {
+        if (!engine) { try { engine = computeAppointmentTimes(d0.store || (typeof selectedStore !== 'undefined' ? selectedStore : ''), d0.autoLeadId || undefined) || {}; } catch (e) { engine = {}; } }
+        var c1 = engine.dayLabel === 'today' ? _lpEveClocks(String(engine.time1 || ''))[0] : null;
+        pool = c1 ? pool.filter(function (p) { return p >= c1.mins; }) : [];
+        if (!pool.length) roll = true;
+      }
+      var edits = [];
+      if (roll) {   // nothing left today: the next open day, at two of its morning times
+        var N = _lpNextOpenAfter(E, d0.dealerId); if (!N) return sent;
+        var np = [600, 690];
+        if (mine.length > 2) return sent;
+        mine.forEach(function (t, i) { edits.push({ i: t.i, end: t.end, r: _lpMinsFmt(np[i]) }); });
+        eves.forEach(function (g) { if (same(g.d, E)) edits.push({ i: g.i, end: g.end, r: _LP_WDAYS[N.getDay()] }); });
+      } else {
+        var ok = mine.filter(function (t) { return late.indexOf(t) < 0; });
+        if (late.length) {
+          var free = pool.filter(function (p) { return ok.every(function (t) { return Math.abs(t.mins - p) >= 45; }); });
+          var set = ok.map(function (t) { return t.mins; }).concat(free.slice(0, late.length)).sort(function (a, b) { return a - b; });
+          var slots = ok.concat(late).sort(function (a, b) { return a.i - b.i; });
+          if (!set.length) return sent;
+          if (set.length === slots.length) slots.forEach(function (t, i) { if (t.mins !== set[i]) edits.push({ i: t.i, end: t.end, r: _lpMinsFmt(set[i]).replace(t.bare ? / [AP]M$/ : /$^/, '') }); });
+          else {   // fewer times left than the draft offered: say the ones there are, once
+            var f = slots[0], z = slots[slots.length - 1];
+            edits.push({ i: f.i, end: z.end, r: set.map(_lpMinsFmt).join(' or ') });
+          }
+        }
+        eves.forEach(function (g) {
+          var w = dayText(g); if (!same(g.d, E) || !eveWord.test(w)) return;
+          edits.push({ i: g.i, end: g.end, r: w.replace(/\btonight\b/i, 'this afternoon').replace(/\b(?:evening|night)\b/i, 'afternoon') });
+        });
+      }
+      if (!edits.length) return sent;
+      edits.sort(function (a, b) { return b.i - a.i; });
+      var out = sent; edits.forEach(function (e) { out = out.slice(0, e.i) + e.r + out.slice(e.end); });
+      // the customer asked for that very time: say why it moved
+      var said = late.length && _lpEveClocks(String(d0.lastInboundMsg || '')).some(function (t) { return late.some(function (l) { return l.mins === t.mins; }); });
+      if (said) out = out.replace(/\s*$/, '') + ' We close early for ' + en + ', so ' + (roll ? _LP_WDAYS[_lpNextOpenAfter(E, d0.dealerId).getDay()] + ' is the next day we can see you.' : _lpMinsFmt(last) + ' is our last appointment that day.');
+      hits.push('"' + sent.trim().slice(0, 90) + '" -> "' + out.trim().slice(0, 130) + '" (' + en + ': last appointment ' + _lpMinsFmt(last) + ')');
+      return out;
+    };
+    var r = s.split('\n').map(function (line) { return line.split(/(?<=[.!?])\s+/).map(one).join(' '); }).join('\n');
+    if (!hits.length) return text;
+    try { console.log('[LP EVE TIME GUARD] ' + (channel || 'draft') + ': ' + hits.join(' | ')); } catch (eL) {}
+    return r;
+  } catch (e) { return text; }
+}
+// ── (v9.7.940) A LITTLE HOLIDAY CHEER ─────────────────────────────────────────────────────────────────────────────────
+// Owner, 12/23: "add a little holiday cheer into messaging for Christmas and New Year". One short wish on its own line before the
+// signature: Merry Christmas from 12/20 through 12/25, Happy New Year from 12/26 through 1/5. The prompts ask for it, and _lpCheerEnsure adds
+// the plain wish when a draft comes back without one. Once per customer per holiday (our earlier texts and emails are read), in their
+// language, and never to a customer who asked us to stop, has lost somebody, is in a hard moment, or is upset with us.
+var LEADPRO_HOLIDAY_CHEER = true;
+var LP_HARD_TIMES_RX = /\b(?:passed away|deceased|funeral|hospice|in the hospital|hospitalized|surgery|chemo\w*|cancer|house fire|laid off|lost (?:my|our) (?:job|home|house|mom|dad|mother|father|son|daughter|wife|husband|brother|sister|baby)|death in)\b/i;
+var LP_OTHER_GREETING_RX = /\b(?:hanukkah|chanukah|kwanzaa|happy holidays)\b|\b(?:don['’]?t|do not) celebrate\b/i;
+function _lpWishedAlready(d, kind, now) {
+  try {
+    var src = String((d && (d.conversationBrief || d.history)) || '') + '\n' + String((d && d.context) || '');
+    var y = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear(), from = kind === 'christmas' ? new Date(y, 11, 10) : new Date(y, 11, 26);
+    var ents = src.split(/\n(?=\s*\[\d{1,2}\/\d{1,2}\/\d{4}[^\]\n]*\]\s*\[)/);
+    for (var i = 0; i < ents.length; i++) {
+      var h = /^\s*\[(\d{1,2})\/(\d{1,2})\/(\d{4})[^\]\n]*\]\s*\[([^\]\n]*)\]\s*([^\n]*)/.exec(ents[i]);
+      if (!h || /customer/i.test(h[4]) || !/outbound|email reply to prospect/i.test(h[5])) continue;
+      if (new Date(+h[3], +h[1] - 1, +h[2]) >= from && LP_WISH_RX.test(ents[i])) return h[1] + '/' + h[2];
+    }
+  } catch (e) {}
+  return '';
+}
+// The wish this lead gets now, or null. Each reason not to is logged once per call that asks for it.
+function _lpCheer(d, quiet) {
+  try {
+    if (!LEADPRO_HOLIDAY_CHEER) return null;
+    var now = _lpCentralNow(), m = now.getMonth(), day = now.getDate(), kind = '';
+    if (m === 11 && day >= 20 && day <= 25) kind = 'christmas';
+    else if ((m === 11 && day >= 26) || (m === 0 && day <= 5)) kind = 'newyear';
+    if (!kind) return null;
+    var l = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || {}; d = d || l;
+    var any = function (k) { return !!(d[k] || l[k]); }, why = '', cust = '';
+    try { cust = String(_lpCustomerText(d) || '') + ' ' + String(d.lastInboundMsg || l.lastInboundMsg || ''); } catch (eC) {}
+    var rs = d.relationshipSignals || l.relationshipSignals || {};
+    if (any('hasBereavementSignal') || LP_HARD_TIMES_RX.test(cust)) why = 'a hard moment for them';
+    else if (any('hasExitSignal') || String(d.convState || l.convState || '') === 'exit') why = 'they are done with us';
+    else if (rs.hasFrustrationHistory) why = 'they were upset with us';
+    else { var w = _lpWishedAlready(d, kind, now) || _lpWishedAlready(l, kind, now); if (w) why = 'we already wished them on ' + w; }
+    if (why) { if (!quiet) try { console.log('[LP HOLIDAY WISH DIAG] none: ' + why); } catch (e1) {} return null; }
+    if (kind === 'christmas' && LP_OTHER_GREETING_RX.test(cust)) return { kind: kind, wish: 'Happy Holidays', es: '¡Felices Fiestas!' };
+    return kind === 'christmas' ? { kind: kind, wish: 'Merry Christmas', es: '¡Feliz Navidad!' } : { kind: kind, wish: 'Happy New Year', es: '¡Feliz Año Nuevo!' };
+  } catch (e) { return null; }
+}
+function _lpCheerLine(d, sms) {
+  var c = _lpCheer(d, !!sms); if (!c) return '';
+  return 'HOLIDAY WISH (store request): ' + (sms ? 'end the text' : 'end the text, the email and the voicemail each') + ' with one short, warm "' + c.wish + '" wish, on its own line just before the signature, after the question or the ask'
+    + (sms ? '' : ' (in the voicemail, the very last words)') + '. It is added to the message: it replaces nothing, and every other rule here still holds. A few sincere words, said once. '
+    + 'Never tie it to a sale, a deal, a gift or a deadline, never ask about their plans, and no emoji.'
+    + (c.kind === 'newyear' ? ' Christmas has passed: do not say "Merry Christmas".' : '') + ' In a Spanish message say it in Spanish ("' + c.es + '").';
+}
+var LP_SIGNOFF_LINE_RX = /\n+[ \t]*(?:best|best regards|regards|kind regards|warm regards|warmly|sincerely|thanks|thank you|many thanks|thanks again|talk soon|cheers|saludos|atentamente|gracias)[ \t]*[,.!]?[ \t]*$/i;
+// A line without the wish that ends it: what the length, question and bare-question checks read.
+function _lpNoWish(line) {
+  var p = String(line || '').split(/(?<=[.!?])\s+/), z = p[p.length - 1];
+  return (p.length > 1 && !/\?/.test(z) && LP_WISH_RX.test(z)) ? p.slice(0, -1).join(' ') : String(line || '');
+}
+function _lpCheerEnsure(body, channel) {
+  try {
+    var s = String(body || ''), c = s.trim() ? _lpCheer(null, true) : null;
+    if (!c) return body;
+    if (c.kind === 'newyear') s = s.replace(/\bmerry christmas\b(?! and)/gi, 'Happy New Year');
+    if (LP_WISH_RX.test(s)) return s;
+    var w = (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(s)) ? c.es : c.wish + '!', t = s.replace(/\s+$/, ''), r;
+    if (channel === 'voicemail') r = t + ' ' + w;
+    else if (channel === 'email') { var so = LP_SIGNOFF_LINE_RX.exec(t); r = so ? t.slice(0, so.index) + '\n\n' + w + '\n\n' + t.slice(so.index).replace(/^\s+/, '') : t + '\n\n' + w; }
+    else r = t + '\n' + w;
+    try { console.log('[LP HOLIDAY WISH DIAG] ' + channel + ': the draft had none -- added "' + w + '"'); } catch (eL) {}
+    return r;
+  } catch (e) { return body; }
+}
 // (v9.7.245) Day-open helpers driven by STORE_HOURS. Used by the closed-day pivot in the
 // CUSTOMER SPECIFIED DAY constraint: a customer naming a closed day (e.g. Sunday) must not get
 // locked into that day — pivot to the next open day going forward.
 var _LP_DAYORDER = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 function _lpDayOpen(did, day){
+  if (typeof _lpDayHoliday === 'function' && _lpDayHoliday(day)) return false;   // (v9.7.940) the next Friday is Christmas Day
   var h = STORE_HOURS[String(did)]; if (!h) return true;
   day = String(day || '').toLowerCase();
   if (day === 'sunday') return h.sunday !== 'CLOSED';
@@ -4121,7 +4349,13 @@ function _lpApplyFactOverrides(contextText, verdicts, log) {
           replacement = '';
         } else if (id === LP_FACT_IDS.DAYLOCK && decision.value) {
           var wantDay = String(decision.value);
-          if (inner.toLowerCase().indexOf(wantDay.toLowerCase()) < 0) {
+          var _wdHol = (typeof _lpDayHoliday === 'function') ? _lpDayHoliday(wantDay) : '';   // (v9.7.940) they named the holiday
+          if (_wdHol) {
+            action = 'REPLACE';
+            var _wdN = _lpNextOpenAfter(_lpNextDateOf(wantDay), (typeof lastScrapedData !== 'undefined' && lastScrapedData && lastScrapedData.dealerId) || '');
+            replacement = '\n📅 CUSTOMER NAMED A CLOSED DAY — the customer asked for ' + wantDay + ', but the store is CLOSED ' + wantDay + ' for ' + _wdHol + '. Do NOT offer ' + wantDay
+              + ' times. Let them know we are closed for ' + _wdHol + ' and offer two specific times on ' + _lpDayMd(_wdN) + ' instead.\n';
+          } else if (inner.toLowerCase().indexOf(wantDay.toLowerCase()) < 0) {
             action = 'REPLACE';
             replacement = '\n📅 CUSTOMER NAMED A SPECIFIC DAY — THIS IS A HARD CONSTRAINT:\n'
               + '- Customer said ' + wantDay + ' is when they are available. LOCK IN ' + wantDay
@@ -8300,6 +8534,7 @@ function _lpHouseGuard(text, channel) {
   try { text = _lpVagueQuestionDiag(text, channel); } catch (eVq) {}   // (v9.7.896) log only
   try { text = _lpAudiSoldGuard(text, channel); } catch (eAs) {}   // (v9.7.881)
   try { text = _lpHolidayTimeGuard(text, channel); } catch (eHg) {}   // (v9.7.894)
+  try { text = _lpEveTimeGuard(text, channel); } catch (eEg) {}   // (v9.7.940)
   try { text = _lpConciergeQuestionGuard(text, channel); } catch (eCq) {}   // (v9.7.891)
   try { text = _lpInTransitVideoGuard(text, channel); } catch (eIt) {}   // (v9.7.890)
   try { text = _lpAudiSelfSpecialistGuard(text, channel); } catch (eAss) {}   // (v9.7.939)
@@ -8494,7 +8729,7 @@ var LP_PAIR_CLOCK_RX = /\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?![a-z])/gi;
 // has exactly that.) A sentence that states hours -- two clocks joined as a range, "is open", "open from/until/weekdays", "hours",
 // "closes at", "until 7" -- is left to the hours check (_lpHouseGuard), never rewritten as an offer. "I have 2:15 and 3:30 open today"
 // is still an offer.
-var LP_HOURS_STATED_RX = /\b(?:is|are|we['\u2019]re|we are)\s+open\b|\bopen\s+(?:from|until|till|weekdays|weekends|daily|every|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|\bhours\b|\bclos(?:e|es|ed|ing)\s+at\b|\b(?:until|till)\s+\d/i;
+var LP_HOURS_STATED_RX = /\b(?:is|are|we['\u2019]re|we are)\s+open\b|\bopen\s+(?:from|until|till|weekdays|weekends|daily|every|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|\bhours\b|\bclos(?:e|es|ed|ing)\b[^.?!,;]{0,40}\bat\b|\b(?:until|till)\s+\d/i;   // (v9.7.940) + "closing early today at 5 PM"
 // (v9.7.935) A sentence that states the store's hours (the tests _lpHouseGuard uses to drop one).
 function _lpIsHoursSent(p) {
   return (LP_HOURS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_IS_OPEN_RX.test(p) && LP_DAY_RANGE_RX.test(p)) || (LP_WEEKDAY_SPAN_RX.test(p) && LP_CLOCK_SPAN_RX.test(p));
@@ -14088,8 +14323,14 @@ function populateFromData(d) {
         vehicleExtras.push('⏰ CUSTOMER ARRIVAL TIME CONSTRAINT: ' + d.customerScheduleConstraint);
         vehicleExtras.push('- The computed appointment times above are WRONG for this customer. IGNORE them.');
         vehicleExtras.push('- Customer is free from about ' + (_arrOk ? _arrFmt(arrHour, arrMin) : '6:00 PM') + ' and needs ~30 min to get here. They will arrive around ' + arrivalPlusDrive + '.');
-        vehicleExtras.push('- REQUIRED: Offer two times AFTER ' + arrivalPlusDrive + ' that are within store hours.');
+        // (v9.7.940) On Christmas Eve and New Year's Eve the last appointment is 4:00 PM: "I get off at 5" is not a time we can keep that day.
+        var _arrNow = (typeof _lpCentralNow === 'function') ? _lpCentralNow() : null, _arrEve = _arrNow ? _lpEarlyCloseName(_arrNow) : '';
+        if (_arrEve && (!_arrOk || _arrPlus > LP_EARLY_CLOSE_MINS - 60)) {
+          vehicleExtras.push('- We close early today for ' + _arrEve + ' and the last appointment is ' + _lpMinsFmt(LP_EARLY_CLOSE_MINS - 60) + ', before they can get here. Do NOT offer a time today: say we close early for ' + _arrEve + ', and offer two times on ' + _lpDayMd(_lpNextOpenAfter(_arrNow, d.dealerId)) + '.');
+        } else {
+        vehicleExtras.push('- REQUIRED: Offer two times AFTER ' + arrivalPlusDrive + ' that are within store hours' + (_arrEve ? ', and none after ' + _lpMinsFmt(LP_EARLY_CLOSE_MINS - 60) + ' today (' + _arrEve + ')' : '') + '.');
         if (!_arrOk || arrHour >= 16) vehicleExtras.push('- Do NOT offer morning or early afternoon times. Evening only.');
+        }
       } else if(d.customerScheduleConstraint.indexOf('CUSTOMER SPECIFIED DAY:') === 0) {
         var dayLine = d.customerScheduleConstraint.replace('CUSTOMER SPECIFIED DAY: ','');
         var _spDayM = dayLine.match(/Customer said (\w+)/i);
@@ -14098,7 +14339,8 @@ function populateFromData(d) {
           // (v9.7.245) The named day is a CLOSED day — do NOT lock it in. Pivot forward. (Laura/CR-V:
           // customer said Sunday, store closed Sunday, model offered Sunday times off the lock-in.)
           var _nextOpen = _lpNextOpenDay(d.dealerId, _spDay);
-          vehicleExtras.push('📅 CUSTOMER NAMED A CLOSED DAY — the customer asked for ' + _lpCap(_spDay) + ', but the store is CLOSED ' + _lpCap(_spDay) + '. Do NOT offer ' + _lpCap(_spDay) + ' times and do NOT lock in ' + _lpCap(_spDay) + '. Acknowledge their preference, let them know we are closed ' + _lpCap(_spDay) + ', and pivot to the next OPEN day going forward' + (_nextOpen ? ': ' + _lpCap(_nextOpen) + ' (use the CALENDAR REFERENCE above for the exact date)' : '') + '. Offer two specific times on ' + (_nextOpen ? _lpCap(_nextOpen) : 'the next open day') + ' within store hours. Do NOT offer an earlier day or today.');
+          var _spHol = (typeof _lpDayHoliday === 'function') ? _lpDayHoliday(_spDay) : '', _spFor = _spHol ? ' for ' + _spHol : '';   // (v9.7.940)
+          vehicleExtras.push('📅 CUSTOMER NAMED A CLOSED DAY — the customer asked for ' + _lpCap(_spDay) + ', but the store is CLOSED ' + _lpCap(_spDay) + _spFor + '. Do NOT offer ' + _lpCap(_spDay) + ' times and do NOT lock in ' + _lpCap(_spDay) + '. Acknowledge their preference, let them know we are closed ' + _lpCap(_spDay) + _spFor + ', and pivot to the next OPEN day going forward' + (_nextOpen ? ': ' + _lpCap(_nextOpen) + ' (use the CALENDAR REFERENCE above for the exact date)' : '') + '. Offer two specific times on ' + (_nextOpen ? _lpCap(_nextOpen) : 'the next open day') + ' within store hours. Do NOT offer an earlier day or today.');
         } else {
           // (v9.7.566) FENCED so the generate-time comprehension verdict can replace or remove
           // this whole block. populateFromData runs at SCRAPE time, before any probe has an
@@ -28339,6 +28581,7 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     + 'two is the voice and the rhythm, not how much you left out.');
   try { var _rfEx = _lpLastExchange(d); if (_rfEx) { out.push(''); _lpExchangeLines(_rfEx, d).forEach(function (l) { out.push(l); }); out.push(''); } } catch (eRfEx) {}   // (v9.7.826)
   out.push('If the email offered appointment times, use the SAME times. If the email has none and the first draft does, keep the first draft\'s times. Never invent different ones, and never mention the email or the first draft in the text.');   // (v9.7.823)
+  try { var _rfCh = (typeof _lpCheerLine === 'function') ? _lpCheerLine(d, true) : ''; if (_rfCh) out.push(_rfCh); } catch (eRfCh) {}   // (v9.7.940)
   out.push('Never state a fact the email does not state.');
   out.push('AND THE MIRROR OF THAT, WHICH MATTERS MORE: if the email states something that changes '
     + 'what they should DO or EXPECT \u2014 a vehicle no longer being available, a price, a '
@@ -28409,7 +28652,7 @@ function _lpRefineNote() {
 // for the rewrite (v7.88: a reply that is only a short text is not an empty draft) covers it with no proxy change.
 var LP_SHORTER_MIN_CUT = 0.15;   // the text must lose at least this share of its length
 var LP_SHORTER_TARGET = 0.65;    // the retry's hard target, inside the chip's own 60-70%
-function _lpSmsBody(t) { return String(t || '').split('\n')[0].trim(); }
+function _lpSmsBody(t) { t = String(t || '').split('\n')[0].trim(); return (typeof _lpNoWish === 'function') ? _lpNoWish(t) : t; }   // (v9.7.940) a wish on the same line is not the message
 function _lpShorterNote(code, line) {
   try { window._lpShorterOutcome = String(code || ''); } catch (e) {}
   try { console.log('[LP SHORTER DIAG] ' + line); } catch (e2) {}
@@ -28838,7 +29081,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // lead, not only under the pitch rule: on 10/22 agents hit expand on "[Customer], would you like to come see the CR-V?" and
     // "[Customer], would you and your wife still like to look it over together?".
     try {
-      var _rfSents = function (t) { return String(t || '').split('\n')[0].trim().split(/(?<=[.!?])\s+/).filter(function (x) { return /[a-z]{3,}/i.test(x); }); };
+      var _rfSents = function (t) { t = String(t || '').split('\n')[0].trim(); if (typeof _lpNoWish === 'function') t = _lpNoWish(t); return t.split(/(?<=[.!?])\s+/).filter(function (x) { return /[a-z]{3,}/i.test(x); }); };
       var _rfP1S = _rfSents(pass1), _rfOutS = _rfSents(out);
       if (_rfP1S.length >= 2 && _rfOutS.length === 1 && /\?\s*$/.test(_rfOutS[0])) {
         _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite cut it to a bare question ("' + _rfOutS[0].slice(0, 80) + '") | ' + (Date.now() - t0) + 'ms');
@@ -33535,7 +33778,8 @@ function buildUserPrompt(data) {
           for (var _ei = 0; _ei <= 8; _ei++) {
             var _ed = new Date(_cal_now); _ed.setDate(_cal_now.getDate() + _ei);
             var _enm = (typeof _lpEarlyCloseName === 'function') ? _lpEarlyCloseName(_ed) : ''; if (!_enm || _dayIsClosed(_ed)) continue;
-            _cal_lines.push('  EARLY CLOSE: ' + _cal_dayNames[_ed.getDay()] + ' ' + (_ed.getMonth()+1) + '/' + _ed.getDate() + ' is ' + _enm + ' -- every store closes at 5 PM. On that day offer no time after 4:00 PM.');
+            _cal_lines.push('  EARLY CLOSE: ' + _cal_dayNames[_ed.getDay()] + ' ' + (_ed.getMonth()+1) + '/' + _ed.getDate() + ' is ' + _enm + ' -- every store closes at 5 PM. On that day offer no time after 4:00 PM.'
+              + ' If they name a later time that day, do not confirm it: say we close early for ' + _enm + ', and offer 4:00 PM or earlier, or ' + ((typeof _lpDayMd === 'function') ? _lpDayMd(_lpNextOpenAfter(_ed, _cal_hrsDealerId)) : 'the next open day') + '.');   // (v9.7.940)
           }
         } catch (eEc) {}
         // ── (v9.7.642) THE NEXT OPEN DAY, COMPUTED WHERE THE CLOSED-NESS IS ALREADY KNOWN ──────
@@ -33819,6 +34063,14 @@ function buildUserPrompt(data) {
           ageBlock.push('  Saturday: ' + _hrs.saturday);
           ageBlock.push('  Sunday: ' + _hrs.sunday);
           ageBlock.push('These hours are for your scheduling. Do not list the store\'s hours in the message unless the customer asked about them.');   // (v9.7.827)
+          // (v9.7.940) the days this week that do not follow the weekly hours
+          try {
+            for (var _sk = 0; _sk <= 8 && _cal_now; _sk++) {
+              var _sd = new Date(_cal_now); _sd.setDate(_cal_now.getDate() + _sk);
+              var _sh = _lpHolidayName(_sd), _se = _lpEarlyCloseName(_sd); if (!_sh && !_se) continue;
+              ageBlock.push('  ' + _lpDayMd(_sd) + ' (' + (_sh || _se) + '): ' + (_sh ? 'CLOSED' : '9 AM - 5 PM, last appointment 4:00 PM'));
+            }
+          } catch (eSpH) {}
           ageBlock.push('');
 
           // Compute real-time open/closed status. Requires _cal_now from the
@@ -35092,7 +35344,7 @@ function buildUserPrompt(data) {
     var _lgInfo = (typeof LP_DEALER_INFO === 'object' && LP_DEALER_INFO[String(data.dealerId || '')]) || null;
     if (_lgAddr && _lgInfo) lines.push('OUR ADDRESS: ' + _lgInfo.address + '. They asked where we are: give exactly this address. An address written elsewhere in the thread (including our own reminder texts) may be wrong -- never copy one from there.', '');
     if (_lgOnly) {
-      lines.push('📍 THEIR NEWEST MESSAGE IS ABOUT LOGISTICS ("' + String(data.lastInboundMsg || '').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/"/g, "'") + '"). Answer exactly that, briefly: confirm the time if they proposed one, give OUR ADDRESS if they asked for it, and say who they will meet if they asked. '
+      lines.push('📍 THEIR NEWEST MESSAGE IS ABOUT LOGISTICS ("' + String(data.lastInboundMsg || '').replace(/\s+/g, ' ').trim().slice(0, 120).replace(/"/g, "'") + '"). Answer exactly that, briefly: confirm the time if they proposed one' + ((typeof _lpSpecialDayNear === 'function' && _lpSpecialDayNear()) ? ' (unless the CALENDAR REFERENCE rules it out: a holiday, or a time after the last appointment on an early-close day)' : '') + ', give OUR ADDRESS if they asked for it, and say who they will meet if they asked. '
         + 'Do NOT repeat budget, down payment, monthly payment or price figures back to them, and do not add a new pitch, a listing price or a second question.', '');
       console.log('[LP LOGISTICS DIAG] newest message is logistics only: "' + _lgMsg.slice(0, 60) + '" | address asked: ' + _lgAddr + (_lgInfo ? '' : ' (no store address on file)'));
     }
@@ -36617,7 +36869,20 @@ function buildUserPrompt(data) {
           }
         }
         var _adjCloseM = appt.closeMins ? appt.closeMins : closeHour * 60;
-        if(arrivalHour && _adjS1 + 30 <= _adjCloseM - 30) {
+        // (v9.7.940) The last appointment is an hour before that day's closing (v9.7.869), 4:00 PM on Christmas Eve and New Year's Eve. The day's
+        // closing was never read here (8:00 PM was assumed), so "I get off at 5" on Christmas Eve got "5:30 PM today or 6:00 PM today".
+        var _adjNowC = (typeof _lpCentralNow === 'function') ? _lpCentralNow() : now2;
+        var _adjDate = /today/i.test(_adjDay) ? _adjNowC : (typeof _lpNextDateOf === 'function' ? _lpNextDateOf(_adjDay, _adjNowC) : null);
+        var _adjLast = (typeof _lpLastApptMins === 'function') ? _lpLastApptMins(_adjDate, data.dealerId) : null;
+        if (_adjLast == null) _adjLast = _adjCloseM - 30;
+        var _adjEve = _adjDate && typeof _lpEarlyCloseName === 'function' ? _lpEarlyCloseName(_adjDate) : '';
+        if (arrivalHour && _adjEve && _adjS1 + 30 > _adjLast) {
+          var _adjN = _lpNextOpenAfter(_adjDate, data.dealerId), _adjNl = _adjN ? _LP_WDAYS[_adjN.getDay()] + ', ' + _LP_MONTHS[_adjN.getMonth()] + ' ' + _adjN.getDate() : 'the next open day';
+          lines.push('', 'APPOINTMENT TIMES — WE CLOSE EARLY FOR ' + _adjEve.toUpperCase() + ', BEFORE THEY CAN GET HERE (the last appointment that day is ' + _lpMinsFmt(_adjLast) + '): say so, and offer these instead:',
+            'First option: 10:00 AM ' + _adjNl,
+            'Second option: 11:30 AM ' + _adjNl);
+          try { console.log('[LP ARRIVAL SLOT DIAG] they are free from about ' + _lpMinsFmt(_adjS1 - 30) + ', after the last appointment on ' + _adjEve + ' (' + _lpMinsFmt(_adjLast) + ') -- ' + _adjNl + ' offered'); } catch (eAe) {}
+        } else if(arrivalHour && _adjS1 + 30 <= _adjLast) {
           // Add 30-45 min for travel, offer two slots after arrival
           var slot1Hour = Math.floor(_adjS1 / 60);
           var slot1Min = _adjS1 % 60;
@@ -36706,7 +36971,7 @@ function buildUserPrompt(data) {
       lines.push('');
       if (!_lpDayOpen(data.dealerId, offDay)) {
         var _offNext = _lpNextOpenDay(data.dealerId, offDay);
-        lines.push('⚠ CUSTOMER DAY-OFF NOTED — BUT THE STORE IS CLOSED ' + offDayCap.toUpperCase() + ': The customer said they are off on ' + offDayCap + ', and we are CLOSED that day. Do NOT offer ' + offDayCap + ' times and do NOT lock in ' + offDayCap + '. Acknowledge their day off, let them know we are closed ' + offDayCap + ', and pivot forward' + (_offNext ? ' to ' + _lpCap(_offNext) + ' (see the CALENDAR REFERENCE above for the exact date)' : ' to the next open day') + ' — or ask what other day works around their schedule.');
+        lines.push('⚠ CUSTOMER DAY-OFF NOTED — BUT THE STORE IS CLOSED ' + offDayCap.toUpperCase() + ': The customer said they are off on ' + offDayCap + ', and we are CLOSED that day' + ((typeof _lpDayHoliday === 'function' && _lpDayHoliday(offDay)) ? ' for ' + _lpDayHoliday(offDay) : '') + '. Do NOT offer ' + offDayCap + ' times and do NOT lock in ' + offDayCap + '. Acknowledge their day off, let them know we are closed ' + offDayCap + ', and pivot forward' + (_offNext ? ' to ' + _lpCap(_offNext) + ' (see the CALENDAR REFERENCE above for the exact date)' : ' to the next open day') + ' — or ask what other day works around their schedule.');
       } else {
         lines.push('⚠ CUSTOMER DAY-OFF OVERRIDE — CRITICAL: Customer explicitly said they are off on ' + offDayCap + '.');
         lines.push('REQUIRED: Offer appointment times on ' + offDayCap + ' ONLY. Do NOT offer any other day.');
@@ -36819,6 +37084,7 @@ function buildUserPrompt(data) {
       }
     }
   } catch (eFrO) {}
+  try { var _chL = (typeof _lpCheerLine === 'function') ? _lpCheerLine(data, false) : ''; if (_chL) lines.push('', _chL); } catch (eCh) {}   // (v9.7.940)
   // (v9.7.935) THEIR BUDGET (see _lpBudgetStock). Owner, 12/17: "If the inventory is thin on budget then we should offer to come in and
   // look at our options without naming budget."
   _lpLastBudget = null;
@@ -38495,6 +38761,7 @@ async function generateAll() {
     }
     stripped = stripped.replace(/\n[-–—]+\s*$/, '').trimEnd();
 
+    if (typeof _lpCheerEnsure === 'function') stripped = _lpCheerEnsure(stripped, 'sms');   // (v9.7.940)
     console.log('[Lead Pro] SMS signature enforced — appending canonical stacked signature');
     return stripped + canonicalSig;
   }
@@ -38615,6 +38882,7 @@ async function generateAll() {
       }
     });
 
+    if (typeof _lpCheerEnsure === 'function') stripped = _lpCheerEnsure(stripped, 'email');   // (v9.7.940)
     // Build canonical sig: Full Name / Title / Store / Phone
     var sig = '\n\n' + agentFull;
     if (agentTitle) sig += '\n' + agentTitle;
@@ -39681,6 +39949,7 @@ async function generateVoicemail() {
         vmText = (_vmTrimmed ? _vmTrimmed + ' ' : '') + 'Give me a call back at ' + vmPhone + '. That is ' + vmPhone + ' again.';
       }
     }
+    if (typeof _lpCheerEnsure === 'function') vmText = _lpCheerEnsure(vmText, 'voicemail');   // (v9.7.940)
     if (vmField) {
       vmField.value = vmText;
       // (v9.7.604) Stamp what this script belongs to, so a later grab can tell whether it is still

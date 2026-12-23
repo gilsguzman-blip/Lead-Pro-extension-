@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('file-question-939.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer evening times today
 // (v9.7.939) FOUR FROM THE 12/22 REVIEW. Owner, 12/23: "fix 1,2 and 3 and make the file question default and keep other three in
 // rotation. Also fix the KBB within the $500 line It's not necessary."
 // 1. Audi Lafayette leads 3134069066 and 3134539502: until a Brand Specialist is assigned, VinSolutions lists the agent in both

@@ -14,7 +14,9 @@ if (!PROXY) { console.error('usage: worker-v783.test.js <cloudflare-worker.js>')
 const src = fs.readFileSync(PROXY, 'utf8');
 let pass = 0, fail = 0;
 function check(name, got, want) {
-  const g = JSON.stringify(got), w = JSON.stringify(want);
+  // (v9.7.940) keys in one order: the calls run together, so which row lands first (and its key's place in the tally) varies run to run
+  const sorted = (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((o, x) => { o[x] = v[x]; return o; }, {}) : v;
+  const g = JSON.stringify(got, sorted), w = JSON.stringify(want, sorted);
   if (g === w) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + '\n        expected ' + w + '\n        got      ' + g); }
 }
 const AGENT_KEY = 'LP-TESTAGT2', DIR_KEY = 'LP-TESTDIR3';
