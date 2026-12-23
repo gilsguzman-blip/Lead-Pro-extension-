@@ -278,12 +278,12 @@ const p5 = body => body.slice(body.indexOf("stalledPhase = 'PHASE 5 -- GRACEFUL 
 check('the single "e.g." template that every draft landed on is GONE',
   i => /e\.g\. "I have not heard back, so I will stop filling your inbox/.test(p5(i.body)), false);
 
-// (v9.7.754) Gil: the channel ask is the default -- it is now (A), and the model starts there.
-check('four lettered moves are offered, the channel first',
-  i => ['(A) THE CHANNEL', '(B) THE RECORD', '(C) THE TIMING', '(D) THE LAST USEFUL THING']
+// (v9.7.939) Owner: the file question is the default -- it is now (A), and the model starts there (754 had the channel first).
+check('four lettered moves are offered, the file first',
+  i => ['(A) THE FILE', '(B) THE CHANNEL', '(C) THE TIMING', '(D) THE LAST USEFUL THING']
          .every(m => p5(i.body).indexOf(m) >= 0), true);
 
-check('they are named as alternatives, and the model is told to pick one, starting with the channel',
+check('they are named as alternatives, and the model is told to pick one, starting with the file',
   i => /FOUR DIFFERENT MOVES DO THAT, AND THEY ARE ALTERNATIVES -- PICK ONE, AND START WITH \(A\)/.test(p5(i.body)), true);
 
 check('it says rewording a move already used is what the agent just rejected',

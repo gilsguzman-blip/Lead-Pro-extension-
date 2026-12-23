@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.939 (Commercial. THE FILE QUESTION IS THE DEFAULT CLOSE-OUT, AND THREE SMALL FIXES FROM THE 12/22 REVIEW. Owner, 12/23: "fix 1,2 and 3 and make the file question default and keep other three in rotation. Also fix the KBB within the $500 line It's not necessary." Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) Audi Lafayette leads 3134069066 and 3134539502: "Would you like your Audi Brand Specialist, <her own first name>, to send you a walkaround video?", signed by her as the Concierge. Until a Brand Specialist is assigned, VinSolutions lists the agent in both fields; 757 read that for the pricing line only. Now _lpAudiSpecialist is the one Brand Specialist there is to name, or nobody ("one of our Audi Brand Specialists"), in the persona block, the walkaround lines, the owner-offer block, the text rewrite and the walkaround guard; a new guard takes the signer's own name out of that role in a draft, since messages already sent on such a lead carry it. A real Brand Specialist is named as before, and a signer whose title is Brand Specialist is left alone. (2) Honda Lafayette lead 3132403251: Expand came back with "...before deciding whether to make the trip. That gives you a chance to see the car before deciding whether to come in." It had grown, so it shipped. An expanded text whose statements repeat (the same four words running, or most of one sentence's own words found in another; questions, names and colors left out) is sent back once, told which two sentences; if the retry fails, the text that was on screen goes back (meta.expand retried:kept:original:<why>, which reporter v1.29 counts as kept), unless its times are no longer the ones offered. Over 432 texts from past feedback exports the check reads that one only. The Expand chip also asks for each thing once. (3) The last stalled rung starts with the file question (keep it open, or close it out); how they want to hear from us, the timing, and one last useful thing are the rotation. On 12/22 six leads were moved off the channel question to the file question, and none the other way (754 had made the channel ask the default). The angle table reads "keep the file open" and "close your file" as a step-back too. (4) The trade line no longer says appraisals are within $500 of the final value. TESTS: NEW file-question-939.test.js (28 per build, 56; 20 per build fail on 938, the rest are controls or already held; 41 of 41 mutations killed). Updated by design: stalled-phase, regen-variance and stuck-leads-784 (they pinned the channel ask as the default). VERIFIED: run-all 394 suites, 12,881 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.938.)
 // Lead Pro -- popup.js  v9.7.938 (Commercial. THE DELIVERY QUESTION, AS PEOPLE ASK IT, AND A PLAIN ANSWER. Owner, 12/22: "rules for delivery are supposed to be in place that would let the customer know we don't deliver but will coordinate with a carrier they choose. We can also offer suggestions that we had picked out. What happened to that logic??" and "build 9.7.938 with the wider detector and the plainer answer". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Lafayette lead 3133250047 (12/22, CarGurus, on 937): "I also wanted to ask if the free delivery was still an option for this vehicle, I ask because I'm easily about 8-9 hrs away". The 806 logic was in place, but LP_SHIP_ASK_RX read "delivery" only right against "option" or "available" or in "can you deliver" / "ship it to me", so no transport block reached the prompt; the out-of-area rule said transport is a late-stage topic, and the text that went out read "I'll confirm whether free delivery applies to this Civic". (1) A second reader, LP_SHIP_ASK_MORE_RX: "free delivery" or "free shipping" anywhere; delivery or shipping called an option, available, possible or included with words between; "do you offer / do / have delivery"; "can I get it delivered", "can it be shipped"; "what about shipping"; a bare "Delivery?". Not read: "my" or "our delivery", "take delivery", a delivery date or time, delivery miles. A car delivered or shipped to the dealership or store is set aside before reading (since 806 "delivered to the dealership" read as a question, because "to [a word]" took any word). (2) The answer, in the main prompt and the text rewrite: we do not deliver or ship vehicles ourselves (when they asked about free delivery: "so there is no free delivery from us"); we gladly coordinate the pickup with a transport company they choose, and suggest the lead's two carriers from the list; said as a fact, never "I will check / confirm whether delivery is available or free". The distance and out-of-area rules point at it and drop "do not volunteer that we do not deliver" when they asked; a CarGurus deal-builder delivery request keeps its late-stage timing only when they did not also ask in a message. TESTS: NEW delivery-ask-938.test.js (17 per build, 34; 11 per build fail on 937, the rest are controls; 24 of 24 mutations killed). Updated by design: transport-interior-806 and ship-ask-822 (they matched the 806 wording "they arrange the transport company, and we coordinate the pickup with the shipper"). VERIFIED: run-all 393 suites, 12,821 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.937.)
 // Lead Pro -- popup.js  v9.7.937 (Commercial. ONE FROM THE 12/19 REVIEW: A COUNT OF THE LOT, LABELED WITH THE LEAD'S YEAR. Owner, 12/20: "Build 937". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. Honda Baytown lead 3121800301 (12/19, FullPath, stalled, on 936): after Expand the text read "I'd be happy to check our 28 pre-owned 2016 Honda Pilots". Neither the first draft nor the email has a 28 or a 2016. Since 935 a stalled follow-up gets the lot's inventory; the lead named a 2016 Pilot with no condition, so every Pilot counted, new and pre-owned, of every year, and the text rewrite was told "Our live inventory has 28 of the 2016 Honda Pilot in stock". (1) A lead that names a model year two or more years old and gives no condition shops pre-owned; the lead's own condition always wins. The 936 lot-color check reads the same lane. (2) The inventory answer's heading carries a year only when every unit counted is that year (a 2026 lead with no condition read "WHAT WE HAVE IN THE 2026 PILOT" over pre-owned 2019-2023 Pilots), and a line says which units are that year and to name each by its own. (3) The rewrite's in-stock line says what the units are: "3 pre-owned Honda Pilots (model years 2019 to 2023) in stock, and none of them is a 2016", new and pre-owned said apart; when every unit is their year the line is as it was. (4) The rewrite keeps its first draft when it states a number in neither the first draft nor the email (new-fact:number in the report's rewrite table). Backed: digits or a number word there, "36k" for 36,000 and the other way round, the vehicle's name, a phone number; an appointment time keeps its own check. Shorter and Expand already refused a new number and are unchanged. TESTS: NEW count-year-937.test.js (25 per build, 50). Updated by design: offer-refine-783 (a control's rewrite offered "the 2025 SE", a year in neither the first draft nor the email, which the number check now keeps back) and appt-noveh-913 (its clock is pinned to a Monday; on a Saturday evening the real clock moved "Friday at 2 PM" to Saturday, on 936 as well). NON-VACUITY against v9.7.936: 16 of 25 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 392 suites, 12,781 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.936.)
 // Lead Pro -- popup.js  v9.7.936 (Commercial. THREE FROM THE 12/18 REVIEW: NO "THIS LEAD" TO A CUSTOMER, TRUECAR IS A THANK-YOU, THE REWRITE'S COLOR CHECK READS THE LOT. Owner, 12/19: "Build it". Extension plus reporter v1.29 (an Expand line); proxy v7.95, the vAuto Gmail feed v1.7, the visit-log feed v1.5, the Data Tool and the apps unchanged. (1) Kia Baytown lead 3132440798 (12/18, on 931): the first draft told the customer "The vehicle on this lead is ready for you to see", the prompt's own words for a car whose name had not come through. Every text, email and voicemail now says "the vehicle you asked about" (or the car, SUV, truck or one), and "this lead", "your lead" or "the lead you sent" is their inquiry; "lead time", the verb, "leads" and "mislead" are left alone. Why that lead's car had no name, with a stock number on it, needs its dump. (2) Kia Baytown TrueCar lead 3132734505 (12/18, on 935): "Since you came through TrueCar, I want to let you know the exact K5 you asked about isn't in stock today", and after a regenerate "Since you came through TrueCar, would 1:00 PM or 1:45 PM today work better?". The TrueCar rule now says to thank them for reaching out through TrueCar in the opening and never give it as the reason for anything else; on a first reach-out with two times the thank-you sits inside the warm line; a TrueCar partner the same, by its name. The text rewrite is told to keep how they reached us as a thank-you, never a reason. A sentence that opens "Since (Because, As) you came (reached out, found us...) through TrueCar," becomes "Thanks for reaching out through TrueCar." in front of the rest of the sentence, or, when the message already thanks them for TrueCar, loses the clause. Facebook and a "since" in mid-sentence are left alone. (3) The rewrite kept its first draft for a color on 26 drafts on 12/18 (10 on 12/17): an email that names colors only inside a question ("Would you prefer the Gray XLE or the White LE?") did not count them as said, so a rewrite that wrote "We have a Gray XLE and a White LE" was kept back though both are on the lot. On a lead with no unit of its own, a color on this grab's inventory for the lead's model, in its condition, is backed, matched as a whole word ("Ruby Flare" is not red). A lead with its own unit is still held to that unit's paint. REPORTER v1.29: an Expand line beside the Shorter line counts extension 9.7.935's meta.expand (grew, retried and shipped, retried and kept with why, skipped, sent). TESTS: NEW lead-words-936.test.js (23 per build, 46) and reporter-v129.test.js (8; v1.28 fails 6, the two that pass are controls). Updated by design: warm-not-here-934 and five-fixes-935 (the TrueCar rule wording). NON-VACUITY against v9.7.935: 14 of 23 fail per build; the nine that pass are controls. Twenty-four mutations of the change each fail at least one check. VERIFIED: run-all 391 suites, 12,731 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.935.)
@@ -4760,7 +4761,8 @@ var LP_ARC_ANGLES = [
   ['appointment',  /\b(?:appointment|come in|stop by|swing by|what time|works for you|\d{1,2}:\d{2}\s?(?:am|pm))\b/i],
   ['manager',      /\b(?:sales manager|general manager|gm |my manager|owner)\b/i],
   // (v9.7.784) + the close-out asks our own messages actually use: "close it out", "keep it open", "text, email, or no more messages".
-  ['stepback',     /\b(?:no pressure|step back|close out your file|if now is|not the right time|take you off|close (?:it|this|that) out|keep (?:it|this|your file) open|no (?:more|further) messages)\b/i],
+  // (v9.7.939) + "keep the file open", "close your file": the file question is the default close-out now.
+  ['stepback',     /\b(?:no pressure|step back|close out your file|if now is|not the right time|take you off|close (?:it|this|that) out|close (?:out )?(?:your|the) file|keep (?:it|this|your file|the file) open|no (?:more|further) messages)\b/i],
   // (v9.7.650) THE OPENING QUESTION WAS A LEVER NOTHING TRACKED. Brennan Mitchell (9/10) was asked
   // "what Honda are you shopping for through Click & Go?" by text at 8:52 AM and by email at 8:53
   // AM, and the touch-seven draft asked it a third time. Every rule that should have caught that
@@ -7916,13 +7918,42 @@ function _lpInTransitVideoGuard(text, channel) {
 // "I can have your Audi Brand Specialist, X, send you a walkaround video"; "Would you like me to send the video?" -> "... X to send ...".
 var LP_AUDI_SELF_VIDEO_RX = /\b(?:As your (?:Audi )?Concierge,\s+)?I(?:['’]ll| will| can| could| would be happy to| am happy to|['’]m happy to)\s+(?:also\s+)?(?:send|arrange|get|shoot|film|record|put together|share|do)\s+(?:you\s+)?(?:an?|the|a quick|a short)\s+(?:(?:quick|short)\s+)?(?:video\s+walk[\s-]?around|walk[\s-]?around\s+video|walk[\s-]?around|video)(?:\s+as your (?:Audi )?Concierge)?/gi;
 var LP_AUDI_ME_VIDEO_RX = /\b(would you like|do you want|want)\s+me\s+to\s+send\s+(?:you\s+)?(?:the|a)\s+(?:(?:quick|short)\s+)?(?:video\s+walk[\s-]?around|walk[\s-]?around\s+video|walk[\s-]?around|video)\b/gi;
+// (v9.7.939) THE CONCIERGE IS NOT THE BRAND SPECIALIST. Audi Lafayette leads 3134069066 and 3134539502 (12/22): "Would you like your
+// Audi Brand Specialist, <her own first name>, to send you a walkaround video?", signed by her as the Concierge. Until a Brand
+// Specialist is assigned, VinSolutions lists the agent in both fields. 757 read that for the pricing line and the Sales Rep line; the
+// persona block, the walkaround lines, the mailer block and the text rewrite still named the signer. _lpAudiSpecialist is the
+// Brand Specialist there is to name, or '' ("one of our Audi Brand Specialists"); the guard below takes the signer's own name out
+// of the role in a draft, since the messages already sent on such a lead carry it.
+function _lpAudiSpecialist(rep, d) {
+  rep = String(rep || '').replace(/\s+/g, ' ').trim();
+  if (!rep || /^(?:none|n\/a|unassigned)$/i.test(rep)) return '';
+  return _lpSalesRepIsSigner(rep, d) ? '' : rep;
+}
+function _lpAudiSelfSpecialistGuard(text, channel) {
+  try {
+    var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || {}, s = String(text || '');
+    if (String(d.dealerId) !== '21135' || !/Brand Specialist/i.test(s) || !_lpSalesRepIsSigner(d.salesRep, d)) return text;
+    var sg = window._leadProResolvedSigner || {};
+    if (/Brand Specialist/i.test(String(sg.title || ''))) return text;   // signing as the Brand Specialist
+    var esc = function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var nm = String(sg.name || d.agent || '').replace(/\s+/g, ' ').trim().split(' '), hits = [];
+    if (!nm[0]) return text;
+    var rx = new RegExp('\\b(?:(?:your|our|the)\\s+)?(?:Audi\\s+)?Brand Specialist,?\\s+' + esc(nm[0]) + (nm.length > 1 ? '(?:\\s+' + esc(nm[nm.length - 1]) + ')?' : '') + '(?![A-Za-z\u00c0-\u024f\'\u2019-]),?', 'gi');
+    var out = s.replace(rx, function (m, at) {
+      hits.push(m);
+      if (/(?:\bI['\u2019]?m|\bI am|\bthis is|\bit['\u2019]?s|\bas)\s+$/i.test(s.slice(0, at))) return m.replace(/(?:Audi\s+)?Brand Specialist/i, 'Audi Concierge');
+      return (/(?:^|[.!?\n]\s*)$/.test(s.slice(0, at)) ? 'One' : 'one') + ' of our Audi Brand Specialists';
+    });
+    if (hits.length) console.log('[LP AUDI SPECIALIST GUARD] ' + (channel || 'draft') + ': the signer was named as the Brand Specialist, ' + hits.length + ' time(s) -> one of our Audi Brand Specialists');
+    return hits.length ? out : text;
+  } catch (e) { return text; }
+}
 function _lpAudiWalkaroundGuard(text, channel) {
   try {
     var d = (typeof lastScrapedData !== 'undefined' && lastScrapedData) || {};
     var s = String(text || '');
     if (String(d.dealerId) !== '21135' || !s || !/video|walk[\s-]?around/i.test(s)) return text;
-    var rep = String(d.salesRep || '').replace(/\s+/g, ' ').trim();
-    if (/^(?:none|n\/a|unassigned)$/i.test(rep)) rep = '';
+    var rep = _lpAudiSpecialist(d.salesRep, d);   // (v9.7.939) never the signer
     var name = rep ? (channel === 'sms' ? rep.split(' ')[0] : rep) : '';
     var who = name ? 'your Audi Brand Specialist, ' + name + ',' : 'one of our Audi Brand Specialists';
     var hits = [];
@@ -8271,6 +8302,7 @@ function _lpHouseGuard(text, channel) {
   try { text = _lpHolidayTimeGuard(text, channel); } catch (eHg) {}   // (v9.7.894)
   try { text = _lpConciergeQuestionGuard(text, channel); } catch (eCq) {}   // (v9.7.891)
   try { text = _lpInTransitVideoGuard(text, channel); } catch (eIt) {}   // (v9.7.890)
+  try { text = _lpAudiSelfSpecialistGuard(text, channel); } catch (eAss) {}   // (v9.7.939)
   try { text = _lpAudiWalkaroundGuard(text, channel); } catch (eAw) {}   // (v9.7.890)
   try { text = _lpVideoTimeGuard(text, channel); } catch (eVt) {}   // (v9.7.885)
   var s = String(text || '');
@@ -27673,7 +27705,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   }
   var _rfAudi = String(d.dealerId) === '21135' && !d.isSoldDelivered;   // (v9.7.881) Audi Lafayette never discloses a sale
   if (_rfAudi) { out.push('STORE POLICY (Audi Lafayette): never tell the customer a vehicle is sold, on hold, pending or no longer available, even if the email or the first draft does. Leave any sale out of the text entirely.'); out.push(''); }
-  if (String(d.dealerId) === '21135') { out.push('STORE POLICY (Audi Lafayette): a walkaround video or photos come from the Brand Specialist, never from you -- "I\'ll have ' + (d.salesRep ? 'your Audi Brand Specialist, ' + String(d.salesRep).split(/\s+/)[0] + ',' : 'one of our Audi Brand Specialists') + ' send you a walkaround video".'); out.push(''); }   // (v9.7.890)
+  var _rfSpec = (String(d.dealerId) === '21135' && typeof _lpAudiSpecialist === 'function') ? _lpAudiSpecialist(d.salesRep, d) : '';   // (v9.7.939)
+  if (String(d.dealerId) === '21135') { out.push('STORE POLICY (Audi Lafayette): a walkaround video or photos come from the Brand Specialist, never from you -- "I\'ll have ' + (_rfSpec ? 'your Audi Brand Specialist, ' + _rfSpec.split(' ')[0] + ',' : 'one of our Audi Brand Specialists') + ' send you a walkaround video".'); out.push(''); }   // (v9.7.890)
   // (v9.7.884) WHAT THEY ASKED FOR WENT OUT (see _lpTeammateAnswered): the rewrite is told too, or it writes it up as "ready for you to
   // review" (lead 2096450291, 11/18, on 9.7.883: the first pass asked whether the records came through; the rewrite shipped "ready").
   try {
@@ -28496,6 +28529,31 @@ async function _lpShorterEnsure(rawSms, d) {
 // feedback row carries one code (meta.expand): grew | retried:shipped | retried:kept:<why> | skipped:<why>.
 var LP_EXPAND_MIN_GROW = 0.2;   // the text must grow by at least this share of its length
 var LP_EXPAND_TARGET = 1.5;     // the retry's floor, as a share of the text on screen
+// (v9.7.939) EXPAND THAT SAID IT TWICE. Honda Lafayette lead 3132403251 (12/22): "...so you can get a closer look before deciding whether to
+// make the trip. That gives you a chance to see the car before deciding whether to come in." It had grown, so it shipped. A text
+// whose statements repeat -- the same four words running, or most of one sentence's own words found in another -- is sent back like
+// one that did not grow, told which two. If the retry fails, the text that was on screen goes back, unless its times are no longer
+// the ones in this draft (the email beside it carries those). Questions are left out (they point back at what was just said), and so
+// are names and colors (a vehicle named twice is not a repeat). Over 432 texts from past feedback exports it reads this one only.
+var LP_TWICE_STOP_RX = /^(?:an?|and|or|but|the|this|that|these|those|to|of|in|on|at|for|with|by|from|as|is|are|was|be|been|it|its|i|you|your|we|our|us|me|my|they|them|have|has|can|could|will|would|so|if|when|while|not|no|do|does|up|out|about|into|over|also|just|here|there|what|which|how|whether|before|after|than|then|any|all|get|i'll|i'd|i'm|we'll|we'd|we're|you're|you'd|you'll|it's)$/;
+function _lpSaysTwice(t) {   // the two statements that say one thing, or null
+  var s = String(t || '').split(/(?<=[.!?])\s+/).filter(function (x) { return !/\?\s*$/.test(x); }).map(function (x) {
+    return { x: x.trim(), w: (x.replace(/\u2019/g, "'").match(/[A-Za-z][A-Za-z'-]*|\d[\d:,.]*/g) || []).map(function (w, i) { return { l: w.toLowerCase(), c: i === 0 || /^[a-z]/.test(w) }; }) };
+  });
+  var own = function (w) { return w.c && /^[a-z]/.test(w.l) && !LP_TWICE_STOP_RX.test(w.l); };
+  var low = function (w) { return w.l; };
+  var stems = function (ws) { var o = {}; ws.filter(own).forEach(function (w) { o[w.l.replace(/'s$/, '').replace(/(?:ing|ed|es|s|e)$/, '')] = 1; }); return o; };
+  for (var i = 0; i < s.length; i++) for (var j = i + 1; j < s.length; j++) {
+    var first = ' ' + s[i].w.map(low).join(' ') + ' ';
+    for (var k = 0; k + 4 <= s[j].w.length; k++) {
+      var run = s[j].w.slice(k, k + 4);
+      if (run.some(own) && first.indexOf(' ' + run.map(low).join(' ') + ' ') >= 0) return [s[i].x, s[j].x];
+    }
+    var a = stems(s[i].w), b = stems(s[j].w), n = Object.keys(b).filter(function (w) { return a[w]; }).length;
+    if (n >= 3 && n / Math.min(Object.keys(a).length, Object.keys(b).length) >= 0.6) return [s[i].x, s[j].x];
+  }
+  return null;
+}
 function _lpExpandNote(code, line) {
   try { window._lpExpandOutcome = String(code || ''); } catch (e) {}
   try { console.log('[LP EXPAND DIAG] ' + line); } catch (e2) {}
@@ -28505,7 +28563,7 @@ function _lpExpandSystem() {
     + 'You are expanding the text message that goes with it, for a car dealership, with what that email already says. You add substance from the email and nothing else.\n'
     + 'Answer with ONLY the JSON object {"sms":"..."}: the expanded text on one line, with no signature.';
 }
-function _lpExpandPrompt(body, email, target) {
+function _lpExpandPrompt(body, email, target, twice) {
   return [
     'THE TEXT (' + body.length + ' characters):',
     body,
@@ -28514,11 +28572,13 @@ function _lpExpandPrompt(body, email, target) {
     String(email || '').trim(),
     '',
     'Rewrite the text in at least ' + target + ' characters. Count them: a shorter text cannot be used.',
+    twice ? '- THE TEXT SAYS ONE THING TWICE: "' + twice[0] + '" and "' + twice[1] + '" Say it once, and use the room for something else the email says.' : null,
+    '- Every sentence says something the others do not.',
     '- Add the detail from the email that helps them decide: what we have for them, what will be ready, the offer, the next step.',
     '- Add nothing that is in neither the text nor the email: no fact, price, number, color, time, feature, promise or question.',
     '- Keep the customer\'s name where it opens, the vehicle as it is named, every day and time it offers, and its question. If it asks a question, the question is its last sentence.',
     '- Warm and natural, in plain American English, with no emoji.'
-  ].join('\n');
+  ].filter(function (l) { return l !== null; }).join('\n');
 }
 function _lpExpandQLast(t) { t = String(t || '').trim(); return !/\?/.test(t) || /\?\s*$/.test(t); }
 // Why the retry may not ship, or ''. Measured against the draft it was given and the email; its growth, against the text on screen
@@ -28533,6 +28593,7 @@ function _lpExpandCheck(body, nb, email, d, before) {
   for (var k in t0) if (!t1[k]) return 'dropped-time';
   if (/\?/.test(body) && !/\?/.test(nb)) return 'dropped-question';
   if (!_lpExpandQLast(nb)) return 'question-not-last';
+  if (_lpSaysTwice(nb)) return 'says-twice';   // (v9.7.939)
   var first = String((d && d.name) || '').trim().split(/\s+/)[0] || '';
   if (first.length > 1) {
     var nrx = new RegExp('(?:^|[^A-Za-z\u00c0-\u024f])' + first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z\u00c0-\u024f])', 'i');
@@ -28557,10 +28618,10 @@ async function _lpExpandEnsure(rawSms, email, d) {
   var s = String(rawSms || ''), body = _lpSmsBody(s);
   if (!body) { _lpExpandNote('skipped:no-sms', 'skipped — this draft has no text'); return rawSms; }
   if (!email || String(email).trim().length < 80) { _lpExpandNote('skipped:no-email', 'skipped — no email to take substance from'); return rawSms; }
-  var a = from.body.length, b = body.length, qLast = _lpExpandQLast(body);
+  var a = from.body.length, b = body.length, qLast = _lpExpandQLast(body), twice = _lpSaysTwice(body);
   var pct = function (x) { return Math.round(100 * (x / a - 1)); };
-  if (b >= a * (1 + LP_EXPAND_MIN_GROW) && qLast) { _lpExpandNote('grew', 'grew ' + a + ' -> ' + b + ' chars (' + pct(b) + '% longer), no retry'); return rawSms; }
-  var target = Math.max(a + 60, Math.round(a * LP_EXPAND_TARGET), b);
+  if (b >= a * (1 + LP_EXPAND_MIN_GROW) && qLast && !twice) { _lpExpandNote('grew', 'grew ' + a + ' -> ' + b + ' chars (' + pct(b) + '% longer), no retry'); return rawSms; }
+  var target = Math.max(a + 60, Math.round(a * LP_EXPAND_TARGET), twice ? 0 : b);
   var t0 = Date.now(), nb = '', why = '';
   try {
     var endpoint = getEndpoint();
@@ -28573,7 +28634,7 @@ async function _lpExpandEnsure(rawSms, email, d) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(_lpAttachLicense({
           system_instruction: { parts: [{ text: _lpExpandSystem() }] },
-          contents: [{ role: 'user', parts: [{ text: _lpExpandPrompt(body, email, target) }] }],
+          contents: [{ role: 'user', parts: [{ text: _lpExpandPrompt(body, email, target, twice) }] }],
           generationConfig: { temperature: 0.4, maxOutputTokens: 600, topP: 0.9, responseMimeType: 'application/json' }
         })),
         signal: ctrl.signal
@@ -28588,12 +28649,19 @@ async function _lpExpandEnsure(rawSms, email, d) {
         try { obj = JSON.parse(txt); } catch (eJ) { var m = String(txt).match(/\{[^]*\}/); if (m) { try { obj = JSON.parse(m[0]); } catch (eJ2) { obj = null; } } }
         nb = (obj && typeof obj.sms === 'string') ? _lpSmsBody(obj.sms) : '';
         why = _lpExpandCheck(body, nb, email, d, a);
-        if (!why && nb.length < b) why = 'not-longer';
+        if (!why && !twice && nb.length < b) why = 'not-longer';
       }
     }
   } catch (eF) { why = (eF && eF.name === 'AbortError') ? 'timeout' : 'error'; }
   try { if (window._lpGenTiming) window._lpGenTiming.expand = Date.now() - t0; } catch (eT) {}
-  var was = a + ' -> ' + b + ' chars (' + pct(b) + '% longer' + (qLast ? '' : ', its question not last') + '; floor ' + target + ')';
+  var was = a + ' -> ' + b + ' chars (' + pct(b) + '% longer' + (qLast ? '' : ', its question not last') + (twice ? ', one thing said twice' : '') + '; floor ' + target + ')';
+  if (why && twice) {   // (v9.7.939) the draft repeats itself: the text that was on screen goes back
+    var tNow = _lpRwTimes(body);
+    if (Object.keys(_lpRwTimes(from.body)).every(function (k) { return tNow[k]; })) {
+      _lpExpandNote('retried:kept:original:' + why, 'retried (' + was + ') and put back the text that was on screen — ' + why + ' | ' + (Date.now() - t0) + 'ms');
+      return from.body + s.slice(s.split('\n')[0].length);
+    }
+  }
   if (why) {
     _lpExpandNote('retried:kept:' + why, 'retried (' + was + ') and kept the draft — ' + why + (nb ? ' (the retry: ' + nb.length + ' chars)' : '') + ' | ' + (Date.now() - t0) + 'ms');
     return rawSms;
@@ -30540,10 +30608,11 @@ function buildUserPrompt(data) {
       mmPhase = 'touch2';
     }
 
-    var mmSalesRep = sc.salesRep ? sc.salesRep.split(' ')[0] : 'your Brand Specialist';
+    var mmRep = _lpAudiSpecialist(sc.salesRep, data).split(' ')[0];   // (v9.7.939) never the signer
+    var mmSalesRep = mmRep || 'one of our Audi Brand Specialists';
 
     var mmHook    = 'Open by referencing the GM Private Incentive offer from Patrick Ogbeide — but write it naturally, not as a template opener. The customer received a mailer; your message should feel like a personal follow-up from someone who knows about it, not a form letter. Do not copy "I\'m reaching out regarding..." verbatim.';
-    var mmPivot   = 'As a current Audi owner, they were specifically selected. ' + mmSalesRep + ' is their Brand Specialist and is prepared to help them maximize the offer and explore available models.';
+    var mmPivot   = 'As a current Audi owner, they were specifically selected. ' + (mmRep ? mmRep + ' is their Brand Specialist and is' : 'One of our Audi Brand Specialists is') + ' prepared to help them maximize the offer and explore available models.';
     var mmClose   = 'Frame the visit as the place to review options and the offer details — not a generic "come in."';
     var mmNever   = 'NEVER use: "consultation", "white-glove", "curated", "checking in", "following up", "touching base". Use: "review options", "go over details", "prepared for your arrival". NEVER suggest a specific day of the week (Tuesday, Wednesday, etc.) unless the customer explicitly stated a preference for that day.';
 
@@ -30565,7 +30634,7 @@ function buildUserPrompt(data) {
         : 'TASK: Automotive Mastermind — Touch 2 (Model/Service Pivot). Shift focus to specific models (Q5/A6) and reference GM Patrick Ogbeide offer.';
       scenarioRules = [
         '- Reference GM Patrick Ogbeide Private Incentive by name.',
-        '- Mention ' + mmSalesRep + ' by name as their Brand Specialist preparing options.',
+        '- Mention ' + (mmRep ? mmRep + ' by name as their Brand Specialist' : 'that one of our Audi Brand Specialists is') + ' preparing options.',
         _mmSug ? '- Pivot to what they would want next -- see THE AUDI THEY DRIVE NOW below.' : '- Pivot to specific models: Q5, A6, or the vehicle of interest.',
         '- Close in whatever way the conversation calls for.',
         '- ' + mmNever
@@ -30593,7 +30662,7 @@ function buildUserPrompt(data) {
         '- READ THE TRANSCRIPT FIRST. The customer has engaged. Your response must directly continue their conversation.',
         '- Answer any question they asked before anything else.',
         '- Keep the Private Incentive and GM Patrick Ogbeide framing present but natural — do not force it if the conversation has moved past it.',
-        '- Reference ' + mmSalesRep + ' as their Brand Specialist if relevant.',
+        '- Reference ' + (mmRep ? mmRep + ' as their Brand Specialist' : 'one of our Audi Brand Specialists') + ' if relevant.',
         '- Read the transcript and respond to exactly what they said. Close in whatever way the conversation calls for.',
         '- ' + mmNever
       ].join('\n');
@@ -30614,7 +30683,7 @@ function buildUserPrompt(data) {
     scenarioRules = String(scenarioRules || '') + '\n' + [
       '- THIS IS AN OFFER THEY WERE SELECTED FOR, NOT AN INQUIRY. Never write "your online inquiry", "thanks for reaching out", "you inquired" or "your interest in" -- they did not ask us; we are following up on the owner offer they received.',
       (mmPhase !== 'active' && mmPhase !== 'touch5')
-        ? '- THE OFFER IS THE REASON IN EVERY FORMAT -- SMS, email AND voicemail: name the GM Private Incentive and that they were selected as a current Audi owner. In the voicemail it is the reason to call back, said first, e.g. "Hi [Name], it\'s [you] at Audi Lafayette. As a current Audi owner you were selected for the GM Private Incentive' + (sc.salesRep ? ', and ' + mmSalesRep + ' can go over it with you' : '') + '..." -- never just "the offer details".'
+        ? '- THE OFFER IS THE REASON IN EVERY FORMAT -- SMS, email AND voicemail: name the GM Private Incentive and that they were selected as a current Audi owner. In the voicemail it is the reason to call back, said first, e.g. "Hi [Name], it\'s [you] at Audi Lafayette. As a current Audi owner you were selected for the GM Private Incentive' + (mmRep ? ', and ' + mmRep + ' can go over it with you' : '') + '..." -- never just "the offer details".'
         : '',
       '- DO NOT TIE THE OFFER TO A VEHICLE. Do not say it is "tied to", "for", "on" or "only on" a particular model or the vehicle on this lead -- it is an owner offer, and the vehicle is one option to use it on.' + (_mmSug ? '' : ' Name the vehicle separately.'),
       _mmSug ? '- THE CAR ON THIS LEAD IS THE PROGRAM\'S PICK, NOT THEIRS: the ' + _lpMmVoiShort(_mmSug) + ' was chosen by the Mastermind program as a possible replacement -- they never asked for it. Do NOT name it in the SMS, email, voicemail or subject line, even if it is in stock; do not say whether we have it, and do not ask whether they would rather wait for it or look at others.' : '',
@@ -32056,6 +32125,7 @@ function buildUserPrompt(data) {
   // ── Audi Brand Specialist ──────────────────────────────────────
   var _currentPersona = window._leadProPersonaOverride || window._leadProResolvedPersona || 'bdc';
   let audiNote = '';
+  var _audiSpec = (typeof _lpAudiSpecialist === 'function') ? _lpAudiSpecialist(sc.salesRep, data) : sc.salesRep;   // (v9.7.939) '' when the Sales Rep is the signer
   if (sc.isAudi && (
     !_currentPersona ||
     _currentPersona === 'bdc' ||
@@ -32100,14 +32170,14 @@ function buildUserPrompt(data) {
       // names for your own"), not the TITLE. Handing your title to someone else substitutes
       // nothing, so nothing stopped it.
       '- The word "Concierge" must appear in every format — it is YOUR title and it stays, on a first touch and on every touch after. IT IS YOURS ALONE: never attach "Concierge" to the Sales Rep, the Brand Specialist, the Manager, or any other name on this lead. They keep their own titles. Put it where it reads naturally -- your introduction ("this is <you>, your Audi Concierge") or a line about what you will do for them -- and NEVER as the lead-in to a question: not "As your Concierge, what would you like to know?" or "As your Concierge, I\'d love to know what caught your eye."'   // (v9.7.891) owner, 11/22
-        + (sc.salesRep ? ' Specifically: ' + sc.salesRep + ' is your Audi Brand Specialist and must NEVER be called a Concierge.' : ''),
+        + (_audiSpec ? ' Specifically: ' + _audiSpec + ' is your Audi Brand Specialist and must NEVER be called a Concierge.' : ''),
       '- Tone: elevated, white-glove, personalized. Audi is a luxury brand — the communication should feel premium.',
       '- Never use generic BDC language like "I\'m reaching out regarding your inquiry." Instead: "I wanted to personally reach out..." or "I\'m personally following up..."',
-      sc.salesRep
-        ? '- Brand Specialist for this visit: ' + sc.salesRep + ' — reference as "your Audi Brand Specialist, ' + sc.salesRep + '"'
-        : '- No Brand Specialist assigned — reference as "one of our Audi Brand Specialists."',
+      _audiSpec
+        ? '- Brand Specialist for this visit: ' + _audiSpec + ' — reference as "your Audi Brand Specialist, ' + _audiSpec + '"'
+        : '- No Brand Specialist assigned — reference as "one of our Audi Brand Specialists."' + (sc.salesRep ? ' You are the Concierge, not the Brand Specialist: never give yourself that title or refer to yourself by name as the one who will help them.' : ''),
       // (v9.7.890) owner, 11/20: the walkaround comes from the Brand Specialist, who is with the car
-      '- A WALKAROUND VIDEO OR PHOTOS COME FROM THE BRAND SPECIALIST, who is with the car -- never from you. Write "I\'ll have ' + (sc.salesRep ? 'your Audi Brand Specialist, ' + sc.salesRep + ',' : 'one of our Audi Brand Specialists') + ' send you a walkaround video"; never "I can send you a video", "as your Concierge, I can send / arrange a video", or that you will film it.',
+      '- A WALKAROUND VIDEO OR PHOTOS COME FROM THE BRAND SPECIALIST, who is with the car -- never from you. Write "I\'ll have ' + (_audiSpec ? 'your Audi Brand Specialist, ' + _audiSpec + ',' : 'one of our Audi Brand Specialists') + ' send you a walkaround video"; never "I can send you a video", "as your Concierge, I can send / arrange a video", or that you will film it.',
       sc.nonAudiVehicle
         ? '- NON-AUDI VEHICLE AT AUDI STORE: This is a pre-owned ' + (sc.vehicleBrand || 'non-Audi') + ' at Audi Lafayette. The Audi Concierge persona and Brand Specialist reference remain — that is the store experience. However do NOT describe the vehicle itself using Audi brand language. Do NOT say the vehicle has "Audi engineering" or "Audi quality." Simply present it as a premium pre-owned unit curated by the store.'
         : '',
@@ -35402,7 +35472,8 @@ function buildUserPrompt(data) {
   if (flags.includes('trade')) {
     lines.push('🔴 TRADE-IN FLAG: Trade-in is part of this conversation — either listed in the lead, mentioned in messages, or manually flagged.',
       '- Reference the trade ASSESSMENT (the number, the conversation about value), not the trade vehicle as inventory.',
-      '- Frame the trade as a numbers conversation: "Let us get a real number on your trade in person — appraisals are within $500 of the final value."',
+      // (v9.7.939) "appraisals are within $500 of the final value" is gone. Owner, 12/23: "It's not necessary."
+      '- Frame the trade as a numbers conversation: "Let us get a real number on your trade in person."',
       '- Do NOT promise a specific trade value sight-unseen. Avoid "your trade is worth X" language.',
       '- The trade is the EMOTIONAL CENTER for many customers — they want to feel they are getting a fair number, not lowballed.',
       '- If KBB or a third-party value was mentioned, acknowledge it: "I have seen the KBB number — let us see what we can actually pay against that in person."',
@@ -36059,7 +36130,7 @@ function buildUserPrompt(data) {
     }
   } catch (ePo) {}
   try { if (typeof _lpClickPathLines === 'function') { var _cpl = _lpClickPathLines(data); if (_cpl.length) lines.push.apply(lines, _cpl); } } catch (eCpl) {}   // (v9.7.835)
-  if (sc.isAudi && sc.salesRep) lines.push('Brand Specialist: ' + sc.salesRep);
+  if (sc.isAudi && _lpAudiSpecialist(sc.salesRep, data)) lines.push('Brand Specialist: ' + sc.salesRep);   // (v9.7.939) never the signer
 
   // Zero-contact stalled leads: suppress entire appointment engine
   // Check reliable flags AND scan leadContext for the hard block marker as fallback
@@ -36207,11 +36278,14 @@ function buildUserPrompt(data) {
           + 'earned that yet (' + _p5Elig.reason + ').';
       } else {
       stalledPhase = 'PHASE 5 -- GRACEFUL CLOSE-OUT';
-      // (v9.7.754) THE CHANNEL ASK IS THE DEFAULT. 10/1 feedback export, Community Honda Lafayette: on six stalled leads
+      // (v9.7.939) THE FILE QUESTION IS THE DEFAULT. 12/22 feedback export, Community Honda Lafayette: on six stalled leads the agent
+      // moved past the channel ask ("text, email, or not at all?") and sent the file question ("keep your file open or close it
+      // out?"); no one went the other way. Owner, 12/23: "make the file question default and keep other three in rotation."
+      // (v9.7.754, until 938) THE CHANNEL ASK WAS THE DEFAULT. 10/1 feedback export, Community Honda Lafayette: on six stalled leads
       // (24-87 days) the agents moved past the first close-out draft ("close your file or leave it open?") and the
       // version most often sent was the channel one -- "would you prefer text, email, or no more follow-up?". Gil:
       // "make the channel ask the default close-out wording." The other three moves stay, as the rotation for a
-      // regenerate or for a lead where the channel question has already been asked.
+      // regenerate or for a lead where the default question has already been asked.
       // (v9.7.688) THIS RUNG USED TO CARRY ONE WORKED EXAMPLE, AND THE MODEL READ IT AS A TEMPLATE.
       // Christina (Community Kia Baytown, lead 2059585201, 9/22, 55d, 23 outreaches, never replied):
       // six generations between 12:36 and 12:38, the agent moved off five of them, and ALL SIX are
@@ -36231,11 +36305,11 @@ function buildUserPrompt(data) {
       // different message rather than a different sentence. The safety language below is unchanged
       // and still load-bearing: it is what v9.7.583 put here after the Andrea Pardon incident.
       stalledApproach = 'This is the last rung: concede gracefully and make it easy to say stop. Acknowledge the silence plainly, then ask them where this stands. The test is whether one reply can answer you, NOT how many questions you asked or how few words you used. FOUR DIFFERENT MOVES DO THAT, AND THEY ARE ALTERNATIVES -- PICK ONE, AND START WITH (A): '
-        + '(A) THE CHANNEL -- THE DEFAULT. Ask how they would rather hear from us, if at all: text, email, or not at all. '
-        + '(B) THE RECORD -- ask what to do with the file itself: keep it open, or close it out. '
+        + '(A) THE FILE -- THE DEFAULT. Ask what to do with their file: keep it open, or close it out. '
+        + '(B) THE CHANNEL -- ask how they would rather hear from us, if at all: text, email, or not at all. '
         + '(C) THE TIMING -- ask whether this is a "not right now" or a "not at all": should you check back at some later point, or stop here. '
         + '(D) THE LAST USEFUL THING -- name ONE concrete thing you could still do for them, and ask whether they want it before you step back. '
-        + 'Use (B), (C) or (D) only when the channel question has already been put to them -- by a previous draft in this session or by one of our earlier messages on this lead. '
+        + 'Use (B), (C) or (D) only when the file question has already been put to them -- by a previous draft in this session or by one of our earlier messages on this lead. '
         + 'These are FOUR MOVES, not four wordings of one move. If a previous draft in this session already used one, USE A DIFFERENT ONE -- rewording the same move is what the agent just rejected. '
         + 'ASSERT NOTHING about what they did or why they went quiet: never say or imply they already bought, found something, went with someone else, changed their mind, or got busy. You cannot see any of that, and stating it as fact is the failure this phase is most prone to. Do NOT name a vehicle, a dealership, or an outcome the customer has not stated themselves. Warm, no pitch, no appointment, no second ask.';
       }
@@ -40276,7 +40350,7 @@ var _regenDirectives = {
   'shorter':       'Shorten the message to roughly 60-70% of its previous length while preserving the core ask. Cut filler, not substance. The goal is concision, not omission of important context.',
   // (v9.7.896) owner, 11/26: "add the expand tweak and warmth". Cargurus lead 2105888147 (11/25): Expand bolted "the Accord is Honda Certified" onto
   // "I can keep your file open and stop sending messages".
-  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. If it asks a question, that question is its last sentence: nothing comes after it (v9.7.935). Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
+  'expand':        'The previous version was too thin — it asked without giving. Expand it with substance the customer can actually use, said warmly, the way a person who is glad to help them would say it: lead with what you can do for them or a concrete next step BEFORE any question (never open with a bare interrogative), and add the specific detail that makes it helpful — the options, what will be ready, the reason it is worth their time. If this message steps back (giving them room, asking whether to keep in touch or how they would like to hear from us, offering to close the file), expand it with warmth instead, in your own words for this customer -- the door stays open, the timing is theirs, what stays ready for them, thanks for considering us -- and vary it: never the stock "There\'s no pressure ... glad to help whenever the timing is right" (v9.7.902). Never bolt a vehicle fact, spec or certification onto a step-back message. If it asks a question, that question is its last sentence: nothing comes after it (v9.7.935). Say each thing once: every sentence adds something the others do not. Stay tight and purposeful, not padded: every added sentence must earn its place. Add real value, never filler to hit a length.',
   'warmer':        'Warm the tone. Lead with relationship language, acknowledge the human, and soften any hard-edged phrasing. Sound like a person who is glad to hear from them, not a system processing their inquiry.',
   'direct':        'Make the tone more direct. Cut hedge words ("just wanted to", "I was thinking"), get to the point in the first sentence, name the actual ask plainly. The customer should feel respected, not dodged around.',
   'lead-trade':    'Restructure the message so the trade-in conversation is the leading element, not a secondary note. The visit becomes about getting a real number on their trade — that\'s the highest-value reason for them to come in.',

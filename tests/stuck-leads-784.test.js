@@ -88,13 +88,13 @@ for (const f of BUILDS) {
   const p2 = up(L2(SENDS));
   check('rung 5 stops asking: "CLOSE-OUT ALREADY ASKED, NOW ONE NEW REASON", lists what was asked, bans every form of it', () =>
     [/STALLED LEAD RE-ENGAGEMENT -- PHASE 5 -- CLOSE-OUT ALREADY ASKED, NOW ONE NEW REASON/.test(p2), /THE CLOSE-OUT QUESTION HAS ALREADY GONE UNANSWERED 5 TIMES ON THIS LEAD: how they want to hear from us \(text, email, or no more\) \([^)]*\); whether to keep the file open or close it out/.test(p2),
-     /Do NOT ask it again in any form -- not the channel, not the file, not the timing/.test(p2), /\(A\) THE CHANNEL -- THE DEFAULT/.test(p2)], [true, true, true, false]);
+     /Do NOT ask it again in any form -- not the channel, not the file, not the timing/.test(p2), /\(A\) THE FILE -- THE DEFAULT/.test(p2)], [true, true, true, false]);
   check('the stall-recovery voice no longer asks for "a clean, easy out" on that lead -- it says the exit was already offered', () => {
     sb.__L2 = L2(SENDS); vm.runInContext('lastScrapedData = globalThis.__L2', sb); const s = quiet(() => sb.__lp.buildSystemPrompt('internet_director'));
     return [/Give them a clean, easy out/.test(s), /The exit has ALREADY been offered on this lead and went unanswered \(5 times\): do not offer it again/.test(s)]; }, [false, true]);
-  check('control: no close-out asked yet -> rung 5 as before, the channel ask first; the voice keeps its easy out', () => {
+  check('control: no close-out asked yet -> rung 5 as before, the file question first (v9.7.939); the voice keeps its easy out', () => {
     const p = up(L2(NO_CO)); sb.__L2 = L2(NO_CO); vm.runInContext('lastScrapedData = globalThis.__L2', sb); const s = quiet(() => sb.__lp.buildSystemPrompt('internet_director'));
-    return [/PHASE 5 -- GRACEFUL CLOSE-OUT/.test(p), /\(A\) THE CHANNEL -- THE DEFAULT/.test(p), /ALREADY ASKED ON THIS LEAD|ALREADY GONE UNANSWERED/.test(p), /Give them a clean, easy out/.test(s)]; }, [true, true, false, true]);
+    return [/PHASE 5 -- GRACEFUL CLOSE-OUT/.test(p), /\(A\) THE FILE -- THE DEFAULT/.test(p), /ALREADY ASKED ON THIS LEAD|ALREADY GONE UNANSWERED/.test(p), /Give them a clean, easy out/.test(s)]; }, [true, true, false, true]);
   check('one unanswered ask -> rung 5 stays, told not to repeat that move', () => {
     const p = up(L2(ONE_CO)); return [/PHASE 5 -- GRACEFUL CLOSE-OUT/.test(p), /ALREADY ASKED ON THIS LEAD, NO ANSWER: how they want to hear from us \(text, email, or no more\) \([^)]*\)\. Do NOT ask that again; if you offer an out, use a different move\./.test(p)]; }, [true, true]);
   check('the arc counts our close-out words as the stepback angle ("close it out", "keep it open", "no more messages")', () =>
