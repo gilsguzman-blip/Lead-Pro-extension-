@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.944 (Commercial. ADD APPT FOR A CUSTOMER A LONG WAY OFF, AND A PRE-OWNED OFFER WITH A MODEL ON IT. Owner, 12/24, on the 12/23 report: "Build it". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. All four are Honda Lafayette. (1) THE NEXT OPEN DAY'S TIMES: leads 3134921049 and 3135046248 are more than 75 miles away. Add Appt told the draft "not today" and listed only that morning's times, so one text offered 10:30 or 11:15 that same morning and the other put them on a Saturday. For a visit that is a trip (more than 75 miles, out of state, or the Distance chip), the suggested times are now the next open day's, the decision, store-hours and special-trip lines say so, and the guards that add a missing time or day use the same pair, for that lead only. A customer who wrote today that they are coming today keeps today's times. Under 75 miles nothing changed. (2) ADD APPT KEEPS THE WARM LINE: the chip took the whole first reach-out rule out, so a text opened on "has sold". The warm invite with two times now stays with the chip, at any distance; a car sold on VinSolutions' word is said to be sold there, after the warm line, and the text rewrite is held to it. (3) THE LIGHT INVITATION IS THE CLOSE (owner, 11/27): on a first reach-out to a customer that far, the out-of-state rules also asked for "ONE qualifying question: financing or cash?" and led with a video. That question is out of the first message, and a video, photos or the numbers may be offered only ahead of the invitation. Later messages are unchanged. (4) "PRE-OWNED AND CERTIFIED VEHICLES UNDER $25,000!" WITH A MODEL AND NO STOCK NUMBER: lead 3134921877 named a Civic; the draft promised "the Civic" with none behind it, and the two certified ones under $25,000 were never mentioned. The draft is now given our pre-owned ones of that model inside the offer (year, trim, color, certified; never a stock number or a price), told plainly when there are none, and never promises one when the inventory has not loaded. The offer's figure is not read as the customer's budget. TESTS: NEW far-appt-offer-944.test.js (46 per build; 40 fail on 943, the rest are controls); first-reach-out-889 now expects the warm invite with the chip; three-fixes-891, appointment-hours, distance-appt-gate and sms-hook-order follow the moved code; 45 of 45 mutations killed. VERIFIED: run-all 399 suites, 13,267 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.943.)
 // Lead Pro -- popup.js  v9.7.943 (Commercial. IF IT'S CERTIFIED, SAY SO. Owner, 12/23: "if it's certified it should be identified as so... 'the 2025 Honda Civic X is available and is certified'". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the Data Tool and the apps unchanged. The feed has carried vAuto's certified mark all along (72 cars across the five stores on 12/23). A draft was told of it for the similar vehicles; for the car on the lead, only when VinSolutions' page marked it, as a selling point; and the store's own list of a model called a certified one "pre-owned" or nothing. (1) THE CAR ON THE LEAD: when vAuto marks it certified and the prompt says it is here, the draft says so in that sentence ("the 2025 Honda Civic Sport is available, and it's certified"), not on a step-back, not twice, and never with terms or coverage. Asked "is it certified?", the answer is yes, first. A car vAuto has as pre-owned without the mark is never called certified, whatever the lead or VinSolutions says; asked, the draft says it is not (or, when VinSolutions disagrees, that we will confirm). Nothing is said of a sold car or their own. (2) THE STORE'S LIST OF THE MODEL: each certified one is marked and a line says to say so; "do you have a certified one?" gets the list. (3) THE TEXT REWRITE is told the same, and one that calls a car certified when neither draft nor any record does is kept back. TESTS: NEW certified-943.test.js (29 per build; 19 fail on 942, the rest are controls); new-or-used-942 now expects the certified one marked; 31 of 31 mutations killed. VERIFIED: run-all 398 suites, 13,175 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.942.)
 // Lead Pro -- popup.js  v9.7.942 (Commercial. NEW OR PRE-OWNED, SAID FOR EACH ONE ON THE LIST. Owner, 12/23: "I added New/Used to the vAuto feed report. No more guessing by other means." Extension 9.7.942 with the vAuto Gmail feed v1.9 and the Data Tool (paste the feed, deploy the tool; either order with this build); proxy v7.95, reporter v1.29, the visit-log feed v1.8 and the apps unchanged. (1) FEED v1.9 AND DATA TOOL: new or used is each car's own New/Used mark in vAuto (N or U), and nothing else: the miles, the certified rate, the model years and the word NEW in the file name decided it before, for a whole report at a time (the Data Tool compared the middle model year with the calendar, so a January sheet of new 2026s read as used). A report without the column is refused; a car with no mark is left out and named; one report carrying both kinds replaces both lists. On the 12/23 reports the result is the same, car for car, as v1.8. (2) EXTENSION: a lead that does not say new or used gets the store's whole list of the model, and a new and a pre-owned one of the same year and trim read the same on it (two of one color were counted together), so a draft could offer the pre-owned one without saying so. Each unit on that list now says new or pre-owned, a line says to say which is which and never call a pre-owned one new, and the text rewrite is told the same. A lead that says new or used gets the list it had. TESTS: NEW new-or-used-942.test.js (11 per build and 5 for the Data Tool, 27; 8 per build fail on 941, the rest are controls); vauto-gmail-feed grew to 127 (the mark, refusals, the close-out, combined reports, the whole run); 31 of 31 mutations killed. VERIFIED: run-all 397 suites, 13,103 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.941.)
 // Lead Pro -- popup.js  v9.7.941 (Commercial. A NEW 2026 IS NOT A PRIOR MODEL YEAR ON JANUARY 1. Owner, 12/23: "Build 9.7.941". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.8, the visit-log feed v1.8, the Data Tool and the apps unchanged. Found while running the whole test list on January dates for 940: the main prompt compared a lead's model year with the calendar year, so at midnight on New Year's Day every 2026 lead with no confirmed unit would have been given the prior-model-year note ("DROP the year 2026 entirely") in place of what the store has in stock, with the lot full of new 2026s; a color, trim or availability question would no longer have been answered from the lot. (1) One rule, _lpPriorModelYear: a prior model year is two or more years behind the calendar, the rule the lane a lead shops in has used since 937, and both read it now. A 2026 lead reads the same through 2027 and becomes a prior model year on 1/1/2028. (2) Until 12/31/2026 the same rule covers a 2025: it gets the lot's answer (we have the 2026 of that trim) instead of the note; from 1/1/2027 a 2025 gets the note as before. TESTS: NEW model-year-january-941.test.js (18 per build, 36; 13 per build fail on 940, the rest are controls; 9 of 9 mutations killed): a 2026 lead's inventory section is the same, word for word, on 12/30, 1/1, 1/6 and 7/1 in nine shapes. log241-705's sample offers expire 20 days out instead of on 12/31/2026. The whole list was also run with the clock on 1/1, 1/2, 1/4, 1/15 and 2/1/2027: 0 failed. VERIFIED: run-all 396 suites, 13,069 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.940.)
@@ -6301,8 +6302,14 @@ function _lpFirstReachWarm(d) {
       w = { ack: 'thanks for reaching out', invite: 'come by and look at a few together to find the right fit' };
   }
   if (/facebook|marketplace/i.test(src)) w.ack = 'thanks for reaching out on Facebook' + (model ? ' about ' + car : '') + (here ? ', and it is here' : '');
+  // (v9.7.944) the pre-owned offer with a model on the lead and no car: the ones that fit, or the range -- never "drive it" (see _lpImxStock)
+  var _frIx = (typeof _lpImxStock === 'function') ? _lpImxStock(d) : '';
+  if (_frIx) w.invite = _frIx === 'fit' ? 'come see the ones the INVENTORY line lists, which fit the offer they claimed'
+    : 'come see our pre-owned and certified vehicles in the range of the offer and go over which ones fit what they want -- never promise ' + car + ' itself';
   if (d && d.isInTransit) w.invite = 'it is on its way to us and cannot be seen or driven yet: come in to go over the details so it is all ready when it arrives';
   else if (typeof _lpSoldLogOn === 'function' && _lpSoldLogOn(d)) w.invite = 'say once, plainly, that ' + car + ' has sold, then invite them to come see what we have instead (VEHICLE STATUS names it)';   // (v9.7.922)
+  // (v9.7.944) sold on VinSolutions' word, before the sold log has it: the prompt's VEHICLE STATUS says sold, and this said "not confirmed"
+  else if (_lpLastVehSold && unit) w.invite = 'say once, plainly, that ' + car + ' has sold, then invite them to come see what we have instead' + (_lpSoldPivotInStockOn(d) ? ' (the ' + _lpSoldPivotInStockOn(d).vehicle + ')' : ' (see VEHICLE STATUS)');
   else if (unit && !here && !_lpFirstTouchNoCar(d)) w.invite = w.invite.replace(/come in for a test drive(?: of [^,;]+)?|come drive it/, 'come in and go over their options')
     .replace(/, and they can drive it while you go over them together$/, ' to go over with them, along with their options') + ' -- do not say the car is here; its place on the lot is not confirmed';   // (v9.7.927) and no "drive it" on a car not confirmed here
   if (String((d && d.dealerId) || '') === '21135') w.invite += ' (with their Audi Brand Specialist, by name if one is named in this prompt)';
@@ -6325,6 +6332,8 @@ function _lpFirstReachTimesOk(d) {
 // (_lpFirstReachWarm), and the two times are for that, never to see or drive the car.
 function _lpFirstReachUnconfirmed(d) {
   try {
+    var _ruIx = (typeof _lpImxStock === 'function') ? _lpImxStock(d) : '';   // (v9.7.944) the offer names a model we cannot show in its range
+    if (_ruIx === 'none' || _ruIx === 'unknown') return true;
     if (!d || !(String(d.stockNum || '').trim() || String(d.vin || '').trim())) return false;
     if (d.isInTransit || d.inventoryWarning || d.vehiclePendingSale || String(d.dealerId || '') === '21135') return false;
     if (typeof _lpSoldLogOn === 'function' && _lpSoldLogOn(d)) return false;
@@ -6344,15 +6353,49 @@ function _lpUnconfirmedReachTimes(d) {
 // (v9.7.934) The car on the lead when the first reach-out opened on the warm line because it is not in stock (read by the text
 // rewrite, like _lpLastVisitDecision); '' otherwise.
 var _lpLastFrNotHere = '';
-function _lpFirstReachOutBlock(d) {
-  _lpLastFrNotHere = '';
+// (v9.7.944) ADD APPT ON A FAR CUSTOMER, AND THE WARM LINE THAT WENT WITH THE CHIP. Honda Lafayette leads 3134921049 and 3135046248 (12/23,
+// on 938): two CarGurus customers a long way from the store, the agent pressed Add Appt on our first message. The prompt said "not later
+// today", and the only times it held were that morning's (10:30 and 11:15 AM today): one text offered them as they were, the other put them
+// on Saturday. And pressing the chip took the whole FIRST REACH-OUT rule out, so the second text opened on the news that the car had sold.
+// _lpLastTripAppt: the next open day's pair, when this message's visit is a trip for them (more than 75 miles, or out of state) and the
+// agent asked for the appointment; null otherwise. _lpLastFrChip: the warm invite was built with the chip on. Both set by buildUserPrompt.
+var _lpLastTripAppt = null;
+var _lpLastFrChip = false;
+var _lpLastVehSold = false;   // VEHICLE STATUS in this prompt says the car on the lead has sold
+// The trip's pair for this lead's drafts, or null: the guards that run on a finished draft never use another lead's.
+function _lpTripApptFor(d) { return (_lpLastTripAppt && d && String(_lpLastTripAppt.lead || '') === String(d.autoLeadId || '')) ? _lpLastTripAppt : null; }
+// They said, today and in their own words, that they are coming today or are on the way: today's times are right for them.
+var LP_COMING_TODAY_RX = /\b(?:on (?:my|our|the) way|head(?:ed|ing) (?:there|over|in|your way|that way|to you)|leaving (?:now|soon|here)|be there (?:at|by|in|around|within))\b|\b(?:come|coming|be there|get there|make it|driv(?:e|ing)|stop(?:ping)?|swing(?:ing)?|visit|see it|look at it|in town|available|free)\b[^.?!\n]{0,40}\b(?:today|tonight|this (?:morning|afternoon|evening))\b|\b(?:today|tonight|this (?:morning|afternoon|evening))\b[^.?!\n]{0,40}\b(?:come|coming|be there|get there|make it|driv(?:e|ing)|stop|swing|visit|see it|works?)\b/i;
+var LP_NOT_TODAY_RX = /\b(?:can(?:no|['\u2019])?t|cannot|won['\u2019]?t|not|unable|isn['\u2019]?t|doesn['\u2019]?t)\b[^.?!\n]{0,40}\b(?:today|tonight|this (?:morning|afternoon|evening))\b|\b(?:today|tonight|this (?:morning|afternoon|evening))\b[^.?!\n]{0,20}\b(?:won['\u2019]?t|doesn['\u2019]?t|isn['\u2019]?t|is not|will not)\b/i;
+function _lpComingToday(d) {
   try {
-    if (!_lpFirstReachOut(d) || (typeof _lpAddApptOn === 'function' && _lpAddApptOn(d))) return '';
-    if (_lpFirstReachTimesOk(d)) {
+    var now = _lpCentralNow().toDateString();
+    return _lpThreadEntries(String((d && (d.history || d.context)) || '')).some(function (x) {
+      return x.body && /CUSTOMER/i.test(x.tag) && new Date(x.t).toDateString() === now && LP_COMING_TODAY_RX.test(x.body) && !LP_NOT_TODAY_RX.test(x.body);
+    });
+  } catch (e) { return false; }
+}
+// The first reach-out to a customer a long way off, with no chip: it closes on the light invitation (see _lpFirstReachOutBlock).
+function _lpFirstReachLight(d) {
+  try { return !!(_lpFirstReachOut(d) && !((typeof _lpAddApptOn === 'function') && _lpAddApptOn(d)) && !_lpFirstReachTimesOk(d) && !_lpAskedToComeIn(d)); } catch (e) { return false; }
+}
+function _lpFirstReachOutBlock(d) {
+  _lpLastFrNotHere = ''; _lpLastFrChip = false;
+  try {
+    if (!_lpFirstReachOut(d)) return '';
+    // (v9.7.944) the agent's Add Appt chip asks for the two times; it does not take the warm line away
+    var _frChip = (typeof _lpAddApptOn === 'function') && _lpAddApptOn(d);
+    if (_frChip || _lpFirstReachTimesOk(d)) {
+      _lpLastFrChip = !!_frChip;
+      var _frTrip = _frChip ? _lpLastTripAppt : null, _frDay = _frTrip ? String(_frTrip.dayLabel || '').split(',')[0].trim() : '';
+      var _frWhen = _frDay ? 'they are for ' + _frTrip.dayLabel + ', the next open day -- never today' : 'today if there is usable time left, otherwise the next open day';
+      var _frEx = _frDay ? '"I have ' + String(_frTrip.time1).replace(/\s+[A-Z][a-z]+day,.*$/, '') + ' and ' + String(_frTrip.time2).replace(/\s+[A-Z][a-z]+day,.*$/, '') + ' open ' + _frDay + '. Which works better?"'
+        : '"I have 2:15 and 3:30 open today. Which works better?"';
+      if (_frChip) { try { console.log('[LP FIRST REACH-OUT DIAG] the agent pressed Add Appt: the warm line still opens' + (_frDay ? '; a trip for them, so the times are for ' + _frTrip.dayLabel : '')); } catch (eL0) {} }
       var w = _lpFirstReachWarm(d);
       try { console.log('[LP FIRST REACH-OUT DIAG] a warm invite with two times | journey: ' + w.stage + ' -- ' + w.evidence); } catch (eL1) {}
       // (v9.7.927) a car not confirmed here: the times are for going over their options (see _lpFirstReachUnconfirmed)
-      var _frOptT = _lpUnconfirmedReachTimes(d) ? ' They follow the invitation to go over their options and are for that: never to see or drive ' + (String(d.vehicle || '').trim() ? 'the ' + String(d.vehicle).trim() : 'the car on the lead') + ', whose place on the lot is not confirmed.' : '';
+      var _frOptT = (_lpUnconfirmedReachTimes(d) || (_frChip && _lpFirstReachUnconfirmed(d))) ? ' They follow the invitation to go over their options and are for that: never to see or drive ' + (String(d.vehicle || '').trim() ? 'the ' + String(d.vehicle).trim() : 'the car on the lead') + ', whose place on the lot is not confirmed.' : '';
       if (_frOptT) { try { console.log('[LP FIRST REACH-OUT DIAG] the car on the lead is not confirmed on the lot -- the two times are to come in and go over their options (owner, 12/13)'); } catch (eL3) {} }
       // (v9.7.921) THEY ACTED ON OUR MARKETING (see _lpFpOwn): nothing was asked, so there is nothing to answer first. Owner, 12/13, on
       // lead 3129444234: "I think the Great choice line should come earlier in the message and then the remaining text." The warm line
@@ -6366,7 +6409,7 @@ function _lpFirstReachOutBlock(d) {
           + '2. Then ' + (_frFp.kind === 'offer' ? 'the offer they opened, quoted as WHAT THEY RESPONDED TO says' : _frFp.kind === 'unit' ? 'the car they opened, as WHAT THEY RESPONDED TO says' : 'what they opened, named as the car or what it is about') + '.\n'
           + '3. Then what we have for them, when this prompt has an INVENTORY line: one plain sentence from it.\n'
           + '4. A warm invitation that follows from it: ' + w.invite + '.\n'
-          + '5. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
+          + '5. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (' + _frWhen + '), offered as a simple choice -- for example ' + _frEx + ' -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
           + '- Never "you asked about", "the car you asked about", "your inquiry" or "your request": they did not ask. Name the car or the offer.\n'
           + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
           + '- At most one exclamation point in the whole message.\n'
@@ -6387,7 +6430,7 @@ function _lpFirstReachOutBlock(d) {
           + '1. Open with one warm line that shows you read their lead: ' + w.ack + '. It comes first, right after their name, before any news about stock; a line about where they came from can follow it.\n'
           + '2. Then, once and plainly, what the INVENTORY line says: that exact one is not in stock today, and what we do have instead. A question in their inquiry is answered here too.\n'
           + '3. A warm invitation that follows from it: come take a look at the other options. Never invite them to see or drive the exact one they asked about: it is not here.\n'
-          + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.\n'
+          + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (' + _frWhen + '), offered as a simple choice -- for example ' + _frEx + ' -- the same two times in the text, the email and the voicemail.\n'
           + '- Never put the warm line after the news that it is not in stock.\n'
           + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
           + '- At most one exclamation point in the whole message.\n'
@@ -6398,7 +6441,7 @@ function _lpFirstReachOutBlock(d) {
         + '1. One warm line that shows you read their lead: ' + w.ack + '. It opens the message, right after their name.\n'   // (v9.7.935) owner, 12/17: the warm line opens
         + '2. Then answer anything they asked: a question in their inquiry is why they wrote, and it is answered here.\n'
         + '3. A warm invitation that follows from it: ' + w.invite + '.\n'
-        + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (today if there is usable time left, otherwise the next open day), offered as a simple choice -- for example "I have 2:15 and 3:30 open today. Which works better?" -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
+        + '4. Two specific appointment times from the SUGGESTED APPOINTMENT TIMES (' + _frWhen + '), offered as a simple choice -- for example ' + _frEx + ' -- the same two times in the text, the email and the voicemail.' + _frOptT + '\n'
         + '- Never put the warm line after an answer, a fact about the car or a line about how they reached us: it opens the message.\n'
         + '- The time choice is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
         + '- At most one exclamation point in the whole message.\n'
@@ -6406,13 +6449,13 @@ function _lpFirstReachOutBlock(d) {
         + '(Where they are: ' + w.stage + ' -- ' + w.evidence + '.)';
     }
     if (_lpAskedToComeIn(d)) return '';
-    var j = _lpBuyingJourney(d);
+    var j = _lpBuyingJourney(d), _ljIx = (typeof _lpImxStock === 'function') ? _lpImxStock(d) : '';   // (v9.7.944) the offer's range, never "the" car
     try { console.log('[LP FIRST REACH-OUT DIAG] a light visit invite, no times (a long way off) | journey: ' + j.stage + ' -- ' + j.evidence); } catch (eL) {}
     // (v9.7.897) Owner, 11/27: "My agents are not liking the appointment avoidance ... a light ask for an appointment to come see the vehicle
     // or go over options rather than the other questions." Rulings: an open invite, no times and no day; the first reach-out only.
     // (v9.7.904) Now only for a customer a long way off -- everyone else gets the warm invite with two times above.
     return 'FIRST REACH-OUT — LIGHT VISIT INVITE, NO TIMES: this is the first message a person on our team sends on this lead. Store policy: it closes with a light, open invitation to come in -- to see the car, or to go over their options -- and offers no appointment time and no day: no clock time, no "today", "tomorrow", "this weekend" or day name, and never "when can you come in". One easy yes-or-no invitation, put the way a person glad to help would put it ("Would you like to come take a look at it?", "Would it help to come by and go over your options together?").\n'
-      + 'WHERE THEY ARE IN THE BUYING JOURNEY: ' + j.stage + ' -- ' + j.evidence + '. Let it choose what the invitation is about: ' + (LP_JOURNEY_INVITE[j.stage] || 'to come see it') + '.\n'
+      + 'WHERE THEY ARE IN THE BUYING JOURNEY: ' + j.stage + ' -- ' + j.evidence + '. Let it choose what the invitation is about: ' + (_ljIx === 'fit' ? 'to come see the ones that fit the offer (the INVENTORY line lists them)' : _ljIx ? 'to come see our pre-owned and certified vehicles in the range of the offer and go over which ones fit' : (LP_JOURNEY_INVITE[j.stage] || 'to come see it')) + '.\n'
       + '- Answer anything they asked first: a question in their inquiry is why they wrote, and it is answered before anything else.\n'
       + '- GIVE BEFORE YOU ASK. Ahead of the invitation, one or two sentences that help them decide: what is on our lot (how many, which colors or trims), a feature that sets that trim apart, the store offer if one is listed above, or what you can do for them next (put numbers together, check a specific configuration, value their trade). A lone spec they could read off the window sticker ("it is front-wheel drive") is not it. No padding: every sentence tells them something they did not have.\n'
       + '- The invitation is the close. No other question: not what they drive, what they are comparing, their budget or their timeline.\n'
@@ -6970,7 +7013,7 @@ function _lpPriceCeiling(d) {
       var sents = String(ents[i].body || '').split(/[.!?;\n]+/);
       for (var j = 0; j < sents.length; j++) {
         var s = sents[j];
-        if (!LP_BUDGET_CAP_RX.test(s) || LP_BUDGET_NOT_RX.test(s)) continue;
+        if (!LP_BUDGET_CAP_RX.test(s) || LP_BUDGET_NOT_RX.test(s) || /claimed the website offer "/i.test(String(ents[i].body || ''))) continue;   // (v9.7.944) our offer's price range is not their budget
         var top = 0;
         _lpBudgetAmounts(s).forEach(function (a) { if (a.n >= 3000 && a.n <= 150000 && a.n > top) top = a.n; });
         if (top) return { max: top, date: ents[i].date || '', viaCall: !!ents[i].viaCall };
@@ -6998,6 +7041,65 @@ function _lpDollarFigure(t) {
     var hit = _lpBudgetAmounts(t).filter(function (a) { return a.n >= 1000; })[0];
     return hit ? hit.text.trim() : '';
   } catch (e) { return ''; }
+}
+// (v9.7.944) THE PRE-OWNED OFFER, WHEN THE LEAD NAMES A MODEL AND NO CAR. Honda Lafayette lead 3134921877 (12/23): "Pre-owned and Certified
+// Vehicles under $25,000!" claimed, with a Civic on the lead and no stock number or VIN. The offer's own lines said to invite them in to see
+// "the Honda Civic", so the first draft promised to have the Civic ready with nothing behind it; the redo dropped the Civic and the lead was
+// not sent. Two certified Civics under $25,000 were on the lot and nothing in the prompt said so. This finds that model's pre-owned units
+// priced inside the offer: 'fit' (named, as what they are), 'none' (said once, and the rest of the range offered) or 'unknown' (this
+// grab's inventory is not in hand). Null when it is not that lead.
+function _lpImxOfferFit(d) {
+  try {
+    if (!d || !d.vehicle || /not provided/i.test(d.vehicle) || d.isSoldDelivered || String(d.stockNum || '').trim() || String(d.vin || '').trim()) return null;
+    var txt = String(d.context || '') + ' ' + String(d.conversationBrief || '');
+    if (typeof _lpImxOfferKind !== 'function' || _lpImxOfferKind(txt) !== 'pre') return null;
+    var cm = txt.match(/claimed the website offer "[^"]*?under\s+(\$\s?[\d,]+)/i), cap = cm ? Number(cm[1].replace(/[^\d]/g, '')) : 0;
+    if (!cap) return null;
+    var bare = String(d.vehicle).replace(/\b(?:19|20)\d{2}\b/g, ' ').replace(_LP_MAKE_RX, ' ').replace(/\s{2,}/g, ' ').trim();
+    var name = (bare.match(/^(?:Grand \S+|Santa \S+|Land \S+|Corolla Cross|Bronco Sport|\S+)/i) || [''])[0], fam = _lpModelFamilyKey(d.vehicle);
+    if (!name || !fam || /\|\?$/.test(fam)) return null;   // a year and make alone: no model named
+    var out = { state: 'unknown', cap: cap, capText: '$' + cap.toLocaleString('en-US'), name: name, units: [], vy: (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0] };
+    var c = _lpValueFactCache[d.dealerId], units = c && c.inv && c.inv.units, fr = (typeof _lpInvFreshness === 'function') ? _lpInvFreshness(d.dealerId) : null;
+    if (!units || !units.length || !fr || !fr.fresh) return out;
+    var two = function (v) { return (String(v || '').match(/\b(?:corolla cross|bronco sport)\b/i) || [''])[0].toLowerCase(); };   // one first word, two models
+    var mine = units.filter(function (u) { return _lpModelFamilyKey(u.vehicle) === fam && two(u.vehicle) === two(d.vehicle) && _lpUnitCondition(u) !== 'new'; });
+    var fits = mine.filter(function (u) { var p = Number(u.price) || 0; return p > 0 && p < cap; });
+    if (!fits.length && mine.some(function (u) { return !(Number(u.price) > 0); })) return out;   // one with no price on record: not "none"
+    var trim = _lpTrimOf(d.vehicle).norm, rank = function (u) {
+      return (out.vy && String(u.year || '') === out.vy ? 4 : 0) + (trim && _lpTrimOf(u.vehicle).norm === trim ? 2 : 0) + (_lpUnitCondition(u) === 'cpo' ? 1 : 0); };
+    fits.sort(function (a, b) { return rank(b) - rank(a) || Number(b.year || 0) - Number(a.year || 0); });
+    out.state = fits.length ? 'fit' : 'none'; out.units = fits; out.trim = trim ? _lpTrimOf(d.vehicle).disp : '';
+    out.trimHit = !!trim && fits.some(function (u) { return _lpTrimOf(u.vehicle).norm === trim; });
+    return out;
+  } catch (e) { return null; }
+}
+// What the prompt may say of the model on such a lead: 'fit', 'none', 'unknown', or '' (not such a lead, or what they asked is answered).
+function _lpImxStock(d) {
+  try {
+    if (!_lpImxOfferFit(d)) return '';
+    var w = _lpWhatWeHave(d);
+    return w ? (w.imx || (w.exact ? '' : 'unknown')) : 'unknown';
+  } catch (e) { return ''; }
+}
+function _lpImxWhatWeHave(ix, d) {
+  var L = ['\ud83d\udce6 WHAT WE HAVE IN THE RANGE OF THEIR OFFER (this store\'s inventory, checked for this grab -- real units; never give a stock number or a price). They claimed the offer on our pre-owned and certified vehicles under ' + ix.capText + ', and the lead names the ' + ix.name + '.'];
+  var n = ix.units.length, certs = ix.units.filter(function (u) { return _lpUnitCondition(u) === 'cpo'; }).length;
+  var nm = function (u) { return String(u.vehicle).replace(_LP_MAKE_RX, '').replace(/\s{2,}/g, ' ').trim(); }, _cu = certs ? nm(ix.units.filter(function (u) { return _lpUnitCondition(u) === 'cpo'; })[0]) : '';
+  if (n) {
+    var list = ix.units.slice(0, 8).map(function (u) { return (_lpUnitCondition(u) === 'cpo' ? 'certified pre-owned ' : 'pre-owned ') + nm(u) + ' (' + (u.color || 'color not listed') + ')'; });
+    L.push('- On our lot now and priced in that range: ' + list.join('; ') + (n > 8 ? '; and ' + (n - 8) + ' more' : '') + '. ' + (n === 1 ? 'This is the one the offer fits: name it, by its year and trim, and invite them to come see it.' : 'These are the ones the offer fits: name one or two, by year and trim, and invite them to come see those.') + ' You may say ' + (n === 1 ? 'it is' : 'they are') + ' under ' + ix.capText + '; never a price.');
+    if (ix.vy && ix.units.some(function (u) { return String(u.year || '') !== ix.vy; })) L.push('- Model years: they named a ' + ix.vy + '; ' + (ix.units.some(function (u) { return String(u.year || '') === ix.vy; }) ? 'only a unit listed as a ' + ix.vy + ' is one' : 'none of these is a ' + ix.vy) + '. Name each one by its own model year.');
+    if (ix.trim && !ix.trimHit) L.push('- They named the ' + ix.trim + '; none of these is one. Never call any of them a ' + ix.trim + '.');
+    if (certs) L.push('- Certified: one marked "certified pre-owned" above is certified. When you name it, say so, once ("the ' + _cu + ' is available, and it\'s certified"). Never call one without that mark certified, and never state the certification\'s terms, mileage limits or coverage.');
+    if (n >= 3) L.push('- In the TEXT, name two at most. The email may name more.');
+    L.push('Do NOT say you still need to check, verify or confirm availability on these: the inventory has been checked for this grab, and this outranks any line in this prompt that says the vehicle\'s presence is not confirmed.');
+  } else {
+    L.push('- No pre-owned ' + ix.name + ' on our lot is priced in that range today. Unless we already told them, say so once, plainly, after the warm line ("we don\'t have a pre-owned ' + ix.name + ' in that range right now"), never that we have no ' + ix.name + ' at all. Then invite them to come see what we do have in that range.');
+    L.push('- Never say a ' + ix.name + ' in that range is here or will be ready for them, and never offer one priced above the range as if it fit the offer.');
+  }
+  try { console.log('[LP WHAT WE HAVE DIAG] the pre-owned offer under ' + ix.capText + ', ' + ix.name + ' on the lead: ' + n + ' in range' + (certs ? ' (' + certs + ' certified)' : '')); } catch (eIl) {}
+  return { imx: n ? 'fit' : 'none', text: L.join('\n'), stalled: false, none: false, exact: n, unsaid: true, label: n ? _lpUnitsLabel(ix.units, ix.vy, '') : null, sameTrim: 0, lower: 0, higher: 0, colors: [], asked: false, firstTouch: true,
+    want: 'the offer\'s range', otherYear: '', newAlt: 0, owed: '', drive: '', power: '', spec: null, notFit: 0, fitUnknown: 0 };
 }
 function _lpWhatWeHave(d) {
   try {
@@ -7043,6 +7145,9 @@ function _lpWhatWeHave(d) {
     var firstTouch = _wwConv === 'first-touch' && !!_wwTrim.norm && !_lpLeadHasContact(d);
     // (v9.7.912) the interior they want is what they asked about too (lead 3127580071: "a 2026 black leather seats for Toyota RAV4 hybrid")
     var _wwStall = !firstTouch && !asked && _lpStalledGive(d);   // (v9.7.935) a stalled follow-up gives what is on the lot
+    // (v9.7.944) the pre-owned offer they claimed, with a model on the lead: that model's units inside the offer are the answer (see _lpImxOfferFit)
+    var _wwIx = (!colors.length && !asked && !_wwInt && !_dvWant && !_pwWant && !_spWant && (_wwStall || !_lpLeadHasContact(d))) ? _lpImxOfferFit(d) : null;
+    if (_wwIx && _wwIx.state !== 'unknown') return _lpImxWhatWeHave(_wwIx, d);
     if (!colors.length && !asked && !firstTouch && !_wwInt && !_wwStall) return null;
     var lane = _lpLeadLane(d), vy = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];   // (v9.7.937) an old year with no condition shops pre-owned
     // (v9.7.799) THE MODEL YEAR CHANGES OVER. A new unit from the year next to theirs (2027 for a 2026, or the other way) is kept
@@ -8694,8 +8799,8 @@ var LP_HOURS_TALK_RX = /\b(?:open|close[sd]?|closing|until|till|hours)\b/i;
 function _lpNoDayTimes(text, channel) {
   var s = String(text || '');
   if (!s || !LP_ANY_CLOCK_RX.test(s)) return text;
-  var appt = null;
-  try { appt = computeAppointmentTimes((typeof lastScrapedData !== 'undefined' && lastScrapedData && lastScrapedData.store) || (typeof selectedStore !== 'undefined' ? selectedStore : '')); } catch (e) { return text; }
+  var appt = (typeof _lpTripApptFor === 'function') ? _lpTripApptFor((typeof lastScrapedData !== 'undefined' && lastScrapedData) || null) : null;   // (v9.7.944) a trip for them: a time with no day is the next open day's
+  if (!appt) { try { appt = computeAppointmentTimes((typeof lastScrapedData !== 'undefined' && lastScrapedData && lastScrapedData.store) || (typeof selectedStore !== 'undefined' ? selectedStore : '')); } catch (e) { return text; } }
   var day = appt && appt.dayLabel && appt.dayLabel !== 'today' ? String(appt.dayLabel).split(',')[0].trim() : '';
   if (!/^[A-Z][a-z]+day$/.test(day)) return text;
   var hits = [];
@@ -10930,12 +11035,17 @@ function _lpImxOfferGuidance(text, condition, vehicle, opts) {
   var newWhat = _nmk ? 'new ' + _nmk.charAt(0).toUpperCase() + _nmk.slice(1).toLowerCase() : 'new vehicle';
   var isNew = /(?:^|\W)new\b/i.test(offer) && /msrp|all new|new inventory|new (?:honda|toyota|kia|audi)/i.test(offer) && !/pre-?owned|used|certified/i.test(offer);
   var isPre = /pre-?owned|\bused\b|certified/i.test(offer);
+  // (v9.7.944) stock: 'fit' | 'none' | 'unknown' -- the lead names a model and no car, and what the inventory says of it (see _lpImxStock); '' is
+  // a car on the lead, or a caller that does not say: today's wording.
+  var _ofSt = (isPre && veh) ? String(o.stock || '') : '', _ofMd = veh.replace(/^(?:19|20)\d{2}\s+/, '');
   if (isPre) {
     var cap = (offer.match(/under\s+(\$\s?[\d,]+)/i) || [])[1] || '';
     g = '- THE OFFER THEY CLAIMED: "' + offer + '". This is a PRICE RANGE for pre-owned and certified vehicles, not a discount on one car — '
-      + 'they were most likely looking at a vehicle ' + (cap ? 'under ' + cap : 'in that range') + (veh ? ' (the ' + veh + ' on this lead is probably the one they picked)' : '') + '. '
+      + 'they were most likely looking at a vehicle ' + (cap ? 'under ' + cap : 'in that range') + (_ofSt ? ' (the lead names the ' + veh + ', not one particular car)' : veh ? ' (the ' + veh + ' on this lead is probably the one they picked)' : '') + '. '
       + 'Say it the way it is: they were looking at our pre-owned and certified vehicles' + (cap ? ' under ' + cap : '') + ', and you can work on finding the ones that fit what they want'
-      + (veh ? ', starting with the ' + veh : '') + '. They claimed the PRE-OWNED offer: do NOT ask whether they want new or pre-owned, and read a model they name as a pre-owned one in that range. Do NOT invent a discount, and do NOT state any vehicle\'s price or that it is ' + (cap ? 'under ' + cap : 'in range') + ' unless its listed price in this prompt shows it.';
+      + (_ofSt === 'fit' ? ', starting with the ones the INVENTORY line lists' : (_ofSt || !veh) ? '' : ', starting with the ' + veh) + '. They claimed the PRE-OWNED offer: do NOT ask whether they want new or pre-owned, and read a model they name as a pre-owned one in that range. Do NOT invent a discount, and do NOT state any vehicle\'s price' + (_ofSt === 'fit' ? '; the ones the INVENTORY line lists are ' + (cap ? 'under ' + cap : 'in range') + ', and you may say so.' : ' or that it is ' + (cap ? 'under ' + cap : 'in range') + ' unless its listed price in this prompt shows it.')
+      + (_ofSt === 'none' ? ' No pre-owned ' + _ofMd + ' of ours is in that range today (see the INVENTORY line): never write that one is here in that range, or that you will have "the ' + _ofMd + '" ready, pulled up or set aside.'
+        : _ofSt === 'unknown' ? ' No ' + _ofMd + ' in that range is confirmed on our lot: never write that "the ' + _ofMd + '" is here, or that you will have it ready, pulled up or set aside for them.' : '');
   }
   else if (isNew) {
     g = '- THE OFFER THEY CLAIMED: "' + offer + '". This is a discount on NEW vehicles only'
@@ -10950,13 +11060,14 @@ function _lpImxOfferGuidance(text, condition, vehicle, opts) {
   var rng = 'our pre-owned and certified vehicles ' + (cap ? 'under ' + cap : 'in that range');
   var link = isPre ? String((_LP_IMX_OFFER_LINKS[String(o.dealerId || '')] || {}).preowned || '') : '';
   if (link) g += o.firstTouch
-    ? (veh ? '\n- THE SEARCH LINK (optional here, because the lead already names the ' + veh + '): if it fits, add ' + link + ' to the EMAIL so they can see the rest of ' + rng + '. Copy it exactly. Keep the SMS on the ' + veh + ' and the visit.'
+    ? (_ofSt ? '\n- THE SEARCH LINK (optional here): if it fits, add ' + link + ' to the EMAIL so they can see ' + rng + '. Copy it exactly. Keep the SMS on ' + (_ofSt === 'fit' ? 'the ones that fit and ' : '') + 'the visit.'
+       : veh ? '\n- THE SEARCH LINK (optional here, because the lead already names the ' + veh + '): if it fits, add ' + link + ' to the EMAIL so they can see the rest of ' + rng + '. Copy it exactly. Keep the SMS on the ' + veh + ' and the visit.'
            : '\n- SEND THE SEARCH LINK: no vehicle is picked out on this lead, so give them ' + rng + ' to browse: ' + link + ' — in BOTH the SMS (on its own line, before the signature) and the email. Copy it exactly; do not shorten or change it.')
     : o.linkSent
       ? '\n- A browse link already went out on this lead. Do NOT send a link again unless they ask what else is in that range; if they do, use this one: ' + link + ' (copy it exactly).'
       : '\n- If they ask what else is in that range, this is the search for ' + rng + ': ' + link + ' (copy it exactly).';
   if (o.firstTouch && !o.noAppt) {
-    var see = isPre ? (veh ? 'the ' + veh + ' and the others ' + (cap ? 'under ' + cap : 'in that range') : rng + ' in person')
+    var see = isPre ? (_ofSt === 'fit' ? 'the ones the INVENTORY line lists and the others ' + (cap ? 'under ' + cap : 'in that range') : _ofSt ? rng + ' in person and go over which ones fit what they want' : veh ? 'the ' + veh + ' and the others ' + (cap ? 'under ' + cap : 'in that range') : rng + ' in person')
       : isNew ? (veh && !used ? 'the ' + veh : 'the new models') : (veh ? 'the ' + veh : 'what the offer covers');
     g += '\n- OFFER A VISIT (first reach-out, required): invite them in to see ' + see + ', using the appointment times in this prompt. Make it the main ask of the message'
       + (isPre && !veh ? ', and ask what they want in one (size, features, budget) so you can have a few ready that fit.' : '.');
@@ -27691,6 +27802,13 @@ function _lpChipBody(t) { return String(t || '').replace(/(\n[^\n]{0,45})+\s*$/,
 var LP_CHIP_CLOCK_RX = /\b\d{1,2}:\d{2}\b|\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?![a-z])/i;
 var LP_CHIP_TIME_OFFER_RX = /[^.!?\n]*(?:\b\d{1,2}:\d{2}\b|\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?![a-z]))[^!?\n]*?[.!](?=\s|$)/i;   // (v9.7.885) a time offer that is a statement
 var LP_CHIP_TIME_ASK_RX = /[^.!?\n]*(?:\b\d{1,2}:\d{2}\b|\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?![a-z]))[^!?\n]*?\?/i;
+// (v9.7.944) Is this text our first reach-out with its two times? The first reach-out's own decision, a car not confirmed here, or the agent's
+// Add Appt chip on a first reach-out (_lpLastFrChip): each one opens on the warm line.
+function _lpRfWarmTimes(vd) {
+  if (!vd) return false;
+  var o = String(vd.owner || '');
+  return (!vd.level && /FIRST REACH-OUT (?:on a car not confirmed here )?\(two times/.test(o)) || (_lpLastFrChip && (vd.level || 0) <= 1 && /ADD APPT ASK chip/.test(o));
+}
 function _lpChipTimesBoth(sms, email, d) {
   if (!((typeof _lpAddApptOn === 'function') && _lpAddApptOn(d))) return null;
   var s = String(sms || ''), e = String(email || ''), sBody = s.split('\n')[0];
@@ -27701,8 +27819,8 @@ function _lpChipTimesBoth(sms, email, d) {
   // visit decision did not hold the visit (the chip yields only to the customer, a deal condition, an exit), both get the engine's pair.
   if (!sHas && !eHas) {
     var _vd = (typeof window !== 'undefined' && window._lpLastVisitDecision) || null;
-    if (_vd && _vd.level) return null;
-    var _ap = null; try { _ap = computeAppointmentTimes((d && d.store) || '', d && d.autoLeadId); } catch (eAp) {}
+    if (_vd && _vd.level && !(_vd.level === 1 && /ADD APPT ASK chip \(out-of-state/.test(String(_vd.owner || '')))) return null;   // (v9.7.944) out of state, the chip's times are allowed too
+    var _ap = (typeof _lpTripApptFor === 'function') ? _lpTripApptFor(d) : null; if (!_ap) { try { _ap = computeAppointmentTimes((d && d.store) || '', d && d.autoLeadId); } catch (eAp) {} }   // (v9.7.944) a trip for them: the next open day
     if (!_ap || !_ap.time1 || !_ap.time2) return null;
     var _ask0 = 'Would ' + (_ap.pairText || (_ap.time1 + ' or ' + _ap.time2)) + ' work for you to come in?';
     s = sBody.replace(/\s*$/, '') + ' ' + _ask0 + s.slice(sBody.length);
@@ -28618,7 +28736,7 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
     + 'EMAIL TO CARRY: plenty of customers read the text and never open the email, so a text that '
     + 'defers the reason to come in has sent them nothing.');
   // (v9.7.889) the first reach-out: its point is the one engaging question, so the text ends on it
-  if (_rfVd && !_rfVd.level && /FIRST REACH-OUT \(two times/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.'
+  if ((typeof _lpRfWarmTimes === 'function') && _lpRfWarmTimes(_rfVd)) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did (their deal started, their offer received, the car they asked about), and end on the same two times the email offers, as a simple choice. No other question, and at most one exclamation point.'
     + (_lpLastFrNotHere ? ' The warm line opens the text, right after their name, and the news that the exact one they asked about is not in stock comes after it -- never the other way around.' : ' The warm line opens the text, right after their name; the answer to anything they asked comes after it.'));   // (v9.7.904) (v9.7.934) (v9.7.935)
   else if (_rfVd && _rfVd.level >= 2 && /FIRST REACH-OUT/.test(String(_rfVd.owner || ''))) out.push('This is our first reach-out on the lead: answer anything they asked, keep the email\'s useful line (what is on our lot, what we will do for them, the offer), and end on the same light invitation the email makes -- to come see the car or go over their options -- with no time, no day and no other question.');   // (v9.7.893; v9.7.897 the light invite)
   // (v9.7.935) their budget, with little on the lot inside it (see _lpBudgetStock)
@@ -29386,7 +29504,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.935) On a first reach-out the warm line opens: a rewrite that moved it out of the opening, when the first pass had it there, does not ship.
     try {
       var _rfWv = (typeof _lpLastVisitDecision !== 'undefined' && _lpLastVisitDecision) || null;
-      if (_rfWv && !_rfWv.level && /FIRST REACH-OUT \(two times/.test(String(_rfWv.owner || '')) && _lpWarmPlace(pass1) === 'open' && _lpWarmPlace(out) === 'late') {
+      if ((typeof _lpRfWarmTimes === 'function') && _lpRfWarmTimes(_rfWv) && _lpWarmPlace(pass1) === 'open' && _lpWarmPlace(out) === 'late') {
         _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite moved its warm line out of the opening; on a first reach-out the warm line opens | ' + (Date.now() - t0) + 'ms'
           + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
         return null;
@@ -30182,6 +30300,11 @@ function _lpVisitDecision(text, chip) {
   for (var k = 0; k < seen.length; k++) if (seen[k] !== best.owner) best.others.push(seen[k] + ' [level ' + seenLv[k] + ']');
   return best;
 }
+// (v9.7.944) the decision line: out of state with the agent's chip, the suggested times are the ones to use (the line used to void them)
+function _lpVisitLine(L, owner) {
+  return 'VISIT DECISION FOR THIS MESSAGE: ' + _LP_VISIT_DECISION_TEXT[L] + ' -- ' + owner + ' owns this. '
+    + (/ADD APPT ASK chip \(out-of-state/.test(String(owner || '')) ? 'Close with the two SUGGESTED APPOINTMENT TIMES in this prompt, the same in the text, the email and the voicemail. Any other slot' : 'Any slot') + ', time example or "come in today" wording elsewhere in this prompt does not apply.';
+}
 var _LP_VISIT_DECISION_TEXT = {
   3: 'no visit ask and no appointment times in this message',
   2: 'no specific appointment times and no same-day push in this message; invite them in only as that instruction allows',
@@ -30192,6 +30315,9 @@ function _lpApplyVisitDecision(text, chip) {
   // (v9.7.862) the chip with nothing hard against it: the decision line says so, so the soft holds' own lines stand down
   if (chip && !dec.level) {
     var _chipFar = (dec.others || []).some(function (o) { return /SPECIAL TRIP|REMOTE|MAKE THE TRIP/.test(o); });   // a long way out: give them room
+    if (_chipFar && /^- THEY SAID THEY ARE COMING TODAY/m.test(String(text))) _chipFar = false;   // (v9.7.944)
+    // (v9.7.944) ...and the store-hours line's "today is the default: lead with a today time" goes: this visit is not today
+    if (_chipFar) text = String(text).replace(/^(\s*STORE STATUS RIGHT NOW: OPEN\.[^\n]*?)\s*OFFER THE SOONEST REAL OPENING FIRST[^\n]*$/m, '$1 The day for this visit is the next open day or later, never today (see the VISIT DECISION).');
     var _chipFt = chip === 'first-touch' || chip === 'first-touch-open' || chip === 'first-reach' || chip === 'first-reach-options';   // (v9.7.927) first-reach-options: the car not confirmed here   // (v9.7.904) first-reach: the first reach-out's warm invite   // (v9.7.865) a first touch with the car here and the customer close by; (v9.7.873) or no specific car
     var _chipLine = 'VISIT DECISION FOR THIS MESSAGE: ' + (_chipFt ? (chip === 'first-reach' ? 'this is our first reach-out on this lead and they are close by (see FIRST REACH-OUT -- WARM INVITE WITH TWO TIMES)' : chip === 'first-reach-options' ? 'this is our first reach-out on this lead, the car on it is not confirmed on the lot, and they are close by (see FIRST REACH-OUT -- WARM INVITE WITH TWO TIMES)' : chip === 'first-touch-open' ? 'this is the first message from a person, the lead names no specific car, and they are close by' : 'this is the first message from a person, the car is here and they are close by') : 'the agent asked for the appointment') + ' -- close with two specific appointment times inside store hours (' + (_chipFar ? 'the next open day or later, not later today -- the visit is a trip for them' : (/too late in the day for a same-day appointment|STORE STATUS RIGHT NOW: CLOSED/.test(String(text)) ? 'the next open day -- no same-day time is left' : 'today if there is usable time left')) + '), taken from the SUGGESTED APPOINTMENT TIMES in this prompt -- never times of your own, never the store\'s opening or closing hour -- the same times in the text, the email and the voicemail, and say ' + (chip === 'first-reach-options' ? 'what you will go over with them: the times are to come in and go over their options, never to see or drive the car on the lead.' : 'what will be ready for them.') + ' Any "no times", "light ask" or "no visit push" line elsewhere in this prompt does not apply -- ' + (_chipFt ? 'lead with the visit, not a video or photos.' : 'the agent\'s ADD APPT ASK chip owns this.');
     var _ct = String(text), _cat = _ct.indexOf('\nCURRENT TIME:');
@@ -30246,7 +30372,7 @@ function _lpApplyVisitDecision(text, chip) {
     // the store-hours line keeps its facts and loses the booking instruction
     if (L >= 1 && /^STORE STATUS RIGHT NOW: OPEN\./.test(t) && / OFFER THE SOONEST REAL OPENING FIRST/.test(l)) {
       out.push(l.replace(/\s*OFFER THE SOONEST REAL OPENING FIRST[\s\S]*$/, ''));
-      out.push('VISIT DECISION FOR THIS MESSAGE: ' + _LP_VISIT_DECISION_TEXT[L] + ' -- ' + dec.owner + ' owns this. Any slot, time example or "come in today" wording elsewhere in this prompt does not apply.');
+      out.push(_lpVisitLine(L, dec.owner));
       drop('store-status today default', l); dec._placed = true; continue;
     }
     // same-day timing and urgency examples (level 1+); next-day examples and every slot block (level 2+)
@@ -30308,7 +30434,7 @@ function _lpApplyVisitDecision(text, chip) {
   }
   var res = out.join('\n');
   if (L && !dec._placed) {
-    var marker = 'VISIT DECISION FOR THIS MESSAGE: ' + _LP_VISIT_DECISION_TEXT[L] + ' -- ' + dec.owner + ' owns this. Any slot, time example or "come in today" wording elsewhere in this prompt does not apply.';
+    var marker = _lpVisitLine(L, dec.owner);
     var at = res.indexOf('\nCURRENT TIME:');
     if (at >= 0) { var eol = res.indexOf('\n', at + 1); res = res.slice(0, eol < 0 ? res.length : eol) + '\n' + marker + (eol < 0 ? '' : res.slice(eol)); }
     else res = marker + '\n' + res;
@@ -30434,7 +30560,8 @@ function buildUserPrompt(data) {
   // the whole source dispatcher below so every branch benefits without a ~20-way
   // duplicate edit.
   const hasCallOnlyPriorAttempt = !hasRealOutbound && /Outbound phone call|Left message/i.test(data.context || '');
-  const appt = computeAppointmentTimes(data.store, data.autoLeadId);   // (v9.7.869) the next-morning pair varies by lead
+  let appt = computeAppointmentTimes(data.store, data.autoLeadId);   // (v9.7.869) the next-morning pair varies by lead
+  _lpLastTripAppt = null; _lpLastVehSold = !!(sc && sc.vehicleSold);   // (v9.7.944) the trip's times are set below, when this visit is a trip for them
   // Detect when a payment/price quote was already sent to the customer via notes.
   // This happens when sales reps send numbers via personal phone or external channels
   // that don't register as outbound in VinSolutions. The model needs to know this
@@ -31684,6 +31811,7 @@ function buildUserPrompt(data) {
     } catch (eIa) {}
     var _imxGuide = _lpImxOfferGuidance(String((data && data.context) || '') + ' ' + String((data && data.conversationBrief) || ''),
       (data && data.condition) || '', (data && data.vehicle) || '', { dealerId: (data && data.dealerId) || '', firstTouch: !imFollowUp, followUp: !!imFollowUp, noAppt: _imxNoAppt,
+        stock: (typeof _lpImxStock === 'function') ? _lpImxStock(data) : '',   // (v9.7.944) what we have of the model they named, inside the offer
         linkSent: /https?:\/\/|\bbit\.ly\/|\bwww\./i.test([String((data && data.lastSubstantiveOutboundMsg) || ''), String((data && data.lastOutboundMsg) || '')]
           .concat(((data && data.outboundSends) || []).map(function (x) { return String((x && x.body) || ''); })).join(' ')) });
     scenarioRules = imFollowUp
@@ -32401,6 +32529,8 @@ function buildUserPrompt(data) {
     // Lacey Lafont case (May 7) — was implying availability via "I pulled up the Honda"
     // because the year-only branch said nothing about VIN-not-confirming.
     inventoryNote = 'VEHICLE NOTE: The vehicle listed is a ' + sc.vehicleYear + ' ' + (data.vehicle || 'vehicle').replace(/^20\d\d\s+/,'') + ' — a prior model year — and it has a VIN but NO stock number on the lead. TWO things to handle: (A) MODEL YEAR: Reference the MODEL ONLY (e.g. "the Civic", "the Ridgeline"). DROP the year. NEVER say "the ' + sc.vehicleYear + ' is available", "we pulled up the ' + sc.vehicleYear + ' options", or "we have the ' + sc.vehicleYear + '". (B) ' + _vinOnlyNoStockText + ' Combined posture: reference the base model softly, ask a qualifying question, do NOT claim availability or offer times for THIS specific unit until you can verify it physically.';
+  } else if (sc.staleModelYear && !sc.stockNum && (function () { try { var _w = _lpWhatWeHave(data); return (_w && _w.imx) ? (_lpWwh = _w) : null; } catch (eWi) { return null; } })()) {
+    inventoryNote = _lpWwh.text;   // (v9.7.944) the pre-owned offer, an older year named: what we have of it inside the offer
   } else if (sc.staleModelYear) {
     // Prior model year with no stock AND no VIN — soft model-only language.
     inventoryNote = 'VEHICLE NOTE: The vehicle listed is a ' + sc.vehicleYear + ' ' + (data.vehicle || 'vehicle').replace(/^20\d\d\s+/,'') + ', which is a prior model year. RULES: (1) Reference the MODEL ONLY (e.g. "the Ridgeline", "the Civic") — DROP the year ' + sc.vehicleYear + ' entirely. Phrases like "the ' + sc.vehicleYear + ' Ridgeline options" or "the right ' + sc.vehicleYear + ' Ridgeline" imply we have year-specific inventory we cannot confirm. (2) Use generic, model-level language: "your Ridgeline options", "the Ridgeline you were looking at", or just "the Ridgeline". (3) The customer knows what year they asked about — you do not need to repeat it back. (4) NEVER say "we have the ' + sc.vehicleYear + ' available", "the ' + sc.vehicleYear + ' is showing available", or "we pulled up the ' + sc.vehicleYear + ' options". (5) When in doubt, ask: "What features matter most so I can show you the right Ridgeline?"';
@@ -34268,14 +34398,15 @@ function buildUserPrompt(data) {
                 if (!_ddSuppressAppt && _lpFirstHumanTouch(data)) {
                   var _fhSoldTimes = (typeof _lpSoldPivotTimesOk === 'function') ? _lpSoldPivotTimesOk(data) : null;   // (v9.7.925) the car sold and the one we offer is here
                   var _fhOptTimes = !_fhSoldTimes && (typeof _lpUnconfirmedReachTimes === 'function') && _lpUnconfirmedReachTimes(data);   // (v9.7.927) not confirmed here: two times to go over their options
-                  if (!((typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data)) && !_fhSoldTimes && !_fhOptTimes) {   // (v9.7.865) the car here and they are close by: two times instead
+                  var _fhChipFr = (typeof _lpAddApptOn === 'function') && _lpAddApptOn(data) && (typeof _lpFirstReachOut === 'function') && _lpFirstReachOut(data);   // (v9.7.944) Add Appt on a first reach-out: its warm invite with two times is the rule
+                  if (!((typeof _lpFirstTouchTimesOk === 'function') && _lpFirstTouchTimesOk(data)) && !_fhSoldTimes && !_fhOptTimes && !_fhChipFr) {   // (v9.7.865) the car here and they are close by: two times instead
                   try { _lpTimesWithheld = 'FIRST HUMAN TOUCH asks lightly and names no times'; } catch (eTw1) {}   // (v9.7.710) read by the appointment chain
                   ageBlock.push('🤝 FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES. Every prior outbound on this lead is from the automated assistant; YOU have not written to this customer yet, so this is your first message as a person. Ask for the visit, and ask LIGHTLY: ' + ((typeof _lpSoldLogOn === 'function' && _lpSoldLogOn(data) && !data.hasApptSet) ? 'say once, plainly, that the one they asked about has sold and name what we have instead (VEHICLE STATUS)' : 'confirm the vehicle is here') + ', say when the store is open using the hours above, and invite them to come see it in a way they can accept or decline in one line. Do NOT name a specific time, do NOT use the two-option time close, do NOT state a visit duration, and do NOT write "would X or Y work". FOR THIS TOUCH ONLY, the soonest-opening instruction above does not apply — it is written for a later message. What this touch is for is a reply and the start of a relationship, not a booked slot, so the invitation should read as an offer rather than a booking.');
                   ageBlock.push('');
                   try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] light appointment ask emitted —'
                     + ' every visible outbound on this lead is bot-authored, appointment chip suppression:'
                     + !!_ddSuppressAppt); } catch (eFh2) {}
-                  } else { try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] ' + (_fhSoldTimes ? 'the car on the lead sold and the one we offer instead (' + _fhSoldTimes.vehicle + ') is here; ' + _fhSoldTimes.why + ' -> two times (owner, 12/13)' : _fhOptTimes ? 'the car on the lead is not confirmed on the lot; the first reach-out invites them in to go over their options -> two times (owner, 12/13)' : _lpFirstTouchNoCar(data) ? 'no specific car on the lead and the customer is not a special trip -> two times (owner, 11/14)' : 'the car is confirmed here and the customer is not a special trip -> two times (owner, 11/9)')); } catch (eFh4) {} }
+                  } else { try { console.log('[LP FIRST-HUMAN-TOUCH DIAG] ' + (_fhChipFr ? 'the agent pressed Add Appt on our first reach-out -> two times, the warm line first' : _fhSoldTimes ? 'the car on the lead sold and the one we offer instead (' + _fhSoldTimes.vehicle + ') is here; ' + _fhSoldTimes.why + ' -> two times (owner, 12/13)' : _fhOptTimes ? 'the car on the lead is not confirmed on the lot; the first reach-out invites them in to go over their options -> two times (owner, 12/13)' : _lpFirstTouchNoCar(data) ? 'no specific car on the lead and the customer is not a special trip -> two times (owner, 11/14)' : 'the car is confirmed here and the customer is not a special trip -> two times (owner, 11/9)')); } catch (eFh4) {} }
                 }
               } catch (eFh) {}
               ageBlock.push('');
@@ -35897,7 +36028,8 @@ function buildUserPrompt(data) {
     var isRemoteBuyer = _manualDistance || _geoOutOfState || /ship(?:ping)? to|not (?:local|in the (?:local )?area|nearby)|not (?:located|based) (?:in|near)|out of state|out.of.state/i.test(_lpCustomerText(data));
     // (v9.7.802) An out-of-state buyer the agent chose to invite in (Add Appt Ask), or one who said in their own words that they
     // will make the trip. Neither changes the out-of-state rule for anyone else.
-    var _rbVisit = '', _rbSoft = false;
+    var _rbVisit = '', _rbSoft = false, _farLight = false;
+    var _farChip = (typeof _lpAddApptOn === 'function') && _lpAddApptOn(data), _farToday = !!_farChip && (typeof _lpComingToday === 'function') && _lpComingToday(data);   // (v9.7.944)
     try {
       if (isRemoteBuyer && !((typeof _lpTouchHold === 'function') && _lpTouchHold(data))) {
         if ((typeof _lpAddApptOn === 'function') && _lpAddApptOn(data)) _rbVisit = 'chip';
@@ -35905,6 +36037,10 @@ function buildUserPrompt(data) {
       }
       // (v9.7.847) Only the address says they are far (they never said they are buying remotely, and no chip): a special trip.
       _rbSoft = isRemoteBuyer && !_rbVisit && !_manualDistance && !_rbSaid && !((typeof _lpTouchHold === 'function') && _lpTouchHold(data));
+      // (v9.7.944) The first reach-out to a customer a long way off closes on the light invitation "rather than the other questions" (owner,
+      // 11/27). These lines also asked for one qualifying question ("financing or cash?") and led with a video, so leads 3134921049 and
+      // 3135046248 closed on those. On that first message they agree with it now; every later message keeps them as they were.
+      _farLight = (_rbSoft || (_lpSpecialTrip && !isRemoteBuyer)) && (typeof _lpFirstReachLight === 'function') && _lpFirstReachLight(data);
       if (_rbVisit) console.log('[LP REMOTE VISIT DIAG] ' + (_rbVisit === 'chip' ? 'the agent pressed Add Appt Ask -- the out-of-state no-visit rule stands aside for this lead' : 'they said they will make the trip ("' + _lpTripIntent(data) + '") -- ask when, no set times'));
     } catch (eRbV) {}
     // ── (v9.7.655) AN EXITING LEAD GETS NO CONTEXT LINE AT ALL ──────────────────────────────
@@ -35924,7 +36060,7 @@ function buildUserPrompt(data) {
       distanceContext = 'Distance buyer: the visit must be worth their time -- the owner offer, an appraisal of their current Audi and the models they would want, ready when they arrive. The vehicle on this lead is the program\'s pick, not theirs: do not name it.';
     } else if ((typeof _lpOfferedUnit === 'function') && _lpOfferedUnit(data)) {   // (v9.7.802) the conversation moved to the unit we offered
       distanceContext = 'The conversation is about the ' + _lpOfferedUnit(data).unit + ' we offered (see THE CAR ON THE TABLE NOW)'
-        + (isRemoteBuyer && _rbVisit === 'chip' ? '. The agent wants a visit asked for (see the AGENT OVERRIDE above)' : isRemoteBuyer && _rbVisit === 'trip' ? '. They said they will make the trip: ask when they plan to come, and say what will be ready for them' : isRemoteBuyer ? (_rbSoft ? '. The next step is a video walkaround, the details or the numbers; a visit would be a special trip for them, so no visit time' : '. They are remote: the next step is remote (details, video, numbers), not a visit time') : '')
+        + (isRemoteBuyer && _rbVisit === 'chip' ? '. The agent wants a visit asked for (see the AGENT OVERRIDE above)' : isRemoteBuyer && _rbVisit === 'trip' ? '. They said they will make the trip: ask when they plan to come, and say what will be ready for them' : isRemoteBuyer ? (_farLight ? '. Close on the light invitation (see FIRST REACH-OUT); a visit would be a special trip for them, so no visit time' : _rbSoft ? '. The next step is a video walkaround, the details or the numbers; a visit would be a special trip for them, so no visit time' : '. They are remote: the next step is remote (details, video, numbers), not a visit time') : '')
         + ' -- do NOT promise to hold or set aside an in-stock unit (we do not reserve on-lot cars).';
     } else if (data.vehicle && _dbSoldUnit) {
       // (v9.7.631) The distance FACT still applies and still shapes the offer — they are far, so
@@ -35950,7 +36086,7 @@ function buildUserPrompt(data) {
       // (v9.7.697) Presence only when the feed confirms it; and a REMOTE buyer is not asked for a visit
       // time here — Jalen Garner (Audi Lafayette, Mississippi, 9/23) got "do not imply a near-term visit"
       // and "encourage the soonest workable time" in the same prompt.
-      distanceContext = 'Customer is interested in the ' + data.vehicle + '. ' + (data._lpInvConfirmedAvailable && data._lpRepNotOnLot ? 'It is ours, but the sales rep told them it is still in service and not on the lot yet \u2014 do not say it is here' : data._lpInvConfirmedAvailable ? 'Confirm it is available' : data._lpInvSetAside ? 'Read INVENTORY STATUS before saying anything about its availability \u2014 do not say it is here' : data._lpAudiAvailPolicy ? 'Present it as available, as VEHICLE STATUS (store policy) says; do not say you will verify or check on the unit' : 'Its presence on the lot is NOT confirmed by today\'s inventory feed \u2014 do not say it is here') + (isRemoteBuyer && _rbVisit === 'chip' ? '. The agent wants a visit asked for (see the AGENT OVERRIDE above)' : isRemoteBuyer && _rbVisit === 'trip' ? '. They said they will make the trip: ask when they plan to come, and say what will be ready for them' : isRemoteBuyer ? (_rbSoft ? '. The next step is a video walkaround, the details or the numbers; a visit would be a special trip for them, so no visit time' : '. They are remote: the next step is remote (details, video, numbers), not a visit time') : ' and encourage the soonest workable time, with what will be ready for them as the reason (never the drive or the trip)') + ' — do NOT promise to hold or set aside an in-stock unit (we do not reserve on-lot cars). If it is in transit/inbound, securing it before arrival is appropriate.';
+      distanceContext = 'Customer is interested in the ' + data.vehicle + '. ' + (data._lpInvConfirmedAvailable && data._lpRepNotOnLot ? 'It is ours, but the sales rep told them it is still in service and not on the lot yet \u2014 do not say it is here' : data._lpInvConfirmedAvailable ? 'Confirm it is available' : data._lpInvSetAside ? 'Read INVENTORY STATUS before saying anything about its availability \u2014 do not say it is here' : data._lpAudiAvailPolicy ? 'Present it as available, as VEHICLE STATUS (store policy) says; do not say you will verify or check on the unit' : 'Its presence on the lot is NOT confirmed by today\'s inventory feed \u2014 do not say it is here') + (isRemoteBuyer && _rbVisit === 'chip' ? '. The agent wants a visit asked for (see the AGENT OVERRIDE above)' : isRemoteBuyer && _rbVisit === 'trip' ? '. They said they will make the trip: ask when they plan to come, and say what will be ready for them' : isRemoteBuyer ? (_farLight ? '. Close on the light invitation (see FIRST REACH-OUT); a visit would be a special trip for them, so no visit time' : _rbSoft ? '. The next step is a video walkaround, the details or the numbers; a visit would be a special trip for them, so no visit time' : '. They are remote: the next step is remote (details, video, numbers), not a visit time') : _farLight ? ', and close on the light invitation (see FIRST REACH-OUT); a visit would be a special trip for them, so no visit time' : (_lpSpecialTrip && _farChip && !_farToday) ? '. The agent wants a visit asked for: the SUGGESTED APPOINTMENT TIMES are for the next open day, with what will be ready for them as the reason (never the drive or the trip)' : ' and encourage the soonest workable time, with what will be ready for them as the reason (never the drive or the trip)') + ' — do NOT promise to hold or set aside an in-stock unit (we do not reserve on-lot cars). If it is in transit/inbound, securing it before arrival is appropriate.';
     }
     if (isRemoteBuyer) {
       // (v9.7.225) Conditional visit: some remote buyers WILL drive in, but only after the
@@ -35959,8 +36095,10 @@ function buildUserPrompt(data) {
       // that stance and soften the no-visit directive into a numbers-first sequence.
       var _conditionalVisit = /if .{0,40}(price|number|deal|right)|come in .{0,30}(if|once|after)|then .{0,15}come in|would .{0,15}come in|come down .{0,30}(if|once)/i.test((data.lastInboundMsg || ''));
       lines.push(_rbSoft ? '🔴 OUT-OF-AREA BUYER: this customer lives ' + (_lpMiles != null ? 'more than ' + LP_VISIT_RADIUS_MILES + ' miles' : 'out of state') + ' from the store (INTERNAL fact -- shapes the offer, never the wording).' : '🔴 REMOTE / OUT-OF-STATE BUYER: Customer is NOT local.',
-        _rbVisit === 'chip' ? '- AGENT OVERRIDE -- APPOINTMENT ASK FOR AN OUT-OF-STATE BUYER: the agent chose to invite this customer in. Ask for the visit with one or two specific times inside store hours. They are not local, so give them room to make the trip: offer the next open day or later, not later today, unless they said they are on the way. Make the trip worth it -- say what will be ready for them when they arrive.'
+        _rbVisit === 'chip' && _farToday ? '- THEY SAID THEY ARE COMING TODAY, in their own words: today\'s times are right for them. AGENT OVERRIDE: the agent asked for the appointment, so ask for the visit with the two SUGGESTED APPOINTMENT TIMES, and say what will be ready for them when they arrive.'
+        : _rbVisit === 'chip' ? '- AGENT OVERRIDE -- APPOINTMENT ASK FOR AN OUT-OF-STATE BUYER: the agent chose to invite this customer in. Ask for the visit with one or two specific times inside store hours. They are not local, so give them room to make the trip: offer the next open day or later, not later today -- the SUGGESTED APPOINTMENT TIMES in this prompt are for that day. Make the trip worth it -- say what will be ready for them when they arrive.'
           : _rbVisit === 'trip' ? '- THEY SAID THEY WILL MAKE THE TRIP: ' + ((_lpTripIntentEntry(data) || {}).viaCall ? 'on a call on this lead -- ' : 'in their own words on this lead -- ') + _lpSaidHow(_lpTripIntentEntry(data), _lpTripIntent(data).replace(/"/g, "'")) + '. The visit is on the table: ask when they are planning to come, and give them a reason the trip is worth it (what will be ready for them). Let them name the day -- do NOT push set appointment times on them.'
+          : _farLight ? '- A VISIT IS A SPECIAL TRIP FOR THIS CUSTOMER: close with ONE soft, no-pressure invitation to come see it when the time is right (see FIRST REACH-OUT). ' + ((typeof _lpNumbersTalk === 'function' && _lpNumbersTalk(data)) ? 'They are working the numbers with us: give the numbers ahead of it, in a plain statement -- no video walkaround or photos in this message.' : 'You may offer a video walkaround, photos or the numbers ahead of it, in one plain statement, never as the question the message ends on.') + ' No appointment times and no day.'   // (v9.7.944)
           : _rbSoft ? '- A VISIT IS A SPECIAL TRIP FOR THIS CUSTOMER: ' + ((typeof _lpNumbersTalk === 'function' && _lpNumbersTalk(data)) ? 'they are working the numbers with us, so lead with the numbers or the credit application -- no video walkaround or photos in this message -- and you may close' : 'lead with a video walkaround, photos, the numbers or the credit application, and you may close')
             + ' with ONE soft, no-pressure invitation to come see it when the time is right. No appointment times, no day, and the visit is never the main ask.'
           : '- Do NOT push an in-person visit or offer appointment times as the ask — they are remote.',
@@ -35969,7 +36107,7 @@ function buildUserPrompt(data) {
         ((typeof _lpShipAsk === 'function' && _lpShipAsk(data)) ? '- TRANSPORT: they asked about it -- answer it in this message as THEY ASKED ABOUT GETTING THE CAR TO THEM says (we do not deliver ourselves; we gladly coordinate the pickup with a transport company they choose, and suggest two).' : '- TRANSPORT/SHIPPING IS A LATE-STAGE TOPIC \u2014 do NOT explain how the vehicle gets to them (third-party shipper, transport coordination, the fact that we do not deliver) at first or early touch; that exposes a limitation before the deal is alive. If the customer flagged delivery, acknowledge it lightly and reassuringly \u2014 e.g. "we will sort out the logistics once we lock in the deal" \u2014 and keep the early message on confirming the vehicle and opening the numbers/trade conversation.'),   // (v9.7.806)
         ((typeof _lpShipAsk === 'function' && _lpShipAsk(data)) ? '- NEVER say "we ship to you" or "we handle shipping".' : '- When transport IS the real next step (the deal is moving): the dealer does NOT arrange or pay for shipping \u2014 the customer arranges their own transport (a transport company) and we assist with the process. NEVER say "we ship to you" or "we handle shipping"; say "we can help coordinate transport." Do not volunteer that we do not deliver before it is relevant.'),   // (v9.7.938) they asked: it is relevant
         (_rbVisit || _rbSoft) ? '' : '- Focus on what CAN be done remotely: photos/video walkaround, financing application, deal structure.',
-        _rbVisit ? '' : '- Ask ONE qualifying question to move the deal forward: financing or cash? Trade-in? Which trim/color? Timeline?',
+        _rbVisit ? '' : _farLight ? '- No qualifying question in this message: the invitation is the close.' : '- Ask ONE qualifying question to move the deal forward: financing or cash? Trade-in? Which trim/color? Timeline?',
         '- Tone: efficient and helpful. They want to know if this is doable — not a sales pitch about the vehicle.',
         (_conditionalVisit && !_rbVisit) ? '- CONDITIONAL VISIT: This customer has said they WOULD come in, but only once the numbers work. Do NOT push times now — that front-runs their condition. Lead with the numbers remotely (pricing, what is negotiable, deal structure); frame the visit as the payoff AFTER you have agreed on a number, not the next step. Honor the sequence they set: deal first, drive second.' : '',
         distanceContext ? '- CONTEXT: ' + distanceContext : '',
@@ -36058,7 +36196,8 @@ function buildUserPrompt(data) {
               + ', and the pre-staging is context for when they are ready, not an ask.')
                         : ' — and invite it once you have given them a concrete reason.')
           + ' The reason names what is READY FOR THEM, never the distance they would cover.')),
-        (_lpSpecialTrip && !_dbExit && !_dbApptOff ? '- A VISIT IS A SPECIAL TRIP FOR THIS CUSTOMER: they live more than ' + LP_VISIT_RADIUS_MILES + ' miles from the store. Make the invitation soft and no-pressure -- one invitation to come see it when the time is right, ' + ((typeof _lpNumbersTalk === 'function' && _lpNumbersTalk(data)) ? 'after the numbers: they are working the numbers with us, so offer no video walkaround or photos in this message' : 'after a video walkaround, photos or the numbers') + '. No appointment times and no day.' : undefined),
+        (_lpSpecialTrip && !_dbExit && !_dbApptOff ? '- A VISIT IS A SPECIAL TRIP FOR THIS CUSTOMER: they live more than ' + LP_VISIT_RADIUS_MILES + ' miles from the store. ' + (_farChip ? (_farToday ? 'The agent asked for the appointment, and they said they are coming today: offer the two SUGGESTED APPOINTMENT TIMES' : 'The agent asked for the appointment: offer the two SUGGESTED APPOINTMENT TIMES, which are for the next open day, never today') + ', and say what will be ready for them.' : _farLight ? 'Close with one soft, no-pressure invitation to come see it when the time is right (see FIRST REACH-OUT). ' + ((typeof _lpNumbersTalk === 'function' && _lpNumbersTalk(data)) ? 'They are working the numbers with us, so offer no video walkaround or photos in this message.' : 'You may offer a video walkaround, photos or the numbers ahead of it, in one plain statement, never as the question the message ends on.') + ' No appointment times and no day.' : 'Make the invitation soft and no-pressure -- one invitation to come see it when the time is right, ' + ((typeof _lpNumbersTalk === 'function' && _lpNumbersTalk(data)) ? 'after the numbers: they are working the numbers with us, so offer no video walkaround or photos in this message' : 'after a video walkaround, photos or the numbers') + '. No appointment times and no day.') : undefined),
+        (_farToday && (_lpSpecialTrip || _rbVisit === 'chip') ? '- THEY SAID THEY ARE COMING TODAY, in their own words: today\'s times are right for them.' : undefined),   // (v9.7.944)
         '- NEVER say "stop by", "swing by", or "come see us" — these feel like casual asks for a significant trip.',
         // (v9.7.631) The JUSTIFICATION half survives a sold unit — it is the whole point of the
         // distance treatment and a far buyer must never feel they might drive for nothing. What
@@ -36804,6 +36943,15 @@ function buildUserPrompt(data) {
   // today" beneath the block that says not to push a visit. isRemoteBuyer is declared (var) inside the
   // distance-flag block above, so on a non-distance lead it is undefined here — falsy — as intended.
   var _lpTimesOffered = false; // (v9.7.698) M6: set where suggested times are actually handed to the model
+  // (v9.7.944) THE AGENT ASKED FOR THE APPOINTMENT AND THE VISIT IS A TRIP FOR THEM: the times are the next open day's, so "not later today"
+  // and the times it is read with agree (see _lpLastTripAppt). A customer who said they are coming today keeps today's.
+  try {
+    if ((_rbVisit === 'chip' || _lpSpecialTrip) && _lpAddApptOn(data) && !_farToday) {
+      appt = computeAppointmentTimes(data.store, data.autoLeadId, true);
+      appt.lead = String(data.autoLeadId || ''); _lpLastTripAppt = appt;
+      console.log('[LP TIMES DIAG] Add Appt for a customer a long way off: the suggested times are for ' + appt.dayLabel + ', not today');
+    }
+  } catch (eTa) {}
   if (!sc.isApptConfirmation && !sc.isExitSignal && !sc.isPauseSignal && !sc.isSoldDelivered && (!sc.vehicleSold || _lpSoldTimes) && !hasVerbalCommitment && (!closeOverride || (_lpCloseOverrideSold && _lpSoldTimes)) && !isZeroContactStalled && (!isRemoteBuyer || _rbVisit === 'chip')) {   // (v9.7.802) Add Appt Ask brings the times back
     // Suppress appointment-time injection on cross-brand AI Buying Signal leads.
     // The matrix's PLAY A (honest pivot) and PLAY C (questioning open) need the model
@@ -36998,7 +37146,7 @@ function buildUserPrompt(data) {
           '- Email: Position the day as wide open. "Whenever works best for you today — I can have everything ready."',
           '- Tone: relaxed and helpful. Full flexibility — lean into that.');
       } else if (!isSameDay) {
-        lines.push('TIMING — NEXT-DAY: Appointments are for tomorrow. Be proactive, not urgent.',
+        lines.push('TIMING — NEXT-DAY: Appointments are for ' + (/\btomorrow\b/.test(String(appt.pairText || '')) || !appt.dayLabel ? 'tomorrow' : appt.dayLabel) + '. Be proactive, not urgent.',   // (v9.7.944) the day by name when it is not tomorrow
           // (v9.7.869) the example sentence is gone: "I wanted to get ahead of your schedule" was copied word for word (lead 2113629276)
           '- The times, said once with their day: ' + (appt.pairText || (appt.time1 + ' or ' + appt.time2)) + '.',
           // (v9.7.926) "Frame as planning ahead to make their visit smooth" came back as the email's own sentence: "I can plan ahead
@@ -37395,6 +37543,7 @@ function buildUserPrompt(data) {
 // a person would, and the next-morning pair varies by lead (seed) instead of being 9:15 / 10:30 for everyone.
 function computeAppointmentTimes(store) {
   const seed = arguments[1];   // (v9.7.869) the lead id, so the next-morning pair varies by lead
+  const nextDayOnly = !!arguments[2];   // (v9.7.944) a visit that is a trip for them: the next open day's times, never today's
   const LP_NEXT_DAY_PAIRS = [[15, 90], [30, 120], [60, 150], [90, 180], [120, 240]];   // minutes after opening
   // All times in Central Time
   const now    = new Date();
@@ -37543,7 +37692,7 @@ function computeAppointmentTimes(store) {
     && earliestSlot + 45 <= closeMins;
 
 
-  if (sameDayValid) {
+  if (sameDayValid && !nextDayOnly) {
     const pair = findSameDayPair(earliestSlot);
     var _oneToday = pair ? null : earliestSlot;   // (v9.7.869) one same-day time left: it is offered, with a next-morning time
     if (pair) {

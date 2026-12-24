@@ -72,7 +72,7 @@ for (const f of BUILDS) {
   check('...and the text rewrite is told: keep the warm line and end on the same two times (v9.7.904)', () => quiet(() => { const r = String(fn('_lpBuildSmsRefinePrompt')('Test, what drew you to the CR-V EX?', 'Hi Test,\n\nWhat drew you to the CR-V EX?', LEAD(NEW)));
     return [/This message offers NO appointment time \(the FIRST REACH-OUT/.test(r), /This is our first reach-out on the lead: answer anything they asked, keep the email\'s warm line about what they did[^\n]*end on the same two times the email offers/.test(r)]; }), [false, true]);
   check('they asked to come in -> the same warm invite with two times (v9.7.904)', () => { const p = prompt(LEAD(E('10:05 AM', 'CUSTOMER REQUEST FROM INQUIRY', 'Lead Received', 'Can I come see it today?') + MARK('10:04 AM'))); return [/FIRST REACH-OUT — WARM INVITE WITH TWO TIMES/.test(p), FRV.test(p)]; }, [true, true]);
-  check('control: the agent pressed Add Appt -> no block, two times', () => { const p = prompt(LEAD(NEW), true); return [/FIRST REACH-OUT —/.test(p), /close with two specific appointment times/.test(p)]; }, [false, true]);
+  check('the agent pressed Add Appt -> two times, and the warm invite stays (v9.7.944; the chip used to take the block out)', () => { const p = prompt(LEAD(NEW), true); return [/FIRST REACH-OUT — WARM INVITE WITH TWO TIMES/.test(p), /close with two specific appointment times/.test(p)]; }, [true, true]);
   check('control: our second message (a person already texted) -> no block', () => /FIRST REACH-OUT —/.test(prompt(LEAD(HUMAN_TEXT(NEW), { convState: 'active-follow-up', hasOutbound: true }))), false);
 }
 console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');

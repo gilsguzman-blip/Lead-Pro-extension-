@@ -109,6 +109,7 @@ function build(impl, data, opts) {
     // gates are orthogonal and the case at the end of this file pins that they stay so.
     _dbSoldUnit: !!opts.soldUnit,
     _lpSpecialTrip: !!opts.specialTrip, LP_VISIT_RADIUS_MILES: 75,   // (v9.7.847) upstream miles verdict; no case here is a special trip
+    _farLight: false, _farChip: false, _farToday: false, _rbVisit: '',   // (v9.7.944) upstream first reach-out and Add Appt verdicts (far-appt-offer-944 covers them)
     distanceContext: opts.distanceContext || '',
     _hasCustomerReplied: opts.replied === undefined ? undefined : () => !!opts.replied,
     isRemoteBuyer: !!opts.remote,   // (v9.7.697) the appointment gate now reads it; local by default
@@ -142,6 +143,7 @@ function context(impl, data, opts) {
   const sb = {
     String, parseFloat, data, flags: opts.flags || ['distance'],
     distanceContext: '', _dbSoldUnit: !!opts.soldUnit,
+    _lpSpecialTrip: !!opts.specialTrip, _farLight: false, _farChip: false, _farToday: false,   // (v9.7.944)
     // (v9.7.697) The chain now reads isRemoteBuyer (a remote buyer is not asked for a visit time) and
     // data._lpInvConfirmedAvailable (presence is stated only when the live feed confirms the unit).
     // Both are explicit inputs: every pre-existing case here is a local, feed-confirmed unit.
