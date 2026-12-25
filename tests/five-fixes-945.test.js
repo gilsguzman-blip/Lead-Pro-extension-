@@ -150,7 +150,7 @@ for (const f of BUILDS) {
   const sigs = (o) => { o = o || {}; load(FRONTIER, SIS);
     run('_leadProProfile = { name: "Agent Name", firstName: "Agent", title: "Internet Sales Coordinator", persona: "bdc", phone: "(555) 010-0199", store: "Community Kia Baytown" }; window._leadProPersonaOverride = null; window._leadProResolvedPersona = "sales"; window._leadProResolvedSigner = null; window._lpDraftSigner = null;');
     // the two lines generateAll runs before it builds the prompt
-    const a = src.indexOf('window._leadProResolvedSigner = resolveSignerForPersona();', src.indexOf('// Resolve signer BEFORE building prompt')); run(src.slice(a, src.indexOf('// (v9.7.294)', a)));
+    const L = 'window._leadProResolvedSigner = resolveSignerForPersona();', a = src.indexOf(L, src.indexOf('async function generateAll')), z = src.indexOf('window._lpTouchRole = ', a); run(src.slice(a, z).split('\n').filter(l => /^\s*window\._(?:leadProResolvedSigner|lpDraftSigner) = /.test(l)).join('\n'));
     if (o.signer) run('window._leadProResolvedSigner = window._lpDraftSigner.signer = ' + JSON.stringify(o.signer));
     if (o.draw) { run('updatePersonaBar(lastScrapedData)'); if (o.cleared) o.cleared.push(run('window._leadProResolvedSigner')); run('window._leadProResolvedPersona = "sales"'); }
     if (o.otherLead) run('lastScrapedData.autoLeadId = "OTHER"');
