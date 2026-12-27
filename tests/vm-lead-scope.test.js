@@ -188,7 +188,7 @@ check('populateFromData still clears only on a MISMATCH, not on an unknown lead'
 console.log('\nthe helper is actually wired into all three sites:');
 
 check('generateVoicemail stamps the field when it writes one',
-  i => /vmField\.dataset\.lpLeadId = String\(\(lastScrapedData && lastScrapedData\.autoLeadId\)/.test(strip(i.src)), true);
+  i => /vmField\.dataset\.lpLeadId = _lpGen\.lead;/.test(strip(i.src)), true);
 
 check('populateFromData clears a foreign voicemail on grab',
   i => /clearing a voicemail written for lead/.test(strip(i.src)), true);
