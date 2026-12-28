@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.7 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.8 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -106,6 +106,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .chiparrow:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .chip{flex:none;border:1px solid var(--line-2);background:var(--bg-2);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.chip.off{opacity:.45}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .unit{display:flex;gap:12px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px}
 .unit.dim{opacity:.72}
@@ -947,26 +948,29 @@ function renderView() {
   const hits = L.filter(pool, { query: q, family: state.family });
   const isAvail = u => u._avail === 'available';
   const nAvail = (arr, f) => arr.filter(u => f(u) && isAvail(u)).length;
-  const pws = L.powers(hits);
-  if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
-  const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
-  // (v1.8) drivetrain. (v1.9, Gil 12/4) the row shows whenever a drivetrain is known, even one. (v2.0) so does Engine
-  const drs = L.drives(byPower);
-  if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
-  const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
-  const trs = L.trims(byDrive);
-  if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
-  const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
-  const cols = L.colors(byTrim);
-  if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
-  const byColor = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
-  // (v2.6, Gil 12/22) interior, from vAuto's Interior column, built from what the rows above left
+  // (v2.8, Gil 12/28) the rows work together: each row counts what the OTHER picks leave, so picking a trim
+  // updates Engine and Drive too, and a row the picks narrow to one value lights that value up
+  // ("the XLE is a hybrid and FWD, but those flags aren't highlighted because we just picked the trim").
+  const colOf = u => String(u.color || '').trim();
   const intOf = u => String(u.interior || '').trim().replace(/\s+/g, ' ');
-  const ints = Object.entries(byColor.reduce((m, u) => { const k = intOf(u); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([interior]) => ({ interior }));
-  if (state.interior && !ints.some(x => x.interior === state.interior)) state.interior = null;
-  const list = state.interior ? byColor.filter(u => intOf(u) === state.interior) : byColor;
-  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color) && (!state.interior || intOf(u) === state.interior))
+  const intOpts = Object.entries(hits.reduce((m, u) => { const k = intOf(u); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => ({ v, l: v }));
+  const FACETS = [
+    { k: 'power', name: 'Engine', any: 'Any engine', key: u => u._power, min: 1, opts: L.powers(hits).map(p => ({ v: p.power, l: p.power })) },
+    { k: 'drive', name: 'Drivetrain', any: 'Any drive', key: u => u._drive, min: 1, opts: L.drives(hits).map(x => ({ v: x.drive, l: x.drive })) },
+    { k: 'trim', name: 'Trim', any: 'All trims', key: u => u._trimKey, min: 2, opts: L.trims(hits).map(t => ({ v: t.trim, l: t.label })) },
+    { k: 'color', name: 'Color', any: 'Any color', key: colOf, min: 2, opts: L.colors(hits).map(c => ({ v: c.color, l: c.color })) },
+    { k: 'interior', name: 'Interior', any: 'Any interior', key: intOf, min: 1, opts: intOpts },
+  ];
+  FACETS.forEach(f => { if (state[f.k] && !f.opts.some(o => o.v === state[f.k])) state[f.k] = null; });
+  const fits = (u, skip) => FACETS.every(f => f === skip || !state[f.k] || f.key(u) === state[f.k]);
+  // A pick that matches nothing with the others: keep the newest pick, drop the older ones until cars match.
+  for (const f of FACETS) {
+    if (hits.some(u => fits(u, null))) break;
+    if (state[f.k] && f.k !== state.lastFacet) state[f.k] = null;
+  }
+  const list = hits.filter(u => fits(u, null));
+  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => fits(u, null))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
@@ -978,16 +982,18 @@ function renderView() {
     (s.oldest !== null ? '<span class="stat"><b>' + s.oldest + '</b>days oldest</span>' : '') +
     (s.avg !== null ? '<span class="stat"><b>' + s.avg + '</b>days avg</span>' : '') +
     (s.aged ? '<span class="stat"><b>' + s.aged + '</b>over ' + L.AGED_ALERT + ' days</span>' : '') + '</div>';
-  if (pws.length) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
-    pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
-  if (drs.length) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
-    drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${nAvail(byPower, u => u._drive === x.drive)}</button>`).join('') + '</div>';
-  if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
-    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byDrive, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
-  if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
-    cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
-  if (ints.length) h += '<div class="chips" role="group" aria-label="Interior"><button class="chip" data-interior="" aria-pressed="' + (!state.interior) + '">Any interior</button>' +
-    ints.map(x => `<button class="chip" data-interior="${esc(x.interior)}" aria-pressed="${state.interior === x.interior}">${esc(x.interior)} · ${nAvail(byColor, u => intOf(u) === x.interior)}</button>`).join('') + '</div>';
+  const anyPick = FACETS.some(f => state[f.k]);
+  const shown = avail.length ? avail : list;
+  for (const f of FACETS) {
+    if (f.opts.length < f.min) continue;
+    const ctx = hits.filter(u => fits(u, f));
+    const seen = new Set(ctx.map(f.key));
+    // Implied: no pick in this row, but the picks elsewhere leave a single value here.
+    const vals = new Set(shown.map(f.key).filter(Boolean));
+    const implied = !state[f.k] && anyPick && vals.size === 1 ? [...vals][0] : null;
+    h += `<div class="chips" role="group" aria-label="${f.name}"><button class="chip" data-f="${f.k}" data-v="" aria-pressed="${!state[f.k] && !implied}">${f.any}</button>` +
+      f.opts.map(o => `<button class="chip${seen.has(o.v) ? '' : ' off'}" data-f="${f.k}" data-v="${esc(o.v)}" aria-pressed="${state[f.k] === o.v || implied === o.v}">${esc(o.l)} · ${nAvail(ctx, u => f.key(u) === o.v)}</button>`).join('') + '</div>';
+  }
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   // (v2.0, Gil 12/4) "Show first": the oldest car with a known age and no deal in the sold log or deal log
   // gets the gold border and ribbon, as on the lot-age list.
@@ -1088,16 +1094,8 @@ function card(u, first) {
 /* ---------- events ---------- */
 function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
 $('view').addEventListener('click', ev => {
-  const pw = ev.target.closest('[data-power]');
-  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; state.interior = null; render(); return; }
-  const dv = ev.target.closest('[data-drive]');
-  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; state.interior = null; render(); return; }
-  const co = ev.target.closest('[data-color]');
-  if (co) { state.color = co.dataset.color || null; state.interior = null; render(); return; }
-  const it = ev.target.closest('[data-interior]');
-  if (it) { state.interior = it.dataset.interior || null; render(); return; }
-  const tr = ev.target.closest('[data-trim]');
-  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; state.interior = null; render(); return; }
+  const fc = ev.target.closest('[data-f]');
+  if (fc) { state[fc.dataset.f] = fc.dataset.v || null; state.lastFacet = fc.dataset.f; render(); return; }
   const fam = ev.target.closest('[data-fam]');
   if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
   if (ev.target.closest('#back')) { state.family = null; state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); resetNarrow(); render(); return; }
