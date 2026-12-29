@@ -353,7 +353,9 @@ check('every _lpDraftHistory mention is inside the collector, the prompt block o
   i => { const spans = [i.capture, i.promptBlk, i.variance, 'factVerdicts: window._lpFactVerdicts || {}, draftHistory: window._lpDraftHistory || [],',
                         "var _r2Rej = (typeof window !== 'undefined' && window && Array.isArray(window._lpDraftHistory)) ? window._lpDraftHistory : [];",
                         // (v9.7.827) A SIXTH, and a READER: _lpIsRegenPass lets a regen move "we have been trying to reach you". Named here on purpose.
-                        "try { return typeof window !== 'undefined' && !!((Array.isArray(window._lpDraftHistory) && window._lpDraftHistory.length) || window._lpRegenDirective); } catch (e) { return false; }"];
+                        "try { return typeof window !== 'undefined' && !!((Array.isArray(window._lpDraftHistory) && window._lpDraftHistory.length) || window._lpRegenDirective); } catch (e) { return false; }",
+                        // (v9.7.947) A SEVENTH, and a READER: the close-out picks a question the rejected drafts did not ask (_lpCoPick). Named here on purpose.
+                        "_coPick = _lpCoPick(_coAsk, (typeof window !== 'undefined' && window._lpDraftHistory) || [], String((typeof window !== 'undefined' && window._lpRegenDirective) || ''));"];
          let n = 0, from = 0, loose = 0;
          for (;;) {
            const k = i.body.indexOf('_lpDraftHistory', from);

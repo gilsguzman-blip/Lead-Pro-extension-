@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.947 (Commercial. THREE FIXES FROM THE 12/28 REPORT, AND THE WISH ON ITS OWN LINE. Owner, 12/28: "Yes build it". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) THEIRS SOLD, AND WE HAVE MORE LIKE IT: Honda Baytown lead 3122410013's 2027 CR-V EX sold on 12/26 and ten more were on the lot; the close-out said "I can keep you posted by email if another CR-V option comes up". The close-out rung forbids naming a vehicle, and that won over the list of ones to pivot to. When the sold car's model is on this store's lot (this grab's list, new or pre-owned as they shop, not one on its way), the close-out and the text rewrite now say so in one warm sentence, with no price, time or count and no apology for the timing; a finished draft that still promises to watch for another one says we have it. Never at Audi Lafayette. This is the one exception to "a step-back carries warmth, not a fact". (2) A REGENERATE ON THE CLOSE-OUT ASKS A DIFFERENT QUESTION: three of the day's five rejected drafts (that lead and Toyota Baytown lead 3122458907) reworded "text, email, or not at all?". The question is picked in code: the file (the default), how to reach them, the timing, one last useful thing, skipping what we already sent and what the agent just passed on. The prompt names that one only; a rewrite that swaps it does not ship; and a finished text or email that asks the passed-on one again gets the picked one. A chip keeps the newest draft's question; a first draft on a lead never asked is as it was. (3) THEY CALLED US: Toyota Baytown lead 3136544542's email said thanks for calling and its text opened on a question. Our first message after a phone-up's call opens on the thank-you, in the text too. (4) "Happy New Year" goes on its own line when a draft runs it on (leads 3136544542 and 3121661998), with a blank line around it in an email. Also: a Mercedes-Benz model is named without a stray "-Benz" (946's none-of-that-model line too), and the report can count two more reasons a rewrite was held (warm-line, close-out-question). TESTS: NEW close-out-947.test.js (47 per build; 34 fail on 946, the rest are controls); 62 of 62 mutations killed; "we have more like it" checked for all 1,132 cars in the sold log against the live lists, none wrong. VERIFIED: run-all 402 suites, 13,566 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.946.)
 // Lead Pro -- popup.js  v9.7.946 (Commercial. FOUR FIXES FROM THE 12/26 REPORT. Owner, 12/27: "Build 9.7.946 with all four fixes". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) A DRAFT FOR A LEAD THAT IS NO LONGER OPEN IS DROPPED: on leads 3136062758, 3135954075 and 3135759271 the agent grabbed the next lead before the draft came back, and it was put on the panel, signed and labeled for the next lead's store. The lead is kept when Generate is pressed and checked after every wait (what they did on the site, the draft, the text rewrite, Shorter, Expand, the retry); on another lead or a cleared panel nothing is shown or saved, and the log says so ([LP LATE DRAFT DIAG]). The voicemail does the same, and a draft already being written for the next lead is left alone. (2) THE WARM LINE OPENS A FIRST MESSAGE AT ANY DISTANCE: Kia leads 3135623986 (more than 75 miles out: eight texts with no thank-you) and 3136006066 (it came second). The light invite and the text rewrite now say the warm line opens; the rewrite is told it is our first message on those leads, which it was not; a rewrite that drops or moves it does not ship; and in the finished text a late one moves up and a missing one comes from the email. The owner's KBB opener is left alone. (3) A CAR ON ITS WAY TO US: Toyota lead 3135846207's first text said "secure this VIN before it arrives". Every line that asked for that push is reworded: the warm line, then that it is on its way to us, never "VIN", never "lock it in"; that it can be reserved is the answer when they ask, and one plain offer later on. "This VIN" in a finished draft becomes "this one" unless they asked for the VIN. (4) A MODEL WE HAVE NONE OF: lead 3135623986 asked about a Niro, none was on the lot, and the drafts offered to check its trims and colors. After the warm line the draft now says we do not have one right now and offers the closest we do have (same size class, nearest in price, new or pre-owned as they shop). Only when it is certain: this grab's list has none in any year or condition, no Baytown store has a pre-owned one, and our records know the model; never about the car they own, never why; Audi Lafayette says nothing when its own last one sold. TESTS: NEW four-fixes-946.test.js (57 per build; 37 fail on 945, the rest are controls); 72 of 72 mutations killed; the no-such-model check asked about the live inventory of all five stores 14,250 times, no wrong "none". VERIFIED: run-all 401 suites, 13,471 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.945.)
 // Lead Pro -- popup.js  v9.7.945 (Commercial. FIVE FIXES FROM THE 12/24 REPORT. Owner, 12/25: "Build 9.7.945 with all five fixes". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) A USED CAR AT ANOTHER BAYTOWN STORE: Kia lead 3135540991's text said a used truck "is here today" and offered 12:15 or 1:00. It was in Honda Baytown's inventory that day, not Kia's; VinSolutions' active status alone had confirmed it. A unit another Baytown store lists today (by stock number or VIN, same year and model) is no longer confirmed here. If it is used or certified the draft says we have it, never "here" or "today" and never which store; the two times are to go over it and their options, and the salesperson arranges seeing it. Only the agent is told which store, in a yellow line under the Grab button. A new one is not offered as ours; anything sold, on hold or already said not to be here keeps its own lines; Lafayette stores share nothing, as before. (2) A TOYOTA THAT IS NOT BUILT YET: lead 3135392759's new RAV4 has a letter in the last five of its VIN, Toyota's early VIN by owners' accounts. The draft offered to "confirm its location"; it now says the vehicle is on its way to us, with no arrival date, video or window sticker. New Toyotas only, leads up to 30 days old, never one on our own list; the agent is told why. (3) SHORTER KEEPS THE WARM LINE on our first message: the chip, the text rewrite and the retry are told to, and if it is still gone it goes back from the text that was on screen, as long as the result is still shorter. The thank-yous for what they did online (sharing, starting, entering...) count as warm lines. (4) A NAME ON ITS OWN LINE: Shorter read "Test," alone, had nothing to measure and skipped its check. The message under a greeting line is now read, up to the wish, the signature or a link; Expand and the warm-line check read it the same way. (5) ONE TITLE: the persona bar redrew while a draft was being written and cleared the signer, so the text was signed "Sales Consultant" and its email "Internet Sales Coordinator". The signer a draft was written for is kept with its lead, and both signatures read it. TESTS: NEW five-fixes-945.test.js (45 per build; 32 fail on 944, the rest are controls); 66 of 66 mutations killed; the shipped check run on all 1,189 cars in the 12/24 inventory placed each at the right store. VERIFIED: run-all 400 suites, 13,357 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.944.)
 // Lead Pro -- popup.js  v9.7.944 (Commercial. ADD APPT FOR A CUSTOMER A LONG WAY OFF, AND A PRE-OWNED OFFER WITH A MODEL ON IT. Owner, 12/24, on the 12/23 report: "Build it". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. All four are Honda Lafayette. (1) THE NEXT OPEN DAY'S TIMES: leads 3134921049 and 3135046248 are more than 75 miles away. Add Appt told the draft "not today" and listed only that morning's times, so one text offered 10:30 or 11:15 that same morning and the other put them on a Saturday. For a visit that is a trip (more than 75 miles, out of state, or the Distance chip), the suggested times are now the next open day's, the decision, store-hours and special-trip lines say so, and the guards that add a missing time or day use the same pair, for that lead only. A customer who wrote today that they are coming today keeps today's times. Under 75 miles nothing changed. (2) ADD APPT KEEPS THE WARM LINE: the chip took the whole first reach-out rule out, so a text opened on "has sold". The warm invite with two times now stays with the chip, at any distance; a car sold on VinSolutions' word is said to be sold there, after the warm line, and the text rewrite is held to it. (3) THE LIGHT INVITATION IS THE CLOSE (owner, 11/27): on a first reach-out to a customer that far, the out-of-state rules also asked for "ONE qualifying question: financing or cash?" and led with a video. That question is out of the first message, and a video, photos or the numbers may be offered only ahead of the invitation. Later messages are unchanged. (4) "PRE-OWNED AND CERTIFIED VEHICLES UNDER $25,000!" WITH A MODEL AND NO STOCK NUMBER: lead 3134921877 named a Civic; the draft promised "the Civic" with none behind it, and the two certified ones under $25,000 were never mentioned. The draft is now given our pre-owned ones of that model inside the offer (year, trim, color, certified; never a stock number or a price), told plainly when there are none, and never promises one when the inventory has not loaded. The offer's figure is not read as the customer's budget. TESTS: NEW far-appt-offer-944.test.js (46 per build; 40 fail on 943, the rest are controls); first-reach-out-889 now expects the warm invite with the chip; three-fixes-891, appointment-hours, distance-appt-gate and sms-hook-order follow the moved code; 45 of 45 mutations killed. VERIFIED: run-all 399 suites, 13,267 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.943.)
@@ -1210,12 +1211,23 @@ function _lpNoWish(line) {
   var p = String(line || '').split(/(?<=[.!?])\s+/), z = p[p.length - 1];
   return (p.length > 1 && !/\?/.test(z) && LP_WISH_RX.test(z)) ? p.slice(0, -1).join(' ') : String(line || '');
 }
+// (v9.7.947) THE WISH STANDS ON ITS OWN LINE. 12/28: "... at Community Toyota Baytown. Happy New Year" (lead 3136544542, the text) and "Would you like me to
+// send it? Happy New Year" (3121661998, the email); three more emails had it right under the question with no blank line. The wish that ends
+// the message goes on its own line (in an email, with a blank line on each side). One said earlier in the message stays where it is.
+function _lpWishOwnLine(s, channel) {
+  var t = s.replace(/\s+$/, ''), so = channel === 'email' ? LP_SIGNOFF_LINE_RX.exec(t) : null, b = (so ? t.slice(0, so.index) : t).replace(/\s+$/, ''), nl = b.lastIndexOf('\n');
+  var above = nl < 0 ? '' : b.slice(0, nl), p = b.slice(nl + 1).split(/(?<=[.!?])\s+/), w = [];
+  while (p.length && LP_WISH_RX.test(p[p.length - 1]) && !/\?/.test(p[p.length - 1]) && p[p.length - 1].length <= 90) w.unshift(p.pop());
+  if (!w.length || (!p.length && (channel !== 'email' || !above.trim()))) return s;
+  var rest = p.length ? (nl < 0 ? '' : above + '\n') + p.join(' ') : above.replace(/\s+$/, '');
+  return rest + (channel === 'email' ? '\n\n' : '\n') + w.join(' ') + (so ? '\n\n' + t.slice(so.index).replace(/^\s+/, '') : '');
+}
 function _lpCheerEnsure(body, channel) {
   try {
     var s = String(body || ''), c = s.trim() ? _lpCheer(null, true) : null;
     if (!c) return body;
     if (c.kind === 'newyear') s = s.replace(/\bmerry christmas\b(?! and)/gi, 'Happy New Year');
-    if (LP_WISH_RX.test(s)) return s;
+    if (LP_WISH_RX.test(s)) return channel === 'voicemail' ? s : _lpWishOwnLine(s, channel);   // (v9.7.947)
     var w = (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(s)) ? c.es : c.wish + '!', t = s.replace(/\s+$/, ''), r;
     if (channel === 'voicemail') r = t + ' ' + w;
     else if (channel === 'email') { var so = LP_SIGNOFF_LINE_RX.exec(t); r = so ? t.slice(0, so.index) + '\n\n' + w + '\n\n' + t.slice(so.index).replace(/^\s+/, '') : t + '\n\n' + w; }
@@ -6188,7 +6200,17 @@ function _lpAskedToComeIn(d) {
   } catch (e) {}
   return null;
 }
-function _lpFirstReachOut(d) {
+// (v9.7.947) THEY CALLED US, AND THIS IS OUR FIRST MESSAGE SINCE. Toyota Baytown lead 3136544542 (12/28, a phone-up): the email opened "Thanks for calling",
+// the text on "are you looking for a new Toyota or another make?". A phone-up is not a first reach-out (they have talked to us), so nothing said
+// its text opens warm. A phone-up lead with no text or email from a person yet, whose last connected call was theirs; not with an appointment set.
+function _lpTheyCalledFirst(d) {
+  try {
+    if (!d || !/phone[\s-]?up|inbound\s+call/i.test(String(d.leadSource || ''))) return false;
+    var lc = _lpLastCall(d); if (lc && !lc.inbound) return false;   // we have reached them since
+    return _lpFirstReachOut(Object.assign({}, d, { leadSource: '' }), true);
+  } catch (e) { return false; }
+}
+function _lpFirstReachOut(d, theirCall) {   // (v9.7.947) theirCall: a connected call of theirs does not count as us reaching them
   try {
     if (!d || d.hasApptSet) return false;
     if (/showroom|walk[\s-]?in|phone[\s-]?up|inbound\s+call|service\s+drive/i.test(String(d.leadSource || ''))) return false;   // they have met or talked to us
@@ -6204,7 +6226,7 @@ function _lpFirstReachOut(d) {
     // say a person has written, so a gap in one list can only keep today's behavior.
     var ours = _lpThreadEntries(h).filter(function (x) {
       if (!/AGENT|CALL NOTE/i.test(x.tag) || x.t < start) return false;
-      if (/\(Contacted\)/i.test(x.title || '')) return true;   // a connected call
+      if (/\(Contacted\)/i.test(x.title || '')) return !(theirCall && /^inbound/i.test(x.title || ''));   // a connected call
       if (!/text|sms|email|e-mail/i.test(x.title || '') || /marketing|campaign/i.test(x.title || '')) return false;
       var raw = String(x.raw || '');
       return !_lpIsBotAuthor(raw) && !LP_OPTOUT_CONFIRM_RX.test(raw) && !/\[SYSTEM:|Reply YES to receive|Message and data rates may apply/i.test(raw);
@@ -7128,8 +7150,7 @@ function _lpNoneOfModel(d) {
     var id = String(d.dealerId || ''), c = _lpValueFactCache[id], units = c && c.inv && c.inv.units, fr = _lpInvFreshness(id);
     if (!units || !units.length || !fr || !fr.fresh) return null;
     var flat = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-    var bare = String(d.vehicle).replace(/\b(?:19|20)\d{2}\b/g, ' ').replace(_LP_MAKE_RX, ' ').replace(/\s{2,}/g, ' ').trim();
-    var name = (bare.match(LP_TWO_WORD_MODEL_RX) || [''])[0], key = flat(name), fam = _lpModelFamilyKey(d.vehicle);
+    var name = _lpModelNameOf(d.vehicle), key = flat(name), fam = _lpModelFamilyKey(d.vehicle);
     if (key.length < 2 || !fam || /\|\?$/.test(fam)) return null;   // a year and make alone
     var own = String(d.tradeDescription || d.ownedVehicle || ''), yr = (String(d.vehicle).match(/\b(?:19|20)\d{2}\b/) || [''])[0];
     if (own && flat(own).indexOf(key) >= 0 && (!yr || own.indexOf(yr) >= 0)) return null;   // it is the car they have
@@ -7154,7 +7175,7 @@ function _lpNoneOfModel(d) {
     if (!seen.length && !log.length) return null;
     if (id === '21135' && (held.length || log.some(function (r) { return String(r.store || '') === id; }))) return null;
     // its size class: from the ones with exactly its name (a Corolla Cross is no Corolla), the most common one
-    var nameOf = function (u) { return flat((String(u.vehicle || '').replace(/\b(?:19|20)\d{2}\b/g, ' ').replace(_LP_MAKE_RX, ' ').trim().match(LP_TWO_WORD_MODEL_RX) || [''])[0]); };
+    var nameOf = function (u) { return flat(_lpModelNameOf(u.vehicle)); };
     var same = seen.filter(function (u) { return u.class && nameOf(u) === key; }), tally = {}, cls = '';
     (same.length ? same : seen).forEach(function (u) { var k = String(u.class || ''); if (k) { tally[k] = (tally[k] || 0) + 1; if (!cls || tally[k] > tally[cls]) cls = k; } });
     var price = Number((held.filter(function (u) { return Number(u.price) > 0; })[0] || {}).price) || 0, alts = [];
@@ -7848,8 +7869,9 @@ var LP_CREDIT_DECISION_RX = /\byou(?:['\u2019](?:re|ve))?(?:\s+(?:are|were|weren
 // time; the agent moved off three rewordings before sending one. Nothing counted those asks: the angle table's stepback
 // pattern did not know the words, and rung 5 relied on the model noticing ("Use (B), (C) or (D) only when the channel question
 // has already been put to them"). This reads our sends on THIS lead after the customer's last message, by move.
-var LP_CO_CHANNEL_RX = /\btext,?\s+(?:or\s+)?email,?\s+or\s+(?:no (?:more|further)|not at all|neither|none)\b|\bno (?:more|further) (?:messages|texts|follow-?ups?|contact)\b|\bhow (?:would|do) you (?:prefer|like|want) (?:we|us to|me to|I) (?:handle|stay in touch|reach|contact|follow)/i;
-var LP_CO_RECORD_RX = /\bclose (?:it|this|that|your file|the file|your request|this request|your inquiry) out\b|\bclose out (?:the|your|this) (?:file|request|inquiry|lead)\b|\bclose (?:your|this|the) (?:file|request|inquiry)\b|\bkeep (?:it|this|your file|the file|your request|this request) (?:open|on (?:my|our) radar)\b/i;
+// (v9.7.947) and as the drafts write them: "by text, by email, or not at all", "stop contacting you or keep communication open"
+var LP_CO_CHANNEL_RX = /\b(?:by\s+)?(?:an?\s+)?text,?\s+(?:or\s+)?(?:by\s+)?(?:an?\s+)?email,?\s+or\s+(?:no (?:more|further)|not at all|neither|none)\b|\bno (?:more|further) (?:messages|texts|follow-?ups?|contact)\b|\bhow (?:would|do) you (?:prefer|like|want) (?:we|us to|me to|I) (?:handle|stay in touch|reach|contact|follow)/i;
+var LP_CO_RECORD_RX = /\bclose (?:it|this|that|your file|the file|your request|this request|your inquiry) out\b|\bclose out (?:the|your|this) (?:file|request|inquiry|lead)\b|\bclose (?:your|this|the) (?:file|request|inquiry)\b|\bkeep (?:it|this|your file|the file|your request|this request) (?:open|on (?:my|our) radar)\b|\bkeep (?:the )?(?:communication|conversation|lines?(?: of communication)?) open\b[^.!?]{0,30},? or\b|\bor (?:to )?keep (?:the )?(?:communication|conversation|lines?(?: of communication)?) open\b/i;
 var LP_CO_TIMING_RX = /\bnot right now\b[^.?!]{0,40}\bnot at all\b|\bcheck back (?:later|at some (?:later )?point|in a (?:few|couple))\b[^.?!]{0,60}\bor stop\b/i;
 function _lpCloseOutAsked(ctx) {
   var out = { n: 0, moves: { channel: [], record: [], timing: [] } };
@@ -7888,6 +7910,124 @@ function _lpCloseOutAskedText(co) {
       + 'one easy question about THAT. Assert nothing about what they did or why they went quiet.';
   }
   return 'ALREADY ASKED ON THIS LEAD, NO ANSWER: ' + said + '. Do NOT ask that again; if you offer an out, use a different move.';
+}
+
+// (v9.7.947) A REGENERATE ON THE CLOSE-OUT ASKS A DIFFERENT QUESTION. Toyota Baytown lead 3122458907 and Honda Baytown lead 3122410013 (12/28):
+// three of the day's five rejected drafts were this. The agent regenerated and got "text, email, or not at all?" again, reworded. The rung lists
+// four questions and tells the model to change; it did not. The question is now picked here: the file (the default), then how to reach them, then
+// the timing, then one last useful thing, skipping what our messages on this lead already asked and what the agent just passed on. When all
+// four have been tried, the one passed on longest ago. A chip (Warmer, Shorter) keeps the newest draft's question, as v9.7.777 has it. The
+// first draft on a lead that was never asked is as it was. was: the question in the rule's words. plain: what the finished draft asks if it
+// still comes back with one already passed on; the last useful thing has none, it depends on the lead.
+var LP_CO_MOVES = {
+  record: { name: 'THE FILE', ask: 'ask what to do with their file: keep it open, or close it out.', was: 'whether to keep their file open or close it out', plain: 'Would you like me to keep your file open, or close it out?', subject: 'Your file with us', about: /\b(?:your file|open or close)/i },
+  channel: { name: 'THE CHANNEL', ask: 'ask how they would rather hear from us, if at all: text, email, or not at all.', was: 'how they want to hear from us (text, email, or not at all)', plain: 'Would you rather hear from us by text, by email, or not at all?', subject: 'How to reach you', about: /\b(?:(?:reach|contact) you|hear from us|(?:stay|keep|be) in touch)\b/i },
+  timing: { name: 'THE TIMING', ask: 'ask whether this is a "not right now" or a "not at all": should you check back at some later point, or stop here.', was: 'whether to check back later or stop', plain: 'Should I check back later, or stop here?', subject: 'Whenever the timing is right', about: /\bcheck back\b/i },
+  useful: { name: 'ONE LAST USEFUL THING', ask: 'name ONE concrete thing you could still do for them, and ask whether they want it before you step back.', was: 'whether they want one last thing from us', plain: '', subject: '' }
+};
+var LP_CO_ORDER = ['record', 'channel', 'timing', 'useful'];
+// The close-out questions a draft asks (its question sentences only, never the subject line). A question that is none of the first three is the last one.
+function _lpCoDraftMoves(t) {
+  var q = (String(t || '').replace(/^\s*Subject:[^\n]*/i, '').match(/[^.!?\n]*\?/g) || []).join(' '); if (!q) return [];
+  var m = []; if (LP_CO_RECORD_RX.test(q)) m.push('record'); if (LP_CO_CHANNEL_RX.test(q)) m.push('channel'); if (LP_CO_TIMING_RX.test(q)) m.push('timing');
+  return m.length ? m : ['useful'];
+}
+// asked: _lpCloseOutAsked. drafts: this session's earlier texts, oldest first. chip: a chip is on this regenerate. Returns
+// { key, chip, passed: [questions the agent passed on], sent: [questions our messages asked] }, or null (a first draft, nothing asked yet).
+function _lpCoPick(asked, drafts, chip) {
+  try {
+    var sent = LP_CO_ORDER.filter(function (k) { return asked && asked.moves && asked.moves[k] && asked.moves[k].length; });
+    var h = (drafts || []).map(_lpCoDraftMoves).filter(function (m) { return m.length; }), last = {};
+    if (chip && h.length) return { key: h[h.length - 1][0], chip: true, passed: [], sent: sent };
+    if (!h.length && !sent.length) return null;
+    h.forEach(function (ms, i) { ms.forEach(function (m) { last[m] = i + 1; }); });
+    var passed = LP_CO_ORDER.filter(function (k) { return last[k]; }), left = LP_CO_ORDER.filter(function (k) { return sent.indexOf(k) < 0; });
+    var key = left.filter(function (k) { return !last[k]; })[0] || left.sort(function (a, b) { return last[a] - last[b]; })[0];
+    return { key: key, chip: false, passed: passed, sent: sent };
+  } catch (e) { return null; }
+}
+function _lpCoPickText(pk) {
+  var m = LP_CO_MOVES[pk.key], again = pk.passed.filter(function (k) { return k !== pk.key; }).map(function (k) { return LP_CO_MOVES[k].was; });
+  return (pk.chip ? 'KEEP THE QUESTION THE NEWEST DRAFT ASKED -- ' : 'THE QUESTION FOR THIS MESSAGE IS ') + m.name + ': ' + m.ask + ' The text, the email and the voicemail all ask that one question and no other. '
+    + (again.length ? 'THE AGENT JUST PASSED ON DRAFTS THAT ASKED ' + again.join('; and ') + ': do not ask that again, in any wording. ' : '')
+    + (pk.passed.indexOf(pk.key) >= 0 ? (pk.key === 'useful' ? 'An earlier draft offered them something too: offer a different thing. ' : 'An earlier draft asked it too: come at it a different way. ') : '');
+}
+// The finished draft still asks a question the agent just passed on, or one our messages already asked: that sentence becomes the picked one.
+function _lpCoEnsure(text, channel) {
+  try {
+    var now = (typeof window !== 'undefined' && window._lpCoNow) || null, pk = now && now.pick, t = String(text || '');
+    if (!pk || !t) return text;
+    var used = pk.passed.concat(pk.sent).filter(function (k) { return k !== pk.key && k !== 'useful'; }), got = _lpCoDraftMoves(t);
+    var bad = got.filter(function (k) { return used.indexOf(k) >= 0; }), plain = LP_CO_MOVES[pk.key].plain;
+    console.log('[LP CLOSE-OUT QUESTION DIAG] ' + channel + ': picked ' + pk.key + ' | the draft asks ' + (got.join('+') || 'nothing') + (bad.length ? (plain ? ' -- asked again; put right' : ' -- asked again; left as written') : ''));
+    if (!bad.length || !plain) return text;
+    var sub = (t.match(/^\s*Subject:[^\n]*\n*/i) || [''])[0], body = t.slice(sub.length), done = got.indexOf(pk.key) >= 0;
+    body = body.replace(/([^.!?\n]*\?)([ \t]*)/g, function (all, q, gap, at) {
+      if (!_lpCoDraftMoves(q).some(function (k) { return used.indexOf(k) >= 0; })) return all;
+      var lead = (q.match(/^\s*/) || [''])[0], hello = at ? '' : (q.slice(lead.length).match(/^(?:(?:Hi|Hello|Hey)\s+)?[A-Z][\w'\u2019-]*,\s+/) || [''])[0];   // their name, where the message opens on it
+      if (done) return hello ? lead + hello : ''; done = true;
+      return lead + hello + (hello ? plain.charAt(0).toLowerCase() + plain.slice(1) : plain) + gap;
+    });
+    return sub + body;
+  } catch (e) { return text; }
+}
+// The same for the email's subject line: "How would you prefer we reach you?" over an email that asks about their file.
+function _lpCoSubject(email) {
+  try {
+    var pk = ((typeof window !== 'undefined' && window._lpCoNow) || {}).pick || null, m = pk && LP_CO_MOVES[pk.key];
+    if (!pk || !m.subject || !email) return email;
+    return String(email).replace(/^(\s*Subject:[ \t]*)([^\n]*)/i, function (all, tag, line) {
+      return pk.passed.concat(pk.sent).some(function (k) { return k !== pk.key && LP_CO_MOVES[k].about && LP_CO_MOVES[k].about.test(line); }) ? tag + m.subject : all;
+    });
+  } catch (e) { return email; }
+}
+// (v9.7.947) THEIRS SOLD, AND WE HAVE MORE LIKE IT. Lead 3122410013 (12/28): a 2027 CR-V EX sold on 12/26 and ten more stood on the lot. The close-out said
+// "I can keep you posted by email if another CR-V option comes up" and was sorry "we didn't make that clear sooner". The prompt did list the
+// ones to pivot to; the close-out rung forbids naming a vehicle, and won. Owner, 12/28 (approved with the report): when we say it sold, say we
+// have more like it. The same model by name (a Corolla Cross is no Corolla), new or pre-owned as they shop, on this store's lot by this grab's
+// list; a car on its way does not count. Returns { sold, model, exact, n, closest } or null. Never at Audi Lafayette, which never discloses a sale.
+// The model's name without its year and make. A 2023 Mercedes-Benz GLE is a GLE (the make list has "Mercedes", which left "-Benz", in 946's none-of-that-model line too).
+function _lpModelNameOf(v) { return (String(v || '').replace(/\b(?:19|20)\d{2}\b/g, ' ').replace(_LP_MAKE_RX, ' ').replace(/\s{2,}/g, ' ').trim().replace(/^-?\s?Benz\s+/i, '').match(LP_TWO_WORD_MODEL_RX) || [''])[0]; }
+function _lpSoldMoreLikeIt(d, sold, comps, units, fresh) {
+  try {
+    if (!fresh || !sold || String(d.dealerId) === '21135') return null;
+    var flat = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, name = _lpModelNameOf(sold), key = flat(name), fam = _lpModelFamilyKey(sold), lane = _lpLeadLane(d);
+    if (key.length < 2 || !fam) return null;
+    var like = function (u) { return !!u && _lpModelFamilyKey(u.vehicle) === fam && flat(_lpModelNameOf(u.vehicle)) === key && !_lpUnitInTransit(u) && !u.inTransit
+      && !(d.stockNum && (u.stock === d.stockNum || u.stockNum === d.stockNum)) && !(d.vin && u.vin === d.vin) && (!lane || (_lpUnitCondition(u) === 'new') === (lane === 'new')); };
+    var first = (comps || []).filter(function (c) { return !c.inTransit && like(c.unit); })[0]; if (!first) return null;
+    var all = units.filter(like);
+    return { sold: String(sold).trim(), model: (/^\d|^.{1,2}$/.test(name) ? ((String(sold).match(_LP_MAKE_RX) || [''])[0] + ' ').replace(/^ $/, '') : '') + name, exact: all.filter(function (u) { return flat(u.vehicle) === flat(sold); }).length, n: all.length, closest: first.text };
+  } catch (e) { return null; }
+}
+function _lpSoldMoreOn(data) {
+  try { var s = (data && data._lpSoldMore !== undefined) ? data : ((typeof lastScrapedData !== 'undefined' && lastScrapedData) || {}); return s._lpSoldMore || null; } catch (e) { return null; }
+}
+// "another 2027 Honda CR-V EX", "other 2027 Honda CR-V EX models", "another CR-V", "other CR-V models"; a short or numbered name keeps its make ("another Ram 1500")
+function _lpSoldMoreSay(m) { return m.exact ? (m.exact > 1 ? 'other ' + m.sold + ' models' : 'another ' + m.sold) : (m.n > 1 ? 'other ' + m.model + ' models' : 'another ' + m.model); }
+function _lpSoldMoreText(m) {
+  return 'THE ONE EXCEPTION TO NAMING A VEHICLE -- THEIRS SOLD, AND WE HAVE MORE LIKE IT ON THE LOT TODAY: ' + _lpSoldMoreSay(m) + (m.exact ? '' : ' (the closest: ' + m.closest + ')') + '. After the warm line, where the message says theirs sold, say in the same breath that we have '
+    + _lpSoldMoreSay(m) + ' here -- one warm sentence, good news for them and not a pitch: no price, no times, no list, no count. If they were already told it sold, do not announce it again; just say what we have. '
+    + 'Never write "if another one comes up", "when one comes in" or that you will keep them posted about one: they are here now. Never apologize for when or how they are hearing that it sold. Then the one question.';
+}
+// The finished close-out still promises to watch for a car we have: that sentence says we have it. The never-replied close-out only: a customer
+// who told us what they want may be waiting on a color or trim we do not have.
+var LP_IF_ANOTHER_RX = /\b(?:if|when|once|should|as soon as)\b[^.!?\n]{0,40}\b(?:another|others?|similar|a different|one)\b[^.!?\n]{0,60}\b(?:comes? (?:up|in|available|along)|(?:becomes?|is) available|arrives?|hits? (?:the|our) lot|pops? up|shows? up)\b/i;
+function _lpSoldMoreEnsure(text, channel) {
+  try {
+    var m = ((typeof window !== 'undefined' && window._lpCoNow) || {}).more || null, t = String(text || '');
+    if (!m || !t) return text;
+    var sub = (t.match(/^\s*Subject:[^\n]*\n*/i) || [''])[0], body = t.slice(sub.length), done = false;
+    body = body.replace(/[^.!?\n]+[.!?]/g, function (s, at) {
+      if (!LP_IF_ANOTHER_RX.test(s)) return s;
+      var lead = (s.match(/^\s*/) || [''])[0], hello = at ? '' : (s.slice(lead.length).match(/^(?:(?:Hi|Hello|Hey)\s+)?[A-Z][\w'\u2019-]*,\s+/) || [''])[0];
+      if (done) return ''; done = true;
+      return lead + hello + (hello ? 'we' : 'We') + ' have ' + _lpSoldMoreSay(m) + ' here now' + (/\?$/.test(s) ? '. Would you like to hear more about ' + ((m.exact || m.n) > 1 ? 'them' : 'it') + '?' : '.');
+    });
+    if (!done) return text;
+    console.log('[LP SOLD PIVOT DIAG] ' + channel + ': the close-out promised to watch for another one; it now says we have ' + _lpSoldMoreSay(m));
+    return sub + body;
+  } catch (e) { return text; }
 }
 
 // (v9.7.849) THE STEP-BACK, AGREED WITH GIL 11/2. Honda Lafayette lead 2107319795 (4 days old; she said she would let us know
@@ -12524,6 +12664,7 @@ function populateFromData(d) {
       console.log('[LP NOT BUILT DIAG] the VIN ends in ' + d._lpNotBuilt + ' -- a letter in the last five is Toyota\'s early VIN, before the car is built; read as on its way to us'); }
   } catch (eSu) {}
   _lpUnitAtNotice(d);
+  d._lpSoldMore = null;   // (v9.7.947) the SOLD pivot below sets it when this store has more of the same model on the lot
   d._lpSoldPivotInStock = null;   // (v9.7.925) the SOLD pivot below sets it when the alternative it leads with is confirmed in stock
   if (d._lpSoldLog) { try { console.log('[LP SOLD LOG DIAG] stock ' + d.stockNum + ' -- ' + d._lpSoldLog.status + ' ' + String(d._lpSoldLog.date || '').slice(0, 10) + ' per the sold log; the inventory listing has not caught up -- the customer is told it sold, and the pivot offers what we have'); } catch (eSl) {} }
   if (d.stockNum) {
@@ -13709,6 +13850,7 @@ function populateFromData(d) {
           var _compsFull = _lpComparablesWithUnits(_lvSold, _cinv.units, d.stockNum, d.vin, 3, { cond: d.condition || '', price: _soldUnitPrice, cls: _soldRawUnit ? String(_soldRawUnit.class || '') : '', showDrive: _lpPtRaised(d).drive, drive: _lpDriveRequired(d) || d.voiDrivetrain || _lpLeadUnitDrive(d), driveRequired: !!_lpDriveRequired(d) });
           try { console.log('[LP SOLD PIVOT DIAG] comparables, ranked model > price > type > year/miles (lane ' + (_lpCompLane(d.condition) || 'any') + (_soldUnitPrice ? ', near $' + _soldUnitPrice : '') + '): ' + _compsFull.map(function (c) { return c.text + (c.unit && c.unit.price ? ' $' + c.unit.price : ''); }).join(' | ')); } catch (eSpl) {}
           var _comps = _compsFull.map(function(c){ return c.text; });
+          d._lpSoldMore = _lpSoldMoreLikeIt(d, _lvSold, _compsFull, _cinv.units, _invFresh.fresh);   // (v9.7.947) read by the close-out
           if (!_comps.length) {
             console.log('[LP SOLD PIVOT DIAG] no comparable units scored against "' + _lvSold + '" out of ' + _cinv.units.length + ' cached unit(s)');
           }
@@ -28040,8 +28182,9 @@ function _lpWarmOnly(x) { x = String(x || '').trim(); return !!x && x.length <= 
 function _lpWarmFirst(sms, email, d) {
   try {
     var vd = (typeof window !== 'undefined' && window._lpLastVisitDecision) || null;
-    if (!sms || !_lpRfWarmOpens(vd) || !_lpFirstReachOut(d)) return sms;
-    var stage = _lpBuyingJourney(d).stage; if (stage === 'VALUING OR SELLING THEIR CAR' || stage === 'REPLACING A CAR THEY LOST') return sms;
+    var called = !!sms && _lpTheyCalledFirst(d);   // (v9.7.947) they called us, and this is our first text since
+    if (!sms || (!called && (!_lpRfWarmOpens(vd) || !_lpFirstReachOut(d)))) return sms;
+    var stage = called ? '' : _lpBuyingJourney(d).stage; if (stage === 'VALUING OR SELLING THEIR CAR' || stage === 'REPLACING A CAR THEY LOST') return sms;
     var s = String(sms), span = _lpSmsSpan(s), body = s.slice(0, span).split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join(' '), place = _lpWarmPlace(body);
     if (!body || place === 'open') return sms;
     var first = (String((d && d.name) || '').trim().split(/\s+/)[0] || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -28054,7 +28197,7 @@ function _lpWarmFirst(sms, email, d) {
     } else if (String(window._lpRegenChipKey || '') !== 'shorter') {
       var em = String(email || '').replace(/^\s*Subject:[^\n]*\n+/i, '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
       if (hello) em[0] = String(em[0] || '').replace(hello, '');
-      warm = em.filter(Boolean).slice(0, 2).join(' ').split(/(?<=[.!?])\s+/).slice(0, 3).filter(_lpWarmOnly)[0] || '';
+      warm = em.filter(Boolean).slice(0, 2).join(' ').split(/(?<=[.!?])\s+/).slice(0, 3).filter(_lpWarmOnly)[0] || (called ? 'thanks for calling us.' : '');
     }
     if (!warm || !parts.length) return sms;
     var up = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }, low = function (x) { return /^(?:I\b|I['\u2019])/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1); };
@@ -28250,7 +28393,7 @@ function _lpRwTimes(text) {
 // opened on the sale with no thank-you; the rewrite kept the sale first and added "Thanks for reaching out on Facebook." after it.
 // Only the warm acknowledgment counts (thanks for reaching out, for your interest, glad you reached out), not "thank you for understanding".
 // (v9.7.945) and what they did online: "thanks for sharing your trade details through Click & Go" (lead 3135540991)
-var LP_WARM_THANKS_RX = /\b(?:thanks|thank you)(?: so much)?(?: again)? for (?:reaching out|reaching us|(?:sharing|starting|entering|building|getting started|connecting|completing|taking the|applying|chatting|browsing|requesting)|(?:the|your) (?:quick )?chat|your (?:[\w&'\u2019-]+ ){0,4}?(?:interest|inquiry|message|request|note|question|application|submission)|contacting|getting in touch|asking|checking|looking|considering|choosing|submitting|filling|sending|the (?:inquiry|message|interest)|stopping|visiting|coming)\b|\bglad you (?:reached out|asked|got in touch|wrote)\b|\bappreciate (?:you reaching out|your (?:interest|inquiry|message))\b/i;
+var LP_WARM_THANKS_RX = /\b(?:thanks|thank you)(?: so much)?(?: again)? for (?:reaching out|reaching us|(?:sharing|starting|entering|building|getting started|connecting|completing|taking the|applying|chatting|browsing|requesting|calling)|(?:the|your) (?:quick )?(?:chat|call)|your (?:[\w&'\u2019-]+ ){0,4}?(?:interest|inquiry|message|request|note|question|application|submission)|contacting|getting in touch|asking|checking|looking|considering|choosing|submitting|filling|sending|the (?:inquiry|message|interest)|stopping|visiting|coming)\b|\bglad you (?:reached out|asked|got in touch|wrote|called)\b|\bappreciate (?:you (?:reaching out|calling)|your (?:interest|inquiry|message|call))\b/i;   // (v9.7.947) + calling
 function _lpThanksAfterSold(t) {
   try {
     var s = String(t || ''), g = s.match(LP_GONE_RX);
@@ -28761,6 +28904,10 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
       out.push('');
     }
   } catch (eRfLc) {}
+  // (v9.7.947) our first message since they called us (see _lpTheyCalledFirst)
+  try {
+    if (_lpTheyCalledFirst(d)) out.push('\u2501\u2501\u2501 THEY CALLED US, AND THIS IS OUR FIRST TEXT SINCE \u2501\u2501\u2501', 'It opens, right after their name, on the thank-you for calling us, the way the email does. Everything else comes after it: never open on a question.', '');
+  } catch (eRfTc) {}
   // (v9.7.816) Our pitch is out and unanswered: the text does not re-pitch, and when we have been calling it says so.
   try {
     var _rfPo = (d && d.convState !== 'call-followup' && typeof _lpPitchOut === 'function') ? _lpPitchOut(d) : null;
@@ -28962,7 +29109,8 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   // reason this visit is worth making", opened on the truck again and moved the follow-up to its third sentence.
   var _rfStepBack = false;   // (v9.7.902) the email steps back: how or whether to keep in touch, or what to do with their file
   try { _rfStepBack = _lpStepsBack(emailText); } catch (eRfSb) {}
-  var _rfStepBackLine = 'The email steps back (how or whether they want to hear from us, or what to do with their file), and so does this text: right after their name, one short, warm line in your own words -- the door stays open, the timing is theirs, thanks for considering us -- and then that one question. No vehicle fact, spec, certification, price or offer, and do not bring one new thing. Do not write "There\'s no pressure" or "glad to help whenever the timing is right".';
+  var _rfStepBackLine = 'The email steps back (how or whether they want to hear from us, or what to do with their file), and so does this text: right after their name, one short, warm line in your own words -- the door stays open, the timing is theirs, thanks for considering us -- and then that one question. No vehicle fact, spec, certification, price or offer, and do not bring one new thing. Do not write "There\'s no pressure" or "glad to help whenever the timing is right".'
+    + ((typeof window !== 'undefined' && window._lpCoNow && window._lpCoNow.more) ? ' The one exception: theirs sold and we have more like it on the lot, so the text says that too (see the rules above).' : '');   // (v9.7.947)
   if (_rfPoW) {
     var _rfQoW = null; try { _rfQoW = _lpQuoteOut(d); } catch (eRfQw) {}   // (v9.7.818)
     // (v9.7.820) "No restating the car or its details" cost the context: Honda Baytown lead 2079723069 (log355), the first draft
@@ -29061,7 +29209,8 @@ var LP_RF_HELD_CODES = [
   [/dropped the (?:price of the car|offer) they acted on/, 'dropped-price'], [/after the call moved them/, 'call-moved'],
   [/hold policy/, 'hold-policy'], [/named a drivetrain/, 'drivetrain'], [/carried a link/, 'link'], [/asked whether they want it/, 'want-it'],
   [/credit decision/, 'credit'], [/vehicle is gone/, 'gone'], [/stop or close out/, 'close-out'], [/pushed back or countered on price/, 'price-hedge'],
-  [/opened on the car being here/, 'repeat-here'], [/asked whether to check back|counted our messages/, 'step-back']
+  [/opened on the car being here/, 'repeat-here'], [/asked whether to check back|counted our messages/, 'step-back'],
+  [/changed the close-out question/, 'close-out-question'], [/\bits warm line\b/, 'warm-line']   // (v9.7.947)
 ];
 function _lpRefineOutcomeCode(line) {
   var m = String(line || '').split('\n')[0];
@@ -29793,6 +29942,17 @@ async function _lpRefineSms(pass1, emailText, d) {
         return null;
       }
     } catch (eRfHere) {}
+    // (v9.7.947) The rewrite changed the close-out question to another one: the picked question stays (see _lpCoPick).
+    try {
+      var _rfCq = (window._lpCoNow || {}).pick || null;
+      if (_rfCq) {
+        var _rfC1 = _lpCoDraftMoves(pass1), _rfC2 = _lpCoDraftMoves(out).filter(function (k) { return k !== 'useful' && k !== _rfCq.key && _rfC1.indexOf(k) < 0; });
+        if (_rfC2.length) {
+          _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite changed the close-out question to ' + LP_CO_MOVES[_rfC2[0]].was + ' | ' + (Date.now() - t0) + 'ms');
+          return null;
+        }
+      }
+    } catch (eRfCq) {}
     // (v9.7.849) Last, so the withdrawal guards above log their own reason: the step-back is not allowed here, and the rewrite
     // counted our messages or asked whether to check back where the first pass did not.
     try {
@@ -29827,7 +29987,7 @@ async function _lpRefineSms(pass1, emailText, d) {
     // (v9.7.935) On a first reach-out the warm line opens: a rewrite that moved it out of the opening, when the first pass had it there, does not ship.
     try {
       var _rfWv = (typeof _lpLastVisitDecision !== 'undefined' && _lpLastVisitDecision) || null;
-      var _rfWp = (typeof _lpRfWarmOpens === 'function') && _lpRfWarmOpens(_rfWv) && _lpWarmPlace(pass1) === 'open' ? _lpWarmPlace(out) : 'open';   // (v9.7.946) at any distance, and one that dropped it
+      var _rfWp = (typeof _lpRfWarmOpens === 'function') && (_lpRfWarmOpens(_rfWv) || _lpTheyCalledFirst(d)) && _lpWarmPlace(pass1) === 'open' ? _lpWarmPlace(out) : 'open';   // (v9.7.946) at any distance, and one that dropped it
       if (_rfWp !== 'open') {
         _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the rewrite ' + (_rfWp === 'late' ? 'moved its warm line out of the opening' : 'dropped its warm line') + '; on a first reach-out the warm line opens | ' + (Date.now() - t0) + 'ms'
           + '\n    pass2 (not shipped): ' + JSON.stringify(out.slice(0, 220)));
@@ -36699,6 +36859,10 @@ function buildUserPrompt(data) {
       + (_puBits.length ? ' Specifically: ' + _puBits.join('; ') + '.' : ' No rep or vehicle came through on this one — keep it natural: acknowledge it was a call, don’t claim details the notes don’t support.')
       + ' If the call notes below contain any real content beyond a bare disposition, reference it specifically — that is stronger than any generic line.'
     );
+    if (_lpTheyCalledFirst(data)) {   // (v9.7.947)
+      console.log('[LP WARM LINE DIAG] they called us and this is our first message since: it opens on the thank-you for calling');
+      lines.push('THIS IS OUR FIRST MESSAGE SINCE THEY CALLED. The text and the email each open, right after their name, with a warm thank-you for calling us, in your own words. Everything else comes after it: never open on a question.');
+    }
   }
   // (v9.7.431/429) SENSITIVE FINANCE RULE — prompt-time half of the _lpFinanceGuard pair (see the
   // 7/13 "400 credit / $10k upside-down" down). Fires whenever the arc touches credit standing or
@@ -37108,6 +37272,7 @@ function buildUserPrompt(data) {
       }
     }
     // (v9.7.784) An unanswered close-out on this lead: rung 5 stops asking it (see _lpCloseOutAsked).
+    var _coPick = null, _coMore = null;   // (v9.7.947) the question this close-out asks, and more like the one that sold
     try {
       if (/PHASE 5/.test(stalledPhase)) {
         var _coAsk = _lpCloseOutAsked(ctx_stalled), _coTxt = _lpCloseOutAskedText(_coAsk);
@@ -37117,9 +37282,16 @@ function buildUserPrompt(data) {
         if (_coAsk.n >= 2 || (_coAsk.n && Object.keys(_coAsk.moves).filter(function (k) { return _coAsk.moves[k].length; }).length >= 2)) {
           stalledPhase = 'PHASE 5 -- CLOSE-OUT ALREADY ASKED, NOW ONE NEW REASON';
           stalledApproach = _coTxt;
-        } else if (_coTxt) {
-          stalledApproach = stalledApproach + ' ' + _coTxt;
+        } else {
+          // (v9.7.947) the question is picked (see _lpCoPick): the four choices give way to the one, and the rest of the rung stands
+          _coPick = _lpCoPick(_coAsk, (typeof window !== 'undefined' && window._lpDraftHistory) || [], String((typeof window !== 'undefined' && window._lpRegenDirective) || ''));
+          if (_coPick) stalledApproach = stalledApproach.replace(/FOUR DIFFERENT MOVES DO THAT[\s\S]*?(?=ASSERT NOTHING)/, function () { return _lpCoPickText(_coPick); });
+          if (_coTxt) stalledApproach = stalledApproach + ' ' + _coTxt;
+          if (_coPick) console.log('[LP CLOSE-OUT QUESTION DIAG] this draft asks: ' + _coPick.key + (_coPick.chip ? ' (a chip keeps the newest draft\'s question)' : '') + ' | passed on this session: ' + (_coPick.passed.join(',') || '-') + ' | already sent: ' + (_coPick.sent.join(',') || '-'));
         }
+        _coMore = _lpSoldMoreOn(data);
+        if (_coMore) { stalledApproach = stalledApproach + ' ' + _lpSoldMoreText(_coMore); console.log('[LP SOLD PIVOT DIAG] close-out: theirs sold and we have ' + _lpSoldMoreSay(_coMore) + ' -- the message says so'); }
+        window._lpCoNow = { pick: _coPick, more: _coMore };
       }
     } catch (eCoA) {}
     // (v9.7.583) THE RUNG IS CHOSEN BY A RAW STRING COUNT, AND NOTHING CHECKS IT AGAINST THE CALENDAR.
@@ -37196,6 +37368,8 @@ function buildUserPrompt(data) {
         + 'found something, went with someone else, changed their mind, or got busy. Do NOT name a dealership or an outcome the '
         + 'customer has not stated themselves.');
     }
+    if (_coPick) _stalledProhibitions.push(_lpCoPickText(_coPick).trim());   // (v9.7.947) the rewrite keeps the question that was picked
+    if (_coMore) _stalledProhibitions.push(_lpSoldMoreText(_coMore));
     try { window._lpActiveProhibitions = _stalledProhibitions.slice(); } catch (eSP) {}
     console.log('[LP ACTIVE PROHIBITIONS DIAG] ' + _stalledProhibitions.length + ' rule(s) carried into the SMS refine pass | phase:' + stalledPhase);
   }
@@ -37653,7 +37827,7 @@ function buildUserPrompt(data) {
   // No length target (owner, 9/16: no sentence constraint): the Expand chip's job -- substance before the question -- becomes the default.
   try {
     if (!_froB && !sc.isExitSignal && !sc.isPauseSignal && !sc.isSoldDelivered && !sc.isApptConfirmation) {
-      if (/^PHASE 5 -- GRACEFUL CLOSE-OUT/.test(String((typeof stalledPhase === 'string' && stalledPhase) || ''))) lines.push('', LP_STEPBACK_WARMTH_RULE);   // (v9.7.902)
+      if (/^PHASE 5 -- GRACEFUL CLOSE-OUT/.test(String((typeof stalledPhase === 'string' && stalledPhase) || ''))) lines.push('', LP_STEPBACK_WARMTH_RULE + (_coMore ? ' The one exception: theirs sold and we have more like it, so say that (see YOUR APPROACH).' : ''));   // (v9.7.902/947)
       else lines.push('', 'GIVE BEFORE YOU ASK: on follow-ups agents have been pressing Expand, because the drafts asked without giving. Before any question, give them something that helps them decide -- what is on our lot for what they asked about (how many, which colors or trims), a feature that sets that trim apart, what you have done or will do for them (numbers being put together, a configuration checked, their trade valued), or the store offer if one is listed above. A lone spec they could read off the window sticker is not it. One or two sentences of that, then the question. No padding: every sentence tells them something they did not have. Where a rule above keeps this message to one or two sentences (they asked for room, a call only, a decline), that rule wins.');
       lines.push('', 'CONCRETE QUESTION: ' + LP_CONCRETE_Q_RULE);   // (v9.7.896)
     }
@@ -38229,6 +38403,7 @@ async function generateAll() {
   // repopulates it, so a close-out lead's rules can never reach the refine call on the next,
   // ordinary lead the agent grabs. Same lead-change hazard the draft history resets for.
   try { window._lpActiveProhibitions = []; } catch (eAPc) {}
+  try { window._lpCoNow = null; } catch (eCn) {}   // (v9.7.947) this close-out's question, and more like the car that sold
   try { window._lpRefineOutcome = ''; } catch (eRo) {}   // (v9.7.919) this generation's rewrite outcome, set by _lpRefineNote
   try { window._lpShorterOutcome = ''; } catch (eSo) {}   // (v9.7.920) and the Shorter check's, set by _lpShorterNote
   try { window._lpExpandOutcome = ''; } catch (eEo) {}   // (v9.7.935) and the Expand check's, set by _lpExpandNote
@@ -38526,6 +38701,7 @@ async function generateAll() {
       _lpSharedUnit: lastScrapedData ? (lastScrapedData._lpSharedUnit || null) : null,   // (v9.7.945) read by _lpSharedUnitOn
       _lpNotBuilt: lastScrapedData ? (lastScrapedData._lpNotBuilt || '') : '',   // (v9.7.945) read by _lpNotBuiltOn
       _lpSoldPivotInStock: lastScrapedData ? (lastScrapedData._lpSoldPivotInStock || null) : null,   // (v9.7.925) read by _lpSoldPivotInStockOn
+      _lpSoldMore: lastScrapedData ? (lastScrapedData._lpSoldMore || null) : null,   // (v9.7.947) read by _lpSoldMoreOn
       store, vehicle: vehicleForPrompt, leadSource,
       // (v9.7.722) The VOI's condition. v9.7.721's IdentityMax offer guidance reads data.condition to keep the
       // new-car offer off a pre-owned vehicle, and this literal never carried it: on the panel it was always
@@ -39707,6 +39883,7 @@ async function generateAll() {
     try { rawSms = await _lpExpandEnsure(rawSms, rawEmail, lastScrapedData); } catch (eEx) {}
     if (_lpGenGone(_lpGen, 'draft', 'after the Expand check')) return;   // (v9.7.946) the last wait: everything below runs at once
     try { rawSms = _lpWarmFirst(rawSms, rawEmail, lastScrapedData); } catch (eWf) {}   // (v9.7.946) our first message opens on its warm line
+    try { rawSms = _lpSoldMoreEnsure(_lpCoEnsure(rawSms, 'text'), 'text'); rawEmail = _lpCoSubject(_lpSoldMoreEnsure(_lpCoEnsure(rawEmail, 'email'), 'email')); } catch (eCo) {}   // (v9.7.947) the close-out's question, and the ones we have
     try { rawSms = _lpNoVinTalk(rawSms, lastScrapedData); rawEmail = _lpNoVinTalk(rawEmail, lastScrapedData); } catch (eNv) {}   // (v9.7.946) "this one", never "this VIN"
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
