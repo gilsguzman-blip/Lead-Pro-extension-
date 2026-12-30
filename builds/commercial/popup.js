@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.950 (Commercial. A DELIVERED CAR READS AS SOLD AFTER IT LEAVES THE LIST. Owner, 12/30: "Build 9.7.950 so delivered cars always read as sold". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. The sold filter only looked at cars still on a store's list, and a delivered car leaves it within days: 1,132 of the sold log's 1,188 cars were on no list, so a lead on one read "NOT confirmed available", or "confirmed in stock" while VinSolutions still showed it active (lead 3134921049 was told on 12/23 that a car delivered 12/18 "is here"). (1) When no list of ours holds the lead's stock number, the sold log is asked (_lpSoldOffList): delivered records only ("Pending Finance" stays available; "On Order" is left as it was), this store's or another Baytown store's, and only when the year, make and model agree with the lead. The lead then gets exactly what a delivered car still on the list gets: it sold, said once and plainly, and what we have instead. It answers with no inventory list in hand too. (2) NEVER "IT SOLD" TO THE BUYER (_lpSoldToThem): the lead's own status is Sold, its Sale Info sale is within two weeks of the delivery (the page reader now keeps it whatever its age), or a delivery note, a delivery visit or our congratulations sits beside that date; then the car is named as theirs. (3) Audi Lafayette is unchanged: a sale is never disclosed there. A car on our list, a deal in progress and a car with no record in the sold log read as before. TESTS: NEW delivered-off-list-950.test.js (52 per build; 42 fail on 949, the rest are controls); 55 of 55 mutations killed. On the live lists and sold log: none of the cars on a list changed, all 1,040 delivered cars off the four stores' lists read as sold (none did), and 17 lead states get the same instructions on and off the list. One check in four-fixes-949 updated. VERIFIED: run-all 405 suites, 13,854 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.949.)
 // Lead Pro -- popup.js  v9.7.949 (Commercial. FOUR FIXES FROM THE 12/29 REPORT. Owner, 12/29: "Build 9.7.949 with all four fixes". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) A WEEKDAY AND THE DATE BESIDE IT AGREE: Toyota Baytown lead 3137034158 was offered "Thursday, January 2 at 10:30 AM or 1:30 PM" (a Saturday; January 2026 dates on a 2027 calendar). The prompt now lists the open days past the first week, and every finished text, email and voicemail is checked: when the two disagree, the one that matches their appointment, is a day we are open, or is the one the customer named stands, otherwise the weekday does and the date moves to it. English and Spanish. The closed-day rule also moved a LATER Friday ("Friday, January 8 at 10:15 AM" went out as "Saturday, January 8"); it now leaves a weekday with its own date alone. (2) SAY WHAT WE HAVE when the new car on the lead is on no list of ours, or when they named another trim on our last call (leads 3137130500, 3137014372, 3115896560): the ones of that trim here today, by color, never that theirs is here, sold or on its way; the invitation and the two times are to see those. Nothing like it here: as before (go over their options). New cars only, not Audi Lafayette, and not a car on its way, sold, pending or shared. (3) "TOYOTA CROSS" IS THE COROLLA CROSS (lead 3137192786), and a model with a two-word name is that model alone: a Corolla Cross or Grand Highlander lead with no trim was told "NONE in stock" with several here, and a Corolla lead was shown Corolla Crosses. (4) THE WARM LINE OPENS our first text and email after a call, and with the No Appt chip on a first message (leads 3137100344, 3137130500, 3137225094); a rewrite that drops it does not ship. TESTS: NEW four-fixes-949.test.js (60 per build; 55 fail on 948, the rest are controls); 72 of 74 mutations killed, the other two covered by a second check; all 202 new models and trims on the four stores' live lists answered; the day and date check run on 1,319 saved drafts, one lead changed (3137034158). Five older suites updated. VERIFIED: run-all 404 suites, 13,750 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.948.)
 // Lead Pro -- popup.js  v9.7.948 (Commercial. A CAR ON ITS WAY: WHAT WE HAVE HERE IN THE MEANTIME, AND THE OFFER TO RESERVE IT. Owner, 12/29, on Toyota Baytown lead 3137234316 (a new Camry): "We can acknowledge other Camry options in the meantime or offer to secure the incoming one as well." Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. WHICH CAR IS ON ITS WAY DOES NOT CHANGE: a new Toyota with a VIN and NO stock number, or one not built yet. (That lead read as "not confirmed" because the owner had added its stock number: "It should only be when we get a Vin and no stock number".) (1) IN THE MEANTIME: when this store has the same model on the lot (this grab's list, new for new, not one that sold or is itself on its way), the first message, the light invitation to someone far away, the task, the appointment line and the follow-ups say we have others here to see and drive while theirs is on its way: up to three named to the draft, no two of one trim, with no price, stock number or count. The two times are for one of those and to go over theirs, never to see the one on its way. With none here, the invitation is to go over the details, as before. (2) THE RESERVATION is offered once, plainly, on a first message too ("we can reserve it for you before it gets here"); 946 kept it for when they ask. No push, no deposit, no terms; a car on the lot still cannot be held. (3) THE TEXT REWRITE keeps all three; one that drops "on its way" does not ship (the report's code: on-its-way), and "other Camry models are in stock" is not read as a claim that theirs is. Also: a VIN-only car on its way was still called "NOT confirmed" on one line of the prompt, and the standing rules called "locking it in" an encouraged step; both now match. TESTS: NEW on-its-way-948.test.js (31 per build; 19 fail on 947, the rest are controls); 35 of 35 mutations killed; the meantime line checked for all 49 new models on the store's live list, none wrong. Four older suites updated to the new wording. VERIFIED: run-all 403 suites, 13,628 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.947.)
 // Lead Pro -- popup.js  v9.7.947 (Commercial. THREE FIXES FROM THE 12/28 REPORT, AND THE WISH ON ITS OWN LINE. Owner, 12/28: "Yes build it". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) THEIRS SOLD, AND WE HAVE MORE LIKE IT: Honda Baytown lead 3122410013's 2027 CR-V EX sold on 12/26 and ten more were on the lot; the close-out said "I can keep you posted by email if another CR-V option comes up". The close-out rung forbids naming a vehicle, and that won over the list of ones to pivot to. When the sold car's model is on this store's lot (this grab's list, new or pre-owned as they shop, not one on its way), the close-out and the text rewrite now say so in one warm sentence, with no price, time or count and no apology for the timing; a finished draft that still promises to watch for another one says we have it. Never at Audi Lafayette. This is the one exception to "a step-back carries warmth, not a fact". (2) A REGENERATE ON THE CLOSE-OUT ASKS A DIFFERENT QUESTION: three of the day's five rejected drafts (that lead and Toyota Baytown lead 3122458907) reworded "text, email, or not at all?". The question is picked in code: the file (the default), how to reach them, the timing, one last useful thing, skipping what we already sent and what the agent just passed on. The prompt names that one only; a rewrite that swaps it does not ship; and a finished text or email that asks the passed-on one again gets the picked one. A chip keeps the newest draft's question; a first draft on a lead never asked is as it was. (3) THEY CALLED US: Toyota Baytown lead 3136544542's email said thanks for calling and its text opened on a question. Our first message after a phone-up's call opens on the thank-you, in the text too. (4) "Happy New Year" goes on its own line when a draft runs it on (leads 3136544542 and 3121661998), with a blank line around it in an email. Also: a Mercedes-Benz model is named without a stray "-Benz" (946's none-of-that-model line too), and the report can count two more reasons a rewrite was held (warm-line, close-out-question). TESTS: NEW close-out-947.test.js (47 per build; 34 fail on 946, the rest are controls); 62 of 62 mutations killed; "we have more like it" checked for all 1,132 cars in the sold log against the live lists, none wrong. VERIFIED: run-all 402 suites, 13,566 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.946.)
@@ -10942,7 +10943,8 @@ function _lpNotBuiltYet(d) {
     if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) vin = /^[A-HJ-NPR-Z0-9]{17}$/.test(stock) ? stock : '';
     var tail = vin ? vin.slice(-6) : (stock.length === 6 ? stock : '');
     if (!tail || !LP_EARLY_VIN_RX.test(tail)) return '';
-    if (stock && _lpFeedUnitCheck(d).inFeed) return '';   // on our list: it is here
+    var ck = stock ? _lpFeedUnitCheck(d) : {};
+    if (ck.inFeed || ck.soldHeld) return '';   // on our list: it is here; (v9.7.950) or delivered
     return tail;
   } catch (e) { return ''; }
 }
@@ -11439,7 +11441,10 @@ function _lpSoldLogHold(d) {
     if (/afs|kmf|luv|off ?lease|off ?loan|maturity|lease end|kfa|loyalty/i.test(String(d.leadSource || ''))) return null;
     if (typeof _lpVoiIsPriorSale === 'function' && _lpVoiIsPriorSale(d)) return null;
     var h = _lpFeedUnitCheck(d).soldHeld;
-    return (h && h.source === 'sold log') ? h : null;
+    if (!h || h.source !== 'sold log') return null;
+    var theirs = (typeof _lpSoldToThem === 'function') ? _lpSoldToThem(d, h) : '';   // (v9.7.950)
+    if (theirs) { d._lpSoldTheirs = theirs; console.log('[LP SOLD LOG DIAG] stock ' + d.stockNum + ' was delivered ' + String(h.date || '').slice(0, 10) + ', to this customer (' + theirs + ') -- no "it sold", and nothing says it is here'); return null; }
+    return h;
   } catch (e) { return null; }
 }
 // populateFromData decides it and keeps it on the lead (d._lpSoldLog); the generation payload carries it.
@@ -11469,6 +11474,72 @@ function _lpSoldPivotTimesOk(data) {
   } catch (e) {}
   return null;
 }
+// (v9.7.950) DELIVERED, AND ALREADY OFF THE LIST. The sold filter only looks at cars still on a store's list (_lpApplySoldFilter), and a
+// delivered car leaves the list within days: on 12/29, 1,132 of the sold log's 1,188 cars were on no list at all. A lead on one of those read
+// "NOT confirmed available", or "confirmed in stock" while VinSolutions still showed it active. Honda Lafayette lead 3134921049 was told on
+// 12/23 that the Civic Si "is here"; the sold log has it delivered 12/18. Owner: "Build 9.7.950 so delivered cars always read as sold". So when none
+// of our lists holds the lead's stock number, the sold log itself is asked. Delivered records only: "Pending Finance" stays available, and a
+// car "On Order" is most often on the lead of the customer it was ordered for. The record is this store's, or another Baytown store's for
+// the same car (they share used cars). Never at Audi Lafayette (a sale is never disclosed there). Returns { source, status, date, offList }.
+function _lpSoldOffList(d, feeds) {
+  try {
+    feeds = feeds || _lpSoldFeeds;
+    var want = _lpSoldKey(d && d.stockNum), id = String((d && d.dealerId) || '').trim();
+    if (!want || !id || id === '21135') return null;
+    var g = _lpStoreGroup({ dealerId: id }), vinRx = /^[A-HJ-NPR-Z0-9]{17}$/, vin = _lpSoldKey(d.vin), voi = String(d.vehicle || d.vehicleRaw || '').trim(), best = null, bestOwn = false;
+    ((feeds.sold && feeds.sold.units) || []).forEach(function (r) {
+      if (!r || r.status !== 'sold' || _lpSoldKey(r.stock) !== want) return;
+      var own = !r.store || String(r.store) === id;
+      if (!own && !(g.sisters && _lpStoreGroup({ dealerId: r.store }).sisters)) return;
+      var rv = _lpSoldKey(r.vin); if (vinRx.test(rv) && vinRx.test(vin) && rv !== vin) return;
+      if (!_lpSoldRowIsIt(r, voi, !own)) return;
+      if (best && ((bestOwn && !own) || (bestOwn === own && String(r.soldDate || '') <= String(best.date || '')))) return;
+      best = { source: 'sold log', status: r.statusText || r.status, date: r.soldDate || '', offList: true }; bestOwn = own;
+    });
+    if (best && typeof _lpSisterUnit === 'function' && _lpSisterUnit(d)) return null;   // another Baytown store lists it today
+    return best;
+  } catch (e) { return null; }
+}
+// Is the sold log's record the vehicle on the lead? Another year or make is another car. Another model is too, but the two systems write some
+// models differently ("GLK-Class GLK 350", "GLK 350"; "CR-V", "CRV"), so at this store one model word in common, or the same first three
+// letters once spaces and hyphens are out, is enough; at another store the model must match.
+function _lpSoldRowIsIt(r, voi, strict) {
+  var rv = String((r && r.vehicle) || [r && r.year, r && r.make, r && r.model].filter(Boolean).join(' ')).trim();
+  if (!voi || !rv) return !strict;
+  var y = function (s) { return (String(s).match(/\b(?:19|20)\d{2}\b/) || [])[0] || ''; }, ry = String((r && r.year) || y(rv)), vy = y(voi);
+  if (ry && vy && ry !== vy) return false;
+  if (_lpSameModelFamily(rv, voi)) return true;
+  var mk = function (s) { return _lpNormMake((String(s).toLowerCase().match(_LP_MAKE_RX) || [])[0] || ''); };
+  if (strict || (mk(rv) && mk(voi) && mk(rv) !== mk(voi))) return false;
+  var run = function (s) { return String(s).toLowerCase().replace(/\b(?:19|20)\d{2}\b/g, ' ').replace(_LP_MAKE_RX, ' ').replace(/[^a-z0-9]+/g, '').slice(0, 3); };
+  if (run(rv) && run(rv) === run(voi)) return true;
+  var words = function (s) { return String(s).toLowerCase().replace(/\b(?:19|20)\d{2}\b/g, ' ').split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !_LP_MAKE_RX.test(w); }); };
+  var a = words(rv), b = words(voi);
+  return !a.length || !b.length || b.some(function (w) { return a.indexOf(w) >= 0; });
+}
+// (v9.7.950) THE CAR WAS DELIVERED TO THIS CUSTOMER. The buyer's own lead carries the same stock number, and "the one you asked about has
+// sold" is the wrong thing to tell the person who drives it. isSoldDelivered covers the first 30 days and the Sales history covers a sale
+// listed there (_lpVoiIsPriorSale); this covers the rest: the lead's own status is Sold, its Sale Info sale is within two weeks of the
+// delivery, or the thread around the delivery says it was theirs. Returns why, or ''. Then nothing is said about the car.
+var LP_THEIR_PURCHASE_RX = /\bcongrat\w*\s+(?:again\s+)?on\s+(?:your|the)\b|\byou(?:['\u2019]ve| have)?\s+(?:bought|purchased|took delivery)\b|\bthank(?:s| you)\s+for\s+(?:your\s+(?:recent\s+)?purchase|buying|purchasing)\b|\benjoy(?:ing)?\s+your\s+new\b/i;
+function _lpSoldToThem(d, sold) {
+  try {
+    var rec = String((d && d.saleOnRecord) || '').trim(), DAY = 86400000;
+    if (rec === 'status') return 'the lead\'s own status is Sold';
+    var m = String((sold && sold.date) || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return '';
+    var at = new Date(+m[1], +m[2] - 1, +m[3]).getTime(), rd = rec ? new Date(rec).getTime() : NaN;
+    if (rd > 0 && Math.abs(rd - at) <= 14 * DAY) return 'the lead\'s Sale Info shows a sale on ' + rec;
+    // a visit note is written "[date] [SHOWROOM VISIT]" with nothing after it, which the entry reader skips
+    var ents = _lpThreadEntries([d.history, d.conversationBrief || d.context].filter(Boolean).join('\n').replace(/=== CURRENT LEAD SUBMITTED HERE ===/g, '').replace(/\] \[SHOWROOM VISIT\]\n/g, '] [SHOWROOM VISIT] Showroom Visit\n'));
+    for (var i = 0; i < ents.length; i++) {
+      var x = ents[i], all = (x.title || '') + ' ' + (x.body || ''); if (!(x.t > 0) || x.t < at - 14 * DAY) continue;
+      if (/\bsold\s*\(\s*delivered\s*\)/i.test(all)) return 'a "Sold (Delivered)" note on ' + x.date;
+      if (/SHOWROOM VISIT/i.test(x.tag + ' ' + x.title) && x.t <= at + 2 * DAY && (/\bDE\b/.test(x.body) || /\bdeliver(?:y|ed)\b/i.test(x.body))) return 'the visit on ' + x.date + ' reached delivery';
+      if (x.t >= at - DAY && /^AGENT$/i.test(String(x.tag).trim()) && LP_THEIR_PURCHASE_RX.test(x.body)) return 'our message on ' + x.date + ' is about their purchase';
+    }
+    return '';
+  } catch (e) { return ''; }
+}
 function _lpFeedUnitCheck(d) {
   var out = _lpFeedUnitCheckFeed(d);
   try {
@@ -11494,7 +11565,11 @@ function _lpFeedUnitCheck(d) {
     try {
       if (!d || !d.stockNum) { out.why = 'no stock number'; return out; }
       var inv = (typeof _lpValueFactCache !== 'undefined') && _lpValueFactCache[d.dealerId] && _lpValueFactCache[d.dealerId].inv;
-      if (!inv || !inv.units || !inv.units.length) { out.why = 'no live feed loaded for dealer ' + (d.dealerId || '?'); return out; }
+      if (!inv || !inv.units || !inv.units.length) {
+        out.why = 'no live feed loaded for dealer ' + (d.dealerId || '?');
+        out.soldHeld = (typeof _lpSoldOffList === 'function' && _lpSoldOffList(d)) || null;   // (v9.7.950)
+        return out;
+      }
       var want = String(d.stockNum).trim().toUpperCase();
       var wantVin = /^[A-HJ-NPR-Z0-9]{17}$/.test(want) ? want : '';   // (v9.7.866) a VIN typed into the stock field (lead 2112437423)
       for (var i = 0; i < inv.units.length; i++) {
@@ -11508,8 +11583,9 @@ function _lpFeedUnitCheck(d) {
       if (!out.inFeed) {
         var _sh = null;
         try { var _shO = (inv._lpSoldOut || []); for (var _shI = 0; _shI < _shO.length; _shI++) if (String(_shO[_shI].stock || '').trim().toUpperCase() === want) { _sh = _shO[_shI].why; break; } } catch (eSh) {}
+        if (!_sh && typeof _lpSoldOffList === 'function') _sh = _lpSoldOffList(d);   // (v9.7.950) delivered, and off the list since
         out.soldHeld = _sh;
-        out.why = _sh ? 'held back as sold (' + _sh.source + ': ' + String(_sh.status || '').trim() + ' ' + String(_sh.date || '').slice(0, 10) + '), so it is not here whatever VinSolutions\' status says' : 'stock not in the live feed';
+        out.why = _sh ? (_sh.offList ? 'on no list of ours, and ' : 'held back as ') + 'sold (' + _sh.source + ': ' + String(_sh.status || '').trim() + ' ' + String(_sh.date || '').slice(0, 10) + '), so it is not here whatever VinSolutions\' status says' : 'stock not in the live feed';
         return out;
       }
       var voi = String(d.vehicle || d.vehicleRaw || '').trim();
@@ -12867,6 +12943,7 @@ function populateFromData(d) {
     : 'Condition: ' + d.condition);
   if (d.color && !d.noSpecificVehicle) vehicleExtras.push('Color: ' + d.color);
   if (d.color &&  d.noSpecificVehicle) vehicleExtras.push('Color: ' + d.color + ' (expressed interest — specific unit not confirmed)');
+  d._lpSoldTheirs = '';   // (v9.7.950) set by the next line when the sold log's record is this customer's own purchase
   d._lpSoldLog = _lpSoldLogHold(d);   // (v9.7.922) the sold log says it sold: the SOLD pivot below
   // (v9.7.945) at another Baytown store, or a Toyota not built yet (see _lpSisterUnit, _lpNotBuiltYet)
   d._lpSister = null; d._lpSharedUnit = null; d._lpNotBuilt = '';
@@ -12885,7 +12962,7 @@ function populateFromData(d) {
   _lpUnitAtNotice(d);
   d._lpSoldMore = null;   // (v9.7.947) the SOLD pivot below sets it when this store has more of the same model on the lot
   d._lpSoldPivotInStock = null;   // (v9.7.925) the SOLD pivot below sets it when the alternative it leads with is confirmed in stock
-  if (d._lpSoldLog) { try { console.log('[LP SOLD LOG DIAG] stock ' + d.stockNum + ' -- ' + d._lpSoldLog.status + ' ' + String(d._lpSoldLog.date || '').slice(0, 10) + ' per the sold log; the inventory listing has not caught up -- the customer is told it sold, and the pivot offers what we have'); } catch (eSl) {} }
+  if (d._lpSoldLog) { try { console.log('[LP SOLD LOG DIAG] stock ' + d.stockNum + ' -- ' + d._lpSoldLog.status + ' ' + String(d._lpSoldLog.date || '').slice(0, 10) + ' per the sold log; ' + (d._lpSoldLog.offList ? 'on no list of ours' : 'the inventory listing has not caught up') + ' -- the customer is told it sold, and the pivot offers what we have'); } catch (eSl) {} }
   if (d.stockNum) {
     // (v9.7.282) A stock number is an INTERNAL identifier — never the customer-facing vehicle name.
     // On service-frame / VOI-empty leads d.vehicle is empty but the real name survives in d.vehicleRaw
@@ -12918,7 +12995,8 @@ function populateFromData(d) {
     // (v9.7.715) The customer's own vehicle is named as such, before any stock wording.
     var _stkOwn = (typeof _lpVoiIsPriorSale === 'function' && _lpVoiIsPriorSale(d))
       || /afs|kmf|luv|off ?lease|off ?loan|maturity|lease end|kfa|loyalty/i.test(d.leadSource || '')
-      || /loyalty lead created|account type[:\s]*leas/i.test(typeof _lpCtxAll === 'string' ? _lpCtxAll : '');
+      || /loyalty lead created|account type[:\s]*leas/i.test(typeof _lpCtxAll === 'string' ? _lpCtxAll : '')
+      || (!!d._lpSoldTheirs && !d.inventoryWarning);   // (v9.7.950) delivered to them, per the sold log
     var _stkStatus = _stkOwn
       ? ' — this is the CUSTOMER\'S OWN vehicle (sold, leased or financed to them), NOT a unit for sale; an inventory flag on it is expected. Never say it is here, available, or sold'
       : (String(d.dealerId) !== '21135' && (_lpSoldClaimForVoi(d) || {}).counts)   // (v9.7.856) M-2 Case B
@@ -12926,7 +13004,7 @@ function populateFromData(d) {
       : (String(d.dealerId) !== '21135' && _lpPendingNote(d))   // (v9.7.856) M-2 Case A
       ? ' — read INVENTORY STATUS before saying anything about availability'
       : d._lpSoldLog   // (v9.7.922)
-      ? ' — SOLD: the store\'s sold log shows it delivered; the inventory listing has not caught up. The VEHICLE STATUS line below says how to handle that. Do NOT tell the customer it is here'
+      ? ' — SOLD: the store\'s sold log shows it delivered' + (d._lpSoldLog.offList ? ', and it has left our inventory' : '; the inventory listing has not caught up') + '. The VEHICLE STATUS line below says how to handle that. Do NOT tell the customer it is here'
       : _confirmedPresent
       ? ' — confirmed in stock'
       : d._lpSharedUnit   // (v9.7.945)
@@ -23319,6 +23397,8 @@ function _lpScraperBotAuthor(msg) {
     // Sold and Sale Info has a Deal # sold within 30 days, it is a delivery, whatever the source or sub-status says.
     var _soldLabel = /Lead Info\s+Status:\s*(?:Status:\s*)?Sold\b/i.test(TEXT.substring(0, 5000));
     var _soldHard = !!(soldDateMatch && hasDealNumber && _soldLabel && soldAge >= 0 && soldAge < thirtyDaysMs);
+    // (v9.7.950) the sale on this lead's own record, whatever its age (see _lpSoldToThem): 'status', the Sale Info sold date, or ''
+    var saleOnRecord = (_soldLabel || (!currentLeadIsActive && /\bsold\b|\bdelivered\b/i.test(currentStatus))) ? 'status' : (soldDateMatch && hasDealNumber) ? soldDateMatch[1] : '';
     var _soldHardOverrode = _soldHard && !isSoldDelivered && currentLeadIsActive;
     if(_soldHard) isSoldDelivered = true;
     // Secondary: status dropdown explicitly says sold/delivered
@@ -24317,7 +24397,7 @@ function _lpScraperBotAuthor(msg) {
       customerDeclinedAlternative, customerDeclinedAlternativeText, customerChannelPref, customerSaidNotTodayExplicit, emailBounce,
       email: (isMaskedEmail ? '' : buyerEmail),
       emailRaw: buyerEmail, // (v9.7.459 fix) unmasked email preserved for consumers (Appointment Invite tab) that need the actual on-record address even when it's a marketplace relay — AI generation paths still read the masked `email` field above so the "ask for direct email" directive is unaffected.
-      isInTransit, hasApptSet, apptDetails, isSoldDelivered, hasMissedAppt, customerRepliedReschedule: customerRepliedRescheduleFlag, apptTimeline, freshestApptEventDays: (_minApptEventDays === Infinity ? null : _minApptEventDays), hasMissedCallBackPromise, missedCallBackDetail, vrCreditApp, vrPaymentSelected, vrTradeIn, vrCompleted, vrDroppedOff, vrDroppedOffPage, vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, noVehicleAtAll, agentLPCommands, contactRecoveryPhone, contactRecoveryEmail, isMaskedEmail, isSRPVehicle, isVelocityResponse, isLandline, engagementStrength, hasBereavementSignal, leadIntakeReq: _leadIntakeReq, onPremise: _onPremise, recordCorrected: _crAnnotated, newerLead: (typeof _newerLead !== 'undefined' ? _newerLead : null), selfClaims: _selfClaims, isHotLead: _pdHot, daysOnLot: _pdDaysOnLot, leadTypeName: _pdLeadTypeH, _pdStatus: _pdStatusH, _pdUnitStock: (LP_PD_PRIMARY && _pdStockH && (typeof _pdOwnsUnit === 'undefined' || _pdOwnsUnit)) ? _pdStockH : '', _rgxInventoryWarning, _pdInventoryWarning, _pdDiag, pdPresent: !!_pdHoist, pdTradeCount: _pdTradeCt, pdVoiCount: _pdVoiCt, pdVoiList: _pdVoiList, pdHasLeadVehicle: _pdHasLeadVehicle, isCertifiedUnit,
+      isInTransit, hasApptSet, apptDetails, isSoldDelivered, saleOnRecord, hasMissedAppt, customerRepliedReschedule: customerRepliedRescheduleFlag, apptTimeline, freshestApptEventDays: (_minApptEventDays === Infinity ? null : _minApptEventDays), hasMissedCallBackPromise, missedCallBackDetail, vrCreditApp, vrPaymentSelected, vrTradeIn, vrCompleted, vrDroppedOff, vrDroppedOffPage, vrMonthlyPayment, vrDownPayment, vrCreditScore, vrAPR, vrTerm, vrLender, noVehicleAtAll, agentLPCommands, contactRecoveryPhone, contactRecoveryEmail, isMaskedEmail, isSRPVehicle, isVelocityResponse, isLandline, engagementStrength, hasBereavementSignal, leadIntakeReq: _leadIntakeReq, onPremise: _onPremise, recordCorrected: _crAnnotated, newerLead: (typeof _newerLead !== 'undefined' ? _newerLead : null), selfClaims: _selfClaims, isHotLead: _pdHot, daysOnLot: _pdDaysOnLot, leadTypeName: _pdLeadTypeH, _pdStatus: _pdStatusH, _pdUnitStock: (LP_PD_PRIMARY && _pdStockH && (typeof _pdOwnsUnit === 'undefined' || _pdOwnsUnit)) ? _pdStockH : '', _rgxInventoryWarning, _pdInventoryWarning, _pdDiag, pdPresent: !!_pdHoist, pdTradeCount: _pdTradeCt, pdVoiCount: _pdVoiCt, pdVoiList: _pdVoiList, pdHasLeadVehicle: _pdHasLeadVehicle, isCertifiedUnit,
       // (v9.7.617) A TRI-STATE STRING, NOT A BOOLEAN, BECAUSE false LOSES THE MERGE. v9.7.616
       // shipped this as a boolean and it never once survived: the frame merge is first-truthy-wins,
       // so `false` -- the answer on every lead where the customer never mentioned money, which is
@@ -25379,6 +25459,7 @@ function _lpScraperBotAuthor(msg) {
               if (_isIdentityField && !_customerVerified) continue;
               if (_isConversationField && !_customerVerified && _pass1HadActiveFrame) continue;
               if (_isLeadStateField && !_customerVerified && _pass1HadActiveFrame) continue;
+              if (k === 'saleOnRecord' && _pass1HadActiveFrame) continue;   // (v9.7.950) this lead's own page only: a customer page's sale can be another lead's
               if (['isLeadFrame','hasExitSignal','hasRecentReactivation','hasPauseSignal','hasOutbound','isContacted','isInTransit','hasApptSet','isShowroomFollowUp','hasCustomerReply'].includes(k)) {
                 if(d[k]) m[k]=true;
               } else if (k === 'inventoryWarning' || k === 'vehiclePendingSale' || k === '_rgxInventoryWarning' || k === '_pdInventoryWarning' || k === 'inventoryWarningFromNotes') {
