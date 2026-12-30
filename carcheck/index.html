@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.9 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.10 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -890,6 +890,37 @@ function enhanceChips(root) {
 }
 window.addEventListener('resize', () => chipRows.forEach(f => f()));
 
+// (v2.10, Gil 12/30) Usage, counted without names: "build the usage counter without names with the dashboard".
+// One summary per session goes to the proxy when the page is hidden or closed: a random device id made up by this
+// browser, phone or computer, this version, and counts. Never what was typed, a stock number, a VIN or a customer.
+const CC_VERSION = '2.10';
+const USAGE_URL = 'https://leadpro-proxy.gilsguzman.workers.dev/ccusage';
+let usage = { o: 1, s: 0, l: 0, m: 0, f: 0, a: {}, st: {} }, lastShown = null, usageQ = '', usageT;
+function usageDid() {
+  let d = ''; try { d = localStorage.getItem('carcheck:did') || ''; } catch (e) {}
+  if (!/^[a-z0-9]{16}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); try { localStorage.setItem('carcheck:did', d); } catch (e) {} }
+  return d;
+}
+function noteShown(kind, answer) { lastShown = { kind, answer: answer || null }; }
+function countSearch() {
+  clearTimeout(usageT);
+  const q = state.query.trim();
+  if (!q || q === usageQ || !lastShown) return;
+  usageQ = q;
+  if (lastShown.kind === 'lookup') { usage.l++; if (lastShown.answer) usage.a[lastShown.answer] = (usage.a[lastShown.answer] || 0) + 1; } else usage.s++;
+  usage.st[state.storeId] = (usage.st[state.storeId] || 0) + 1;
+}
+function sendUsage() {
+  countSearch();
+  const u = usage;
+  if (!(u.o + u.s + u.l + u.m + u.f)) return;
+  const phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+  const body = JSON.stringify(Object.assign({ did: usageDid(), p: phone ? 'phone' : 'computer', v: CC_VERSION }, u));
+  try { if (navigator.sendBeacon && navigator.sendBeacon(USAGE_URL, new Blob([body], { type: 'text/plain' }))) { usage = { o: 0, s: 0, l: 0, m: 0, f: 0, a: {}, st: {} }; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) sendUsage(); });
+window.addEventListener('pagehide', sendUsage);
+
 function render() { renderView(); enhanceChips($('view')); }
 function renderView() {
   const v = $('view');
@@ -927,8 +958,13 @@ function renderView() {
   const isYear = /^(19[89]\d|20[0-4]\d)$/.test(q);
   if (q && !isYear && looksLikeId(q) && !(idMatches(q).length === 0 && wordHits())) {
     const hits = idMatches(q);
-    if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
+    if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) {
+      const one = hits.find(h => !h._gone) || hits[0], st = statusOf(one);
+      noteShown('lookup', st === 'available' && one._inTransit && !one._gone ? 'transit' : st);
+      v.innerHTML = verdict(one); return;
+    }
     if (!hits.length) {
+      noteShown('lookup', 'none');
       const near = nearMisses(q);
       v.innerHTML = `<div class="verdict notfound"><div class="head"><span class="big">Not found</span></div>
         <div class="why">"${esc(q)}" is not in today's inventory at any of the five stores, and not in the sold log.</div>
@@ -936,6 +972,7 @@ function renderView() {
         (near.length ? '<h2>Did you mean · ' + near.length + '</h2><div class="list">' + near.map(u => card(u)).join('') + '</div>' : '');
       return;
     }
+    noteShown('lookup', null);
     v.innerHTML = '<h2>' + hits.length + ' cars match "' + esc(q) + '"</h2><div class="list">' + hits.sort(rank).map(u => card(u)).join('') + '</div>';
     return;
   }
@@ -946,6 +983,7 @@ function renderView() {
   // it matches the list ("EX-L · 11" sat over 10 available: one was sold but still in vAuto).
   const pool = state.units.filter(inScope);
   const hits = L.filter(pool, { query: q, family: state.family });
+  if (q) noteShown('search');
   const isAvail = u => u._avail === 'available';
   const nAvail = (arr, f) => arr.filter(u => f(u) && isAvail(u)).length;
   // (v2.8, Gil 12/28) the rows work together: each row counts what the OTHER picks leave, so picking a trim
@@ -1099,9 +1137,9 @@ function card(u, first) {
 function resetNarrow() { state.year = null; state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
 $('view').addEventListener('click', ev => {
   const fc = ev.target.closest('[data-f]');
-  if (fc) { state[fc.dataset.f] = fc.dataset.v || null; state.lastFacet = fc.dataset.f; render(); return; }
+  if (fc) { usage.f++; state[fc.dataset.f] = fc.dataset.v || null; state.lastFacet = fc.dataset.f; render(); return; }
   const fam = ev.target.closest('[data-fam]');
-  if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
+  if (fam) { usage.m++; usage.st[state.storeId] = (usage.st[state.storeId] || 0) + 1; state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
   if (ev.target.closest('#back')) { state.family = null; state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); resetNarrow(); render(); return; }
   const cp = ev.target.closest('[data-copy]');
   if (cp) { const t = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t)); }
@@ -1115,6 +1153,7 @@ let qt;
 $('q').addEventListener('input', () => {
   $('searchbox').classList.toggle('has', !!$('q').value);
   clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; resetNarrow(); render(); }, 150);
+  clearTimeout(usageT); usageT = setTimeout(countSearch, 1500);   // (v2.10) a search counts once the typing stops
 });
 $('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; resetNarrow(); $('searchbox').classList.remove('has'); render(); $('q').focus(); });
 $('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); resetNarrow(); render(); });

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 DEV=builds/dev/popup.js
 COMM=builds/commercial/popup.js
-PROXY=${1:-worker/cloudflare-worker-v7.95.js}
+PROXY=${1:-worker/cloudflare-worker-v7.96.js}
 REPORTER=${2:-worker/leadpro-reporter-v1.29.js}
 DASH=$(ls dashboard*.html dashboard/*.html 2>/dev/null | head -1)
 
@@ -101,6 +101,7 @@ run worker-v791.test.js              "$PROXY"
 run worker-v793.test.js              "$PROXY"
 run worker-v794.test.js              "$PROXY"
 run worker-v795.test.js              "$PROXY"
+run carcheck-usage.test.js         "$PROXY" carcheck/index.html carcheck/usage.html
 run dashboard-explicit-down.test.js  "$PROXY"
 run feedback-export-join.test.js     "$PROXY"
 run degenerate-samples.test.js       "$PROXY"
