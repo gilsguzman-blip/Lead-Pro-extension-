@@ -118,7 +118,7 @@ for (const f of BUILDS) {
   check('VinSolutions\' own sold flag keeps its own line', () => on(panel(lead({ inventoryWarning: true, saleOnRecord: 'status' }), KIA, [DEL]).p).slice(0, 28), 'VinSolutions flags this unit');
 
   console.log(' 6. the page reader keeps the sale on the lead\'s own record:');
-  const a = src.indexOf('    var isSoldDelivered = false;'), b = src.indexOf('    // Scrape past showroom visits', a), block = src.slice(a, b);
+  const a = src.indexOf('var isSoldDelivered = false;'), END = 'catch (_eSdd) {}', block = src.slice(a, src.indexOf(END, a) + END.length);   // by code, so packaged builds (no comments) are read too
   const page = o => 'Lead Info\nStatus:\tStatus: ' + o.status + '\nSales Rep:\tRep Name\nCreated:\t11/16/26 1:15p\nSource:\tShowroom (Walk-in)\n' + (o.sold ? 'Sale Info\n2027 Kia K4\nStatus:  Delivered\n' + (o.deal === false ? '' : 'Deal #:  60001\n') + 'Sold:  ' + o.sold + '\nBy:  Rep Name\n' : '') + 'Trade-in Info\n(none entered)\n';
   const rec = (o, cs, ls) => { try { return new Function('TEXT', 'currentStatus', 'leadSource', '_lpD', block + '\nreturn typeof saleOnRecord === "undefined" ? "MISSING" : saleOnRecord;')(page(o), cs || '', ls || 'Showroom (Walk-in)', () => {}); } catch (e) { return 'THREW ' + e.message; } };
   check('status Sold; an active lead with a sale and a deal number; neither', () => [rec({ status: 'Sold', sold: '11/18/26' }), rec({ status: 'Active', sold: '11/18/26' }), rec({ status: 'Active' }), rec({ status: 'Active', sold: '11/18/26', deal: false })], ['status', '11/18/26', '', '']);
