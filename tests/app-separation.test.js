@@ -51,7 +51,7 @@ check('a mistyped stock # gets "Did you mean" (11/30: tb0164878a for TB016487A)'
 check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P4941 sold 11/28 read Available with no sold log loaded)',
   [/unverified: \{ word: 'In stock, not verified'/.test(built), /if \(u\._avail === 'available' && salesUnchecked\(\)\) return 'unverified'/.test(built), /return a === null \|\| a > 2/.test(built)], [true, true, true]);
 check('alternatives follow the store-sharing rule (Altima at Honda Baytown offered an Audi Lafayette car, 11/30)', /L\.canOffer\(from, x\._storeId, kind\)/.test(built), true);
-check('Car Check search narrows by engine, drive, trim, color and interior like Lot Age (11/30)', ["name: 'Engine'", "name: 'Drivetrain'", "name: 'Trim'", "name: 'Color'", "name: 'Interior'", 'aria-label="${f.name}"', 'data-f="${f.k}"'].every(t => built.includes(t)), true);
+check('Car Check search narrows by engine, drive, trim, color and interior like Lot Age (11/30)', ["name: 'Year'", "name: 'Engine'", "name: 'Drivetrain'", "name: 'Trim'", "name: 'Color'", "name: 'Interior'", 'aria-label="${f.name}"', 'data-f="${f.k}"'].every(t => built.includes(t)), true);
 // (v2.8, Gil 12/28) picking a trim updates Engine and Drive: each row counts what the other picks leave, and a row they narrow to one value lights it
 check('Car Check rows work together: counts from the other picks, a single remaining value lit, a conflicting pick drops the older ones',
   [/const ctx = hits\.filter\(u => fits\(u, f\)\)/.test(built), /const implied = !state\[f\.k\] && anyPick && vals\.size === 1/.test(built), /state\[f\.k\] === o\.v \|\| implied === o\.v/.test(built), /f\.k !== state\.lastFacet/.test(built)], [true, true, true, true]);

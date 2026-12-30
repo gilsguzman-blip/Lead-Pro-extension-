@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.8 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.9 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -706,7 +706,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', family: null, power: null, drive: null, trim: null, color: null, interior: null,
+  cond: 'all', query: '', family: null, year: null, power: null, drive: null, trim: null, color: null, interior: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -955,7 +955,11 @@ function renderView() {
   const intOf = u => String(u.interior || '').trim().replace(/\s+/g, ' ');
   const intOpts = Object.entries(hits.reduce((m, u) => { const k = intOf(u); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => ({ v, l: v }));
+  // (v2.9, Gil 12/30) model year, newest first, for the model-year changeover ("Customers are asking").
+  const yearOf = u => (u.year ? String(u.year) : null);
+  const yearOpts = [...new Set(hits.map(yearOf).filter(Boolean))].sort((a, b) => b.localeCompare(a)).map(v => ({ v, l: v }));
   const FACETS = [
+    { k: 'year', name: 'Year', any: 'Any year', key: yearOf, min: 1, opts: yearOpts },
     { k: 'power', name: 'Engine', any: 'Any engine', key: u => u._power, min: 1, opts: L.powers(hits).map(p => ({ v: p.power, l: p.power })) },
     { k: 'drive', name: 'Drivetrain', any: 'Any drive', key: u => u._drive, min: 1, opts: L.drives(hits).map(x => ({ v: x.drive, l: x.drive })) },
     { k: 'trim', name: 'Trim', any: 'All trims', key: u => u._trimKey, min: 2, opts: L.trims(hits).map(t => ({ v: t.trim, l: t.label })) },
@@ -1092,7 +1096,7 @@ function card(u, first) {
 }
 
 /* ---------- events ---------- */
-function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
+function resetNarrow() { state.year = null; state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
 $('view').addEventListener('click', ev => {
   const fc = ev.target.closest('[data-f]');
   if (fc) { state[fc.dataset.f] = fc.dataset.v || null; state.lastFacet = fc.dataset.f; render(); return; }
