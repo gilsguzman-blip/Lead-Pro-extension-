@@ -121,7 +121,7 @@ for (const f of BUILDS) {
   check('control: no Woodland in the feed -- "NONE in stock today", and the rewrite is told the car is not confirmed', () =>
     [/- The 2026 bZ Woodland: NONE in stock today\./.test(inv(pn)), /THE CAR IS NOT CONFIRMED HERE/.test(rn), /THE MODEL THEY NAMED IS IN STOCK/.test(rn)], [true, true, false]);
   setInv([WOODLAND].concat(XLES));
-  prompt(LEAD({ stockNum: 'T0099', leadSource: 'Toyota.com', fullpathConversion: '' }));
+  prompt(LEAD({ vehicle: '2026 Toyota bZ Limited', stockNum: 'T0099', leadSource: 'Toyota.com', fullpathConversion: '' }));
   const rs = rewrite(fn('lastScrapedData'));
   check('control: a lead with its own stock number, not in the feed -- the rewrite is told the car is not confirmed', () =>
     [/THE CAR IS NOT CONFIRMED HERE/.test(rs), /THE MODEL THEY NAMED IS IN STOCK/.test(rs)], [true, false]);

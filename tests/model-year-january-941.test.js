@@ -68,8 +68,9 @@ for (const f of BUILDS) {
     ['pre-owned, one here', '2026 Honda Pilot EX-L', 'Used', {}, /The 2026 Pilot EX-L: IN STOCK -- 2026 Pilot EX-L \(Radiant Red Metallic\)\.|The Pilot EX-L: IN STOCK -- 2026 Pilot EX-L \(Radiant Red Metallic\)\./],
     ['no condition on the lead', '2026 Honda Pilot', '', {}, /they named a 2026; only a unit listed as a 2026 is one\./],
     ['inventory not loaded', '2026 Honda Pilot Touring', 'New', { lot: null }, /No specific unit confirmed \(no stock number or VIN\)\. The customer asked about 2026 Honda Pilot Touring/],
-    ['a VIN and no stock number', '2026 Honda Pilot Touring', 'New', { lead: { vin: 'TESTVIN0000000001' } }, /VIN-ONLY HANDLING/],
-    ['a stock number the lot does not hold', '2026 Honda Pilot Touring', 'New', { lead: { stockNum: 'H0099' } }, /A stock number is on the lead, but today's live inventory feed does not show that unit/]];
+    ['a VIN and no stock number', '2026 Honda Pilot Elite', 'New', { lead: { vin: 'TESTVIN0000000001' } }, /VIN-ONLY HANDLING/],
+    ['a stock number the lot does not hold', '2026 Honda Pilot Elite', 'New', { lead: { stockNum: 'H0099' } }, /A stock number is on the lead, but today's live inventory feed does not show that unit/],
+    ['...and we have others of that trim (v9.7.949)', '2026 Honda Pilot Touring', 'New', { lead: { stockNum: 'H0099' } }, /The 2026 Pilot Touring: IN STOCK -- 2026 Pilot Touring \(Platinum White Pearl\)\./]];
   for (const [name, v, c, x, rx] of shapes)
     check(name, () => { const a = [DEC, JAN1, JAN, JUL].map(ms => inv(ms, v, c, x)); return [rx.test(a[0]), a.every(t => t === a[0]), a.some(prior)]; }, [true, true, false]);
 

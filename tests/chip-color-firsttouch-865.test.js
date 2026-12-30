@@ -150,7 +150,7 @@ for (const f of BUILDS) {
     return [/close with two specific appointment times/.test(p), (/VISIT DECISION FOR THIS MESSAGE: no specific appointment times and no same-day push in this message/.test(p) && /FIRST REACH-OUT \u2014 LIGHT VISIT INVITE, NO TIMES/.test(p))]; }, [true, false]);
   // (v9.7.927) Owner, 12/13: "Give unconfirmed cars the two times too as long as it's prefaced with going over options of some sort."
   check('a unit named on the lead but NOT confirmed on the lot: the light ask until v9.7.927; now two times, to go over their options (unconfirmed-times-927)', () => {
-    const p = ft({ stockNum: 'TEST0ZZ', _pdUnitStock: '', _pdStatus: '' }).prompt;
+    const p = ft({ vehicle: '2026 Honda Pilot Elite', stockNum: 'TEST0ZZ', _pdUnitStock: '', _pdStatus: '' }).prompt;
     return [/FIRST HUMAN TOUCH — LIGHT ASK, NO TIMES/.test(p), /the car on it is not confirmed on the lot/.test(p), /SUGGESTED APPOINTMENT TIMES/.test(p)]; }, [false, true, true]);
 }
 console.log('\n' + (fail ? 'FAILED' : 'PASSED') + ' — ' + pass + ' passed, ' + fail + ' failed');
