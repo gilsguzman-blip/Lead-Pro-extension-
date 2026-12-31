@@ -195,6 +195,13 @@ check('deal log is per store (same stock # at Honda Baytown is its own deal)', D
 check('no store id: the deal log is not applied', DU([{ stock: 'TE042989', vin: 'A1' }], undefined), ['available']);
 const SLP = L.soldMap({ units: [{ vin: 'A6', stock: 'X', status: 'pending', soldDate: '2026-11-27T10:00' }, { vin: 'A7', stock: 'Y', status: 'onorder', soldDate: '2026-11-27T10:00' }] });
 check('deal log beats Pending Finance; On Order stays On Order', DU([{ stock: 'TE042989', vin: 'A6' }, { stock: 'TE042989', vin: 'A7' }], '24399', SLP), ['sold', 'onorder']);
+// (12/22, Gil) vAuto's In-Transit tag: still available ("Shows Available but in transit check with the desk"), flagged
+const TRU = L.prepare({ units: [
+  { stock: 'IT1', vin: 'T1', inTransit: true, daysOnLot: 12 }, { stock: 'IT3', vin: 'T3', inTransit: true, daysOnLot: 222 },
+  { stock: 'TE042989', vin: 'T5', inTransit: true, daysOnLot: 5 }, { stock: 'FREE', vin: 'T7', daysOnLot: 5 },
+] }, '2026-11-30', null, DM, '24399').units;
+check('in transit: tagged cars stay available (any age) and carry _inTransit; a deal still wins; untagged cars carry none',
+  TRU.map(u => u._avail + (u._inTransit ? '/transit' : '')), ['available/transit', 'available/transit', 'sold/transit', 'available']);
 check('Lot Age hides cars sold on the deal log', L.filter(L.prepare({ units: [{ stock: 'TE042989', model: 'Civic Sport' }, { stock: 'FREE', model: 'Civic Sport' }] }, '2026-11-30', null, DM, '24399').units, { hideSold: true }).map(u => u.stock), ['FREE']);
 
 // ---- v1.4: which store's cars can be offered (Gil 11/30) ----

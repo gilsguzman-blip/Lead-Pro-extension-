@@ -27,11 +27,12 @@ const SUN = CT(2026, 12, 13, 12, 12), MON = CT(2026, 12, 14, 10, 30);
 const U = (model, color, price, stock) => ({ vehicle: '2027 Kia ' + model, year: 2027, make: 'Kia', model, color, interior: 'Black Cloth', condition: 'new', class: 'SUV', drive: 'FWD',
   stock, stockNum: stock, vin: '', price, daysOnLot: 5 });
 const KIA = [U('Telluride LX', 'Panthera Metal', 41070, 'K0002'), U('Telluride S', 'Ebony Black', 46465, 'K0003')];
-// K0009 is on the lead but in neither the feed nor VinSolutions' active inventory: not confirmed on the lot
+// K0009 is on the lead but in neither the feed nor VinSolutions' active inventory: not confirmed on the lot. The lot holds no Telluride SX either:
+// since 9.7.949 a new one of the same trim here is what the message is about (four-fixes-949).
 const LEAD = (now, x) => {
   const day = new Date(now).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: '2-digit', day: '2-digit', year: 'numeric' });
   const MARK = '[' + day + ' 8:30 AM] [=== CURRENT LEAD SUBMITTED HERE ===]\n  This is when the current inquiry was submitted.\n';
-  return Object.assign({ autoLeadId: 'TEST027A', name: 'Test Buyer', firstName: 'Test', agent: 'Agent Name', salesRep: 'Rep Name', vehicle: '2027 Kia Telluride LX', condition: 'New',
+  return Object.assign({ autoLeadId: 'TEST027A', name: 'Test Buyer', firstName: 'Test', agent: 'Agent Name', salesRep: 'Rep Name', vehicle: '2027 Kia Telluride SX', condition: 'New',
     stockNum: 'K0009', vin: '', _pdStatus: '', _pdUnitStock: '', dealerId: '6190', store: 'Community Kia Baytown', leadSource: 'Facebook', convState: 'first-touch', leadAgeDays: 0,
     hasOutbound: true, totalNoteCount: 3, phone: '(555) 010-0199', email: 'test@example.com', customerZip: '12345', relationshipSignals: { unansweredQuestions: [] }, history: MARK, conversationBrief: MARK, context: '',
     outboundSends: [{ ms: now - 600000, title: 'Outbound Email', body: 'By: Assistant One Virtual Assistant Community Kia\nThanks for reaching out about the 2027 Kia Telluride.' }] }, x || {});
@@ -57,7 +58,7 @@ for (const f of BUILDS) {
   };
   const sun = at(SUN), mon = at(MON);
   const line = (p, rx) => (p.split('\n').find(l => rx.test(l)) || '');
-  const STEP4_TAIL = ' They follow the invitation to go over their options and are for that: never to see or drive the 2027 Kia Telluride LX, whose place on the lot is not confirmed.';
+  const STEP4_TAIL = ' They follow the invitation to go over their options and are for that: never to see or drive the 2027 Kia Telluride SX, whose place on the lot is not confirmed.';
   const VD_TAIL = 'and say what you will go over with them: the times are to come in and go over their options, never to see or drive the car on the lead.';
 
   console.log(' 1. Sunday, the store closed: a first reach-out, the car on the lead not confirmed on the lot, only the assistant has written:');

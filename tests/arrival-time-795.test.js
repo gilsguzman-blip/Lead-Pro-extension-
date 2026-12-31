@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('arrival-time-795.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer evening times today
 // (v9.7.795) Two leads on 10/13, one bug under both, and a second one beside it.
 //   Toyota Baytown lead 2099028967 (log316), submitted that day: "Give me about 45 minutes" -- a text from 02/19/2026, on a
 //   closed lead -- became "Customer gets off at 45 PM ... arrive around 45:30 PM ... Evening only", and the text offered

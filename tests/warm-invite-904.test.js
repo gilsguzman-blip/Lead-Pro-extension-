@@ -60,7 +60,7 @@ for (const f of BUILDS) {
   check('Facebook: thanks for reaching out on Facebook', () => /One warm line that shows you read their lead: thanks for reaching out on Facebook about the 2026 Honda CR-V EX/.test(pF), true);
   const pI = prompt(LEAD({ leadSource: 'Gubagoo Virtual Retailing', vehicle: '2027 Toyota Tundra SR5', stockNum: '', vin: 'TESTVIN0000000001', isInTransit: true, dealerId: '6189', store: 'Community Toyota Baytown' }));
   check('a car on its way: never a test drive -- go over the details so it is ready when it arrives', () =>
-    [/it is on its way to us and cannot be seen or driven yet: come in to go over the details so it is all ready when it arrives/.test(pI), /come in for a test drive/.test(block(pI))], [true, false]);
+    [/say once, plainly, that the 2027 Toyota Tundra SR5 is on its way to us and that we can reserve it for them before it gets here\. It cannot be seen or driven yet: invite them to come in and go over the details so it is all ready when it arrives/.test(pI), /come in for a test drive/.test(block(pI))], [true, false]);
   const pA = prompt(LEAD({ leadSource: 'Gubagoo - Online Dr', dealerId: '21135', store: 'Audi Lafayette', vehicle: '2026 Audi Q5 Premium' }));
   check('Audi: the visit is with their Brand Specialist', () => /with their Audi Brand Specialist, by name if one is named in this prompt/.test(pA), true);
 

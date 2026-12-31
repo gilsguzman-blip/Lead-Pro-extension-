@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Car Check Usage — Lead Pro</title>
+<!--
+  Lead Pro Car Check usage page v1.0 (12/30). Gil: "build the usage counter without names with the dashboard to view
+  the usage". Reads GET /ccusage/report from the proxy (v7.96), which needs a director key: asked for once, kept in this
+  browser only (the same place the Lead Pro dashboard keeps it), asked again on a 403. Car Check v2.10 and later send one
+  summary per session with a random device id, never a name: "devices" here are browsers, not people.
+-->
+<style>
+:root{--bg:#070d18;--bg-2:#0f1a2b;--line:#1f3048;--ink:#eef3fa;--muted:#8fa3bd;--gold:#f5c542;--gold-ink:#1a1400;--teal:#2bd4a4;--blue:#38b6ff;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px} h1 small{display:block;color:var(--gold);font-size:12px;letter-spacing:.08em}
+.seg{display:flex;gap:6px} .seg button{background:var(--bg-2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+main{padding:16px 20px;max-width:1100px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:26px} .tile span{color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+section{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.row{display:grid;grid-template-columns:130px 1fr 56px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--teal);min-width:2px}
+.n{text-align:right;color:var(--muted)}
+.days{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:8px;overflow-x:auto}
+.day{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--muted)}
+.day .col{width:100%;background:var(--teal);border-radius:4px 4px 0 0;min-height:1px}
+.day .col.lk{background:var(--blue)}
+.legend{font-size:12px;color:var(--muted);margin-top:6px} .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.msg{color:var(--muted);padding:30px 0;text-align:center} .err{color:var(--red)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>LEAD PRO</small>Car Check Usage</h1>
+  <div class="seg" id="range">
+    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="90">90 days</button>
+  </div>
+</header>
+<main id="out"><div class="msg">Loading…</div></main>
+<footer>No names are collected: each browser gets a random id, so "devices" are phones and computers, not people. Counting started with Car Check v2.10. · usage page v1.0</footer>
+<script>
+const API = 'https://leadpro-proxy.gilsguzman.workers.dev/ccusage/report';
+const STORE = { all: 'All stores', 6189: 'Toyota Baytown', 6190: 'Kia Baytown', 6191: 'Honda Baytown', 24399: 'Honda Lafayette', 21135: 'Audi Lafayette' };
+const ANSWER = { available: 'Available', transit: 'Available, in transit', unverified: 'In stock, not verified', pending: 'Deal pending', check: 'Check with desk', onorder: 'Spoken for', sold: 'Sold', none: 'Not found' };
+const KEY_STORE = 'lp_director_key';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+function key(askAgain) {
+  let k = ''; if (!askAgain) { try { k = localStorage.getItem(KEY_STORE) || ''; } catch (e) {} }
+  if (!k) {
+    k = String(prompt(askAgain ? 'That director key was refused. Enter the current one (kept in this browser only):' : 'Lead Pro director key (kept in this browser only):') || '').trim();
+    try { if (k) localStorage.setItem(KEY_STORE, k); else localStorage.removeItem(KEY_STORE); } catch (e) {}
+  }
+  return k;
+}
+async function load(days, retry) {
+  const out = document.getElementById('out');
+  out.innerHTML = '<div class="msg">Loading…</div>';
+  const k = key(retry);
+  if (!k) { out.innerHTML = '<div class="msg err">A director key is needed to see usage.</div>'; return; }
+  try {
+    const r = await fetch(API + '?days=' + days, { headers: { 'X-LP-Key': k }, cache: 'no-store' });
+    if (r.status === 403 && !retry) return load(days, true);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    out.innerHTML = view(j);
+  } catch (e) { out.innerHTML = '<div class="msg err">Could not load usage: ' + esc(e.message) + '</div>'; }
+}
+function bars(entries, label) {
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  return entries.length ? entries.map(([k, v]) => `<div class="row"><span>${esc(label ? label(k) : k)}</span><div class="bar" style="width:${(v / max * 100).toFixed(1)}%"></div><span class="n">${fmt(v)}</span></div>`).join('') : '<div class="msg">Nothing yet.</div>';
+}
+function hourName(h) { h = +h; return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
+function dayName(d) { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+function view(j) {
+  const t = j.totals, per = j.perDay;
+  if (!t.sessions) return '<div class="msg">No Car Check use recorded in this range yet. Counting starts once Car Check v2.10 is live and proxy v7.96 is deployed.</div>';
+  const lookupsTotal = t.l, looks = t.s + t.l;
+  let h = '<div class="tiles">' +
+    [['devices', 'Devices'], ['sessions', 'Sessions'], ['s', 'Model searches'], ['l', 'Stock / VIN lookups'], ['m', 'Model list taps'], ['f', 'Filter taps']]
+      .map(([k, l]) => `<div class="tile"><b>${fmt(t[k])}</b><span>${l}</span></div>`).join('') + '</div>';
+  if (per.length > 1) {
+    const max = Math.max(1, ...per.map(d => d.s + d.l));
+    h += '<section><h2>Searches per day</h2><div class="days">' + per.map(d =>
+      `<div class="day" title="${esc(dayName(d.day))}: ${d.s} searches, ${d.l} lookups, ${d.devices} devices"><span>${d.s + d.l || ''}</span>` +
+      `<div class="col lk" style="height:${(d.l / max * 120).toFixed(1)}px"></div><div class="col" style="height:${(d.s / max * 120).toFixed(1)}px;border-radius:0"></div>` +
+      `<span>${d.day.slice(8)}</span></div>`).join('') + '</div><div class="legend"><i style="background:var(--blue)"></i>Stock / VIN lookups<i style="background:var(--teal)"></i>Model searches · hover a day for its devices</div></section>';
+  }
+  const sorted = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+  h += '<div class="grid2">';
+  h += '<section><h2>Searches by store</h2>' + bars(sorted(t.st), k => STORE[k] || k) + '</section>';
+  h += '<section><h2>Answers on stock / VIN lookups · ' + fmt(lookupsTotal) + '</h2>' + bars(sorted(t.a), k => ANSWER[k] || k) + '</section>';
+  h += '<section><h2>Busiest hours (Central)</h2>' + bars(Object.entries(t.h || {}).sort((a, b) => a[0] - b[0]), hourName) + '</section>';
+  h += '<section><h2>Phone or computer · sessions</h2>' + bars(sorted(t.p), k => k === 'phone' ? 'Phone' : 'Computer') +
+    '<h2 style="margin-top:14px">Car Check version · sessions</h2>' + bars(sorted(t.v), k => 'v' + k) + '</section>';
+  h += '</div>';
+  h += '<section><h2>Devices per day</h2>' + bars(per.slice().reverse().filter(d => d.sessions).map(d => [d.day, d.devices]), d => dayName(d)) + '</section>';
+  return h + '<div class="legend" style="text-align:center">Through ' + esc(dayName(j.through)) + ' · ' + fmt(looks) + ' searches and lookups in all</div>';
+}
+document.querySelectorAll('#range button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#range button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  load(+b.dataset.days);
+}));
+load(30);
+</script>
+</body>
+</html>

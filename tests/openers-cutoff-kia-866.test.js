@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('openers-cutoff-kia-866.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer evening times today
 // (v9.7.866) OWNER-APPROVED 11/10 ("build 866 yes all Kia's show black and not the alternative option color on their description
 // from the feed"), from the 11/9 report:
 //  (a) Openers: "I reached out about", "I'm reaching out about", "I wanted to share that" (leads 2099092351, 2096792360, 2097496025,

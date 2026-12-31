@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('house-guard-842.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer times today
 // (v9.7.842) FROM THE 10/30 REPORT: STORE HOURS NOBODY ASKED FOR, OUR NOTES, THEIR BROWSING -- AND A 6-DAY-OLD LEAD OFFERED A PAUSE.
 // Cars.com lead 2107725373 shipped "We're open Monday through Saturday."; Tradepending lead 2104804008's email said "The last note I
 // have from you is the inbound call on Monday." and its drafts asked "Would you prefer that I pause follow-up for now?" (rejected

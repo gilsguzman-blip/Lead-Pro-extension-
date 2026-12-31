@@ -321,7 +321,7 @@ if (BUILDS.length > 1) {
   const region = f => {
     const s = fs.readFileSync(f, 'utf8');
     const a = s.indexOf('  const isClosed = openMins === null; // Sunday');
-    const b = s.indexOf('\n\n  if (sameDayValid) {', a);
+    const b = s.indexOf('\n\n  if (sameDayValid && !nextDayOnly) {', a)   /* (v9.7.944) nextDayOnly: a visit that is a trip for them */;
     if (a < 0 || b < 0) bail('parity region not found in ' + f);
     return s.slice(a, b);
   };

@@ -64,7 +64,7 @@ const APF = (hist, x) => LEAD(hist || APFHIST, Object.assign({ vehicle: '2026 Ho
     const page = await br.newPage();
     await page.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
     await page.goto('file://' + path.resolve(TOOL));
-    const row = (vin, interior) => ({ 'Dealer Name': 'Community Honda TX', 'Vehicle': '2026 Honda Prelude Base', 'Stock #': 'TX' + vin.slice(-4), 'VIN': vin, 'Class': 'Car, Compact',
+    const row = (vin, interior) => ({ 'Dealer Name': 'Community Honda TX', 'New/Used': 'N', 'Vehicle': '2026 Honda Prelude Base', 'Stock #': 'TX' + vin.slice(-4), 'VIN': vin, 'Class': 'Car, Compact',
       'Body': '2D Hatchback', 'Color': 'Boost Blue Pearl', 'Interior': interior, 'Odometer': '10', 'Age': '20', 'Price': '41174', 'Cost': '38000', 'Book': '40000' });
     const res = await page.evaluate(rows => {
       try { invLoaded = [{ name: 'test.xlsx', pool: 'new', rows: rows }]; document.getElementById('inv-go').disabled = false; document.getElementById('inv-go').click();
@@ -126,9 +126,10 @@ const APF = (hist, x) => LEAD(hist || APFHIST, Object.assign({ vehicle: '2026 Ho
 
     console.log(' 3. they asked how the car gets to them:');
     const sp = quiet(() => prompt(SHIP()));
-    check('lead 2103597607: "traerlo hasta Maryland" is answered in this message -- they arrange the transport, we coordinate the pickup with the shipper',
-      () => /THEY ASKED ABOUT GETTING THE CAR TO THEM: "Si lo compro podran traerlo hasta Maryland"[^\n]*they arrange the transport company, and we coordinate the pickup with the shipper/.test(sp), true);
-    check('...two companies from the list are named, and only two', () => { const m = sp.match(/these two and no others: ([^.]*?) or ([^.]*?)\. Never/); const L = ['uShip', 'Ship That Car', 'Sherpa Auto Transport', 'Montway Auto Transport'];
+    // (v9.7.938) updated by design: the owner's wording, 12/22 -- we do not deliver; we coordinate with a carrier they choose
+    check('lead 2103597607: "traerlo hasta Maryland" is answered in this message -- we do not deliver, we coordinate the pickup with a transport company they choose',
+      () => /THEY ASKED ABOUT GETTING THE CAR TO THEM: "Si lo compro podran traerlo hasta Maryland"[^\n]*we do not deliver or ship vehicles ourselves; we will gladly coordinate the pickup with a transport company they choose/.test(sp), true);
+    check('...two companies from the list are named, and only two', () => { const m = sp.match(/these two and no others: ([^.]*?) or ([^.]*?)\. Say it as a fact/); const L = ['uShip', 'Ship That Car', 'Sherpa Auto Transport', 'Montway Auto Transport'];
       return !!m && L.includes(m[1]) && L.includes(m[2]) && m[1] !== m[2]; }, true);
     check('...the "late-stage topic / once we lock in the deal" lines stand down; "never say we deliver" is in', () => [/TRANSPORT\/SHIPPING IS A LATE-STAGE TOPIC|once we lock in the deal" lines|not a transport discussion at first touch/.test(sp.replace(/do not put it off \("once we lock in the deal"/, '')), /Never say we deliver it, ship it, bring it/.test(sp)], [false, true]);
     check('...the same pair every time for a lead; other leads get other pairs (new helper)', () => { const pr = fn('_lpShipperPair'); const a = pr({ autoLeadId: 'TEST001A' }).join('+');

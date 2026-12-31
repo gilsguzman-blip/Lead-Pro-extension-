@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/fatal-guard.js')('times-trims-hours-873.test.js');
+require('./lib/ordinary-day.js');   // (v9.7.940) its drafts offer times today
 // (v9.7.873) OWNER-APPROVED 11/14 ("Yes add times as suggested. Build the rest as observed"), from the 11/12-11/14 reports:
 //  (a) "Unspecified" is not a trim: "We don't have the unspecified version in stock today" with 2027 CR-Vs on the lot (lead 2115358822).
 //  (b) hours nobody asked about: "come by today during our open hours, 9 AM to 8 PM" (lead 2115214107); "We have until 8:00 PM tonight,

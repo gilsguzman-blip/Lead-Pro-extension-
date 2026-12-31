@@ -133,7 +133,7 @@ const EMAIL = 'Hi Test,\n\nI can help you get a value for your trade. What year,
       return [/INVENTORY: \S* ?WHAT WE HAVE IN THE ACCORD/.test(p), /Brand NEW \(they asked for pre-owned\)/.test(p)]; }, [true, true]);
     check('control: a pre-owned black Touring on the lot is the answer -- IN STOCK, and no new one is offered', () => {
       inv(INV.concat([U('cpo', 2024, '2024 Honda Accord Hybrid Touring', 'Crystal Black Pearl', 33991)])); const r = quiet(() => www(LEAD())); inv(INV);
-      return [/IN STOCK -- 2024 Accord Hybrid Touring \(Crystal Black Pearl\)/.test(r.text), /Brand NEW/.test(r.text)]; }, [true, false]);
+      return [/IN STOCK -- certified pre-owned 2024 Accord Hybrid Touring \(Crystal Black Pearl\)/.test(r.text), /Brand NEW/.test(r.text)]; }, [true, false]);
     check('a new-car lead for an "Accord Touring": the feed\'s "Accord Hybrid Touring" is that trim -- IN STOCK, not NONE', () => {
       const r = quiet(() => www(LEAD({ vehicle: '2026 Honda Accord Touring', condition: 'New', history: '', conversationBrief: '' })));
       return r && [/Touring: IN STOCK/.test(r.text), /NONE in stock/.test(r.text)]; }, [true, false]);

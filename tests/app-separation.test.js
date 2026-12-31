@@ -51,7 +51,10 @@ check('a mistyped stock # gets "Did you mean" (11/30: tb0164878a for TB016487A)'
 check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P4941 sold 11/28 read Available with no sold log loaded)',
   [/unverified: \{ word: 'In stock, not verified'/.test(built), /if \(u\._avail === 'available' && salesUnchecked\(\)\) return 'unverified'/.test(built), /return a === null \|\| a > 2/.test(built)], [true, true, true]);
 check('alternatives follow the store-sharing rule (Altima at Honda Baytown offered an Audi Lafayette car, 11/30)', /L\.canOffer\(from, x\._storeId, kind\)/.test(built), true);
-check('Car Check search narrows by engine, trim and color like Lot Age (11/30)', ['aria-label="Engine"', 'aria-label="Trim"', 'aria-label="Color"', 'data-color=', 'data-power='].every(t => built.includes(t)), true);
+check('Car Check search narrows by engine, drive, trim, color and interior like Lot Age (11/30)', ["name: 'Year'", "name: 'Engine'", "name: 'Drivetrain'", "name: 'Trim'", "name: 'Color'", "name: 'Interior'", 'aria-label="${f.name}"', 'data-f="${f.k}"'].every(t => built.includes(t)), true);
+// (v2.8, Gil 12/28) picking a trim updates Engine and Drive: each row counts what the other picks leave, and a row they narrow to one value lights it
+check('Car Check rows work together: counts from the other picks, a single remaining value lit, a conflicting pick drops the older ones',
+  [/const ctx = hits\.filter\(u => fits\(u, f\)\)/.test(built), /const implied = !state\[f\.k\] && anyPick && vals\.size === 1/.test(built), /state\[f\.k\] === o\.v \|\| implied === o\.v/.test(built), /f\.k !== state\.lastFacet/.test(built)], [true, true, true, true]);
 check('button counts count AVAILABLE cars, matching the list ("EX-L · 11" over 10 available)', /const nAvail = \(arr, f\) => arr\.filter\(u => f\(u\) && isAvail\(u\)\)\.length;/.test(built), true);
 // 11/30: rows of buttons ran off the screen with no way to reach them by mouse
 for (const [name, html, css] of [['Car Check', built, built], ['Lot Age', read('lotage/index.html'), read('lotage/app.css')]]) {
@@ -89,12 +92,12 @@ check('Data Tool publishes the five stores only', Object.values(dm).map(v => v[0
 check('Data Tool has no Holmes entry', Object.keys(dm).some(k => /holmes/i.test(k)), false);
 const F = require(R('tools/vauto-gmail-feed/Code.gs'));
 check('Gmail feed has no Holmes entry', Object.keys(F.DEALER_MAP).some(k => /holmes/i.test(k)), false);
-const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Odometer', 'Certified'];
+const HEAD = ['Dealer Name', 'Stock #', 'VIN', 'Vehicle', 'Age', 'Odometer', 'Certified', 'New/Used'];
 const res = F.normalizeRows(F.rowsFromValues([HEAD,
-  ['Holmes Honda', 'H1', 'HVIN1', '2027 Honda CR-V EX', 3, 5, ''],
-  ['Holmes Honda of Bossier City', 'H2', 'HVIN2', '2027 Honda Pilot EX-L', 4, 6, ''],
-  ['Community Honda TX', 'C1', 'CVIN1', '2027 Honda CR-V EX', 5, 7, ''],
-]), '2026-11-30', 'new');
+  ['Holmes Honda', 'H1', 'HVIN1', '2027 Honda CR-V EX', 3, 5, '', 'N'],
+  ['Holmes Honda of Bossier City', 'H2', 'HVIN2', '2027 Honda Pilot EX-L', 4, 6, '', 'N'],
+  ['Community Honda TX', 'C1', 'CVIN1', '2027 Honda CR-V EX', 5, 7, '', 'N'],
+]), '2026-11-30');
 check('Holmes rows are dropped, Community kept', [Object.keys(res.stores), res.stats.other, JSON.stringify(res).includes('HVIN')], [['6191'], 2, false]);
 
 // ---- Lead Pro colors in Car Check ----

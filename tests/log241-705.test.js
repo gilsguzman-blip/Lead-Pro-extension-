@@ -35,9 +35,10 @@ for (const f of BUILDS) {
   // populate with a sold vehicle, a current CR-V incentive and one new comparable in inventory.
   const populate = (history, extra) => {
     const now = Date.now();
+    const soon = new Date(now + 20 * 86400000).toISOString().slice(0, 10);   // (v9.7.941) a current offer on any day the suite runs
     const vf = { vf: { store: 'x', count: 2, incentives: [
-        { model: 'CR-V', year: '2027', line: 'CR-V — $349/mo 36 mo lease ($4,899 due at signing)', expires: '2026-12-31' },
-        { model: 'CR-V', year: '2027', line: 'CR-V — $339/mo 36 mo lease ($4,199 due at signing)', expires: '2026-12-31' }] },
+        { model: 'CR-V', year: '2027', line: 'CR-V — $349/mo 36 mo lease ($4,899 due at signing)', expires: soon },
+        { model: 'CR-V', year: '2027', line: 'CR-V — $339/mo 36 mo lease ($4,199 due at signing)', expires: soon }] },
       inv: { store: 'x', count: 1, units: [{ stock: 'VH1', vin: '2HKRS3H7XVH000001', vehicle: '2027 Honda CR-V EX-L', year: 2027, make: 'Honda',
         model: 'CR-V EX-L', condition: 'new', certified: false, color: 'Radiant Red Metallic', daysOnLot: 3, stockNum: 'VH1' }] },
       fetchedAt: now, invSettledAt: now, _settled: true, pending: false };

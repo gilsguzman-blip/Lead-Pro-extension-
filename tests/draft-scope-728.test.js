@@ -54,7 +54,7 @@ for (const f of BUILDS) {
 
   console.log(' 3. the writer stamps what it writes:');
   check('setOutput stamps the field with the lead it was generated for', () =>
-    /function setOutput\(key, text\) \{\s*const f = document\.getElementById\('output-' \+ key\);\s*if \(f\) \{\s*f\.value = text;[\s\S]{0,200}?f\.dataset\.lpLeadId = String\(\(lastScrapedData && lastScrapedData\.autoLeadId\) \|\| ''\)/.test(src), true);
+    /function setOutput\(key, text\) \{\s*const f = document\.getElementById\('output-' \+ key\);\s*if \(f\) \{\s*f\.value = text;[\s\S]{0,200}?f\.dataset\.lpLeadId = _lpGen\.lead;/.test(src), true);
   check('the guard runs inside populateFromData, right after the voicemail guard', () => {
     const p = src.indexOf('function populateFromData(d) {'), vmg = src.indexOf('} catch (eVm) {}', p);
     return p > 0 && vmg > p && a > vmg && a - vmg < 200; }, true);

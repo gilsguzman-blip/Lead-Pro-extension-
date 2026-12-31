@@ -128,7 +128,8 @@ function extract(file) {
       vm.runInContext('var _lpValueFactCache = {};\n' + mk + '\n' + fn('_lpNormVehicleStr') + fn('_lpModelFamilyKey')
         + fn('_lpSameModelFamily') + (src.indexOf('function _lpFeedUnitCheck(') >= 0 ? fn('_lpFeedUnitCheck') : '')
         // (v9.7.856) M-2: the status line asks first whether our own message said it sold (Case B) or a deposit note is on the lead (Case A).
-        + (src.indexOf('function _lpSoldClaimForVoi(') >= 0 ? fn('_lpSoldClaimForVoi') + fn('_lpPendingNote') : ''), s2);
+        + (src.indexOf('function _lpSoldClaimForVoi(') >= 0 ? fn('_lpSoldClaimForVoi') + fn('_lpPendingNote') : '')
+        + (src.indexOf('function _lpLikeHereOn(') >= 0 ? fn('_lpLikeHereOn') + fn('_lpFullModelName') : ''), s2);   // (v9.7.949)
       vm.runInContext('function stockClaim(d){ var vehicleExtras=[];\n' + src.slice(a2, b2)
         + '\n return vehicleExtras.join(" "); }', s2);
       s2._lpValueFactCache['6191'] = { inv: { units: (feed || []) } };

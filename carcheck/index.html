@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.5 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.10 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -106,6 +106,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .chiparrow:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .chip{flex:none;border:1px solid var(--line-2);background:var(--bg-2);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.chip.off{opacity:.45}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .unit{display:flex;gap:12px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px}
 .unit.dim{opacity:.72}
@@ -127,6 +128,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .pill.available{background:var(--ok);color:var(--ok-ink)} .pill.pending,.pill.check{background:var(--pend);color:var(--pend-ink)}
 .pill.sold{background:var(--sold);color:var(--sold-ink)} .pill.onorder{background:var(--order);color:var(--order-ink)}
+.pill.transit{background:var(--fresh);color:var(--fresh-ink)}
+.verdict .transitnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--fresh);color:var(--fresh-ink);font-weight:700}
 .empty,.msg{background:var(--bg-2);border:1px dashed var(--line-2);border-radius:12px;padding:18px;text-align:center;color:var(--muted);margin-top:16px}
 .msg.err{border-style:solid;border-color:var(--red);color:var(--sold-ink)}
 .verdict{border-radius:14px;padding:16px;margin-top:16px;border:2px solid var(--line-2);background:var(--bg-2)}
@@ -196,7 +199,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
 <script>/* ---- lot-core.js (inlined by tools/build-carcheck.js) ---- */
 /*
- * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.6)
+ * Lead Pro Car Check — core logic (same as Lot Age's copy) (v1.7)
  *
  * Pure functions, no DOM. Loaded by this app's index.html in the browser and required by
  * tests/lotage-core.test.js in node, so the sorting a salesperson sees is the sorting the
@@ -493,6 +496,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
         _age: age,
         _band: ageBand(age),
         _sold: soldFor(u, sold, storeId) || null,
+        // (12/22, Gil) tagged In-Transit in vAuto. It stays available ("Shows Available but in transit check with
+        // the desk"): the app notes it, since the tag may be current or a record nobody corrected.
+        _inTransit: u.inTransit === true,
         _deal: dealFor(u, storeId, deals) || null,
         // Delivered / On Order in the sold log, then the store's deal log (sold unless backed
         // out), then Pending Finance in the sold log.
@@ -700,7 +706,7 @@ const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
 
 const state = {
   storeId: D.local.get('checkStore') || 'all',
-  cond: 'all', query: '', family: null, power: null, drive: null, trim: null, color: null,
+  cond: 'all', query: '', family: null, year: null, power: null, drive: null, trim: null, color: null, interior: null,
   inv: {}, sold: null, units: [], gone: [], loaded: false,
 };
 
@@ -884,6 +890,37 @@ function enhanceChips(root) {
 }
 window.addEventListener('resize', () => chipRows.forEach(f => f()));
 
+// (v2.10, Gil 12/30) Usage, counted without names: "build the usage counter without names with the dashboard".
+// One summary per session goes to the proxy when the page is hidden or closed: a random device id made up by this
+// browser, phone or computer, this version, and counts. Never what was typed, a stock number, a VIN or a customer.
+const CC_VERSION = '2.10';
+const USAGE_URL = 'https://leadpro-proxy.gilsguzman.workers.dev/ccusage';
+let usage = { o: 1, s: 0, l: 0, m: 0, f: 0, a: {}, st: {} }, lastShown = null, usageQ = '', usageT;
+function usageDid() {
+  let d = ''; try { d = localStorage.getItem('carcheck:did') || ''; } catch (e) {}
+  if (!/^[a-z0-9]{16}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); try { localStorage.setItem('carcheck:did', d); } catch (e) {} }
+  return d;
+}
+function noteShown(kind, answer) { lastShown = { kind, answer: answer || null }; }
+function countSearch() {
+  clearTimeout(usageT);
+  const q = state.query.trim();
+  if (!q || q === usageQ || !lastShown) return;
+  usageQ = q;
+  if (lastShown.kind === 'lookup') { usage.l++; if (lastShown.answer) usage.a[lastShown.answer] = (usage.a[lastShown.answer] || 0) + 1; } else usage.s++;
+  usage.st[state.storeId] = (usage.st[state.storeId] || 0) + 1;
+}
+function sendUsage() {
+  countSearch();
+  const u = usage;
+  if (!(u.o + u.s + u.l + u.m + u.f)) return;
+  const phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+  const body = JSON.stringify(Object.assign({ did: usageDid(), p: phone ? 'phone' : 'computer', v: CC_VERSION }, u));
+  try { if (navigator.sendBeacon && navigator.sendBeacon(USAGE_URL, new Blob([body], { type: 'text/plain' }))) { usage = { o: 0, s: 0, l: 0, m: 0, f: 0, a: {}, st: {} }; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) sendUsage(); });
+window.addEventListener('pagehide', sendUsage);
+
 function render() { renderView(); enhanceChips($('view')); }
 function renderView() {
   const v = $('view');
@@ -893,10 +930,11 @@ function renderView() {
   if (!q && !state.family) {
     const n = state.units.filter(u => inScope(u) && u._avail === 'available').length;
     const flagged = state.units.filter(u => inScope(u) && u._avail !== 'available').length;
+    const onWay = state.units.filter(u => inScope(u) && u._avail === 'available' && u._inTransit).length;
     const viaDeal = state.units.filter(u => inScope(u) && u._avail === 'sold' && u._deal && !(u._sold && u._sold.status === 'sold')).length;
     v.innerHTML = `<div class="empty" style="text-align:left">
       <b style="color:var(--ink)">Type a stock #, the last 6+ of a VIN, or a model</b> (e.g. <i>TB088544</i>, <i>088544</i>, <i>cr-v sport-l white</i>).
-      <div class="hint">${n} ${n === 1 ? 'car' : 'cars'} available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + (flagged === 1 ? ' car vAuto still lists is' : ' cars vAuto still lists are') + ' sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}</div>
+      <div class="hint">${n} ${n === 1 ? 'car' : 'cars'} available${state.storeId === 'all' ? ' across five stores' : ''}.${flagged ? ' ' + flagged + (flagged === 1 ? ' car vAuto still lists is' : ' cars vAuto still lists are') + ' sold, pending or on order' + (viaDeal ? ' (' + viaDeal + ' of them from the deal log only)' : '') + '; they are marked, never shown as available.' : ''}${onWay ? ' ' + onWay + (onWay === 1 ? ' available car is' : ' available cars are') + ' tagged In-Transit in vAuto: each is marked "check with desk".' : ''}</div>
       ${!state.sold ? '<div class="hint" style="color:var(--pend-ink)">No sold log has been published, so nothing can be checked against sales: every car shows "In stock, not verified". Publish the sold log (Data Tool or the email feed).</div>'
         : salesUnchecked() ? '<div class="hint" style="color:var(--pend-ink)">The newest sold log is from ' + esc(D.when(state.sold.through, true)) + ': cars show "In stock, not verified" until a newer one is published.</div>' : ''}</div>`;
     {
@@ -920,8 +958,13 @@ function renderView() {
   const isYear = /^(19[89]\d|20[0-4]\d)$/.test(q);
   if (q && !isYear && looksLikeId(q) && !(idMatches(q).length === 0 && wordHits())) {
     const hits = idMatches(q);
-    if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) { v.innerHTML = verdict(hits.find(h => !h._gone) || hits[0]); return; }
+    if (hits.length === 1 || (hits.length > 1 && hits.every(h => h.vin && h.vin === hits[0].vin))) {
+      const one = hits.find(h => !h._gone) || hits[0], st = statusOf(one);
+      noteShown('lookup', st === 'available' && one._inTransit && !one._gone ? 'transit' : st);
+      v.innerHTML = verdict(one); return;
+    }
     if (!hits.length) {
+      noteShown('lookup', 'none');
       const near = nearMisses(q);
       v.innerHTML = `<div class="verdict notfound"><div class="head"><span class="big">Not found</span></div>
         <div class="why">"${esc(q)}" is not in today's inventory at any of the five stores, and not in the sold log.</div>
@@ -929,6 +972,7 @@ function renderView() {
         (near.length ? '<h2>Did you mean · ' + near.length + '</h2><div class="list">' + near.map(u => card(u)).join('') + '</div>' : '');
       return;
     }
+    noteShown('lookup', null);
     v.innerHTML = '<h2>' + hits.length + ' cars match "' + esc(q) + '"</h2><div class="list">' + hits.sort(rank).map(u => card(u)).join('') + '</div>';
     return;
   }
@@ -939,22 +983,36 @@ function renderView() {
   // it matches the list ("EX-L · 11" sat over 10 available: one was sold but still in vAuto).
   const pool = state.units.filter(inScope);
   const hits = L.filter(pool, { query: q, family: state.family });
+  if (q) noteShown('search');
   const isAvail = u => u._avail === 'available';
   const nAvail = (arr, f) => arr.filter(u => f(u) && isAvail(u)).length;
-  const pws = L.powers(hits);
-  if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
-  const byPower = state.power ? hits.filter(u => u._power === state.power) : hits;
-  // (v1.8) drivetrain. (v1.9, Gil 12/4) the row shows whenever a drivetrain is known, even one. (v2.0) so does Engine
-  const drs = L.drives(byPower);
-  if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
-  const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
-  const trs = L.trims(byDrive);
-  if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
-  const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
-  const cols = L.colors(byTrim);
-  if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
-  const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
-  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => (!state.power || u._power === state.power) && (!state.drive || u._drive === state.drive) && (!state.trim || u._trimKey === state.trim) && (!state.color || String(u.color || '').trim() === state.color))
+  // (v2.8, Gil 12/28) the rows work together: each row counts what the OTHER picks leave, so picking a trim
+  // updates Engine and Drive too, and a row the picks narrow to one value lights that value up
+  // ("the XLE is a hybrid and FWD, but those flags aren't highlighted because we just picked the trim").
+  const colOf = u => String(u.color || '').trim();
+  const intOf = u => String(u.interior || '').trim().replace(/\s+/g, ' ');
+  const intOpts = Object.entries(hits.reduce((m, u) => { const k = intOf(u); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v]) => ({ v, l: v }));
+  // (v2.9, Gil 12/30) model year, newest first, for the model-year changeover ("Customers are asking").
+  const yearOf = u => (u.year ? String(u.year) : null);
+  const yearOpts = [...new Set(hits.map(yearOf).filter(Boolean))].sort((a, b) => b.localeCompare(a)).map(v => ({ v, l: v }));
+  const FACETS = [
+    { k: 'year', name: 'Year', any: 'Any year', key: yearOf, min: 1, opts: yearOpts },
+    { k: 'power', name: 'Engine', any: 'Any engine', key: u => u._power, min: 1, opts: L.powers(hits).map(p => ({ v: p.power, l: p.power })) },
+    { k: 'drive', name: 'Drivetrain', any: 'Any drive', key: u => u._drive, min: 1, opts: L.drives(hits).map(x => ({ v: x.drive, l: x.drive })) },
+    { k: 'trim', name: 'Trim', any: 'All trims', key: u => u._trimKey, min: 2, opts: L.trims(hits).map(t => ({ v: t.trim, l: t.label })) },
+    { k: 'color', name: 'Color', any: 'Any color', key: colOf, min: 2, opts: L.colors(hits).map(c => ({ v: c.color, l: c.color })) },
+    { k: 'interior', name: 'Interior', any: 'Any interior', key: intOf, min: 1, opts: intOpts },
+  ];
+  FACETS.forEach(f => { if (state[f.k] && !f.opts.some(o => o.v === state[f.k])) state[f.k] = null; });
+  const fits = (u, skip) => FACETS.every(f => f === skip || !state[f.k] || f.key(u) === state[f.k]);
+  // A pick that matches nothing with the others: keep the newest pick, drop the older ones until cars match.
+  for (const f of FACETS) {
+    if (hits.some(u => fits(u, null))) break;
+    if (state[f.k] && f.k !== state.lastFacet) state[f.k] = null;
+  }
+  const list = hits.filter(u => fits(u, null));
+  const gone = L.filter(state.gone.filter(inScope), { query: q, family: state.family }).filter(u => fits(u, null))
     .sort((a, b) => String(b._sold && b._sold.soldDate).localeCompare(String(a._sold && a._sold.soldDate)));
   const avail = list.filter(isAvail), held = list.filter(u => !isAvail(u));
   let h = '';
@@ -966,18 +1024,22 @@ function renderView() {
     (s.oldest !== null ? '<span class="stat"><b>' + s.oldest + '</b>days oldest</span>' : '') +
     (s.avg !== null ? '<span class="stat"><b>' + s.avg + '</b>days avg</span>' : '') +
     (s.aged ? '<span class="stat"><b>' + s.aged + '</b>over ' + L.AGED_ALERT + ' days</span>' : '') + '</div>';
-  if (pws.length) h += '<div class="chips" role="group" aria-label="Engine"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
-    pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${nAvail(hits, u => u._power === p.power)}</button>`).join('') + '</div>';
-  if (drs.length) h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
-    drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${nAvail(byPower, u => u._drive === x.drive)}</button>`).join('') + '</div>';
-  if (trs.length > 1) h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
-    trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${nAvail(byDrive, u => u._trimKey === t.trim)}</button>`).join('') + '</div>';
-  if (cols.length > 1) h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
-    cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${nAvail(byTrim, u => String(u.color || '').trim() === c.color)}</button>`).join('') + '</div>';
+  const anyPick = FACETS.some(f => state[f.k]);
+  const shown = avail.length ? avail : list;
+  for (const f of FACETS) {
+    if (f.opts.length < f.min) continue;
+    const ctx = hits.filter(u => fits(u, f));
+    const seen = new Set(ctx.map(f.key));
+    // Implied: no pick in this row, but the picks elsewhere leave a single value here.
+    const vals = new Set(shown.map(f.key).filter(Boolean));
+    const implied = !state[f.k] && anyPick && vals.size === 1 ? [...vals][0] : null;
+    h += `<div class="chips" role="group" aria-label="${f.name}"><button class="chip" data-f="${f.k}" data-v="" aria-pressed="${!state[f.k] && !implied}">${f.any}</button>` +
+      f.opts.map(o => `<button class="chip${seen.has(o.v) ? '' : ' off'}" data-f="${f.k}" data-v="${esc(o.v)}" aria-pressed="${state[f.k] === o.v || implied === o.v}">${esc(o.l)} · ${nAvail(ctx, u => f.key(u) === o.v)}</button>`).join('') + '</div>';
+  }
   h += '<h2>' + (salesUnchecked() ? 'In stock, not verified against sales' : 'Available') + ' · ' + avail.length + (avail.length ? ' <span style="text-transform:none;font-weight:500">(oldest first)</span>' : '') + '</h2>';
   // (v2.0, Gil 12/4) "Show first": the oldest car with a known age and no deal in the sold log or deal log
   // gets the gold border and ribbon, as on the lot-age list.
-  const firstIdx = avail.findIndex(u => u._age !== null && statusOf(u) === 'available');
+  const firstIdx = avail.findIndex(u => u._age !== null && statusOf(u) === 'available' && !u._inTransit);   // (v2.7) never a car tagged In-Transit
   h += avail.length ? '<div class="list">' + avail.map((u, i) => card(u, i === firstIdx)).join('') + '</div>' : '<div class="empty">None available' + (state.storeId === 'all' ? '' : ' at this store') + '.</div>';
   if (held.length) h += '<h2>Still in vAuto, but sold or pending · ' + held.length + '</h2><div class="list">' + held.sort(rank).map(u => card(u)).join('') + '</div>';
   if (gone.length) h += '<details class="group"><summary>Recently sold, no longer in inventory · ' + gone.length + '</summary><div class="list">' + gone.slice(0, 40).map(u => card(u)).join('') + '</div></details>';
@@ -1008,12 +1070,12 @@ function why(u) {
     return 'Sold: ' + dealLine(u) + '. Not in the sold log yet' + (u._gone ? '.' : ', and vAuto still lists it' + where + '.');
   }
   if (statusOf(u) === 'available' && u._deal) {
-    return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+    return 'In stock' + where + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. A deal on it was backed out (' + dealLine(u) + '); no other deal in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
   }
   switch (statusOf(u)) {
-    case 'unverified': return 'In stock' + where + ' per vAuto' + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. ' +
+    case 'unverified': return 'In stock' + where + ' per vAuto' + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. ' +
       (state.sold ? 'But the newest sold log is from ' + esc(D.when(state.sold.through, true)) + ', so a sale since then would not show here.' : 'But no sold log has been published, so it cannot be checked against sales: it may already be sold.');
-    case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + ' days on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
+    case 'available': return 'In stock' + where + (u._age !== null ? ', ' + u._age + (u._age === 1 ? ' day' : ' days') + ' on the lot' : '') + '. No deal on it in the sold log through ' + esc(D.when(state.sold && state.sold.through, true) || 'its last entry') + '.';
     case 'pending': return 'Pending Finance since ' + esc(d) + '. The deal may still fall through.' + (u._gone ? '' : ' vAuto still lists it' + where + '.');
     case 'onorder': return 'In the sold log as On Order (' + esc(d) + '): a customer has it.';
     case 'sold': return 'Delivered' + (d ? ' ' + esc(d) : ' (no date in the sold log)') + '.' + (u._gone ? ' No longer in inventory.' : ' vAuto still lists it' + where + '; the inventory has not caught up, or the deal came back.');
@@ -1023,7 +1085,7 @@ function why(u) {
 function script(u) {
   switch (statusOf(u)) {
     case 'unverified': return 'Confirm with the desk that it is still here before you set the appointment.';
-    case 'available': return 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
+    case 'available': return u._inTransit ? 'It shows available, but vAuto has it in transit. Check with the desk that it is here before you set the appointment.' : 'It\'s available. Set the appointment, and confirm with the desk before the customer drives in.';
     case 'pending': return 'Someone is working a deal on it. Offer a similar one below, and ask the desk whether this one may come back.';
     case 'sold': return u._gone ? 'That one has sold. Offer a similar one below.' : 'Treat it as sold: confirm with the desk before offering it, and offer a similar one below.';
     case 'onorder': return 'That one is spoken for. Offer a similar one below.';
@@ -1036,6 +1098,7 @@ function verdict(u) {
   const sim = statusOf(u) === 'available' || statusOf(u) === 'unverified' ? [] : similar(u);
   let h = `<div class="verdict ${st.cls}"><div class="head"><span class="big">${st.word}</span>${u._store ? '<span class="storechip">' + esc(u._store) + '</span>' : ''}</div>
     <div class="why">${why(u)}</div>
+    ${u._inTransit && !u._gone ? '<div class="transitnote">vAuto tags this car In-Transit. Check with the desk that it has arrived before you set an appointment.</div>' : ''}
     <div class="car"><div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))} ${esc(u._trim || '')}</div>
     <div class="meta">${esc([u._drive, u.color, u.interior ? u.interior + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).join(' · '))}</div>
     <div class="row">${idTags(u)}</div></div>
@@ -1062,27 +1125,21 @@ function card(u, first) {
     ${first ? '<span class="ribbon">Show first</span>' : ''}
     <div class="age ${u._gone ? 'unknown' : u._band}"><b>${u._age === null ? '–' : u._age}</b><span>${u._age === null ? (u._gone ? 'gone' : 'no age') : 'days'}</span></div>
     <div class="info">
-      <div class="head"><span class="pill ${st.cls}">${st.word}</span><span class="storechip">${esc(u._store || '')}</span></div>
+      <div class="head"><span class="pill ${st.cls}">${st.word}</span>${u._inTransit && !u._gone ? '<span class="pill transit">In transit · check with desk</span>' : ''}<span class="storechip">${esc(u._store || '')}</span></div>
       <div class="v">${esc([u.year, u.make, u._family].filter(Boolean).join(' '))}</div>
       ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
-      <div class="meta">${esc([u._drive, u.color, money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
+      <div class="meta">${esc([u._drive, u.color, u.interior ? String(u.interior).trim() + ' interior' : '', money(u.price), u.condition !== 'new' ? miles(u.odometer) : '', sub].filter(Boolean).join(' · '))}</div>
       <div class="row">${cond ? `<span class="tag cond">${cond}</span>` : ''}${idTags(u)}</div>
     </div></article>`;
 }
 
 /* ---------- events ---------- */
-function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; }
+function resetNarrow() { state.year = null; state.power = null; state.drive = null; state.trim = null; state.color = null; state.interior = null; }
 $('view').addEventListener('click', ev => {
-  const pw = ev.target.closest('[data-power]');
-  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; render(); return; }
-  const dv = ev.target.closest('[data-drive]');
-  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; render(); return; }
-  const co = ev.target.closest('[data-color]');
-  if (co) { state.color = co.dataset.color || null; render(); return; }
-  const tr = ev.target.closest('[data-trim]');
-  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
+  const fc = ev.target.closest('[data-f]');
+  if (fc) { usage.f++; state[fc.dataset.f] = fc.dataset.v || null; state.lastFacet = fc.dataset.f; render(); return; }
   const fam = ev.target.closest('[data-fam]');
-  if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
+  if (fam) { usage.m++; usage.st[state.storeId] = (usage.st[state.storeId] || 0) + 1; state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
   if (ev.target.closest('#back')) { state.family = null; state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); resetNarrow(); render(); return; }
   const cp = ev.target.closest('[data-copy]');
   if (cp) { const t = cp.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t)); }
@@ -1096,6 +1153,7 @@ let qt;
 $('q').addEventListener('input', () => {
   $('searchbox').classList.toggle('has', !!$('q').value);
   clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; resetNarrow(); render(); }, 150);
+  clearTimeout(usageT); usageT = setTimeout(countSearch, 1500);   // (v2.10) a search counts once the typing stops
 });
 $('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; resetNarrow(); $('searchbox').classList.remove('has'); render(); $('q').focus(); });
 $('store').addEventListener('change', () => { state.storeId = $('store').value; D.local.set('checkStore', state.storeId); resetNarrow(); render(); });

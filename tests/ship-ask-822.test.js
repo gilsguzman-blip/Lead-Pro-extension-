@@ -46,8 +46,9 @@ for (const f of BUILDS) {
   console.log(' 1. lead 2104748576: the shipping question is read:');
   check('"if y’all ship the trucks" (curly apostrophe) is their shipping question', sure(() => sb._lpShipAsk(LEAD(ASK))), ASK);
   const p = sure(() => viaPanel(LEAD(ASK)));
-  check('...and the prompt answers it: they arrange the transport company, we coordinate the pickup with the shipper',
-    /THEY ASKED ABOUT GETTING THE CAR TO THEM: "Well I wanted to know if y’all ship the trucks[^\n]*they arrange the transport company, and we coordinate the pickup with the shipper/.test(p), true);
+  // (v9.7.938) updated by design: the owner's wording, 12/22 -- we do not deliver; we coordinate with a carrier they choose
+  check('...and the prompt answers it: we do not deliver, we coordinate the pickup with a transport company they choose',
+    /THEY ASKED ABOUT GETTING THE CAR TO THEM: "Well I wanted to know if y’all ship the trucks[^\n]*we do not deliver or ship vehicles ourselves; we will gladly coordinate the pickup with a transport company they choose/.test(p), true);
   const rf = String(quiet(() => sb._lpBuildSmsRefinePrompt('Test, we can work with you on that.\nAgent', 'Subject: Ram\n\nTest,\n\nWe can work with you on that.\n\nAgent Name', LEAD(ASK))));
   check('...and the text rewrite carries it too', /━━━ THEY ASKED ABOUT GETTING THE CAR TO THEM ━━━/.test(rf), true);
   check('"whether you ship out of state", "do you ship", "y’all deliver?" are read', ['wondering whether you ship out of state', 'do you ship', 'y’all deliver?'].map(t => !!sure(() => sb._lpShipAsk(LEAD(t)))), [true, true, true]);
