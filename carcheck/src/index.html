@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Car Check</title>
 <!--
-  Lead Pro Car Check v2.10 — for BDC agents: "is this car still available?"
+  Lead Pro Car Check v2.11 — for BDC agents: "is this car still available?"
   v2.3 (Gil, 12/5): a home-screen icon that fits the phone's icon shape: the shield, with "CAR" (gold)
   over "CHECK" below it, all inside the round safe area so nothing is cut off (icon-180/192/512.png).
 
@@ -123,6 +123,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .info .meta{font-size:14px;margin-top:4px;color:var(--ink)}
 .info .row,.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:13px;background:var(--bg-3);border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;color:var(--ink)}
+.tag.web{text-decoration:none;color:var(--gold);border-color:var(--gold)}
 .tag.cond{font-weight:700;cursor:default}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .pill.available{background:var(--ok);color:var(--ok-ink)} .pill.pending,.pill.check{background:var(--pend);color:var(--pend-ink)}
@@ -396,7 +397,7 @@ window.addEventListener('resize', () => chipRows.forEach(f => f()));
 // (v2.10, Gil 12/30) Usage, counted without names: "build the usage counter without names with the dashboard".
 // One summary per session goes to the proxy when the page is hidden or closed: a random device id made up by this
 // browser, phone or computer, this version, and counts. Never what was typed, a stock number, a VIN or a customer.
-const CC_VERSION = '2.10';
+const CC_VERSION = '2.11';
 const USAGE_URL = 'https://leadpro-proxy.gilsguzman.workers.dev/ccusage';
 let usage = { o: 1, s: 0, l: 0, m: 0, f: 0, a: {}, st: {} }, lastShown = null, usageQ = '', usageT;
 function usageDid() {
@@ -614,9 +615,24 @@ function verdict(u) {
   return h;
 }
 
+// (v2.11, Gil 12/31) "a link to the website for the vehicle": the store website's own search for the stock number.
+// Nothing loads until it is tapped. The four Community sites search at /search/?q= (Gil tested T5182366 on
+// communitytoyota.com); Audi Lafayette (Dealer.com) at /all-inventory/index.htm?search= (T1031891 and P7418 each
+// found their one car, 12/31). A car no longer in inventory gets no link: the site has taken it down.
+const WEBSITE = {
+  6189: 'https://www.communitytoyota.com/search/?q=',
+  6190: 'https://www.communitykia.com/search/?q=',
+  6191: 'https://www.mycommunityhonda.com/search/?q=',
+  24399: 'https://www.communityhondalafayette.com/search/?q=',
+  21135: 'https://www.audilafayette.com/all-inventory/index.htm?search=',
+};
+function webLink(u) {
+  const base = !u._gone && u.stock && WEBSITE[u._storeId];
+  return base ? `<a class="tag web" href="${esc(base + encodeURIComponent(String(u.stock).trim()))}" target="_blank" rel="noopener">Website ↗</a>` : '';
+}
 function idTags(u) {
   return (u.stock ? `<button class="tag" data-copy="${esc(u.stock)}">Stock ${esc(u.stock)}</button>` : '') +
-         (u.vin ? `<button class="tag" data-copy="${esc(u.vin)}">VIN …${esc(String(u.vin).slice(-8))}</button>` : '');
+         (u.vin ? `<button class="tag" data-copy="${esc(u.vin)}">VIN …${esc(String(u.vin).slice(-8))}</button>` : '') + webLink(u);
 }
 
 function card(u, first) {
