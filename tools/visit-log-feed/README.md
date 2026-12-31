@@ -123,3 +123,21 @@ NAME, Cell or Email, Appt Made, APPT, SHOW, SOLD, Sold Count, Sale Date, Year, M
 which one is missing.
 
 Tests: `node tests/visit-log-feed.test.js` (also part of `tests/run-all.sh`).
+
+## Lead Source ROI report → Total Leads (v1.9)
+
+The same script also reads the VinSolutions **Lead Source ROI** report (columns Dealer, Lead Type,
+Inventory Type, Good Leads) when it arrives at the same Gmail account. It fills **Total Leads**
+(column AA) in the store grid at the top of the Master Group sheet's month tab (DEC26, JAN27, ...),
+under each store: the New, Used and Phone rows.
+
+| Row | Counted from the report |
+|---|---|
+| **Phone** | every Phone lead, whatever the inventory type |
+| **Used** | Used + Certified |
+| **New** | New + Unknown. **Honda Lafayette**'s Unknown is split half New, half Used (an odd one goes to New). |
+
+The report is month to date, so each new one overwrites the last. The tab is picked by the month the
+email was sent. The script's account needs edit access to the Master sheet; `MASTER_ID` in Script
+properties points it at another sheet. After installing v1.9, run `rereadOtherReports()` once so a lead
+report that came in earlier (and was skipped as "not a visit report") is read.

@@ -266,6 +266,33 @@ check('the same report read twice changes nothing the second time', F.planVisits
   check('...no dropdown on the tab: the report name is used as is', F.vlSalesName('Kevin Aviles', null), 'Kevin Aviles');
 }
 
+// ---- (v1.9) Lead Source ROI report -> Total Leads ----
+{
+  const LH = ['Dealer', 'Lead Type', 'Inventory Type', 'Good Leads', 'Sold in Timeframe', 'Appts Set', 'Appts Shown', 'Total Gross'];
+  const rep = [[''], LH,
+    ['Community Toyota', '', '', 30, 0, 0, 0, 0], ['Community Toyota', 'Internet', '', 24, 0, 0, 0, 0],
+    ['Community Toyota', 'Internet', 'New', 10, 0, 0, 0, 0], ['Community Toyota', 'Internet', 'Unknown', 5, 0, 0, 0, 0],
+    ['Community Toyota', 'Internet', 'Used', 6, 0, 0, 0, 0], ['Community Toyota', 'Internet', 'Certified', 3, 0, 0, 0, 0],
+    ['Community Toyota', 'Phone', '', 6, 0, 0, 0, 0], ['Community Toyota', 'Phone', 'New', 4, 0, 0, 0, 0], ['Community Toyota', 'Phone', 'Unknown', 2, 0, 0, 0, 0],
+    ['Community Honda Lafayette', 'Internet', 'New', 20, 0, 0, 0, 0], ['Community Honda Lafayette', 'Internet', 'Unknown', 7, 0, 0, 0, 0],
+    ['Community Honda Lafayette', 'Internet', 'Certified', 2, 0, 0, 0, 0], ['Community Honda Lafayette', 'Phone', 'Used', 3, 0, 0, 0, 0],
+    ['TOTAL', '', '', 99, 0, 0, 0, 0]];
+  check('a lead report is recognized, a visit log is not', [F.isLeadReport(rep), F.isLeadReport([VH])], [true, false]);
+  const L = F.parseLeadReport(rep);
+  check('Toyota: certified is used, unknown is new, phone is every phone lead, subtotals skipped', L.T, { new: 15, used: 9, phone: 6 });
+  check('Lafayette: unknown split in half, the odd one to new', L.L, { new: 24, used: 5, phone: 3 });
+  const grid = [['', 'Total Leads'], ['Toyota', ''], ['Toyota New', ''], ['Toyota Used', ''], ['Phone', ''], ['Honda Lafayette', ''], ['Lafayette New', ''], ['Lafayette Used', ''], ['Phone', '']];
+  const sets = [];
+  const sh = { getRange: (r, c, nr) => nr ? { getValues: () => Array.from({ length: 40 }, (_, i) => grid[i] || ['', '']) } : { setValue: v => { sets.push([r, c, v]); grid[r - 1][1] = v; } }, getProtections: () => [] };
+  const ss = { getSheetByName: t => (t === 'DEC26' ? sh : null) };
+  const vm = require('vm'), ctx = { module: { exports: {} }, SpreadsheetApp: { ProtectionType: { RANGE: 'r', SHEET: 's' } }, Session: { getEffectiveUser: () => ({ getEmail: () => 'x' }) }, Logger: { log() {} } };
+  vm.createContext(ctx); vm.runInContext(gs, ctx);
+  ctx.module.exports.applyLeads(ss, 'DEC26', L, false);
+  check('written under each store: New, Used, Phone in column AA', sets.map(x => x[0] + ':' + x[1] + '=' + x[2]), ['3:27=15', '4:27=9', '5:27=6', '7:27=24', '8:27=5', '9:27=3']);
+  check('the same report again writes nothing', ctx.module.exports.applyLeads(ss, 'DEC26', L, false).log[0], 'DEC26 Total Leads: already up to date');
+  check('no JAN27 tab yet: reported, nothing written', ctx.module.exports.applyLeads(ss, 'JAN27', L, false).problems.length, 1);
+}
+
 // ---- American spelling in what Gil reads ----
 check('no British spellings', /\b(colour|grey|favourite|centre|organis|recognis|cancelled|labelled|apologis)/i.test(gs), false);
 

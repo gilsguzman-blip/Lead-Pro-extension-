@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.9 (the Lead Source ROI report fills Total Leads on the Master month tab); v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -39,9 +39,18 @@
  *                    reportscheduler@motosnap.com, motosnap.com.
  *   ALERT_EMAIL      where the summary and problems go. Default: this account.
  *   SUMMARY          "off" to email only problems, not the list of updates.
+ *   MASTER_ID        (v1.9) the Master Group sheet whose Total Leads the lead report fills.
+ *
+ * (v1.9, 12/31) The VinSolutions "Lead Source ROI" report (Dealer / Lead Type / Inventory Type /
+ * Good Leads), emailed to the same account, fills Total Leads in the store grid at the top of
+ * the Master's month tab (DEC26, JAN27, ...): each store's New, Used and Phone rows.
+ *   Phone  = every Phone lead.          Used = Used + Certified (internet and other types).
+ *   New    = New, plus Unknown inventory. Honda Lafayette's Unknown is split half New, half Used
+ *            (an odd one goes to New). The report is month to date, so the newest one wins.
  */
 
-var VL_VERSION = '1.8';
+var VL_VERSION = '1.9';
+var DEFAULT_MASTER_ID = '1luv7UR5I0KPo7fJmvT6lpRiSv0moBF2BP1UI2QN4fgQ';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
 var VL_LABEL = 'LP visit log';
@@ -123,6 +132,63 @@ function vlNewUsed(v) {
 function vlDayBefore(x) {
   var d = new Date(Date.UTC(x.y, x.m - 1, x.d) - 864e5);
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+
+// ---- (v1.9) Lead Source ROI report -> Total Leads in the Master store grid ----
+var VL_GRID_LABEL = { T: 'Toyota', H: 'Honda', K: 'Kia', L: 'Honda Lafayette', A: 'Audi Lafayette' };
+function _vlLeadHeader(values) {
+  for (var i = 0; i < Math.min(values.length, 15); i++) {
+    var c = {};
+    (values[i] || []).forEach(function (h, j) { var k = _vlKey(h); if (k && !(k in c)) c[k] = j; });
+    if ('dealer' in c && 'lead type' in c && 'inventory type' in c && 'good leads' in c) return { row: i, col: c };
+  }
+  return null;
+}
+function isLeadReport(values) { return !!(values && values.length && _vlLeadHeader(values)); }
+/** {T: {new, used, phone}, ...} from the report's detail rows (subtotal rows are skipped). */
+function parseLeadReport(values) {
+  var h = _vlLeadHeader(values), c = h.col, acc = {};
+  for (var i = h.row + 1; i < values.length; i++) {
+    var r = values[i] || [], letter = vlStoreLetter(r[c.dealer]);
+    var type = _vlKey(r[c['lead type']]), inv = _vlKey(r[c['inventory type']]), n = Number(r[c['good leads']]) || 0;
+    if (!letter || !type || !inv) continue;   // TOTAL, a store's subtotal, a lead type's subtotal
+    var a = acc[letter] || (acc[letter] = { new: 0, used: 0, phone: 0, unknown: 0 });
+    if (type === 'phone') a.phone += n;
+    else if (/^(used|certified|cpo|pre[- ]?owned)/.test(inv)) a.used += n;
+    else if (inv === 'new') a.new += n;
+    else a.unknown += n;
+  }
+  Object.keys(acc).forEach(function (L) {
+    var a = acc[L];
+    if (L === 'L') { var half = Math.floor(a.unknown / 2); a.used += half; a.new += a.unknown - half; }
+    else a.new += a.unknown;
+    delete a.unknown;
+  });
+  return acc;
+}
+/** Writes into column AA (Total Leads) under each store's row in column Z. */
+function applyLeads(ss, tab, leads, dry) {
+  var out = { log: [], problems: [] }, sh = ss.getSheetByName(tab);
+  if (!sh) { out.problems.push('No ' + tab + ' tab on the Master sheet yet: Total Leads not filled.'); return out; }
+  var z = sh.getRange(1, 26, 40, 2).getValues(), labels = z.map(function (r) { return _vlKey(r[0]); }), wrote = [];
+  var locks = dry ? [] : _vlLocks(sh);
+  Object.keys(VL_GRID_LABEL).forEach(function (L) {
+    if (!leads[L]) return;
+    var r = labels.indexOf(_vlKey(VL_GRID_LABEL[L]));
+    if (r < 0 || !/new/.test(labels[r + 1]) || !/used/.test(labels[r + 2]) || !/phone/.test(labels[r + 3])) {
+      out.problems.push(tab + ': could not find the ' + VL_GRID_LABEL[L] + ' / New / Used / Phone rows in column Z.'); return;
+    }
+    [leads[L].new, leads[L].used, leads[L].phone].forEach(function (v, k) {
+      var row = r + 2 + k;   // 1-based sheet row of New, Used, Phone
+      if (Number(z[row - 1][1]) === v && z[row - 1][1] !== '') return;
+      if (locks.some(function (x) { return row >= x.r1 && row <= x.r2 && 27 >= x.c1 && 27 <= x.c2; })) { out.problems.push(tab + ' AA' + row + ' is locked for ' + _vlWho() + '.'); return; }
+      if (!dry) sh.getRange(row, 27).setValue(v);
+      wrote.push('AA' + row + '=' + v);
+    });
+    out.log.push('  ' + VL_GRID_LABEL[L] + ': New ' + leads[L].new + ', Used ' + leads[L].used + ', Phone ' + leads[L].phone);
+  });
+  out.log.unshift(tab + ' Total Leads: ' + (wrote.length ? wrote.length + ' cells ' + (dry ? 'to write' : 'written') : 'already up to date'));
+  return out;
 }
 
 /** The report's rows as visits. Rows without a customer or a date are dropped. */
@@ -401,6 +467,14 @@ function setup() {
 function dryRun() { return _vlProcess(true); }
 
 /** Forget the emails already read in the last 7 days, so the next run reads them again (safe: only blanks are filled). */
+// (v1.9) Opens the non-visit emails of the last 7 days again (sold logs, lead reports), so a lead
+// report that arrived before v1.9 was installed is read. Run once after installing v1.9.
+function rereadOtherReports() {
+  var seen = _vlSeen(), n = 0;
+  Object.keys(seen).forEach(function (id) { if (seen[id] === 'other') { delete seen[id]; n++; } });
+  _vlSaveSeen(seen);
+  Logger.log(n + ' non-visit emails will be opened again on the next run (or by dryRun now).');
+}
 function rereadAll() {
   PropertiesService.getScriptProperties().setProperty('VL_SEEN', '{}');
   Logger.log('Every visit report from the last 7 days will be read again on the next run (or by dryRun now).');
@@ -430,10 +504,11 @@ function _vlProcess(dry) {
     var m = x.m;
     var files = m.getAttachments().filter(function (a) { return /\.(csv|xlsx?)$/i.test(a.getName()); });
     if (!files.length) return;
-    var visits = null, name = '';
+    var visits = null, name = '', leads = null;
     files.some(function (a) {
       try {
         var values = /\.csv$/i.test(a.getName()) ? Utilities.parseCsv(a.copyBlob().getDataAsString()) : _vlValuesFromExcel(a, tz);
+        if (isLeadReport(values)) { leads = parseLeadReport(values); name = a.getName(); return true; }
         if (!isVisitLog(values)) return false;
         visits = parseVisits(values, ymdOf); name = a.getName(); return true;
       } catch (e) { log.push('ERROR reading ' + a.getName() + ': ' + e.message); return false; }
@@ -442,6 +517,20 @@ function _vlProcess(dry) {
     // its Excel file is not converted again every 30 minutes.
     // (v1.3) Remembered by dryRun too (it writes nothing to the sheet): the sold logs come from
     // the same sender, and opening each one again on every dryRun took minutes.
+    if (leads) {
+      // (v1.9) Month to date: the month the email was sent in (the newest report is read last).
+      if (!vlSenderAllowed(m.getFrom(), senders)) { log.push('SKIPPED lead report (sender not allowed): ' + m.getFrom()); if (!dry) seen[m.getId()] = 'skipped'; return; }
+      var tab = vlTabName(ymdOf(m.getDate())), master = SpreadsheetApp.openById(_vlProp('MASTER_ID') || DEFAULT_MASTER_ID);
+      log.push(name + ': lead report, ' + Utilities.formatDate(m.getDate(), tz, 'M/d h:mm a'));
+      var lr = applyLeads(master, tab, leads, dry);
+      log = log.concat(lr.log, lr.problems.map(function (p) { return '  CHECK ' + p; }));
+      if (!dry) {
+        seen[m.getId()] = 'leads'; x.t.addLabel(_vlGmailLabel());
+        var told = _vlTold(), fresh = lr.problems.filter(function (p) { return !told['lead|' + p]; });
+        if (fresh.length) { _vlAlert('Lead report: ' + fresh.length + ' to check', fresh.join('\n\n')); fresh.forEach(function (p) { told['lead|' + p] = Date.now(); }); _vlSaveTold(told); }
+      }
+      return;
+    }
     if (!visits) { log.push('Not a visit report, ignored: ' + m.getSubject()); seen[m.getId()] = 'other'; return; }
     if (!vlSenderAllowed(m.getFrom(), senders)) {
       log.push('SKIPPED (sender not allowed): ' + m.getFrom() + ' | ' + m.getSubject());
@@ -599,4 +688,4 @@ function _vlAlert(subject, body) {
 }
 
 // For node tests only; Apps Script ignores this.
-if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, vlStoreLetter: vlStoreLetter, vlNewUsed: vlNewUsed, vlDayBefore: vlDayBefore, vlSalesName: vlSalesName, applyVisits: applyVisits };
+if (typeof module !== 'undefined') module.exports = { vlHeader: vlHeader, isVisitLog: isVisitLog, vlPhone: vlPhone, vlWords: vlWords, vlDate: vlDate, vlRank: vlRank, parseVisits: parseVisits, vlSheetCols: vlSheetCols, planVisits: planVisits, vlTabName: vlTabName, vlByTab: vlByTab, vlSenderAllowed: vlSenderAllowed, vlSearchQuery: vlSearchQuery, vlStoreLetter: vlStoreLetter, vlNewUsed: vlNewUsed, vlDayBefore: vlDayBefore, vlSalesName: vlSalesName, isLeadReport: isLeadReport, parseLeadReport: parseLeadReport, applyLeads: applyLeads, applyVisits: applyVisits };
