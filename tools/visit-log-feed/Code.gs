@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.9 (the Lead Source ROI report fills Total Leads on the Master month tab); v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.9.1 (no access to the Master is reported, not a crash); v1.9 (the Lead Source ROI report fills Total Leads on the Master month tab); v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -49,7 +49,7 @@
  *            (an odd one goes to New). The report is month to date, so the newest one wins.
  */
 
-var VL_VERSION = '1.9';
+var VL_VERSION = '1.9.1';
 var DEFAULT_MASTER_ID = '1luv7UR5I0KPo7fJmvT6lpRiSv0moBF2BP1UI2QN4fgQ';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
@@ -520,8 +520,17 @@ function _vlProcess(dry) {
     if (leads) {
       // (v1.9) Month to date: the month the email was sent in (the newest report is read last).
       if (!vlSenderAllowed(m.getFrom(), senders)) { log.push('SKIPPED lead report (sender not allowed): ' + m.getFrom()); if (!dry) seen[m.getId()] = 'skipped'; return; }
-      var tab = vlTabName(ymdOf(m.getDate())), master = SpreadsheetApp.openById(_vlProp('MASTER_ID') || DEFAULT_MASTER_ID);
+      var tab = vlTabName(ymdOf(m.getDate())), master = null;
       log.push(name + ': lead report, ' + Utilities.formatDate(m.getDate(), tz, 'M/d h:mm a'));
+      // (v1.9.1) The Master not shared with this account stopped the whole run, visit reports too.
+      // Now it is reported once and the report is tried again on every run until it is shared.
+      try { master = SpreadsheetApp.openById(_vlProp('MASTER_ID') || DEFAULT_MASTER_ID); }
+      catch (eM) {
+        var why = 'The Master Group sheet could not be opened by ' + _vlWho() + ' (' + eM.message + '). Share it with this account as an Editor; the lead report is read again on every run until then.';
+        log.push('  CHECK ' + why);
+        if (!dry) { var t0 = _vlTold(); if (!t0['lead|noaccess']) { _vlAlert('Lead report: no access to the Master sheet', why); t0['lead|noaccess'] = Date.now(); _vlSaveTold(t0); } }
+        return;
+      }
       var lr = applyLeads(master, tab, leads, dry);
       log = log.concat(lr.log, lr.problems.map(function (p) { return '  CHECK ' + p; }));
       if (!dry) {
