@@ -34,7 +34,7 @@ const ccText = cc.filter(f => /\.(html|js|css|webmanifest)$/.test(f)).concat(ccS
 check('Lot Age never links to or loads Car Check', /carcheck|check\.html|Car Check/i.test(lotText), false);
 check('Car Check never links to or loads Lot Age', /lotage\/|\.\.\/|href="\.\/"[^>]*>Lot Age|app\.css|lotage\.pages/i.test(ccText), false);
 check('Car Check has every file it loads in its own folder',
-  [...read('carcheck/index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]).filter(f => f !== './').every(f => cc.includes(f)), true);
+  [...read('carcheck/index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]).filter(f => f !== './' && !/^\$\{/.test(f)).every(f => cc.includes(f)), true);   // (v2.11) a built link (the store website) is not a file
 check('Car Check offline cache lists only its own files',
   JSON.parse(read('carcheck/sw.js').match(/const SHELL = (\[[^\]]*\])/)[1].replace(/'/g, '"')).filter(f => f !== './').every(f => cc.includes(f)), true);
 const cacheName = f => (read(f).match(/const CACHE = '([^']+)'/) || [])[1];
@@ -53,6 +53,9 @@ check('no sold log (or one over 2 days old): never a plain "Available" (11/30: P
 check('alternatives follow the store-sharing rule (Altima at Honda Baytown offered an Audi Lafayette car, 11/30)', /L\.canOffer\(from, x\._storeId, kind\)/.test(built), true);
 check('Car Check search narrows by engine, drive, trim, color and interior like Lot Age (11/30)', ["name: 'Year'", "name: 'Engine'", "name: 'Drivetrain'", "name: 'Trim'", "name: 'Color'", "name: 'Interior'", 'aria-label="${f.name}"', 'data-f="${f.k}"'].every(t => built.includes(t)), true);
 // (v2.8, Gil 12/28) picking a trim updates Engine and Drive: each row counts what the other picks leave, and a row they narrow to one value lights it
+// (v2.11, Gil 12/31) the store website's own search for the stock number, on every card still in inventory
+check('Car Check cards link to the store website by stock number (Community sites /search/?q=, Audi /all-inventory/index.htm?search=)',
+  [/6189: 'https:\/\/www\.communitytoyota\.com\/search\/\?q='/.test(built), /21135: 'https:\/\/www\.audilafayette\.com\/all-inventory\/index\.htm\?search='/.test(built), /const base = !u\._gone && u\.stock && WEBSITE\[u\._storeId\]/.test(built), /target="_blank" rel="noopener">Website ↗<\/a>/.test(built)], [true, true, true, true]);
 check('Car Check rows work together: counts from the other picks, a single remaining value lit, a conflicting pick drops the older ones',
   [/const ctx = hits\.filter\(u => fits\(u, f\)\)/.test(built), /const implied = !state\[f\.k\] && anyPick && vals\.size === 1/.test(built), /state\[f\.k\] === o\.v \|\| implied === o\.v/.test(built), /f\.k !== state\.lastFacet/.test(built)], [true, true, true, true]);
 check('button counts count AVAILABLE cars, matching the list ("EX-L · 11" over 10 available)', /const nAvail = \(arr, f\) => arr\.filter\(u => f\(u\) && isAvail\(u\)\)\.length;/.test(built), true);
