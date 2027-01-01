@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lot Age</title>
+<!--
+  Lead Pro Lot Age v2.2 — a phone web app (installable from the browser) that shows a
+  salesperson every in-stock unit of a model, OLDEST FIRST, so the aged unit is the one
+  shown first. Reads the same per-store inventory blob the extension uses (GET /inventory,
+  published by the Data Tool from the vAuto export). Logic lives in lot-core.js (tested by
+  tests/lotage-core.test.js).
+
+  v1.5 (Gil, 11/30): NO LICENSE KEY. "I don't want to be bothered with rolling out keys to the
+  salespeople." GET /inventory never required one; the key screen was the only gate. First open
+  asks for the store once (remembered on the phone); the header changes it any time. Lead Pro
+  branding: palette, shield logo, home-screen icon.
+  v1.9 (Gil, 12/3): its own home-screen icon, so it is not mistaken for the BDC car-lookup app: the shield
+  with a gold clock and a gold "LOT AGE" banner (icon-180/192/512.png).
+
+  Customer fit first: oldest-first only orders the cars that already match what the customer
+  asked for (model, trim words, color). It never suggests a different car.
+-->
+<meta name="theme-color" content="#0d1625">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lot Age">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- FIRST OPEN: pick your store (no key) -->
+<section id="welcome" class="welcome" hidden>
+  <span class="lplogo" role="img" aria-label="Lead Pro"></span>
+  <h1><span>Lead Pro</span> Lot Age</h1>
+  <p>Every unit of a model, oldest first. Pick your store:</p>
+  <div class="storepick" id="storepick"></div>
+</section>
+
+<!-- MAIN -->
+<section id="main" hidden>
+  <header>
+    <div class="wrap" style="padding-bottom:0">
+      <div class="bar">
+        <div class="brand"><span class="lplogo" aria-hidden="true"></span><div><div class="t1">LEAD PRO</div><div class="t2">Lot Age</div></div></div>
+        <select class="store" id="store" aria-label="Store"></select>
+        <button class="iconbtn" id="refresh" aria-label="Refresh inventory" title="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+      <div class="asof" id="asof"></div>
+      <div class="seg" role="group" aria-label="Condition">
+        <button data-cond="new" aria-pressed="true">New</button>
+        <button data-cond="used" aria-pressed="false">Used / CPO</button>
+        <button data-cond="all" aria-pressed="false">All</button>
+      </div>
+      <div class="search" id="searchbox">
+        <input id="q" type="search" placeholder="Model, trim, color, stock # or VIN" autocomplete="off" enterkeyhint="search">
+        <button class="clear" id="qclear" aria-label="Clear search">×</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="view"></div>
+    <div class="foot"><b>LEAD PRO</b> · Lot Age</div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lot-core.js"></script>
+<script src="lot-data.js"></script>
+<script>
+(function () {
+'use strict';
+const L = window.LotCore;
+const $ = id => document.getElementById(id);
+
+// localStorage is a convenience only; every read/write is guarded.
+const store = {
+  get(k) { try { const v = localStorage.getItem('lotage:' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('lotage:' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('lotage:' + k); } catch (e) {} },
+};
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => Number.isFinite(n) ? '$' + n.toLocaleString('en-US') : '';
+const miles = n => Number.isFinite(n) ? n.toLocaleString('en-US') + ' mi' : '';
+
+const state = {
+  storeId: store.get('storeId') || null,       // null until picked on first open
+  cond: store.get('cond') || 'new',
+  family: null, power: null, drive: null, trim: null, color: null, query: '',
+  data: null,                                  // prepared inventory
+  source: '',                                  // 'live' | 'cache'
+};
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1600); }
+
+function fillStores(sel) {
+  sel.innerHTML = L.STORES.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+  sel.value = state.storeId;
+}
+
+/* ---------- first open: pick your store ---------- */
+function showWelcome() {
+  $('main').hidden = true; $('welcome').hidden = false;
+  $('storepick').innerHTML = L.STORES.map(s => `<button data-store="${s.id}">${esc(s.label)}<span>›</span></button>`).join('');
+}
+$('storepick').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-store]'); if (!b) return;
+  state.storeId = b.dataset.store; store.set('storeId', state.storeId);
+  store.del('session');                        // a key saved by v1.4 or earlier is no longer used
+  showMain();
+});
+
+/* ---------- inventory ---------- */
+// (v1.2) The sold log loads beside the store; when it arrives the list is rebuilt without the
+// cars it says are sold or on order. Without it (not yet published, offline with no saved copy)
+// Lot Age works exactly as before.
+// (v1.4) The store deal log loads the same way: a car on it is sold unless Backed Out.
+async function loadSold(force) {
+  const [r, d] = await Promise.all([LotData.blob(L.SOLDLOG_ID, force), LotData.blob(L.DEALLOG_ID, force)]);
+  if (r.inventory) state.sold = L.soldMap(r.inventory);
+  if (d.inventory) state.deals = L.dealMap(d.inventory);
+  if ((r.inventory || d.inventory) && state.raw) use(state.raw, state.source, state.fetchedAt);
+}
+
+async function load(force) {
+  loadSold(force);
+  const id = state.storeId;
+  const cached = store.get('inv:' + id);
+  if (cached && !state.data) use(cached.inventory, 'cache', cached.fetchedAt);
+  if (!state.data) $('view').innerHTML = '<div class="msg">Loading inventory…</div>';
+  try {
+    const since = !force && cached && cached.version ? '&since=' + encodeURIComponent(cached.version) : '';
+    const r = await fetch(LotData.API + '/inventory?dealer=' + encodeURIComponent(id) + since, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (id !== state.storeId) return;          // store changed while loading
+    if (j.unchanged && cached) { cached.fetchedAt = Date.now(); store.set('inv:' + id, cached); use(cached.inventory, 'live', cached.fetchedAt); return; }
+    if (!j.inventory) { state.data = null; $('view').innerHTML = '<div class="empty">No inventory has been published for this store yet.</div>'; $('asof').textContent = ''; return; }
+    const rec = { version: j.version || null, inventory: j.inventory, fetchedAt: Date.now() };
+    store.set('inv:' + id, rec);
+    use(rec.inventory, 'live', rec.fetchedAt);
+    if (force) toast('Inventory updated');
+  } catch (e) {
+    if (id !== state.storeId) return;
+    if (state.data) { state.source = 'cache'; renderAsOf(); toast('Offline: showing saved inventory'); }
+    else $('view').innerHTML = '<div class="msg err">Could not load inventory. Check your connection and tap refresh.</div>';
+  }
+}
+
+function use(inventory, source, fetchedAt) {
+  state.raw = inventory;
+  if (!state.sold) { const c = LotData.cached(L.SOLDLOG_ID); if (c) state.sold = L.soldMap(c); }
+  if (!state.deals) { const c = LotData.cached(L.DEALLOG_ID); if (c) state.deals = L.dealMap(c); }
+  state.data = L.prepare(inventory, L.todayISO(), state.sold, state.deals, state.storeId);
+  state.source = source; state.fetchedAt = fetchedAt;
+  renderAsOf(); render();
+}
+
+function renderAsOf() {
+  const el = $('asof');
+  if (!state.data) { el.textContent = ''; return; }
+  const g = state.data.generated;
+  const old = g ? L.daysBetween(g, L.todayISO()) : null;
+  let t = g ? 'vAuto export from ' + new Date(g + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Export date unknown';
+  if (old !== null) t += old <= 0 ? ' (today)' : old === 1 ? ' (yesterday)' : ' (' + old + ' days ago)';
+  t += ' · ' + state.data.units.length + ' units';
+  if (state.source === 'cache') t += ' · saved copy';
+  const gone = state.data.units.filter(u => u._avail === 'sold' || u._avail === 'onorder').length;
+  if (state.sold || state.deals) t += ' · sold log through ' + (state.sold ? LotData.when(state.sold.through, true) : 'n/a') + (gone ? ' (' + gone + ' sold hidden)' : '');
+  el.textContent = t;
+  el.classList.toggle('stale', old !== null && old >= 2);
+  if (old !== null && old >= 2) el.textContent += ' · some units may have sold';
+}
+
+/* ---------- render ---------- */
+// (11/30) A button row wider than the screen: with a mouse there was no way to reach the
+// buttons past the edge (the scroll bar was hidden). Each row gets gold arrows at the ends (shown
+// only when there is more that way), a thin scroll bar, and the mouse wheel scrolls it sideways.
+// A picked button far down the row stays in view after the list redraws.
+const chipRows = [];
+function enhanceChips(root) {
+  chipRows.length = 0;
+  root.querySelectorAll('.chips').forEach(row => {
+    const wrap = document.createElement('div'); wrap.className = 'chipwrap';
+    row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+    const arrow = dir => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chiparrow ' + dir;
+      b.setAttribute('aria-label', dir === 'left' ? 'Show earlier choices' : 'Show more choices');
+      b.textContent = dir === 'left' ? '\u2039' : '\u203A';
+      b.addEventListener('click', () => row.scrollBy({ left: (dir === 'left' ? -1 : 1) * Math.max(160, row.clientWidth * 0.7), behavior: 'smooth' }));
+      wrap.appendChild(b); return b;
+    };
+    const bl = arrow('left'), br = arrow('right');
+    const update = () => { const max = row.scrollWidth - row.clientWidth; bl.hidden = row.scrollLeft <= 4; br.hidden = max <= 4 || row.scrollLeft >= max - 4; };
+    row.addEventListener('scroll', update, { passive: true });
+    row.addEventListener('wheel', e => {
+      if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      row.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    const sel = row.querySelector('[aria-pressed="true"]');
+    if (sel && sel.offsetLeft + sel.offsetWidth > row.clientWidth - 40) row.scrollLeft = sel.offsetLeft - 48;
+    update(); chipRows.push(update);
+  });
+}
+window.addEventListener('resize', () => chipRows.forEach(f => f()));
+
+function render() { renderView(); enhanceChips($('view')); }
+function renderView() {
+  const v = $('view');
+  if (!state.data) return;
+  const units = state.data.units.filter(u => u._avail !== 'sold' && u._avail !== 'onorder');
+  const q = state.query.trim();
+
+  // Home: model families (no model picked, no search).
+  if (!state.family && !q) {
+    const fams = L.families(units, state.cond);
+    if (!fams.length) { v.innerHTML = '<div class="empty">No ' + (state.cond === 'all' ? '' : state.cond === 'new' ? 'new ' : 'used ') + 'units in this export.</div>'; return; }
+    v.innerHTML = '<h2>Pick a model</h2><div class="grid">' + fams.map(f =>
+      `<button class="fam" data-fam="${esc(f.family)}"><b>${esc(f.family)}</b><span>${f.count} in stock${f.oldest !== null ? ' · oldest ' + f.oldest + 'd' : ''}</span></button>`
+    ).join('') + '</div>';
+    return;
+  }
+
+  // (v1.1) Narrowing order: model/search -> powertrain -> trim -> color. Each chip row is built
+  // from what the rows above it left, so every chip shown has at least one car behind it.
+  const base = L.filter(units, { condition: state.cond, family: state.family, query: q });
+  const pws = L.powers(base);
+  if (state.power && !pws.some(p => p.power === state.power)) state.power = null;
+  const byPower = state.power ? base.filter(u => u._power === state.power) : base;
+  // (v1.8, Gil 12/3) drivetrain. (v2.0, Gil 12/4) the row shows whenever a drivetrain is known, even one. (v2.1) so does Engine
+  const drs = L.drives(byPower);
+  if (state.drive && !drs.some(x => x.drive === state.drive)) state.drive = null;
+  const byDrive = state.drive ? byPower.filter(u => u._drive === state.drive) : byPower;
+  const trs = L.trims(byDrive);
+  if (state.trim && !trs.some(t => t.trim === state.trim)) state.trim = null;
+  const byTrim = state.trim ? byDrive.filter(u => u._trimKey === state.trim) : byDrive;
+  const cols = L.colors(byTrim);
+  if (state.color && !cols.some(c => c.color === state.color)) state.color = null;
+  const list = state.color ? byTrim.filter(u => String(u.color || '').trim() === state.color) : byTrim;
+  const s = L.summary(list);
+
+  let h = '<div class="crumb"><button id="back">‹ Models</button><span class="t">' + esc(state.family || 'Search results') + '</span></div>';
+  h += '<div class="stats"><span class="stat"><b>' + s.count + '</b>in stock</span>' +
+       (s.oldest !== null ? '<span class="stat"><b>' + s.oldest + '</b>days oldest</span>' : '') +
+       (s.avg !== null ? '<span class="stat"><b>' + s.avg + '</b>days avg</span>' : '') +
+       (s.aged ? '<span class="stat"><b>' + s.aged + '</b>over ' + L.AGED_ALERT + ' days</span>' : '') + '</div>';
+  if (pws.length) {
+    h += '<div class="chips" role="group" aria-label="Powertrain"><button class="chip" data-power="" aria-pressed="' + (!state.power) + '">Any engine</button>' +
+      pws.map(p => `<button class="chip" data-power="${esc(p.power)}" aria-pressed="${state.power === p.power}">${esc(p.power)} · ${p.count}</button>`).join('') + '</div>';
+  }
+  if (drs.length) {
+    h += '<div class="chips" role="group" aria-label="Drivetrain"><button class="chip" data-drive="" aria-pressed="' + (!state.drive) + '">Any drive</button>' +
+      drs.map(x => `<button class="chip" data-drive="${esc(x.drive)}" aria-pressed="${state.drive === x.drive}">${esc(x.drive)} · ${x.count}</button>`).join('') + '</div>';
+  }
+  if (trs.length > 1) {
+    h += '<div class="chips" role="group" aria-label="Trim"><button class="chip" data-trim="" aria-pressed="' + (!state.trim) + '">All trims</button>' +
+      trs.map(t => `<button class="chip" data-trim="${esc(t.trim)}" aria-pressed="${state.trim === t.trim}">${esc(t.label)} · ${t.count}</button>`).join('') + '</div>';
+  }
+  if (cols.length > 1) {
+    h += '<div class="chips" role="group" aria-label="Color"><button class="chip" data-color="" aria-pressed="' + (!state.color) + '">Any color</button>' +
+      cols.map(c => `<button class="chip" data-color="${esc(c.color)}" aria-pressed="${state.color === c.color}">${esc(c.color)} · ${c.count}</button>`).join('') + '</div>';
+  }
+  if (!list.length) {
+    h += '<div class="empty">Nothing matches. Try fewer words, another color, or "All".</div>';
+  } else {
+    // "Show first" goes to the oldest car nobody has a deal on.
+    const firstIdx = list.findIndex(u => u._age !== null && u._avail === 'available');
+    h += '<div class="list">' + list.map((u, i) => card(u, i === firstIdx)).join('') + '</div>';
+  }
+  v.innerHTML = h;
+}
+
+function card(u, first) {
+  const age = u._age;
+  const cond = u.condition === 'cpo' ? 'CPO' : u.condition === 'used' ? 'Used' : 'New';
+  const title = [u.year, u.make, u._family].filter(Boolean).join(' ');
+  const colorLine = [u.color, u.interior ? u.interior + ' interior' : ''].filter(Boolean).join(' · ');
+  const vinTail = u.vin ? String(u.vin).slice(-8) : '';
+  return `<article class="unit ${first ? 'first ' + u._band : ''}">
+    ${first ? '<span class="ribbon">Show first</span>' : ''}
+    <div class="age ${u._band}"><b>${age === null ? '?' : age}</b><span>${age === null ? 'no age' : age === 1 ? 'day' : 'days'}</span></div>
+    <div class="info">
+      <div class="v">${esc(title)}</div>
+      ${u._trim ? `<div class="tr">${esc(u._trim)}</div>` : ''}
+      ${colorLine ? `<div class="meta">${esc(colorLine)}</div>` : ''}
+      <div class="meta">${[u._drive, money(u.price), u.condition !== 'new' ? miles(u.odometer) : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="row">
+        <span class="tag cond">${cond}</span>
+        ${u._avail === 'pending' ? `<span class="pill pending" title="Pending Finance in the sold log since ${esc(LotData.when(u._sold.soldDate))}">Deal pending</span>` : ''}
+        ${u.stock ? `<button class="tag" data-copy="${esc(u.stock)}" aria-label="Copy stock number ${esc(u.stock)}">Stock ${esc(u.stock)}</button>` : ''}
+        ${u.vin ? `<button class="tag" data-copy="${esc(u.vin)}" aria-label="Copy VIN">VIN …${esc(vinTail)}</button>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---------- events ---------- */
+function resetNarrow() { state.power = null; state.drive = null; state.trim = null; state.color = null; }
+$('view').addEventListener('click', ev => {
+  const fam = ev.target.closest('[data-fam]');
+  if (fam) { state.family = fam.dataset.fam; resetNarrow(); render(); window.scrollTo(0, 0); return; }
+  if (ev.target.closest('#back')) { state.family = null; resetNarrow(); state.query = ''; $('q').value = ''; $('searchbox').classList.remove('has'); render(); return; }
+  const pw = ev.target.closest('[data-power]');
+  if (pw) { state.power = pw.dataset.power || null; state.drive = null; state.trim = null; state.color = null; render(); return; }
+  const dv = ev.target.closest('[data-drive]');
+  if (dv) { state.drive = dv.dataset.drive || null; state.trim = null; state.color = null; render(); return; }
+  const tr = ev.target.closest('[data-trim]');
+  if (tr) { state.trim = tr.dataset.trim || null; state.color = null; render(); return; }
+  const col = ev.target.closest('[data-color]');
+  if (col) { state.color = col.dataset.color || null; render(); return; }
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) {
+    const t = cp.dataset.copy;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied ' + t), () => toast(t));
+  }
+});
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  state.cond = b.dataset.cond; store.set('cond', state.cond);
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  resetNarrow(); render();
+}));
+let qt;
+$('q').addEventListener('input', () => {
+  $('searchbox').classList.toggle('has', !!$('q').value);
+  clearTimeout(qt); qt = setTimeout(() => { state.query = $('q').value; resetNarrow(); render(); }, 120);
+});
+$('qclear').addEventListener('click', () => { $('q').value = ''; state.query = ''; resetNarrow(); $('searchbox').classList.remove('has'); render(); $('q').focus(); });
+$('store').addEventListener('change', () => {
+  state.storeId = $('store').value; store.set('storeId', state.storeId);
+  state.data = null; state.family = null; resetNarrow(); load();
+});
+$('refresh').addEventListener('click', () => load(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.data) { renderAsOf(); load(); } });
+
+function syncCondButtons() { document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cond === state.cond))); }
+
+function showMain() {
+  $('welcome').hidden = true; $('main').hidden = false;
+  fillStores($('store')); syncCondButtons();
+  state.data = null; load();
+}
+
+// A store saved before (v1.4 saved it at sign-in) opens straight in; otherwise pick one once.
+if (state.storeId && L.STORES.some(s => s.id === state.storeId)) showMain(); else showWelcome();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
