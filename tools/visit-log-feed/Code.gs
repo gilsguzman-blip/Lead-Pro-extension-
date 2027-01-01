@@ -1,5 +1,5 @@
 /**
- * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.9.1 (no access to the Master is reported, not a crash); v1.9 (the Lead Source ROI report fills Total Leads on the Master month tab); v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
+ * Lead Pro — VinSolutions visit log → GROUP BDC sheet  v1.9.2 (one lead report per store, several per email, with or without a Dealer column); v1.9.1 (no access to the Master is reported, not a crash); v1.9 (the Lead Source ROI report fills Total Leads on the Master month tab); v1.8 (SALES filled from the report's Sales Rep); v1.7 (locks read up front, one flush); v1.6 (locked column caught at its own cell); v1.5 (a locked column is reported, not a crash); v1.4 (fills a missing Appt Made with the day before the visit, and NEW/USED as store letter + N/U); v1.3 (dryRun remembers non-visit emails; a car already on one row is never written to another; only allowed senders' emails are opened)
  *
  * Runs inside the Gmail account that receives the scheduled VinSolutions visit report (Google
  * Apps Script, free, on a 30-minute timer). For each new report email it opens the attachment,
@@ -49,7 +49,7 @@
  *            (an odd one goes to New). The report is month to date, so the newest one wins.
  */
 
-var VL_VERSION = '1.9.1';
+var VL_VERSION = '1.9.2';
 var DEFAULT_MASTER_ID = '1luv7UR5I0KPo7fJmvT6lpRiSv0moBF2BP1UI2QN4fgQ';
 var DEFAULT_SHEET_ID = '1GhjZcnf70OvPbW0hswmewReFec0jyiom53nqPSyyxf0';
 var VL_DEFAULT_SENDERS = 'vinsolutions.com,reportscheduler@motosnap.com,motosnap.com';
@@ -140,16 +140,24 @@ function _vlLeadHeader(values) {
   for (var i = 0; i < Math.min(values.length, 15); i++) {
     var c = {};
     (values[i] || []).forEach(function (h, j) { var k = _vlKey(h); if (k && !(k in c)) c[k] = j; });
-    if ('dealer' in c && 'lead type' in c && 'inventory type' in c && 'good leads' in c) return { row: i, col: c };
+    // (v1.9.2) Dealer is optional: a report run for one store may leave it out.
+    if ('lead type' in c && 'inventory type' in c && 'good leads' in c) return { row: i, col: c };
   }
   return null;
 }
 function isLeadReport(values) { return !!(values && values.length && _vlLeadHeader(values)); }
 /** {T: {new, used, phone}, ...} from the report's detail rows (subtotal rows are skipped). */
-function parseLeadReport(values) {
-  var h = _vlLeadHeader(values), c = h.col, acc = {};
+// (v1.9.2) Without a Dealer column, the store comes from the lines above the header (the report's
+// title or filters), else from `hint` (the file name and email subject).
+function parseLeadReport(values, hint) {
+  var h = _vlLeadHeader(values), c = h.col, acc = {}, fixed = '';
+  if (!('dealer' in c)) {
+    for (var t = 0; t < h.row && !fixed; t++) fixed = vlStoreLetter((values[t] || []).join(' '));
+    if (!fixed) fixed = vlStoreLetter(hint || '');
+    if (!fixed) return acc;
+  }
   for (var i = h.row + 1; i < values.length; i++) {
-    var r = values[i] || [], letter = vlStoreLetter(r[c.dealer]);
+    var r = values[i] || [], letter = fixed || vlStoreLetter(r[c.dealer]);
     var type = _vlKey(r[c['lead type']]), inv = _vlKey(r[c['inventory type']]), n = Number(r[c['good leads']]) || 0;
     if (!letter || !type || !inv) continue;   // TOTAL, a store's subtotal, a lead type's subtotal
     var a = acc[letter] || (acc[letter] = { new: 0, used: 0, phone: 0, unknown: 0 });
@@ -508,7 +516,15 @@ function _vlProcess(dry) {
     files.some(function (a) {
       try {
         var values = /\.csv$/i.test(a.getName()) ? Utilities.parseCsv(a.copyBlob().getDataAsString()) : _vlValuesFromExcel(a, tz);
-        if (isLeadReport(values)) { leads = parseLeadReport(values); name = a.getName(); return true; }
+        // (v1.9.2) Every lead report attached to the email is read (one per store is fine).
+        if (isLeadReport(values)) {
+          var one = parseLeadReport(values, a.getName() + ' ' + m.getSubject());
+          if (!Object.keys(one).length) log.push('  CHECK ' + a.getName() + ': a lead report, but no store name (Toyota, Honda, Kia, Lafayette, Audi) in it, its file name or the email subject. Not read.');
+          leads = leads || {}; Object.keys(one).forEach(function (L) { leads[L] = one[L]; });
+          name = name ? name + ', ' + a.getName() : a.getName();
+          return false;
+        }
+        if (leads) return false;
         if (!isVisitLog(values)) return false;
         visits = parseVisits(values, ymdOf); name = a.getName(); return true;
       } catch (e) { log.push('ERROR reading ' + a.getName() + ': ' + e.message); return false; }

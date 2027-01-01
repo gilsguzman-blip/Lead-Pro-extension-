@@ -290,6 +290,12 @@ check('the same report read twice changes nothing the second time', F.planVisits
   ctx.module.exports.applyLeads(ss, 'DEC26', L, false);
   check('written under each store: New, Used, Phone in column AA', sets.map(x => x[0] + ':' + x[1] + '=' + x[2]), ['3:27=15', '4:27=9', '5:27=6', '7:27=24', '8:27=5', '9:27=3']);
   check('the same report again writes nothing', ctx.module.exports.applyLeads(ss, 'DEC26', L, false).log[0], 'DEC26 Total Leads: already up to date');
+  // (v1.9.2) One report per store: each fills only its own store.
+  const kiaOnly = [LH, ['Community Kia', 'Internet', 'New', 9, 0, 0, 0, 0], ['Community Kia', 'Internet', 'Certified', 2, 0, 0, 0, 0], ['Community Kia', 'Phone', 'New', 4, 0, 0, 0, 0], ['Community Kia', '', '', 15, 0, 0, 0, 0]];
+  check('a one-store report gives only that store', JSON.stringify(F.parseLeadReport(kiaOnly)), JSON.stringify({ K: { new: 9, used: 2, phone: 4 } }));
+  const noDealer = [['Lead Source ROI - Audi Lafayette'], LH.slice(1), ['Internet', 'Used', 5, 0, 0, 0, 0], ['Phone', 'New', 1, 0, 0, 0, 0]];
+  check('no Dealer column: the store is taken from the title', JSON.stringify(F.parseLeadReport(noDealer)), JSON.stringify({ A: { new: 0, used: 5, phone: 1 } }));
+  check('no Dealer column, no store anywhere: nothing read', JSON.stringify(F.parseLeadReport(noDealer.slice(1), 'Report-1.xlsx')), '{}');
   check('no JAN27 tab yet: reported, nothing written', ctx.module.exports.applyLeads(ss, 'JAN27', L, false).problems.length, 1);
 }
 

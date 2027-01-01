@@ -137,7 +137,7 @@ under each store: the New, Used and Phone rows.
 | **Used** | Used + Certified |
 | **New** | New + Unknown. **Honda Lafayette**'s Unknown is split half New, half Used (an odd one goes to New). |
 
-The report is month to date, so each new one overwrites the last. The tab is picked by the month the
+The report is month to date, so each new one overwrites the last. (v1.9.2) One report per store works too: each fills only its own store's rows, and several reports attached to one email are all read. The tab is picked by the month the
 email was sent. The script's account needs edit access to the Master sheet; `MASTER_ID` in Script
 properties points it at another sheet. After installing v1.9, run `rereadOtherReports()` once so a lead
 report that came in earlier (and was skipped as "not a visit report") is read.
