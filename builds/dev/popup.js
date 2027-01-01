@@ -1,3 +1,4 @@
+// Lead Pro -- popup.js  v9.7.952-dev (Dev. NOT UNTIL LATER IS A LATER DATE, NOT A GOODBYE, AND A CONFIRMATION TEXT SAYS THE DAY AND THE TIME. Owner, 12/31: "Build 9.7.952 with both fixes". Extension only; proxy v7.96, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.9.1, Car Check v2.11 and the Data Tool unchanged. (1) Toyota Baytown lead 3138342548 (12/31): the customer was not interested in moving forward until the new year, one day away. "Not interested in buying until ..." and "no longer looking until ..." read as an exit, four drafts said goodbye, none was sent. The page reader now leaves a "not ... until ..." out of the goodbye checks (_lpWaitOut), in their messages and in our call notes; it stays a goodbye when the same sentence says they bought, asks us to stop or to take them off the list, or waits on us ("until you ..."). THEIR TIMELINE (v9.7.864) has it instead: any later time by name (LP_LATER), from their message or from a staff note about them, acknowledged as waiting, with no visit ask, and ONE question in the text and the email body: when would be a good time for us to reach back out (a finished draft that asks nothing gets it, _lpReconnectEnsure; not on an exit or a pause, and not twice). A DATE COMES (_lpLaterDay): from that day the hold is gone and the prompt opens on getting back to them when they said, until we have written; "cannot come in until the new year" (v9.7.899) stops holding the visit then too, and knows months and dates. A decision put off is their timeline, not "cannot come in"; a truck of ours that is not ready until January is neither. (2) Toyota Baytown lead 3138263299 (12/31): the email confirmed 1:30, the text said "your appointment today". The text rewrite was told "no clock time" because a time was already booked. The prompt and the rewrite now say the booked day and time go in; a rewrite that adds the booked time ships, one that offers another does not; and a finished text that leaves the day or the time out gets it from the email or the first draft (_lpApptTimeEnsure), only when our notes have that time and it is still ahead, and never over another day or time in the text. Not in Spanish, and not with the No Appt chip. TESTS: NEW waiting-and-booked-952.test.js (38 per build, the page reader in Chromium; 34 fail on 951, the rest are controls); 69 of 69 mutations killed; 310 past messages and notes with an "until" in them read with no false alarm; 120 ordinary prompts are word for word 951's. VERIFIED: run-all 408 suites, 14,067 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.951.)
 // Lead Pro -- popup.js  v9.7.951-dev (Dev. A COLOR WE HAVE IS SAID WHEREVER THEY ASKED FOR IT, AND A CAR THEY TURN DOWN GETS ONE QUESTION. Owner, 12/31: "Build 9.7.951 with both fixes". Extension only; proxy v7.96, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.9.1, Car Check v2.10 and the Data Tool unchanged. (1) Honda Lafayette lead 3136618141: a silver 2027 Civic LX on the lead, blue asked for one message before their newest, two blue ones on the list, and the email said "I'm checking on a blue Civic LX". The list was read for a color only when the newest message named it. _lpAskedColorHave now answers from the list for any message: here, on its way (it can be reserved), or none in that trim; a paint whose name does not say its color is named before any "we don't have one"; when only another trim has it, the no is about the trim they asked for, a cheaper trim may be named and a higher one never is. The page reader's "say plainly that you are checking on one" gives way to the answer, the text rewrite is told, and a finished draft that still says "I'm checking on a blue one" says we have it (_lpColorHaveEnsure). (2) Audi Lafayette lead 3137353224: the customer turned down the car, and "What are you looking for instead?" was only the email's subject line. _lpCarTurnedDown reads a no to this car: by name, "not what I'm looking for", or a bare "not interested" to a message of ours about it (still no exit; owner, 11/3). Not when they say what they want, ask something, or are done with us. The prompt asks once, in the text and in the body of the email; first reach-out, distance and "present it" instructions stand down; a finished draft that asks nothing, or only asks them to come see that car, gets the question (_lpInsteadEnsure). Not asked again once we asked or they said no to our help; Add Appt and close-out questions stand. TESTS: NEW color-and-instead-951.test.js (56 per build; 39 fail on 950, the rest are controls); 74 of 74 mutations killed. On the live lists: 13,824 car-and-color asks, 2,081 answered "we have it" or "on its way", none wrong and none missed; 120 prompts with no color ask and no turned-down car are word for word 950's. Payload: voiSwap and _lpVoiTrade are carried to the prompt. VERIFIED: run-all 407 suites, 13,990 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.950.)
 // Lead Pro -- popup.js  v9.7.950-dev (Dev. A DELIVERED CAR READS AS SOLD AFTER IT LEAVES THE LIST. Owner, 12/30: "Build 9.7.950 so delivered cars always read as sold". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. The sold filter only looked at cars still on a store's list, and a delivered car leaves it within days: 1,132 of the sold log's 1,188 cars were on no list, so a lead on one read "NOT confirmed available", or "confirmed in stock" while VinSolutions still showed it active (lead 3134921049 was told on 12/23 that a car delivered 12/18 "is here"). (1) When no list of ours holds the lead's stock number, the sold log is asked (_lpSoldOffList): delivered records only ("Pending Finance" stays available; "On Order" is left as it was), this store's or another Baytown store's, and only when the year, make and model agree with the lead. The lead then gets exactly what a delivered car still on the list gets: it sold, said once and plainly, and what we have instead. It answers with no inventory list in hand too. (2) NEVER "IT SOLD" TO THE BUYER (_lpSoldToThem): the lead's own status is Sold, its Sale Info sale is within two weeks of the delivery (the page reader now keeps it whatever its age), or a delivery note, a delivery visit or our congratulations sits beside that date; then the car is named as theirs. (3) Audi Lafayette is unchanged: a sale is never disclosed there. A car on our list, a deal in progress and a car with no record in the sold log read as before. TESTS: NEW delivered-off-list-950.test.js (52 per build; 42 fail on 949, the rest are controls); 55 of 55 mutations killed. On the live lists and sold log: none of the cars on a list changed, all 1,040 delivered cars off the four stores' lists read as sold (none did), and 17 lead states get the same instructions on and off the list. One check in four-fixes-949 updated. VERIFIED: run-all 405 suites, 13,854 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.949.)
 // Lead Pro -- popup.js  v9.7.949-dev (Dev. FOUR FIXES FROM THE 12/29 REPORT. Owner, 12/29: "Build 9.7.949 with all four fixes". Extension only; proxy v7.95, reporter v1.29, the vAuto Gmail feed v1.10, the visit-log feed v1.8, the Data Tool and the apps unchanged. (1) A WEEKDAY AND THE DATE BESIDE IT AGREE: Toyota Baytown lead 3137034158 was offered "Thursday, January 2 at 10:30 AM or 1:30 PM" (a Saturday; January 2026 dates on a 2027 calendar). The prompt now lists the open days past the first week, and every finished text, email and voicemail is checked: when the two disagree, the one that matches their appointment, is a day we are open, or is the one the customer named stands, otherwise the weekday does and the date moves to it. English and Spanish. The closed-day rule also moved a LATER Friday ("Friday, January 8 at 10:15 AM" went out as "Saturday, January 8"); it now leaves a weekday with its own date alone. (2) SAY WHAT WE HAVE when the new car on the lead is on no list of ours, or when they named another trim on our last call (leads 3137130500, 3137014372, 3115896560): the ones of that trim here today, by color, never that theirs is here, sold or on its way; the invitation and the two times are to see those. Nothing like it here: as before (go over their options). New cars only, not Audi Lafayette, and not a car on its way, sold, pending or shared. (3) "TOYOTA CROSS" IS THE COROLLA CROSS (lead 3137192786), and a model with a two-word name is that model alone: a Corolla Cross or Grand Highlander lead with no trim was told "NONE in stock" with several here, and a Corolla lead was shown Corolla Crosses. (4) THE WARM LINE OPENS our first text and email after a call, and with the No Appt chip on a first message (leads 3137100344, 3137130500, 3137225094); a rewrite that drops it does not ship. TESTS: NEW four-fixes-949.test.js (60 per build; 55 fail on 948, the rest are controls); 72 of 74 mutations killed, the other two covered by a second check; all 202 new models and trims on the four stores' live lists answered; the day and date check run on 1,319 saved drafts, one lead changed (3137034158). Five older suites updated. VERIFIED: run-all 404 suites, 13,750 assertions, 0 failed; dev===comm on every changed region. Builds on v9.7.948.)
@@ -5731,7 +5732,7 @@ function _lpCustomerStateHold(d) {
     var lastWords = cust.length ? cust[0].t : 0;
     var calls = ents.filter(function (x) { return /\(Contacted\)|^Inbound phone call/i.test(x.title) && x.t >= lastWords; }).sort(function (a, b) { return b.t - a.t; });
     for (var i = 0; i < calls.length; i++) {
-      if (LP_CALL_PAUSE_RX.test(calls[i].body)) return { kind: 'call-pause', date: calls[i].date, note: calls[i].body.slice(0, 160) };
+      if (LP_CALL_PAUSE_RX.test(String(calls[i].body).replace(LP_NOTUNTIL_RX, ' '))) return { kind: 'call-pause', date: calls[i].date, note: calls[i].body.slice(0, 160) };
     }
   } catch (e) {}
   return null;
@@ -6029,6 +6030,73 @@ function _lpCallWithNumbers(d) {
 // date, one useful thing, check back closer to then. The customer's newest message on this lead, when it puts their decision
 // off to a later time. Returns { date, quote } or null.
 var LP_TIMELINE_RX = /\bnot\s+(?:any\s?time\s+soon|for\s+(?:a\s+while|a\s+few\s+months|some\s+time|another\s+(?:few\s+)?(?:months?|year)))\b|\b(?:won['\u2019]?t|will\s+not|wont|not\s+going\s+to|not\s+gonna|probably\s+not)\s+(?:be\s+)?(?:buy(?:ing)?|mak(?:e|ing)\s+(?:the|a|my|any)\s+decision|decid(?:e|ing)|purchas(?:e|ing)|ready|look(?:ing)?|do(?:ing)?\s+anything)\b[^.!?\n]{0,50}\b(?:until|till|til|before|after)\b|\b(?:until|till|til|not\s+before|after)\s+(?:early\s+|mid\s+|late\s+)?(?:20\d\d|next\s+(?:year|spring|summer|fall|month)|the\s+new\s+year|the\s+first\s+of\s+the\s+year|january|february|march|april|june|july|august|september|october|november|december|tax\s+(?:season|time|refund)|the\s+holidays|spring|summer)\b/i;
+// (v9.7.952) NOT UNTIL LATER IS A LATER DATE, NOT A GOODBYE. Toyota Baytown lead 3138342548 (12/31): the customer was not interested in moving
+// forward until the new year, one day away. "Not interested in buying until the new year" read as an exit, four drafts said goodbye and none
+// went out. Owner, 12/31: "Build 9.7.952 with both fixes": it is waiting. Acknowledge it, wish them a happy new year, and ask one easy
+// question about when to reconnect. A later time by name (LP_LATER) after a "not ... until" is their timeline, from their message or from a
+// staff note about them; the page reader keeps an exact copy of LP_LATER, LP_NOT_YET, the two verb lists and _lpLaterDay. And a date
+// comes: _lpLaterDay says when it starts, and from that day on nothing is held for it.
+var LP_LATER = "(?:(?:possibly|probably|maybe|likely|at\\s+least|about|around|some\\s?time|early|mid|late|after|in|on|(?:the\\s+)?(?:start|beginning|middle|end)\\s+of)[\\s-]+){0,4}"
+  + "(?:(?:the\\s+)?(?:new|coming)\\s+year|the\\s+(?:first|1st)(?:\\s+of\\s+(?:the\\s+(?:new\\s+)?year|the\\s+month|january))?|(?:the\\s+)?next\\s+(?:week(?:end)?|month|year|spring|summer|fall|winter)"
+  + "|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?!\\s+(?:be|have|not|need)\\b)|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\\s+\\d{1,2}(?:st|nd|rd|th)?)?|\\d{1,2}/\\d{1,2}|the\\s+\\d{1,2}(?:st|nd|rd|th)|(?:the\\s+)?(?:spring|summer|fall|autumn|winter|holidays?)|tax\\s+(?:season|time|refunds?|returns?)|thanksgiving|christmas|20\\d\\d)\\b";
+var LP_NOT_YET = "(?:\\b(?:not|cannot|no\\s+longer|unable|dont|wont|cant|isnt|arent|doesnt|didnt|wouldnt|couldnt|aint|\\w+n['\u2019]t)\\b|\\bdeclin(?:ed|es|ing)\\s+to\\b)";
+var LP_DECIDE_RX = /\b(?:interest\w*|look(?:ing)?|buy(?:ing)?|purchas\w*|decid\w*|decisions?|ready|forward|market|shop(?:ping)?|trad(?:e|ing)|upgrad\w*|anything|commit\w*|sign(?:ing)?|financ\w*|wait(?:ing)?|hold(?:ing)?|contact\w*|call\w*|text\w*)\b/i;
+var LP_COME_RX = /\b(?:com(?:e|ing)|mak(?:e|ing)\s+it|get(?:ting)?\s+(?:there|in|out|over|by|away|down|off)|stop(?:ping)?\s+(?:in|by)|swing|visit\w*|be\s+(?:there|in|back|out|home|available|off|free)|driv(?:e|ing))\b/i;
+// Midnight (local) of the day a later time starts, counted from when it was said. 0: no telling.
+function _lpLaterDay(w, said) {
+  try {
+    var s = new Date(said); if (!(said > 0) || isNaN(s.getTime())) return 0;
+    w = String(w || '').toLowerCase().replace(/\s+/g, ' ');
+    var y = s.getFullYear(), mo = s.getMonth(), dy = s.getDate(), aft = /\bafter\b/.test(w) ? 1 : 0, m, day = 86400000;
+    var at = function (Y, M, D) { return new Date(Y, M, D).getTime(); }, from = /\b(?:late|end of)\b/.test(w) ? 25 : /\b(?:mid|middle of)\b/.test(w) ? 15 : 1;
+    if ((m = /\b(20\d\d)\b/.exec(w))) return +m[1] <= y ? said : at(+m[1], 0, 1);
+    if (/\b(?:new|coming) year\b|\bof the year\b|\b(?:first|1st) of january\b|\bholidays?\b/.test(w)) return (mo === 0 && dy <= 5) ? said : at(y + 1, 0, (aft || /holiday/.test(w)) ? 2 : 1);
+    if (/\bnext year\b/.test(w)) return at(y + 1, 0, 1);
+    if (/\bnext month\b|\bthe (?:first|1st)\b/.test(w)) return at(y, mo + 1, /next month/.test(w) ? from : 1 + aft);
+    if (/\bnext week/.test(w)) return at(y, mo, dy + ((8 - s.getDay()) % 7 || 7) + (/weekend/.test(w) ? 5 : 0));
+    if (/\bthanksgiving\b/.test(w)) { var tg = function (Y) { return 22 + (11 - new Date(Y, 10, 1).getDay()) % 7; }, T = at(y, 10, tg(y)); return said < T ? T + aft * day : said < T + 10 * day ? said : at(y + 1, 10, tg(y + 1) + aft); }
+    if (/\bchristmas\b/.test(w)) return (mo === 11 && dy >= 25) ? said : at(y, 11, 25 + aft);
+    if (/\btax /.test(w)) return (mo >= 1 && mo <= 3) ? 0 : at(mo === 0 ? y : y + 1, 1, 1);
+    if ((m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?!be)[a-z]*(?: (\d{1,2}))?/.exec(w)) || (m = /\b(\d{1,2})\/(\d{1,2})\b/.exec(w))) {
+      var i = /\d/.test(m[1]) ? +m[1] - 1 : ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[1]), Y = i < mo ? y + 1 : y;
+      return m[2] ? at(Y, i, +m[2] + aft) : aft ? at(Y, i + 1, 1) : at(Y, i, from);
+    }
+    if ((m = /\bthe (\d{1,2})(?:st|nd|rd|th)\b/.exec(w))) return at(y, +m[1] > dy ? mo : mo + 1, +m[1] + aft);
+    if ((m = /\b(spring|summer|fall|autumn|winter)\b/.exec(w))) { var q = { spring: 2, summer: 5, fall: 8, autumn: 8, winter: 11 }[m[1]]; return at(q <= mo ? y + 1 : y, q, 1); }
+  } catch (e) {}
+  return 0;
+}
+// "not ... until <later>", "waiting until <later>", "holding off until <later>", and until their lease is up (no day for that one).
+var LP_NOTUNTIL_RX = new RegExp('(?:' + LP_NOT_YET + "|\\b(?:wait(?:ing)?|hold(?:ing)?\\s+off)\\b)[^.!?\\n]{0,70}?\\b(?:until|till|til|before)\\s+(?:" + LP_LATER + "|(?:my|our|his|her|their|the)\\s+(?:current\\s+)?lease\\b)", 'i');
+var LP_LATER_WHEN_RX = new RegExp("\\b(?:until|till|til|before)\\s+(" + LP_LATER + ")|\\b(after\\s+" + LP_LATER + ')', 'i');
+// From the customer: about deciding, coming in, or having what it takes -- not "the sale doesn't end until the 4th", not a question, not
+// "can't wait until spring". From a staff note: the customer is the one not buying, looking or ready yet ("the car won't be ready until ..." is ours).
+var LP_WAIT_ABOUT_RX = /\b(?:able|have|get|afford|paid|money|doing?|refund|title|lease)\b|^(?:not|wait(?:ing)?|hold(?:ing)?\s+off)\s+(?:until|till|til|before)\b/i;
+var LP_NOTE_WAIT_RX = new RegExp('(?:' + LP_NOT_YET + "[^.!?\\n]{0,40}?\\b(?:interested|look(?:ing)?|buy(?:ing)?|purchas(?:e|ing)|in\\s+the\\s+market|shopping|mov(?:e|ing)\\s+forward|decid(?:e|ing)|mak(?:e|ing)\\s+(?:a|any|the)\\s+decision|do(?:ing)?\\s+anything|ready\\s+to\\s+(?:buy|purchase|move|commit|sign))\\b"
+  + "|\\b(?:he|she|they|cust(?:omer)?|client|prospect|buyer)\\b[^.!?\\n]{0,25}?(?:" + LP_NOT_YET + "\\s+(?:be\\s+)?ready|\\bwait(?:ing)?|\\bhold(?:ing)?\\s+off)\\b|\\b(?:do\\s+not|don['\u2019]?t|not\\s+to)\\s+(?:call|contact|text|email|reach)\\b)[^.!?\\n]{0,60}?\\b(?:until|till|til|before)\\s+(?:"
+  + LP_LATER + "|(?:his|her|their|the)\\s+(?:current\\s+)?lease\\b)", 'i');
+function _lpWaitIn(b, note) {
+  if (note) return LP_NOTE_WAIT_RX.exec(b);
+  if (/\bcan(?:['\u2019]?t|not)\s+(?:hardly\s+)?wait\b/i.test(b)) return null;
+  var m = LP_NOTUNTIL_RX.exec(b), end = m ? b.slice(m.index).search(/[.!?\n]/) : -1;
+  if (m && ((end >= 0 && b.charAt(m.index + end) === '?') || !(LP_DECIDE_RX.test(m[0]) || LP_COME_RX.test(m[0]) || LP_WAIT_ABOUT_RX.test(m[0])))) m = null;
+  return m || LP_TIMELINE_RX.exec(b);
+}
+// A plain thank-you or a wish after it does not take back what they said.
+var LP_THANKS_RX = /^(?:ok(?:ay)?[\s,.!]+)?(?:(?:thanks?(?:\s+you)?|thx|ty|you\s+too|same\s+to\s+you|happy\s+(?:new\s+year|holidays)|merry\s+christmas|(?:i\s+)?appreciate\s+(?:it|you))(?:\s+(?:so\s+much|very\s+much|a\s+lot|again))?[\s,.!]*(?:and\s+)?)+$/i;
+var LP_RECON_ASK_RX = /\b(?:reach(?:ing)?\s+(?:back\s+)?out|check(?:ing)?\s+(?:back|in)|get\s+back\s+(?:in\s+touch|to\s+you|with\s+you)|(?:be|keep)\s+in\s+touch|reconnect|touch\s+base|follow(?:ing)?\s+up|circle\s+back|hear\s+from\s+us|(?:call|contact|text)\s+you)\b[^.?!\n]{0,90}\?/i;
+// A staff note about them that says it: a call they were on, or a note about him / her / the customer, newer than their last message. A
+// later call that says nothing of the kind supersedes it.
+function _lpWaitNote(d, since) {
+  var es = _lpThreadEntries((d && (d.history || d.context)) || '').filter(function (x) { return x.body && (/^(?:NOTE|CALL NOTE)$/i.test(String(x.tag || '').trim()) || LP_CALL_TITLE_RX.test(x.title || '')); }).sort(function (a, b) { return b.t - a.t; });
+  for (var i = 0; i < es.length; i++) {
+    var x = es[i], talk = /\(contacted\)|^inbound (?:phone )?call/i.test(x.title || ''); if (since && x.t < since) return null;
+    if (LP_CALL_STUB_RX.test(String(x.body).trim())) continue;
+    if ((talk || /\b(?:he|she|him|her|his|they|them|their|cust(?:omer)?|client)\b/i.test(x.body)) && _lpWaitIn(x.body, true)) return x;
+    if (talk) return null;
+  }
+  return null;
+}
 // (v9.7.874) THEY SAID THIS ONE DOES NOT WORK FOR THEM. Audi Lafayette lead 2109434327 (dump 11/16): the customer asked the price and
 // mileage, then "Thank you but I don't think that will work." and, to "Can I help you find something in particular?", "No. I will
 // just keep looking. Thank you again." Nothing read it -- no exit, no pause, visit decision level 0 -- and the text that shipped said
@@ -6047,7 +6115,7 @@ var LP_HELP_FIND_ASK_RX = /\b(?:help\s+you\s+find|find\s+(?:you\s+)?something|so
 // no exit). Returns '' or 'car' (they named it), 'it' (what "it" is depends on the message of ours they are answering).
 var LP_NOT_INT = "(?:not|isn['\u2019]?t|aren['\u2019]?t|ain['\u2019]?t)\\s+(?:(?:really|all|that|at|too|very|actually|currently)\\s+){0,3}interested";
 var LP_TURN_SIDE_RX = /\$|\b(?:pric\w*|payments?|pay(?:ing)?|rates?|apr|credit|financ\w*|leas(?:e|ing)|down|offers?|deals?|apprais\w*|trad(?:e|ing)\w*|values?|warrant\w*|service|appointment|visit\w*|com(?:e|ing)\s+(?:in|by|down)|drive|calls?|texts?|emails?|time|today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d+\s*k)\b/i;
-var LP_TURN_DONE_RX = /\b(?:already|bought|purchased|found|got\s+(?:one|another|a)|went\s+with|going\s+with|keep(?:ing)?\s+(?:my|our|what)|decided\s+(?:to\s+(?:keep|wait|hold)|not)|not\s+(?:looking|buying|shopping|ready|in\s+the\s+market)|no\s+longer|any\s?more|right\s+now|at\s+(?:this|the)\s+(?:time|moment)|for\s+now|stop|remove|unsubscribe|leave\s+me|delete|wrong\s+(?:number|person)|passed\s+away|lost\s+my\s+job)\b/i;
+var LP_TURN_DONE_RX = /\b(?:already|bought|purchased|found|got\s+(?:one|another|a)|went\s+with|going\s+with|keep(?:ing)?\s+(?:my|our|what)|decided\s+(?:to\s+(?:keep|wait|hold)|not)|not\s+(?:looking|buying|shopping|ready|in\s+the\s+market)|no\s+longer|any\s?more|right\s+now|at\s+(?:this|the)\s+(?:time|moment)|for\s+now|until|till|til|stop|remove|unsubscribe|leave\s+me|delete|wrong\s+(?:number|person)|passed\s+away|lost\s+my\s+job)\b/i;
 var LP_TURN_WANT_RX = /\b(?:look(?:ing)?\s+(?:for|at)|(?:i|we)\s+(?:\w+\s+)?(?:want(?:ed)?|need(?:ed)?|prefer(?:red)?|like[ds]?|love)|i['\u2019]?d\s+(?:\w+\s+)?(?:like|prefer|rather)|would\s+(?:like|prefer|rather)|rather|interested\s+in|something|anything|instead|suvs?|sedans?|trucks?|vans?|minivans?|hybrids?|electric|third\s+row|3rd\s+row|smaller|bigger|larger|newer|cheaper|different)\b/i;
 // Models the shared list does not carry: a code (Q5, F-150, X5) or a common name of another make.
 var LP_TURN_MODEL_RX = /\b(?:[a-z]{1,3}-?\d{1,4}[a-z]{0,2}|e-?tron|silverado|tahoe|suburban|traverse|equinox|explorer|bronco|mustang|altima|sentra|rogue|murano|pathfinder|frontier|wrangler|cherokee|gladiator|sierra|yukon|elantra|sonata|tucson|santa\s+fe|palisade|jetta|tiguan|atlas|forester|outback|crosstrek)s?\b/i;
@@ -6096,17 +6164,27 @@ var LP_INSTEAD_ASK = 'What are you looking for instead?';
 // A question that only invites them to see the car they said no to. Add Appt is the agent's own choice of a visit, so its question stands.
 var LP_SEE_IT_ASK_RX = /\b(?:\d{1,2}(?::\d{2})?\s*[ap]\.?m\b|(?:come|stop|swing|drop)\s+(?:in|by|on|down|see)\b|visit\b|test\s+drive\b|see\s+(?:it|the)\b|(?:take|have)\s+a\s+look\b|appointment\b)/i;
 function _lpInsteadEnsure(text, channel, d) {
+  var dc = null; try { dc = String(text || '').trim() ? _lpTheyDeclined(d) : null; } catch (e) {}
+  return (dc && dc.ask) ? _lpAskEnsure(text, channel, d, LP_INSTEAD_ASK, '\u00bfQu\u00e9 est\u00e1 buscando en su lugar?', LP_INSTEAD_ASK_RX, '[LP DECLINE DIAG]', 'they turned down the car') : text;
+}
+// (v9.7.952) They are waiting for a later date: the text and the email body each ask, once, when to reach back out.
+var LP_RECON_ASK = 'When would be a good time for us to reach back out?';
+function _lpReconnectEnsure(text, channel, d) {
+  var tl = null; try { tl = String(text || '').trim() ? _lpTheirTimeline(d) : null; } catch (e) {}
+  return (tl && tl.ask) ? _lpAskEnsure(text, channel, d, LP_RECON_ASK, '\u00bfCu\u00e1ndo ser\u00eda un buen momento para volver a comunicarnos con usted?', LP_RECON_ASK_RX, '[LP TIMELINE DIAG]', 'they are waiting for a later date') : text;
+}
+function _lpAskEnsure(text, channel, d, LP_ASK, es, okRx, tag, why) {
   try {
-    var t = String(text || ''), dc = t.trim() ? _lpTheyDeclined(d) : null; if (!dc || !dc.ask || ((typeof window !== 'undefined' && window._lpCoNow) || {}).pick) return text;
+    var t = String(text || ''); if (((typeof window !== 'undefined' && window._lpCoNow) || {}).pick) return text;
     var sub = channel === 'email' ? (t.match(/^\s*Subject:[^\n]*\n*/i) || [''])[0] : '', body = t.slice(sub.length);
-    var ask = (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(body)) ? '\u00bfQu\u00e9 est\u00e1 buscando en su lugar?' : LP_INSTEAD_ASK, out;
+    var ask = (typeof _lpLooksSpanish === 'function' && _lpLooksSpanish(body)) ? es : LP_ASK, out;
     var qs = body.replace(/https?:\/\/\S+/g, '').match(/[^.!?\n]+\?/g) || [];
     if (qs.length) {
-      if (_lpAddApptOn(d) || !qs.every(function (q) { return LP_SEE_IT_ASK_RX.test(q) && !LP_INSTEAD_ASK_RX.test(q); })) return text;
+      if (_lpAddApptOn(d) || !qs.every(function (q) { return LP_SEE_IT_ASK_RX.test(q) && !okRx.test(q); })) return text;
       var put = false;
       body = body.replace(/([ \t]*)([^.!?\n]+\?)/g, function (a, gap) { if (!LP_SEE_IT_ASK_RX.test(a)) return a; if (put) return ''; put = true; return gap + ask; });
       if (!put) return text;
-      console.log('[LP DECLINE DIAG] ' + channel + ': they turned down the car and the draft asked them to come see it -- it asks "' + ask + '"');
+      console.log(tag + ' ' + channel + ': ' + why + ' and the draft asked them to come see it -- it asks "' + ask + '"');
       return sub + body;
     }
     if (channel === 'email') {
@@ -6120,7 +6198,7 @@ function _lpInsteadEnsure(text, channel, d) {
       var end = _lpSmsSpan(body), msg = body.slice(0, end), keep = _lpNoWish(msg), w = msg.slice(keep.length);
       out = keep.replace(/\s+$/, '') + ' ' + ask + (w.trim() ? ' ' + w.trim() : '') + body.slice(end);
     }
-    console.log('[LP DECLINE DIAG] ' + channel + ': they turned down the car and the draft asked nothing -- added "' + ask + '"');
+    console.log(tag + ' ' + channel + ': ' + why + ' and the draft asked nothing -- added "' + ask + '"');
     return sub + out;
   } catch (e) { return text; }
 }
@@ -6193,15 +6271,27 @@ function _lpCantMakeOurHours(d) {
   } catch (e) { return null; }
 }
 function _lpTheirTimeline(d) {
+  // (v9.7.952) Also { at, here, note, ask }: the day it starts (0: no telling), whether it has, whether a staff note says it, and whether
+  // this message asks when to reach back out. A booked appointment settles the date. Lead 3138342548.
   try {
-    var cust = _lpCustEntries(d);
-    if (!cust.length) return null;
-    var c = cust[0], b = String(c.body || '');
-    var m = LP_TIMELINE_RX.exec(b); if (!m) return null;
-    var y = /\b(20\d\d)\b/.exec(b.slice(m.index)); if (y && +y[1] <= new Date().getFullYear()) return null;   // a year that has come
+    if (!d || d.hasApptSet) return null;
+    var cust = _lpCustEntries(d), ci = 0; while (ci < cust.length - 1 && LP_THANKS_RX.test(String(cust[ci].body || '').trim())) ci++;
+    var note = _lpWaitNote(d, cust.length ? cust[0].t : 0), c = note || cust[ci]; if (!c) return null;
+    var b = String(c.body || ''), m = _lpWaitIn(b, !!note); if (!m) return null;
     if (c.t && (Date.now() - c.t) > 180 * 86400000) return null;
-    var parts = b.split(/(?<=[.!?])\s+/), q = parts.filter(function (p) { return LP_TIMELINE_RX.test(p); })[0] || b;
-    return { date: c.date, quote: q.replace(/\s+/g, ' ').trim().slice(0, 200) };
+    var w = LP_LATER_WHEN_RX.exec(b.slice(m.index)), when = w ? (w[1] || w[2]) : '', y = /\b(20\d\d)\b/.exec(when);
+    if (y && +y[1] <= (c.t ? new Date(c.t) : new Date()).getFullYear()) return null;   // a year that had come when they said it
+    var later = /^NOT UNTIL LATER:/.test(String(d.customerScheduleConstraint || ''));
+    if (/\bnext\s+week/i.test(when) && (later || note || !LP_TIMELINE_RX.test(b))) return null;   // next week is close: THEY CANNOT COME IN UNTIL asks which day works
+    var at = when ? _lpLaterDay(when, c.t) : 0, here = at > 0 && Date.now() >= at;
+    var ours = _lpThreadEntries((d.history || d.context) || '').filter(function (x) { return /^AGENT$/i.test(String(x.tag || '').trim()) && !LP_CALL_TITLE_RX.test(x.title || '') && x.body && !LP_OPTOUT_CONFIRM_RX.test(x.body); });
+    var said = note || (LP_NOTUNTIL_RX.test(m[0]) && m[0]);   // they said they are waiting, in so many words
+    if (here && (!said || Date.now() - at > 45 * 86400000 || ours.some(function (x) { return x.t >= at; }))) return null;   // we have written to them since it came
+    if (!here && LP_COME_RX.test(m[0]) && !LP_DECIDE_RX.test(m[0]) && later) return null;   // they want to come, later: THEY CANNOT COME IN UNTIL asks which day
+    var conv = String(d.convState || '').toLowerCase(), held = d.hasExitSignal || d.hasPauseSignal || conv === 'exit' || conv === 'pause' || d.isSoldDelivered || _lpCustomerStateHold(d);
+    var q = b.split(/(?<=[.!?])\s+/).filter(function (p) { return !!_lpWaitIn(p, !!note); })[0] || b;
+    return { date: c.date, quote: q.replace(/\s+/g, ' ').trim().slice(0, 200), at: at, here: here, note: !!note,
+      ask: !here && at > 0 && !!said && !held && !ours.some(function (x) { return c.t && x.t > c.t && LP_RECON_ASK_RX.test(x.body); }) };
   } catch (e) { return null; }
 }
 // (v9.7.864) THEY CALLED US BACK AND WE MISSED THEM. Kia Baytown lead 2108597971 (log414): after the salesperson's 11/4
@@ -8991,6 +9081,66 @@ function _lpApptConfirmAskGuard(text, channel) {
     try { console.log('[LP APPT CONFIRM DIAG] ' + channel + ': dropped "' + hits.join('" | "') + '" -- the appointment is set; they are already coming'); } catch (eL) {}
     return r;
   } catch (e) { return text; }
+}
+// (v9.7.952) A CONFIRMATION TEXT SAYS THE DAY AND THE TIME. Toyota Baytown lead 3138263299 (12/31): the email confirmed 1:30 and the text said
+// "ready for your appointment today". Owner, 12/31: "Build 9.7.952 with both fixes". _lpBookedIn: the one booked time a draft states as the
+// appointment, when the notes have it too and it is still ahead. Returns { mins, day } (day null when the draft names none) or null.
+var LP_BOOKED_RX = /\b(?:appointments?|appt|confirm(?:ed|ing|s)?|scheduled|booked|set\s+for|see(?:ing)?\s+you|expecting\s+you|have\s+you\s+down|ready\s+for\s+you|your\s+visit)\b/i;
+var LP_NOT_BOOKED_RX = /\b(?:miss(?:ed)?|sorry|was|were|had|instead|open(?:s|ed)?|clos(?:e|es|ed|ing)|or)\b/i;
+function _lpBookedIn(draft, d) {
+  var now = _lpCentralNow(), have = {}, best = null, clash = false;
+  var notes = [d.apptDetails, (d.apptTimeline || []).join('\n'), d.context, d.history, d.conversationBrief].map(function (x) { return String(x || ''); }).join('\n').replace(/\[\d{1,2}\/\d{1,2}\/\d{2,4}[^\]]*\]/g, ' ').replace(/(\d)\s?([ap])\b(?!\.?m)/gi, '$1 $2m');
+  _lpEveClocks(notes).forEach(function (c) { have[c.mins] = 1; });
+  String(draft || '').replace(/^\s*Subject:[^\n]*/i, '').replace(/\b([ap])\.m\.?/gi, '$1m').split(/(?<=[.!?])\s+|\n+/).forEach(function (s) {
+    var c = _lpEveClocks(s); if (c.length !== 1 || !have[c[0].mins] || /\?/.test(s) || !LP_BOOKED_RX.test(s) || LP_NOT_BOOKED_RX.test(s)) return;
+    var g = _lpSentDays(s, now)[0], b = { mins: c[0].mins, day: (g && g.d) || null };
+    if (best && (best.mins !== b.mins || (best.day && b.day && best.day.toDateString() !== b.day.toDateString()))) clash = true;
+    if (!best || (!best.day && b.day)) best = b;
+  });
+  if (!best || clash) return null;
+  if (best.day) { var at = new Date(best.day); at.setHours(0, best.mins, 0, 0); if (at.getTime() < now.getTime() - 15 * 60000) return null; }
+  return best;
+}
+// Every clock time in the text is the one booked.
+function _lpOnlyBooked(text, drafts, d) {
+  try { if (!d || !d.hasApptSet) return false; var c = _lpEveClocks(text), b = null; drafts.some(function (x) { return (b = _lpBookedIn(x, d)); });
+    return !!(b && c.length && c.every(function (k) { return k.mins === b.mins; })); } catch (e) { return false; }
+}
+var LP_APPT_NOUN_RX = /\b(?:appointment|appt)\b(?!['\u2019]?s?\s+(?:time|day|reminder|card))/i;
+var LP_SEE_YOU_RX = /\b(?:see(?:ing)?\s+you|expecting\s+you|ready\s+for\s+you|you(?:['\u2019]re|\s+are)\s+(?:all\s+)?(?:set|confirmed))\b(?:\s+(?:then|soon)\b)?/i;
+function _lpApptTimeEnsure(sms, drafts, d) {
+  try {
+    var t = String(sms || ''); if (!t.trim() || !d || !d.hasApptSet || d.isSoldDelivered || d.hasMissedCallBackPromise || _lpLooksSpanish(t) || _lpActiveChips(d).indexOf('no-appt') >= 0) return sms;
+    var b = null; drafts.some(function (x) { return (b = _lpBookedIn(x, d)); }); if (!b) return sms;
+    var now = _lpCentralNow(), T = _lpMinsFmt(b.mins), cl = _lpEveClocks(t), said = cl.some(function (k) { return k.mins === b.mins; }), days = _lpSentDays(_lpNoWish(t), now);
+    if (cl.length && !said) return sms;   // another time is in the text: not ours to settle
+    if (b.day && days.some(function (g) { return g.d && g.d.toDateString() !== b.day.toDateString(); })) return sms;   // another day too
+    if (said && (days.length || !b.day)) return sms;
+    var away = b.day ? Math.round((new Date(b.day).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000) : -1;
+    var day = !b.day ? '' : away === 0 ? 'today' : away === 1 ? 'tomorrow' : 'on ' + _LP_WDAYS[b.day.getDay()] + (away > 6 ? ', ' + _LP_MONTHS[b.day.getMonth()] + ' ' + b.day.getDate() : '');
+    var tail = said ? ' ' + day : (day ? ' ' + day : '') + ' at ' + T, out = '', rx = /[^.!?\n]+/g, m, done = false;
+    while (!done && (m = rx.exec(t))) {
+      var s = m[0], at = m.index, n = LP_APPT_NOUN_RX.exec(s), y = n ? null : LP_SEE_YOU_RX.exec(s); if (!n && !y) continue;
+      var g = _lpSentDays(s, now)[0], k = said ? _lpEveClocks(s)[0] : null, pos = -1, add = tail, cut = 0;
+      if (said && !k) continue;
+      if (g && !said) {
+        var rest = s.slice(g.end), nn = /^\s+(?:appointment|appt|visit)\b/i.exec(rest), ps = /^['\u2019]s(?=\s)/.exec(rest);
+        pos = g.end + (ps ? ps[0].length : nn ? nn[0].length : 0); add = ps ? ' ' + T : ' at ' + T;
+      } else {
+        var e1 = n ? n.index + n[0].length : y.index + y[0].length; cut = (!n && /\s+(?:then|soon)$/i.exec(y[0]) || [''])[0].length;
+        pos = Math.max(e1, k ? k.end : 0); if (k) cut = 0;
+        if (y && /(?:set|confirmed)$/i.test(y[0]) && !k) add = ' for' + tail.replace(/^ on /, ' ').replace(/^ at /, ' ');
+      }
+      out = t.slice(0, at + pos - cut) + add + t.slice(at + pos); done = true;
+    }
+    if (!done && !said) {   // the text never mentions it
+      var f = /^[^.!?\n]*[.!?]/.exec(t); if (!f) return sms;
+      out = f[0] + ' We have you down for ' + (day ? day.replace(/^on /, '') + ' at ' : '') + T + '.' + t.slice(f[0].length); done = true;
+    }
+    if (!done) return sms;
+    console.log('[LP APPT CONFIRM DIAG] text: the booked ' + (said ? 'day' : 'time') + ' was missing -- "' + (said ? day : tail.trim()) + '" added');
+    return out;
+  } catch (e) { return sms; }
 }
 // (v9.7.914) A NAME SAID TWICE. Honda Baytown, 12/9 (Facebook lead, on 912): "the 2026 Honda Civic Type R TYPE R is here in Championship
 // White" -- the trim repeated, in another case, as the CRM writes it. Owner, 12/9: "Fix it." A run of one to three words said again
@@ -12749,6 +12899,7 @@ function populateFromData(d) {
     extras.push('- Do NOT use open-ended "when you\'re ready" / "whenever you\'d like to come in" / "when you\'re ready to move" framing. To a customer who already has a time booked, that reads as though we lost track of their appointment.');
     extras.push('- Do NOT ask for information the customer or the thread has already provided (mileage, phone, vehicle, their availability). Re-asking a known fact is the single clearest signal that nobody read the conversation.');
     extras.push('- Do NOT re-acknowledge the lead source or thank them for the original inquiry as though this were a first touch. The relationship is well past that once a time is on the books.');
+    extras.push('- When it is still ahead, the text, the email and the voicemail EACH say the day and the clock time it is booked for, exactly as the notes give them. If the notes give no time, do not state one.');   // (v9.7.952) lead 3138263299
   }
 
   // (v9.7.771) WHICH DEALERSHIPS ARE OURS -- see LP_BAYTOWN_SISTERS. Only when the lead's own text names another brand,
@@ -17151,6 +17302,46 @@ function _lpScraperBotAuthor(msg) {
         return /\b(?:he|she|him|her|his|they|them|their|cust(?:omer)?|client)\b/i.test(c);
       } catch (e) { return false; }
     }
+    // (v9.7.952) NOT UNTIL LATER IS A LATER DATE, NOT A GOODBYE (see LP_LATER at the top level, lead 3138342548). Exact copies: this runs in the page.
+    var LP_LATER = "(?:(?:possibly|probably|maybe|likely|at\\s+least|about|around|some\\s?time|early|mid|late|after|in|on|(?:the\\s+)?(?:start|beginning|middle|end)\\s+of)[\\s-]+){0,4}"
+      + "(?:(?:the\\s+)?(?:new|coming)\\s+year|the\\s+(?:first|1st)(?:\\s+of\\s+(?:the\\s+(?:new\\s+)?year|the\\s+month|january))?|(?:the\\s+)?next\\s+(?:week(?:end)?|month|year|spring|summer|fall|winter)"
+      + "|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may(?!\\s+(?:be|have|not|need)\\b)|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\\s+\\d{1,2}(?:st|nd|rd|th)?)?|\\d{1,2}/\\d{1,2}|the\\s+\\d{1,2}(?:st|nd|rd|th)|(?:the\\s+)?(?:spring|summer|fall|autumn|winter|holidays?)|tax\\s+(?:season|time|refunds?|returns?)|thanksgiving|christmas|20\\d\\d)\\b";
+    var LP_NOT_YET = "(?:\\b(?:not|cannot|no\\s+longer|unable|dont|wont|cant|isnt|arent|doesnt|didnt|wouldnt|couldnt|aint|\\w+n['\u2019]t)\\b|\\bdeclin(?:ed|es|ing)\\s+to\\b)";
+    var LP_DECIDE_RX = /\b(?:interest\w*|look(?:ing)?|buy(?:ing)?|purchas\w*|decid\w*|decisions?|ready|forward|market|shop(?:ping)?|trad(?:e|ing)|upgrad\w*|anything|commit\w*|sign(?:ing)?|financ\w*|wait(?:ing)?|hold(?:ing)?|contact\w*|call\w*|text\w*)\b/i;
+    var LP_COME_RX = /\b(?:com(?:e|ing)|mak(?:e|ing)\s+it|get(?:ting)?\s+(?:there|in|out|over|by|away|down|off)|stop(?:ping)?\s+(?:in|by)|swing|visit\w*|be\s+(?:there|in|back|out|home|available|off|free)|driv(?:e|ing))\b/i;
+    function _lpLaterDay(w, said) {
+      try {
+        var s = new Date(said); if (!(said > 0) || isNaN(s.getTime())) return 0;
+        w = String(w || '').toLowerCase().replace(/\s+/g, ' ');
+        var y = s.getFullYear(), mo = s.getMonth(), dy = s.getDate(), aft = /\bafter\b/.test(w) ? 1 : 0, m, day = 86400000;
+        var at = function (Y, M, D) { return new Date(Y, M, D).getTime(); }, from = /\b(?:late|end of)\b/.test(w) ? 25 : /\b(?:mid|middle of)\b/.test(w) ? 15 : 1;
+        if ((m = /\b(20\d\d)\b/.exec(w))) return +m[1] <= y ? said : at(+m[1], 0, 1);
+        if (/\b(?:new|coming) year\b|\bof the year\b|\b(?:first|1st) of january\b|\bholidays?\b/.test(w)) return (mo === 0 && dy <= 5) ? said : at(y + 1, 0, (aft || /holiday/.test(w)) ? 2 : 1);
+        if (/\bnext year\b/.test(w)) return at(y + 1, 0, 1);
+        if (/\bnext month\b|\bthe (?:first|1st)\b/.test(w)) return at(y, mo + 1, /next month/.test(w) ? from : 1 + aft);
+        if (/\bnext week/.test(w)) return at(y, mo, dy + ((8 - s.getDay()) % 7 || 7) + (/weekend/.test(w) ? 5 : 0));
+        if (/\bthanksgiving\b/.test(w)) { var tg = function (Y) { return 22 + (11 - new Date(Y, 10, 1).getDay()) % 7; }, T = at(y, 10, tg(y)); return said < T ? T + aft * day : said < T + 10 * day ? said : at(y + 1, 10, tg(y + 1) + aft); }
+        if (/\bchristmas\b/.test(w)) return (mo === 11 && dy >= 25) ? said : at(y, 11, 25 + aft);
+        if (/\btax /.test(w)) return (mo >= 1 && mo <= 3) ? 0 : at(mo === 0 ? y : y + 1, 1, 1);
+        if ((m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?!be)[a-z]*(?: (\d{1,2}))?/.exec(w)) || (m = /\b(\d{1,2})\/(\d{1,2})\b/.exec(w))) {
+          var i = /\d/.test(m[1]) ? +m[1] - 1 : ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[1]), Y = i < mo ? y + 1 : y;
+          return m[2] ? at(Y, i, +m[2] + aft) : aft ? at(Y, i + 1, 1) : at(Y, i, from);
+        }
+        if ((m = /\bthe (\d{1,2})(?:st|nd|rd|th)\b/.exec(w))) return at(y, +m[1] > dy ? mo : mo + 1, +m[1] + aft);
+        if ((m = /\b(spring|summer|fall|autumn|winter)\b/.exec(w))) { var q = { spring: 2, summer: 5, fall: 8, autumn: 8, winter: 11 }[m[1]]; return at(q <= mo ? y + 1 : y, q, 1); }
+      } catch (e) {}
+      return 0;
+    }
+    // What the goodbye checks read: a "not ... until ..." leaves, whatever follows the until. It stays when the same words also ask us to stop
+    // or to take them off the list, say they have bought, or wait on something of ours ("until you ..."). "Before" needs a later time by name.
+    function _lpWaitOut(s) {
+      var rx = new RegExp(LP_NOT_YET + "[^.!?\\n]{0,80}?\\b(?:(?:until|till|til)\\b[^.!?\\n,;]{0,60}|before\\s+" + LP_LATER + ')', 'gi');
+      return String(s || '').replace(rx, function (m, off, all) {
+        var before = all.slice(0, off).match(/[^.!?\n]*$/)[0], after = all.slice(off + m.length).match(/^[^.!?\n]*/)[0];   // the whole sentence
+        return (/\b(?:stop|quit|remov\w*|unsubscribe|bought|purchased|found\s+(?:a|an|one|another|something)|went\s+with|elsewhere|already\s+(?:got|have|own)|leave\s+me|off\s+(?:your|the)\s+(?:\w+\s+)?list)\b/i.test(before + m + after)
+          || /\b(?:until|till|til)\s+(?:you|u|y['\u2019]?all)\b/i.test(m)) ? m : ' ';
+      });
+    }
     // (v9.7.832) Identical copy of the top-level _lpFpTurns (see there): this function runs in the page.
     function _lpFpTurns(s) {
       s = String(s || '').replace(/\s+/g, ' ');
@@ -20562,7 +20753,7 @@ function _lpScraperBotAuthor(msg) {
         note: 'iMessage reaction(s): the quoted text is our own prior outbound, not customer content — '
             + 'the reaction verb is kept as the customer signal it is' }); } catch (e) {}
     }
-    const recentInbound = filteredTranscript.filter(function(t){ return t.indexOf('[CUSTOMER]') !== -1; }).slice(0,5).join(' ').toLowerCase();
+    const recentInbound = filteredTranscript.filter(function(t){ return t.indexOf('[CUSTOMER]') !== -1; }).slice(0,5).map(function (t) { return (typeof _lpWaitOut === 'function') ? _lpWaitOut(t) : t; }).join(' ').toLowerCase();   // (v9.7.952) "not ... until later" is no goodbye
     const recentTranscript = filteredTranscript.slice(0,5).join(' ').toLowerCase();
     const fullScanText = (recentInbound + ' ' + recentTranscript).toLowerCase();
     // Exit signal detection - customer bought elsewhere or is no longer interested
@@ -21223,7 +21414,8 @@ function _lpScraperBotAuthor(msg) {
         if (!content) return false;
         var _ieTitle = ((item.querySelector('.legacy-notes-and-history-title') || {}).innerText || '');
         var _ieRule = 'agent-recorded decline';
-        var m = _lpGiftScrub(content).match(_declineRe);
+        var _ieText = (typeof _lpWaitOut === 'function') ? _lpWaitOut(content) : content;   // (v9.7.952) "not interested until the new year" is a later date
+        var m = _lpGiftScrub(_ieText).match(_declineRe);
         if (!m && /phone call/i.test(_ieTitle)) { m = content.replace(/^\s*By:[^\n]*\n?/i, '').match(_callRelayRe); if (m) _ieRule = 'call-note relay'; }
         if (!m) return false;
         var _ieS = _ieScope(item);   // (v9.7.855)
@@ -21549,6 +21741,15 @@ function _lpScraperBotAuthor(msg) {
         // block needs "today". The earliest they can come is a period, not a day: next week, next weekend, next month, after the holidays.
         try {
           var _nuM = ntText.match(/\b(?:won.?t|wouldn.?t|can.?t|cannot|couldn.?t|not\s+(?:be\s+)?able|unable|not\s+going\s+to\s+be\s+able)\b[^.!?]{0,50}?\b(?:until|till|til|before)\s+(?:possibly\s+|probably\s+|maybe\s+|likely\s+)?(?:sometime\s+|some\s+time\s+)?(next\s+week(?:end)?|next\s+month|after\s+the\s+holidays?|after\s+thanksgiving|after\s+christmas|after\s+the\s+new\s+year)\b|\bnot\s+(?:until|till)\s+(?:possibly\s+|probably\s+|maybe\s+)?(?:sometime\s+)?(next\s+week(?:end)?|next\s+month|after\s+the\s+holidays?)\b/i);
+          // (v9.7.952) Lead 3138342548: any later time by name ("until January", "before the 15th"). "Not buying until ..." is a decision put off,
+          // not a visit: the panel's THEIR TIMELINE has it. And once the time they gave has come, it holds nothing.
+          if (!_nuM) { _nuM = ntText.match(new RegExp(LP_NOT_YET + "[^.!?\\n]{0,50}?\\b(?:until|till|til|before)\\s+(" + LP_LATER + ')', 'i')); 
+            // ... and only when it is they who cannot: "the truck won't be in until January" is ours
+            if (_nuM && !((LP_COME_RX.test(_nuM[0]) || (LP_DECIDE_RX.test(_nuM[0]) && /next\s+week/i.test(_nuM[1]))) && (/\b(?:i|we|he|she|they|cust(?:omer)?|client)\b(?:\s+\w+){0,4}\s*$/i.test(ntText.slice(0, _nuM.index)) || (!_ntAboutThem && /^\s*$|[.!?,;]\s*$/.test(ntText.slice(0, _nuM.index)))))) _nuM = null;
+          }
+          if (_nuM && LP_DECIDE_RX.test(_nuM[0]) && !LP_COME_RX.test(_nuM[0]) && !/next\s+week/i.test(_nuM[1] || _nuM[2] || '')) _nuM = null;
+          var _nuAt = (_nuM && _ntMs > 0) ? _lpLaterDay(_nuM[1] || _nuM[2], _ntMs) : 0;
+          if (_nuAt > 0 && Date.now() >= _nuAt) { try { _lpD('[LP SCHED LATER DIAG]', { noteIndex: nti, verdict: 'the time they gave has come -- nothing held', matched: _nuM[0], from: new Date(_nuAt).toLocaleDateString('en-US') }); } catch (eNuA) {} _nuM = null; }
           if (_nuM && !customerScheduleConstraint) {
             var _nuWhen = String(_nuM[1] || _nuM[2] || '').replace(/\s+/g, ' ').toLowerCase();
             var _nuQuote = ntCustomerText.replace(/\s+/g, ' ').replace(/^\s*by:\s*[^|]{0,40}?(?=\b(?:he|she|they|customer|cust)\b)/i, '').trim().slice(0, 160);
@@ -29754,9 +29955,14 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
       out.push('They asked for a call, not texts. The text is one or two sentences: we are working on it and will call. No times, no visit, no question for them to answer by text.');
       out.push('');
     }
-    if (_rfTtl) {
+    if (_rfTtl && _rfTtl.here) {   // (v9.7.952)
+      out.push('━━━ THE TIME THEY GAVE US HAS COME ━━━');
+      out.push('They asked us to wait (' + _rfTtl.date + ') and the time is here. The text keeps the first draft\'s opening that we are getting back to them when they said, and does not ask whether they are still looking.');
+      out.push('');
+    } else if (_rfTtl) {
       out.push('━━━ THEIR TIMELINE ━━━');
-      out.push('They told us when they plan to decide (' + _rfTtl.date + '). The text offers no times and no visit, and does not ask whether they are still looking or whether their search has shifted.');
+      out.push('They told us when they plan to decide (' + _rfTtl.date + '). The text offers no times and no visit, and does not ask whether they are still looking or whether their search has shifted.'
+        + (_rfTtl.ask ? ' They are waiting, not leaving: the text is not a goodbye, and it ends on one easy question: when would be a good time for us to reach back out. That question is about getting back in touch, not a visit, so it stays.' : ''));   // (v9.7.952)
       out.push('');
     }
     if (_rfMcb) {
@@ -30111,7 +30317,11 @@ function _lpBuildSmsRefinePrompt(pass1, emailText, d) {
   // the sales team): the email gave room, the text ended "What day and time would work for you to come in?"; Toyota Baytown leads
   // 2103828793 and 2106333188 the same shape. This line told every rewrite to give "the reason this visit is worth making".
   var _rfVd = (typeof _lpLastVisitDecision === 'object' && _lpLastVisitDecision) ? _lpLastVisitDecision : null;
-  if (_rfVd && _rfVd.level === 3) out.push('Then give them the substance the email gives, in their terms. This message makes NO visit ask and offers NO time ('
+  // (v9.7.952) Toyota Baytown lead 3138263299 (12/31): the email said 1:30 and the text said "your appointment today". The lines below told every
+  // rewrite "no clock time" because a time was already booked.
+  if (_rfVd && _rfVd.level >= 2 && LP_BOOKED_OWNER_RX.test(String(_rfVd.owner || ''))) out.push('Then give them the substance the email gives, in their terms. Their appointment is already booked, so this text confirms it: '
+    + 'it says the DAY and the CLOCK TIME of that appointment, exactly as the email or the first draft has them, even though the email says them too. It offers no other time, no choice of times and no "what time works". If neither of them gives a time, do not state one.');
+  else if (_rfVd && _rfVd.level === 3) out.push('Then give them the substance the email gives, in their terms. This message makes NO visit ask and offers NO time ('
     + (_rfVd.owner || 'the visit decision') + '): no "come in", "stop by" or "come back", no day or time, no "when can you come". The email makes none, and the text must not add one.');
   // (v9.7.847) No times: lead 2108628902's rewrite added "Would 2:15 or 3:00 work better?" after "Will call me back".
   else if (_rfVd && _rfVd.level === 2) out.push('Then give them the substance the email gives, in their terms. This message offers NO appointment time ('
@@ -30773,7 +30983,7 @@ async function _lpRefineSms(pass1, emailText, d) {
       }
       // (v9.7.847) No appointment times (level 2), and the rewrite added one the first pass did not offer.
       var _rfNoSig = function (x) { return String(x || '').split(/\n\s*\n/)[0]; };
-      if (_rfVd2 && _rfVd2.level === 2 && LP_TIME_OFFER_RX.test(_rfNoSig(out)) && !LP_TIME_OFFER_RX.test(_rfNoSig(pass1))) {
+      if (_rfVd2 && _rfVd2.level === 2 && LP_TIME_OFFER_RX.test(_rfNoSig(out)) && !LP_TIME_OFFER_RX.test(_rfNoSig(pass1)) && !_lpOnlyBooked(_rfNoSig(out), [emailText], d)) {   // (v9.7.952) the booked time is not an offer
         _rfNote('[LP SMS REFINE DIAG] kept the first pass \u2014 the prompt decided on no appointment times (' + (_rfVd2.owner || '?') + ') and the rewrite added one ("' + (_rfNoSig(out).match(LP_TIME_OFFER_RX) || [''])[0] + '") | ' + (Date.now() - t0) + 'ms');
         return null;
       }
@@ -31763,8 +31973,10 @@ function _lpVisitDecision(text, chip) {
 // (v9.7.944) the decision line: out of state with the agent's chip, the suggested times are the ones to use (the line used to void them)
 function _lpVisitLine(L, owner) {
   return 'VISIT DECISION FOR THIS MESSAGE: ' + _LP_VISIT_DECISION_TEXT[L] + ' -- ' + owner + ' owns this. '
-    + (/ADD APPT ASK chip \(out-of-state/.test(String(owner || '')) ? 'Close with the two SUGGESTED APPOINTMENT TIMES in this prompt, the same in the text, the email and the voicemail. Any other slot' : 'Any slot') + ', time example or "come in today" wording elsewhere in this prompt does not apply.';
+    + (/ADD APPT ASK chip \(out-of-state/.test(String(owner || '')) ? 'Close with the two SUGGESTED APPOINTMENT TIMES in this prompt, the same in the text, the email and the voicemail. Any other slot' : 'Any slot') + ', time example or "come in today" wording elsewhere in this prompt does not apply.'
+    + (LP_BOOKED_OWNER_RX.test(String(owner || '')) ? ' The appointment already booked is not an offer: say its day and time.' : '');   // (v9.7.952)
 }
+var LP_BOOKED_OWNER_RX = /^the (?:LIVE APPOINTMENT block|APPOINTMENT CONFIRMATION)\b/;
 var _LP_VISIT_DECISION_TEXT = {
   3: 'no visit ask and no appointment times in this message',
   2: 'no specific appointment times and no same-day push in this message; invite them in only as that instruction allows',
@@ -36172,12 +36384,17 @@ function buildUserPrompt(data) {
   try {
     var _ttl = _lpTheirTimeline(data);
     if (_ttl) {
-      console.log('[LP TIMELINE DIAG] ' + _ttl.date + ': "' + _ttl.quote.slice(0, 90) + '" -> full visit hold; no "still looking?"');
+      console.log('[LP TIMELINE DIAG] ' + _ttl.date + (_ttl.note ? ' (staff note)' : '') + ': "' + _ttl.quote.slice(0, 90) + '" -> ' + (_ttl.here ? 'the time they gave has come; nothing is held' : 'full visit hold; no "still looking?"') + (_ttl.at ? ' | starts ' + new Date(_ttl.at).toLocaleDateString('en-US') : '') + (_ttl.ask ? ' | ask when to reach back out' : ''));
       ageBlock.push('');
-      ageBlock.push('THEY TOLD US THEIR TIMELINE (' + _ttl.date + '): "' + _ttl.quote.replace(/"/g, "'") + '". Take them at their word. No appointment times and no visit ask in any format. '
+      // (v9.7.952) the day they gave has come, and we have not written since
+      if (_ttl.here) ageBlock.push('THE TIME THEY GAVE US HAS COME (' + _ttl.date + (_ttl.note ? ', from our note' : '') + '): "' + _ttl.quote.replace(/"/g, "'") + '". They asked us to wait and we did; this message is us getting back to them when they said. '
+        + 'Open by saying so in a few easy, friendly words, then what we can do for them now. They did not go quiet on us: do not call it a check-in, and do not ask whether they are still looking or still interested. ' + (_ttl.note ? 'Never quote or mention the note.' : 'Never quote their message back to them.'));
+      else ageBlock.push('THEY TOLD US THEIR TIMELINE (' + _ttl.date + (_ttl.note ? ', from our note' : '') + '): "' + _ttl.quote.replace(/"/g, "'") + '". Take them at their word. No appointment times and no visit ask in any format. '
         + 'Do NOT ask whether they are still looking or still considering it, whether anything has changed or their search has shifted, or what they are looking for -- they already told us. '
         + 'Write a short, light note that respects their timing: one useful thing for when they are ready (for example, the new model year arriving, or keeping an eye out for what they described), '
-        + 'and that you will check back closer to then. No pressure, and never quote their message back to them.');
+        + 'and that you will check back closer to then. No pressure, and never quote their message back to them.'
+        + (_ttl.ask ? ' Acknowledge it first, in a few easy, friendly words. They are waiting, not leaving: this is not a goodbye, so do not say we will leave it there, close anything out, or tell them there is no need to reply. '   // (v9.7.952)
+          + 'End on ONE easy question, in the text and in the body of the email: when would be a good time for us to reach back out. It asks about getting back in touch, never about a visit.' : '') + (_ttl.note ? ' Never quote or mention the note.' : ''));
     }
   } catch (eTtl) {}
   try {   // (v9.7.875) they have told us they cannot make our hours
@@ -40941,6 +41158,7 @@ async function generateAll() {
     // A null return keeps the first pass. It is never allowed to blank a draft.
     try {
       var _lpRfT0 = Date.now();   // (v9.7.851) [LP GRAB TIMING]
+      var _lpSms1 = rawSms;   // (v9.7.952) the first pass, for the booked time
       var _rfSms = await _lpRefineSms(rawSms, rawEmail, lastScrapedData);
       if (_lpGenGone(_lpGen, 'draft', 'after the text rewrite')) return;   // (v9.7.946)
       // (v9.7.888) a rewrite in Spanish over an English first pass does not ship (the accent check misses Spanish written without accents)
@@ -40966,6 +41184,8 @@ async function generateAll() {
     try { rawSms = _lpSoldMoreEnsure(_lpCoEnsure(rawSms, 'text'), 'text'); rawEmail = _lpCoSubject(_lpSoldMoreEnsure(_lpCoEnsure(rawEmail, 'email'), 'email')); } catch (eCo) {}   // (v9.7.947) the close-out's question, and the ones we have
     try { rawSms = _lpColorHaveEnsure(rawSms, 'text', lastScrapedData); rawEmail = _lpColorHaveEnsure(rawEmail, 'email', lastScrapedData); } catch (eCh) {}   // (v9.7.951) a color we have is not "checked on"
     try { rawSms = _lpInsteadEnsure(rawSms, 'text', lastScrapedData); rawEmail = _lpInsteadEnsure(rawEmail, 'email', lastScrapedData); } catch (eIn) {}   // (v9.7.951) they turned down the car: what instead, in the body of both
+    try { rawSms = _lpReconnectEnsure(rawSms, 'text', lastScrapedData); rawEmail = _lpReconnectEnsure(rawEmail, 'email', lastScrapedData); } catch (eRc) {}   // (v9.7.952) they are waiting: when to reach back out, in both
+    try { rawSms = _lpApptTimeEnsure(rawSms, [rawEmail, _lpSms1], lastScrapedData); } catch (eAt) {}   // (v9.7.952) a confirmation text says the booked day and time
     try { rawSms = _lpNoVinTalk(rawSms, lastScrapedData); rawEmail = _lpNoVinTalk(rawEmail, lastScrapedData); } catch (eNv) {}   // (v9.7.946) "this one", never "this VIN"
 
     // Light-touch SMS opener check — only fix if opener has no customer name and is pure template
